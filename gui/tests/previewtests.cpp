@@ -450,7 +450,7 @@ TEST(PreviewTests, LiveTheComponentWorksAndAltClickSelects)
     const json::Value& object = selected["object"];
     EXPECT_EQ(object["path"].asString(), "Main/Card");
     EXPECT_EQ(object["type"].asString(), "Card");
-    EXPECT_EQ(object["file"].asString(), PreviewRun::path().generic_string());
+    EXPECT_EQ(object["file"].asString(), PreviewRun::path().make_preferred().string());
     // `    Card { title: "One"; }`, line 39 from 1.
     EXPECT_EQ(object["line"].asInteger(), 38);
     EXPECT_EQ(object["character"].asInteger(), 4);

@@ -422,6 +422,15 @@ jobs:
       - name: Test
         run: ctest --preset ${{ matrix.preset }} -L gui --parallel 4
 
+      # The images that differ from their references: what this system drew.
+      - name: Upload the images that differ
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: gui-images-${{ matrix.preset }}
+          path: out/build/*/gui/tests/output/*.actual.png
+          if-no-files-found: ignore
+
       - name: Check the compiled shaders
         if: matrix.shaders
         run: |

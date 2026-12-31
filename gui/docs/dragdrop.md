@@ -25,7 +25,7 @@ one it understands. It is a value: `with()` gives another one.
 |---|---|---|
 | a text, `text/plain;charset=utf-8` | `ui::MimeData(text: "Hello")` | `data.text` (none when there is none) |
 | HTML, `text/html` | `html: "<b>Hello</b>"` | `data.html` |
-| files, `text/uri-list` | `files: ["/home/me/notes.txt"]` (as `file://` links) | `data.files`, the paths |
+| files, `text/uri-list` | `files: ["/home/me/notes.txt"]` (as `file://` links) | `data.files`, the paths as the system writes them (`C:\Users\me\notes.txt` on Windows) |
 | links, `text/uri-list` | `uris: ["https://ikizama.dev"]` | `data.uris`, as written |
 | an image, `image/png` | `image: bytes` (a PNG file) | `data.image` |
 | a format of the program | `.with("application/x-card", bytes)`, `.withText(format, text)` | `data.get(format)`, `getText(format)` |

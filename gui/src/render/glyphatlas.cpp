@@ -219,13 +219,17 @@ void GlyphAtlas::copyToPage(int page, int x, int y, const Image& image)
             std::size_t(image.width) * 4);
     }
 
+    // With the empty rows above and below it: the filtering reads them, and the texture of a new page has anything in it.
+    const int top = std::max(y - Padding, 0);
+    const int bottom = std::min(y + image.height + Padding, m_pageSize);
+
     if (target.dirtyTop >= target.dirtyBottom) {
-        target.dirtyTop = y;
-        target.dirtyBottom = y + image.height;
+        target.dirtyTop = top;
+        target.dirtyBottom = bottom;
     }
     else {
-        target.dirtyTop = std::min(target.dirtyTop, y);
-        target.dirtyBottom = std::max(target.dirtyBottom, y + image.height);
+        target.dirtyTop = std::min(target.dirtyTop, top);
+        target.dirtyBottom = std::max(target.dirtyBottom, bottom);
     }
 
     target.lastUsed = m_frame;

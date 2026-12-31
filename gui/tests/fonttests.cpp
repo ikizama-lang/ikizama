@@ -196,6 +196,9 @@ TEST(GlyphAtlasTests, KeepsTheGlyphs)
     // The rows written wait for their upload.
     const GlyphAtlas::Page& page = atlas.pages()[0];
     EXPECT_LT(page.dirtyTop, page.dirtyBottom);
+    // With the empty ones around the glyph, which the filtering of a transformed glyph reads.
+    EXPECT_LT(page.dirtyTop, first.y);
+    EXPECT_GT(page.dirtyBottom, first.y + first.height);
     atlas.markUploaded(0);
     EXPECT_EQ(atlas.pages()[0].dirtyTop, atlas.pages()[0].dirtyBottom);
     // The pixels: white coverage, empty around the glyph.

@@ -15,6 +15,7 @@
 
 #include <gtest/gtest.h>
 
+#include <filesystem>
 #include <memory>
 #include <string>
 #include <utility>
@@ -23,6 +24,25 @@
 namespace ikizama::gui::tests {
 
 namespace {
+
+// A path with a root as the system writes it (`\tmp\x` on Windows), and made absolute (`D:\tmp\x`).
+std::string nativePath(std::u8string_view path)
+{
+    const std::u8string native = std::filesystem::path(path).make_preferred().u8string();
+    return std::string(native.begin(), native.end());
+}
+
+std::string absolutePath(std::u8string_view path)
+{
+    return nativePath(std::filesystem::absolute(std::filesystem::path(path)).u8string());
+}
+
+// What a link to a file has before its path: `file://`, with the drive of the current folder on Windows.
+std::string linkRoot()
+{
+    const std::string drive = std::filesystem::current_path().root_name().string();
+    return drive.empty() ? "file://" : "file:///" + drive;
+}
 
 void pointer(Scene& scene, PointerInput::Kind kind, Point at, Modifiers held = modifiers::None)
 {
@@ -203,14 +223,16 @@ TEST(MimeDataTests, FormatsTextFilesAndLinks)
     data.set("text/plain", "again");
     EXPECT_EQ(data.text(), "again");
     EXPECT_EQ(data.size(), 4u);
-    EXPECT_EQ(data.uris(), (std::vector<std::string>{"file:///tmp/a%20b.txt", "file:///home/me/citt%C3%A0.md"}));
-    EXPECT_EQ(data.files(), (std::vector<std::string>{"/tmp/a b.txt", "/home/me/città.md"}));
+    EXPECT_EQ(data.uris(),
+              (std::vector<std::string>{linkRoot() + "/tmp/a%20b.txt", linkRoot() + "/home/me/citt%C3%A0.md"}));
+    EXPECT_EQ(data.files(),
+              (std::vector<std::string>{absolutePath(u8"/tmp/a b.txt"), absolutePath(u8"/home/me/città.md")}));
     // Comments, other links, CRLF; a host that is not this machine is not a file.
     data.set(formats::UriList,
              "# a comment\r\nhttps://example.com/x\r\nfile://localhost/etc/hosts\r\nfile://other/x\n");
     EXPECT_EQ(data.uris().size(), 3u);
-    EXPECT_EQ(data.files(), (std::vector<std::string>{"/etc/hosts"}));
-    EXPECT_EQ(MimeData::filePath("file:///C:/Users/a%20b"), "C:/Users/a b");
+    EXPECT_EQ(data.files(), (std::vector<std::string>{nativePath(u8"/etc/hosts")}));
+    EXPECT_EQ(MimeData::filePath("file:///C:/Users/a%20b"), nativePath(u8"C:/Users/a b"));
     EXPECT_FALSE(MimeData::filePath("https://example.com"));
     data.remove("text/html");
     EXPECT_FALSE(data.html());
@@ -285,7 +307,8 @@ TEST(DragDropTests, DropsOfOtherApplications)
     drop(scene, DropInput::Kind::Drop, {200, 20}, scene.host().offerDropData(text));
     EXPECT_EQ(scene.input().lastDropAction(), DropAction::Copy);
     EXPECT_EQ(seen,
-              (std::vector<std::string>{"enter", "exit", "enter", "files /tmp/notes.txt", "enter", "exit", "text hi"}));
+              (std::vector<std::string>{
+                  "enter", "exit", "enter", "files " + absolutePath(u8"/tmp/notes.txt"), "enter", "exit", "text hi"}));
     // An area that is not active, or hidden, takes nothing.
     texts->setActive(false);
     drop(scene, DropInput::Kind::Move, {200, 20});

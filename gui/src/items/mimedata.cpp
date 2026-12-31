@@ -285,6 +285,12 @@ std::optional<std::string> MimeData::filePath(std::string_view uri)
         path.erase(0, 1);
     }
 
+    // As the system writes it, and as its dialogs and the library `path` give it: `C:\x` on Windows. Not through a
+    // std::filesystem::path, which there refuses the bytes that are not UTF-8.
+    if constexpr (std::filesystem::path::preferred_separator != '/') {
+        std::replace(path.begin(), path.end(), '/', char(std::filesystem::path::preferred_separator));
+    }
+
     return path;
 }
 

@@ -30,9 +30,10 @@ endforeach()
 set(build ${WORK}/build)
 # The generators of Visual Studio choose their compiler and need the platform.
 if (GENERATOR MATCHES "^Visual Studio")
-    set(compiler "")
+    # Only the configuration installed: the toolchain of vcpkg gives the others the libraries of Release.
+    set(compiler -DCMAKE_CONFIGURATION_TYPES=${CONFIG})
     if (PLATFORM)
-        set(compiler -A ${PLATFORM})
+        list(APPEND compiler -A ${PLATFORM})
     endif()
 else()
     set(compiler -DCMAKE_CXX_COMPILER=${CXX})

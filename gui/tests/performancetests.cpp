@@ -128,8 +128,17 @@ ui::every(0, fun () {
 
 } // namespace
 
+// The containers of the debug library of MSVC allocate a proxy each for the checks of their iterators, also when they stay
+// empty: the allocations there say nothing of the program.
+#if defined(_ITERATOR_DEBUG_LEVEL) && _ITERATOR_DEBUG_LEVEL > 0
+#define SKIP_WITH_CHECKED_ITERATORS() GTEST_SKIP() << "the containers allocate for the checks of their iterators"
+#else
+#define SKIP_WITH_CHECKED_ITERATORS() static_cast<void>(0)
+#endif
+
 TEST(PerformanceTests, StableFramesAllocateNothing)
 {
+    SKIP_WITH_CHECKED_ITERATORS();
     constexpr int Frames = 40;
     constexpr int Warmup = 10;
     const ProfiledRun run = runProfiled(MovingScene, Frames);
@@ -185,6 +194,7 @@ TEST(PerformanceTests, ProfileOfTheFrames)
 
 TEST(PerformanceTests, PreparingAStableFrameAllocatesNothing)
 {
+    SKIP_WITH_CHECKED_ITERATORS();
     // Without the GPU: the side of the VM (the scene updated into a delta) and the side of the render thread (the delta
     // applied, the graph flattened, the frame prepared, its glyphs and images in the caches).
     Scene scene(&testFonts());
@@ -334,10 +344,18 @@ TEST(PerformanceTests, ApplicationAtRestDrawsNothing)
     };
     const auto limit = std::chrono::steady_clock::now() + std::chrono::seconds(30);
 
-    while (application.statistics().framesDrawn == 0 && std::chrono::steady_clock::now() < limit) {
+    while (application.statistics().framesDrawn == 0 && errors.empty() && std::chrono::steady_clock::now() < limit) {
         run(std::chrono::milliseconds(10));
     }
 
+    // The window is the program's: it is opened after the start (Windows: Direct3D has none of the offscreen driver).
+    if (!errors.empty() && errors.front().starts_with("cannot use the window with the GPU device")) {
+        application.shutdown();
+        SDL_ResetHint(SDL_HINT_VIDEO_DRIVER);
+        GTEST_SKIP() << "no window with a GPU here: " << errors.front();
+    }
+
+    ASSERT_TRUE(errors.empty()) << errors.front();
     ASSERT_GT(application.statistics().framesDrawn, 0u);
     // The frames of the start may take long (sanitizers, a GPU made in software): at rest is when a whole pause passes with
     // nothing done, whenever it comes.
