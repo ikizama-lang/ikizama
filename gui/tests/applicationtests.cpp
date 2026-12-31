@@ -253,17 +253,24 @@ TEST(ApplicationTests, WithoutAWindowThatOpensItEnds)
     logic->onFrame = [&](VmThread& thread, const FrameTime& time) {
         thread.requestFrame();
 
-        if (time.frame <= 2) {
-            thread.post(events::WindowClosed{WindowId(time.frame)});
+        if (time.frame == 1) {
+            thread.post(events::WindowClosed{1});
+        }
+
+        if (time.frame == 5) {
+            thread.post(events::WindowClosed{2});
         }
     };
     Application application(headlessOptions(2), std::move(logic));
     std::string error;
     ASSERT_TRUE(application.start(error)) << error;
-    ASSERT_TRUE(application.iterate());
-    // One is left.
-    ASSERT_TRUE(application.iterate());
 
+    for (int turn = 1; turn < 5; ++turn) {
+        // One is left.
+        ASSERT_TRUE(application.iterate());
+    }
+
+    // The end comes in the turn of the second one or in the next: the thread handles what it is told when it can.
     for (int turn = 0; turn < 10 && application.iterate(); ++turn) {
     }
 
