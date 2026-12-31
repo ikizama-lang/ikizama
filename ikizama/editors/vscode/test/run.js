@@ -24,7 +24,7 @@ async function main() {
         process.exit(2);
     }
     const exe = process.platform === 'win32' ? '.exe' : '';
-    const sibling = (name) => path.resolve(process.env[`IKIZAMA_${name.substring(7).toUpperCase()}`] ||
+    const sibling = (name) => path.resolve(process.env[`IKIZAMA_${name.substring('ikizama-'.length).toUpperCase()}`] ||
                                            [path.join(path.dirname(server), name + exe),
                                             path.join(path.dirname(server), '..', name, name + exe)]
                                                .find((candidate) => fs.existsSync(candidate)) ||
