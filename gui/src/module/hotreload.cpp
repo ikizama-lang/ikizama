@@ -1172,8 +1172,8 @@ std::optional<ReloadReport> HotReload::patch(const std::vector<std::filesystem::
             const auto& span = change.literal->span();
             std::string written;
             file->source.tempSubString(span.start, span.length()).toUTF8String(written);
-            const auto paths = compiler::componentObjectPaths(*change.component);
-            report.changes.push_back(paths.at(static_cast<std::size_t>(change.node->index)) + "." + change.name +
+            const auto objects = compiler::componentObjectPaths(*change.component);
+            report.changes.push_back(objects.at(static_cast<std::size_t>(change.node->index)) + "." + change.name +
                                      " = " + (change.negative ? "-" : "") + written);
         }
     }

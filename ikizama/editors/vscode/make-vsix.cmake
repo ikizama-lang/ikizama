@@ -99,7 +99,12 @@ endif()
 # The dependencies (not the ones of the tests).
 file(COPY "${source}/package-lock.json" DESTINATION "${stage}/extension")
 if (NOT NPM)
-    find_program(NPM NAMES npm npm.cmd)
+    # On Windows `npm`, without an extension, is there too: a script for a shell, which CMake cannot start.
+    if (CMAKE_HOST_WIN32)
+        find_program(NPM NAMES npm.cmd)
+    else()
+        find_program(NPM NAMES npm)
+    endif()
 endif()
 if (NOT NPM)
     file(REMOVE_RECURSE "${stage}")

@@ -365,9 +365,9 @@ Reactions::~Reactions() = default;
 std::shared_ptr<TracedValue> Reactions::keepBinding(NativeContext& context, const Constant& function)
 {
     std::erase_if(bindings, [](const std::weak_ptr<TracedValue>& binding) { return binding.expired(); });
-    auto held = std::make_shared<TracedValue>(context, function);
-    bindings.push_back(held);
-    return held;
+    auto kept = std::make_shared<TracedValue>(context, function);
+    bindings.push_back(kept);
+    return kept;
 }
 
 std::shared_ptr<TracedValue> Reactions::hold(NativeContext& context, const Constant& function)
@@ -409,8 +409,8 @@ bool Reactions::hasHandler(std::uint64_t id) const
 void Reactions::trace(core::common::Tracer& tracer) const
 {
     for (const auto& binding : bindings) {
-        if (const auto held = binding.lock(); held != nullptr) {
-            tracer(*held);
+        if (const auto kept = binding.lock(); kept != nullptr) {
+            tracer(*kept);
         }
     }
 

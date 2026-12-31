@@ -551,13 +551,13 @@ private:
         }
 
         if (ours && request->data.has_value) {
-            const accesskit_action_data& data = request->data.value;
+            const accesskit_action_data& given = request->data.value;
 
-            if (data.tag == ACCESSKIT_ACTION_DATA_VALUE && data.value != nullptr) {
-                ours->value = data.value;
+            if (given.tag == ACCESSKIT_ACTION_DATA_VALUE && given.value != nullptr) {
+                ours->value = given.value;
             }
-            else if (data.tag == ACCESSKIT_ACTION_DATA_NUMERIC_VALUE) {
-                ours->numericValue = data.numeric_value;
+            else if (given.tag == ACCESSKIT_ACTION_DATA_NUMERIC_VALUE) {
+                ours->numericValue = given.numeric_value;
             }
         }
 

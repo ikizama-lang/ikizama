@@ -234,7 +234,10 @@ void tarEntry(Bytes& tar, const std::string& name, char type, unsigned mode, std
     append(tar, "        ");
     tar.push_back(static_cast<std::byte>(type));
     tar.resize(start + 257);
-    append(tar, std::string_view("ustar\00000", 8));
+    append(tar,
+           std::string_view("ustar\0"
+                            "00",
+                            8));
     tar.resize(start + TAR_BLOCK);
     unsigned sum = 0;
 

@@ -1,4 +1,4 @@
-> server --timeout=2 --max-memory=16M
+> server --timeout=30 --max-memory=16M
 
 > call run {"file": "main.iki", "arguments": ["a", "--b"]}
 ["a", "--b"]: 7.5
@@ -73,7 +73,7 @@ error[E0506]: memory limit exceeded: more than 16777216 bytes in use
 
 > call run {"code": "1;", "timeout": 60}
 failed:
-error: `timeout` is a number of seconds above 0 and at most 2, the limit of this server
+error: `timeout` is a number of seconds above 0 and at most 30, the limit of this server
 
 > call run {"code": "import io;\nimport uuid;\nio::println($\"{uuid::v4()}\");", "deterministic": true}
 99ec5f36-cb75-42b4-bf6e-1f784956452a

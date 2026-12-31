@@ -58,7 +58,7 @@ void MouseArea::reportState()
 {
     // U14: before the signals, so that their handlers read the bindings up to date. The state is remembered even while
     // nothing observes the area: a binding made later compares with what it read.
-    const bool pressed = isPressed();
+    const bool isDown = isPressed();
     const bool inside = containsPointer();
     const auto report = [this](auto& reported, auto value, const PropertyKey& key) {
         if (reported != value) {
@@ -66,7 +66,7 @@ void MouseArea::reportState()
             propertyChanged(key);
         }
     };
-    report(m_reported.pressed, pressed, MouseAreaProperties::pressed);
+    report(m_reported.pressed, isDown, MouseAreaProperties::pressed);
     report(m_reported.containsMouse, inside, MouseAreaProperties::containsMouse);
     report(m_reported.dragging, m_dragging, MouseAreaProperties::dragging);
     report(m_reported.x, m_position.x, MouseAreaProperties::mouseX);

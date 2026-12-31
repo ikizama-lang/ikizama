@@ -68,7 +68,7 @@ jobs:
         run: cmake --build --preset ${{ matrix.preset }} --parallel
 
       - name: Test
-        run: ctest --preset ${{ matrix.preset }}
+        run: ctest --preset ${{ matrix.preset }} --parallel 4
 
       # GC stress mode (a collection after every allocation) under ASan: a missing GC root becomes a
       # use-after-free reported by the sanitizer. Not programstests: every program already runs in GC stress mode
@@ -377,7 +377,7 @@ jobs:
         run: cmake --build --preset ${{ matrix.preset }} --parallel
 
       - name: Test
-        run: ctest --preset ${{ matrix.preset }} -L gui
+        run: ctest --preset ${{ matrix.preset }} -L gui --parallel 4
 
       - name: Check the compiled shaders
         if: matrix.shaders

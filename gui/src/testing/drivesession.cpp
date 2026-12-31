@@ -784,10 +784,10 @@ void DriveSession::tree(const DriveRequest& request, DriveResponse& response)
             text += dumpAccessibilityTree(*root, title, accessibility);
         }
         else if (request.interactive) {
-            std::vector<const Item*> items;
-            interactiveItems(*root, items);
+            std::vector<const Item*> found;
+            interactiveItems(*root, found);
 
-            for (const Item* item : items) {
+            for (const Item* item : found) {
                 text += describeItem(*item, options) + "\n";
             }
         }

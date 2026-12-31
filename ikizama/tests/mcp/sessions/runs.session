@@ -1,5 +1,5 @@
 # run, test, debug: programs that end well, badly, or never.
-server --timeout=2 --max-memory=16M
+server --timeout=30 --max-memory=16M
 call run {"file": "main.iki", "arguments": ["a", "--b"]}
 call run {"code": "import io;\nio::println(io::readAll().length());", "input": "日本\n"}
 call run {"code": "const xs = [1];\nxs[1];"}

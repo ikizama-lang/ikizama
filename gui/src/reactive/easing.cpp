@@ -4,7 +4,10 @@
 #include <array>
 #include <charconv>
 #include <cmath>
+#include <ios>
+#include <locale>
 #include <numbers>
+#include <sstream>
 
 namespace ikizama::gui {
 
@@ -235,14 +238,13 @@ std::optional<float> number(std::string_view text)
 {
     text = trimmed(text);
 
-    if (!text.empty() && text.front() == '+') {
-        text.remove_prefix(1);
-    }
-
+    // Whatever the locale of the application (std::from_chars of the reals is missing in Apple libc++).
+    std::istringstream in{std::string(text)};
+    in.imbue(std::locale::classic());
     float value = 0;
-    const auto [end, error] = std::from_chars(text.data(), text.data() + text.size(), value);
+    in >> std::noskipws >> value;
 
-    if (error != std::errc() || end != text.data() + text.size() || !std::isfinite(value)) {
+    if (in.fail() || in.peek() != std::istringstream::traits_type::eof() || !std::isfinite(value)) {
         return std::nullopt;
     }
 

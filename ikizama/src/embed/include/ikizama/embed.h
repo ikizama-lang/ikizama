@@ -1137,7 +1137,7 @@ private:
     template <typename R, typename Self, typename Setter>
     ClassBuilder& addProperty(const std::string& name,
                               std::function<R(Self)> getter,
-                              Setter setter,
+                              [[maybe_unused]] Setter setter,
                               std::string documentation)
     {
         ::ikizama::core::common::NativeImplementation set;
