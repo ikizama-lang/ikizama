@@ -54,7 +54,7 @@ FormatOptions optionsOf(const fs::path& file)
     return options;
 }
 
-std::string format(const std::string& source, const FormatOptions& options = {})
+std::string formatText(const std::string& source, const FormatOptions& options = {})
 {
     const auto result = formatSource(source, options);
     EXPECT_TRUE(result.text.has_value()) << source;
@@ -72,7 +72,7 @@ TEST(FormatterTests, Cases)
     for (const auto& file : files) {
         SCOPED_TRACE(file.filename().string());
         const auto options = optionsOf(file);
-        const auto formatted = format(readFile(file), options);
+        const auto formatted = formatText(readFile(file), options);
         auto expectedPath = file;
         expectedPath.replace_extension(".expected");
 
@@ -81,7 +81,7 @@ TEST(FormatterTests, Cases)
         }
 
         EXPECT_EQ(formatted, readFile(expectedPath));
-        EXPECT_EQ(format(formatted, options), formatted) << "formatted again";
+        EXPECT_EQ(formatText(formatted, options), formatted) << "formatted again";
     }
 }
 
@@ -103,7 +103,7 @@ TEST(FormatterTests, ProgramsAndExamples)
         }
 
         ++formattedFiles;
-        EXPECT_EQ(format(*result.text, optionsOf(file)), *result.text) << "formatted again";
+        EXPECT_EQ(formatText(*result.text, optionsOf(file)), *result.text) << "formatted again";
     }
 
     EXPECT_GT(formattedFiles, 500);
@@ -123,46 +123,46 @@ TEST(FormatterTests, SyntaxErrorsLeaveTheTextAlone)
 
 TEST(FormatterTests, EmptyAndCommentsOnly)
 {
-    EXPECT_EQ(format(""), "");
-    EXPECT_EQ(format("\n\n  \n"), "");
-    EXPECT_EQ(format("// only a comment\n\n\n// and another"), "// only a comment\n\n// and another\n");
+    EXPECT_EQ(formatText(""), "");
+    EXPECT_EQ(formatText("\n\n  \n"), "");
+    EXPECT_EQ(formatText("// only a comment\n\n\n// and another"), "// only a comment\n\n// and another\n");
 }
 
 TEST(FormatterTests, Width)
 {
     const std::string source = "f(alpha, beta, gamma);\n";
-    EXPECT_EQ(format(source), source);
+    EXPECT_EQ(formatText(source), source);
     FormatOptions narrow;
     narrow.width = 12;
-    EXPECT_EQ(format(source, narrow), "f(\n    alpha,\n    beta,\n    gamma\n);\n");
+    EXPECT_EQ(formatText(source, narrow), "f(\n    alpha,\n    beta,\n    gamma\n);\n");
     // A wide character counts two columns: 9 characters, 13 columns.
-    EXPECT_EQ(format("f(\"日本語\", b);\n", narrow), "f(\n    \"日本語\",\n    b\n);\n");
+    EXPECT_EQ(formatText("f(\"日本語\", b);\n", narrow), "f(\n    \"日本語\",\n    b\n);\n");
 }
 
 TEST(FormatterTests, Indent)
 {
     FormatOptions options;
     options.indent = 2;
-    EXPECT_EQ(format("fun f() { if (x) { g(); } }", options), "fun f() {\n  if (x) {\n    g();\n  }\n}\n");
+    EXPECT_EQ(formatText("fun f() { if (x) { g(); } }", options), "fun f() {\n  if (x) {\n    g();\n  }\n}\n");
 }
 
 TEST(FormatterTests, LineBreaksOfTheSource)
 {
-    EXPECT_EQ(format("var a = 1;\r\nvar  b = 2;\r\n"), "var a = 1;\r\nvar b = 2;\r\n");
-    EXPECT_EQ(format("var a = 1;\nvar  b = 2;\r\n"), "var a = 1;\nvar b = 2;\n");
+    EXPECT_EQ(formatText("var a = 1;\r\nvar  b = 2;\r\n"), "var a = 1;\r\nvar b = 2;\r\n");
+    EXPECT_EQ(formatText("var a = 1;\nvar  b = 2;\r\n"), "var a = 1;\nvar b = 2;\n");
 }
 
 TEST(FormatterTests, MultilineStringsAreKept)
 {
     const std::string source = "fun f() {\n    const s = \"\"\"\n      two  \n    lines\n    \"\"\";\n}\n";
-    EXPECT_EQ(format(source), source);
+    EXPECT_EQ(formatText(source), source);
     // Moved: the text keeps its lines (its value depends on the indentation of the closing line).
-    EXPECT_EQ(format("const s = \"\"\"\n  a\n  \"\"\";"), "const s = \"\"\"\n  a\n  \"\"\";\n");
+    EXPECT_EQ(formatText("const s = \"\"\"\n  a\n  \"\"\";"), "const s = \"\"\"\n  a\n  \"\"\";\n");
 }
 
 TEST(FormatterTests, TrailingCommentsAreAligned)
 {
-    EXPECT_EQ(format("a(); // one\nbbbb(); // two\n\nc(); // three\n"),
+    EXPECT_EQ(formatText("a(); // one\nbbbb(); // two\n\nc(); // three\n"),
               "a();    // one\nbbbb(); // two\n\nc(); // three\n");
 }
 

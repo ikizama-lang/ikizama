@@ -22,6 +22,9 @@ include(GNUInstallDirs)
 include(${CMAKE_CURRENT_LIST_DIR}/cmake/Config.cmake)
 
 find_package(SDL3 CONFIG REQUIRED)
+# Before SDL3_image, which has a Findwebp.cmake that does not work where the case of the files does not count (macOS, Windows):
+# it does not look for WebP when its target is already there.
+find_package(WebP CONFIG REQUIRED)
 find_package(SDL3_image CONFIG REQUIRED)
 find_package(Freetype REQUIRED)
 find_package(harfbuzz CONFIG REQUIRED)
