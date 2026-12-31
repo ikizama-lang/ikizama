@@ -133,8 +133,8 @@ not pass it in the presets.
   shorter. The functions shared by the files of an area are declared in an internal header of `src/`.
 - Warnings: every target builds with `/W4` or `-Wall -Wextra -Wpedantic` (`cmake/Config.cmake`); keep the
   build free of warnings. Build options: `IKIZAMA_ENABLE_SANITIZERS`, `IKIZAMA_WARNINGS_AS_ERRORS`,
-  `IKIZAMA_NATIVE_ARCH`, `IKIZAMA_ENABLE_COVERAGE`, `IKIZAMA_BUILD_FUZZERS`, `IKIZAMA_BUILD_TESTS` and
-  `IKIZAMA_BUILD_GUI` (root only).
+  `IKIZAMA_NATIVE_ARCH`, `IKIZAMA_ENABLE_COVERAGE`, `IKIZAMA_BUILD_FUZZERS`, `IKIZAMA_BUILD_TESTS`,
+  `IKIZAMA_ENABLE_IPO` and `IKIZAMA_BUILD_GUI` (root only).
 - Commit messages: `Txx: <imperative summary>` for the tasks of the plan.
 - Commits use the git identity already configured by who works here: do not change the configuration of git and do not pass
   `--author`.

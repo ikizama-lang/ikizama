@@ -9,11 +9,13 @@ namespace ikizama::gui::platform {
 
 namespace {
 
+#if !defined(__APPLE__)
 std::string environment(const char* name)
 {
     const char* value = SDL_getenv(name);
     return value != nullptr ? value : "";
 }
+#endif
 
 // A folder joined with a relative path, with the separator of the platform.
 std::string join(std::string folder, std::string_view path)

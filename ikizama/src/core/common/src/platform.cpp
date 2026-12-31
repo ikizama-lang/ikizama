@@ -4,8 +4,12 @@
 
 #include <algorithm>
 #include <chrono>
+#include <cmath>
 #include <cstdint>
 #include <cstdio>
+#include <locale>
+#include <optional>
+#include <sstream>
 #include <string>
 #include <string_view>
 #include <system_error>
@@ -27,6 +31,7 @@
 #endif
 // After windows.h.
 #include <bcrypt.h>
+#include <crtdbg.h>
 #include <shellapi.h>
 #include <intrin.h>
 #else
@@ -44,6 +49,7 @@ extern char** environ;
 #endif
 #ifdef __APPLE__
 #include <mach-o/dyld.h>
+#include <xlocale.h>
 #endif
 #ifdef __linux__
 #include <sys/random.h>
@@ -170,6 +176,22 @@ bool waitUntil(std::unique_lock<std::mutex>& lock,
     return wake.wait_until(lock, time, ended);
 }
 
+std::optional<double> parseReal(const std::string& text)
+{
+#ifdef __APPLE__
+    char* end = nullptr;
+    const double value = strtod_l(text.c_str(), &end, LC_C_LOCALE);
+    const bool whole = !text.empty() && end == text.c_str() + text.size();
+#else
+    std::istringstream stream(text);
+    stream.imbue(std::locale::classic());
+    double value = 0;
+    stream >> std::noskipws >> value;
+    const bool whole = !stream.fail() && stream.peek() == std::char_traits<char>::eof();
+#endif
+    return whole && std::isfinite(value) ? std::optional(value) : std::nullopt;
+}
+
 bool isTerminal(OutputStream stream)
 {
 #ifdef _WIN32
@@ -276,6 +298,15 @@ void Thread::join()
 std::vector<std::string> commandLineArguments(int argc, char* argv[])
 {
 #ifdef _WIN32
+#ifdef _DEBUG
+    // The first call of every tool: a failed check of the debug library is told on stderr, not in a dialog that waits.
+    _set_error_mode(_OUT_TO_STDERR);
+
+    for (const auto type : {_CRT_WARN, _CRT_ERROR, _CRT_ASSERT}) {
+        _CrtSetReportMode(type, _CRTDBG_MODE_FILE | _CRTDBG_MODE_DEBUG);
+        _CrtSetReportFile(type, _CRTDBG_FILE_STDERR);
+    }
+#endif
     int count = 0;
     LPWSTR* wide = CommandLineToArgvW(GetCommandLineW(), &count);
 

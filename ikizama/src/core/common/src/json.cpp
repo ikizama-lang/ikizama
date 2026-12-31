@@ -1,4 +1,5 @@
 #include <ikizama/core/common/json.h>
+#include <ikizama/core/common/platform.h>
 
 #include <charconv>
 #include <cmath>
@@ -361,19 +362,15 @@ private:
             }
         }
 
-        // Independent of the locale (std::from_chars has no floating-point overload on Apple libc++).
-        std::istringstream stream{std::string(text)};
-        stream.imbue(std::locale::classic());
-        double value = 0;
-        stream >> value;
+        const auto value = ::ikizama::core::common::platform::parseReal(std::string(text));
 
         // T44d: beyond the range of a double (`1e999`).
-        if (stream.fail() || !std::isfinite(value)) {
+        if (!value) {
             m_position = start;
             fail("number out of range");
         }
 
-        return Value(value);
+        return Value(*value);
     }
 
     std::string_view m_text;

@@ -1,5 +1,7 @@
 #include <ikizama/core/common/source.h>
 
+#include <iterator>
+
 using namespace ikizama::core::common;
 
 SourceFile::SourceFile(std::string name, UnicodeString text) : m_name(std::move(name)), m_text(std::move(text))

@@ -1,5 +1,7 @@
 #include <gtest/gtest.h>
 
+#include <limits>
+
 #include <ikizama/core/common/variant.h>
 
 using namespace ::testing;

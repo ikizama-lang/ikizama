@@ -59,6 +59,10 @@ bool waitUntil(std::unique_lock<std::mutex>& lock,
                std::chrono::steady_clock::time_point time,
                const std::function<bool()>& ended);
 
+// The real number written in the whole text, whatever the locale; none when it is something else or is too large for a
+// double. (std::from_chars of the reals is missing in the libc++ of Apple, whose streams refuse the smallest numbers.)
+[[nodiscard]] std::optional<double> parseReal(const std::string& text);
+
 // T69: whether the names of the environment variables ignore the case (Windows: `Path` and `PATH` are one variable).
 #ifdef _WIN32
 inline constexpr bool ENVIRONMENT_NAMES_IGNORE_CASE = true;

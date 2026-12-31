@@ -1,5 +1,7 @@
 #include "text/syntax.h"
 
+#include <algorithm>
+
 namespace ikizama::gui {
 
 namespace {

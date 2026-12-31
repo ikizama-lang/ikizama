@@ -811,12 +811,16 @@ TEST(TextEditTests, CaretBlinks)
     Editor editor;
     editor.scene.setHost(&clock);
     const auto boxes = [&] {
-        struct Painted : TextEdit
+        // paint() is protected: called through its address, that a derived class may take.
+        struct Painter : TextEdit
         {
-            using TextEdit::paint;
+            static void paintOf(const TextEdit& field, RenderList& list)
+            {
+                (field.*(&Painter::paint))(list);
+            }
         };
         RenderList list;
-        static_cast<const Painted&>(*editor.field).paint(list);
+        Painter::paintOf(*editor.field, list);
         return list.boxes().size();
     };
     EXPECT_FALSE(clock.fire());

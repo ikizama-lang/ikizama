@@ -51,6 +51,7 @@ option(IKIZAMA_WARNINGS_AS_ERRORS "Treat the compiler warnings as errors" OFF)
 option(IKIZAMA_BUILD_EXAMPLES "Build the C++ examples (examples/embedding, T45)" ON)
 option(IKIZAMA_BUILD_TESTS "Build the tests (tests/, GoogleTest)" ON)
 option(IKIZAMA_NATIVE_ARCH "Optimize for the CPU of the build machine (GCC/Clang -march=native: not portable)" OFF)
+option(IKIZAMA_ENABLE_IPO "Link time optimization of the Release builds, when the toolchain has it" ON)
 option(IKIZAMA_BUILD_FUZZERS "Build the libFuzzer targets of tests/fuzz (Clang; preset linux-clang-fuzz)" OFF)
 option(IKIZAMA_ENABLE_COVERAGE "Build with the source-based code coverage of Clang (preset linux-clang-coverage)" OFF)
 
@@ -61,6 +62,11 @@ function(_IKIZAMA_FUN_APPLY_BUILD_OPTIONS _TARGET)
     if (MSVC)
         # /utf-8: the sources are UTF-8 (string literals with non-ASCII characters), also without a BOM.
         target_compile_options(${_TARGET} PRIVATE /W4 /permissive- /utf-8)
+        # getenv() is of the standard.
+        target_compile_definitions(${_TARGET} PRIVATE _CRT_SECURE_NO_WARNINGS)
+        # The frames of a Debug build are several times the ones of a Release: the 8 MB of Linux instead of 1. Not in the
+        # Release, whose tests say that 1 MB is enough.
+        target_link_options(${_TARGET} PRIVATE $<$<CONFIG:Debug>:/STACK:8388608>)
         if (IKIZAMA_WARNINGS_AS_ERRORS)
             target_compile_options(${_TARGET} PRIVATE /WX)
         endif()
@@ -100,7 +106,7 @@ function(_IKIZAMA_FUN_APPLY_BUILD_OPTIONS _TARGET)
 
     # Optimization: the defaults of CMake for Release (-O3 with GCC/Clang, /O2 with MSVC) plus link time
     # optimization when the toolchain supports it.
-    if (IKIZAMA_IPO_SUPPORTED AND NOT IKIZAMA_ENABLE_SANITIZERS AND NOT IKIZAMA_ENABLE_COVERAGE)
+    if (IKIZAMA_ENABLE_IPO AND IKIZAMA_IPO_SUPPORTED AND NOT IKIZAMA_ENABLE_SANITIZERS AND NOT IKIZAMA_ENABLE_COVERAGE)
         set_property(TARGET ${_TARGET} PROPERTY INTERPROCEDURAL_OPTIMIZATION_RELEASE ON)
     endif()
 endfunction()

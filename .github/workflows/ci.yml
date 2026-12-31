@@ -28,8 +28,10 @@ jobs:
       matrix:
         include:
           # Pinned to the image that ships Visual Studio 2022 (preset generator "Visual Studio 17 2022").
+          # Release without the link time optimization, which MSVC does again for every executable of the tests (43 minutes
+          # of build): the programs of the packages are built with it, below.
           - { name: Windows MSVC Debug,        os: windows-2022, configure: windows-msvc,        preset: windows-msvc-debug,   cache: windows-msvc }
-          - { name: Windows MSVC Release,      os: windows-2022, configure: windows-msvc,        preset: windows-msvc-release, cache: windows-msvc }
+          - { name: Windows MSVC Release,      os: windows-2022, configure: windows-msvc,        preset: windows-msvc-release, cache: windows-msvc, options: -DIKIZAMA_ENABLE_IPO=OFF }
           - { name: Ubuntu GCC Debug,          os: ubuntu-24.04, configure: linux-gcc-debug,     preset: linux-gcc-debug,      cache: linux }
           - { name: Ubuntu GCC Release,        os: ubuntu-24.04, configure: linux-gcc-release,   preset: linux-gcc-release,    cache: linux }
           - { name: Ubuntu Clang ASan+UBSan,   os: ubuntu-24.04, configure: linux-clang-asan,    preset: linux-clang-asan,     cache: linux }
@@ -63,7 +65,7 @@ jobs:
           restore-keys: vcpkg-${{ matrix.cache }}-
 
       - name: Configure
-        run: cmake --preset ${{ matrix.configure }}
+        run: cmake --preset ${{ matrix.configure }} ${{ matrix.options }}
 
       # Now, not at the end of the job: also a job that fails later, or is cancelled, has built the libraries.
       - name: Save vcpkg binary cache

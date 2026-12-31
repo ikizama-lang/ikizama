@@ -1,12 +1,11 @@
 // Scanner: the numbers (T89: also `0xff`, `0b1`, `0o7`, `1_000`).
+#include <ikizama/core/common/platform.h>
 #include <ikizama/core/compiler/scanner.h>
 #include "scannersupport.h"
 
 #include <charconv>
 #include <cstdint>
 #include <iterator>
-#include <locale>
-#include <sstream>
 #include <algorithm>
 #include <cstdlib>
 
@@ -337,14 +336,9 @@ Scanner::RetValue Scanner::scanExponent(const std::string& digits, const std::st
 
 Scanner::RetValue Scanner::addReal(const std::string& text)
 {
-    // Independent of the global locale (std::stod would read "1.5" as 1 with a decimal comma locale).
-    // std::from_chars is not used: Apple libc++ has no floating-point overload.
-    std::istringstream stream(text);
-    stream.imbue(std::locale::classic());
-    ikireal64_t value = 0;
-    stream >> value;
+    const auto value = platform::parseReal(text);
 
-    if (stream.fail() || stream.peek() != std::char_traits<char>::eof()) {
+    if (!value) {
         if (auto result = numberError(StatusType::ERROR_INVALID_NUMBER,
                                       UnicodeString(u"real literal ")
                                           .append(quoted(writtenToken()))
@@ -353,11 +347,9 @@ Scanner::RetValue Scanner::addReal(const std::string& text)
             result.first != StatusType::OK) {
             return result;
         }
-
-        value = 0;
     }
 
-    addNumber(value);
+    addNumber(ikireal64_t{value.value_or(0)});
     toNextChar();
     return ok();
 }

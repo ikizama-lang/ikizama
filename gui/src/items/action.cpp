@@ -7,6 +7,7 @@
 #include "items/scenehost.h"
 
 #include <algorithm>
+#include <iterator>
 #include <memory>
 #include <utility>
 

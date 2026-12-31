@@ -1,6 +1,7 @@
 #include "testing/imagecompare.h"
 
 #include <algorithm>
+#include <cmath>
 #include <cstdlib>
 
 namespace ikizama::gui::apptest {

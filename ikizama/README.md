@@ -67,10 +67,11 @@ cmake --install out/build/linux-gcc-release --prefix <dir> --component tools   #
 ```
 
 Options: `-DIKIZAMA_ENABLE_SANITIZERS=ON` (ASan + UBSan; preset `linux-clang-asan`), `-DIKIZAMA_WARNINGS_AS_ERRORS=ON`,
-`-DIKIZAMA_NATIVE_ARCH=ON` (`-march=native`: faster, not portable), `-DIKIZAMA_BUILD_TESTS=OFF`. Code coverage (Clang):
-`-DIKIZAMA_ENABLE_COVERAGE=ON`, preset `linux-clang-coverage`; after `ctest --preset linux-clang-coverage`,
-`cmake -P ikizama/cmake/coverage.cmake` writes the report into `out/build/linux-clang-coverage/coverage/`. Fuzzers (Clang,
-libFuzzer): `-DIKIZAMA_BUILD_FUZZERS=ON`, preset `linux-clang-fuzz`, see `tests/fuzz/README.md`. The binaries are in
+`-DIKIZAMA_NATIVE_ARCH=ON` (`-march=native`: faster, not portable), `-DIKIZAMA_BUILD_TESTS=OFF`, `-DIKIZAMA_ENABLE_IPO=OFF`
+(no link time optimization: a faster build). Code coverage (Clang): `-DIKIZAMA_ENABLE_COVERAGE=ON`, preset
+`linux-clang-coverage`; after `ctest --preset linux-clang-coverage`, `cmake -P ikizama/cmake/coverage.cmake` writes
+the report into `out/build/linux-clang-coverage/coverage/`. Fuzzers (Clang, libFuzzer):
+`-DIKIZAMA_BUILD_FUZZERS=ON`, preset `linux-clang-fuzz`, see `tests/fuzz/README.md`. The binaries are in
 `out/build/<preset>/ikizama/`. The language can also be configured on its own, without the rest of the repository
 (`cmake -S ikizama -B <dir>`): the vcpkg manifest is still the one at the root.
 

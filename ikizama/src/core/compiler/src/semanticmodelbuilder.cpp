@@ -1,6 +1,7 @@
 // SemanticRecorder::finish(): the semantic model made of what the compilation recorded.
 #include "semanticmodelbuilder.h"
 
+#include <ikizama/core/common/platform.h>
 #include <ikizama/core/compiler/component.h>
 #include <ikizama/core/compiler/environment.h>
 #include <ikizama/core/compiler/token.h>
@@ -408,15 +409,7 @@ std::vector<SemanticModel::Attribute> SemanticRecorder::Builder::attributesOf(co
 
 std::optional<double> SemanticRecorder::Builder::number(const std::string* text)
 {
-    if (text == nullptr) {
-        return std::nullopt;
-    }
-
-    try {
-        return std::stod(*text);
-    } catch (const std::exception&) {
-        return std::nullopt;
-    }
+    return text == nullptr ? std::nullopt : platform::parseReal(*text);
 }
 
 std::optional<SemanticModel::PropertyMetadata> SemanticRecorder::Builder::metadataOf(const Token* name) const

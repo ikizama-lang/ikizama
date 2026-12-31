@@ -12,6 +12,7 @@
 #include <algorithm>
 #include <cctype>
 #include <cmath>
+#include <iterator>
 #include <set>
 #include <tuple>
 
@@ -39,7 +40,7 @@ bool sameName(std::string_view a, std::string_view b)
 std::pair<int, float> weightDistance(float minimum, float maximum, float desired)
 {
     if (desired >= minimum && desired <= maximum) {
-        return {0, 0};
+        return {0, 0.0F};
     }
 
     const float nearest = desired < minimum ? minimum : maximum;

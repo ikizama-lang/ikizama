@@ -1,5 +1,6 @@
 #include "window/frame.h"
 
+#include <iterator>
 #include <utility>
 
 namespace ikizama::gui {

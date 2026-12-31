@@ -413,6 +413,7 @@ private:
         const std::string warnings = ikizama::testing::ProgramDiagnostics(*program, false).warnings();
         auto ran = module.run(*program);
         watchdog.disarm();
+        vm.cancelInterrupt();
 
         if (!ran.ok()) {
             return failed(ran.error());
@@ -474,6 +475,8 @@ private:
                 }
 
                 watchdog.disarm();
+                // An interruption that no code of the program has met (a long time advanced) is not for the next command.
+                vm.cancelInterrupt();
             }
 
             command->reply(response);

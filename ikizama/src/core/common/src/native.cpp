@@ -43,9 +43,10 @@ namespace {
         defaults = true;
         const Type value(parameters[i].defaultValue->variableType());
         const auto& type = types[i];
-        const bool member =
-            type.isUnion() && std::find(type.members().begin(), type.members().end(), value) != type.members().end();
-        if (value != type && !member) {
+        // A copy: one for both ends of the search.
+        const auto members = type.isUnion() ? type.members() : std::vector<Type>();
+
+        if (value != type && std::find(members.begin(), members.end(), value) == members.end()) {
             return false;
         }
     }

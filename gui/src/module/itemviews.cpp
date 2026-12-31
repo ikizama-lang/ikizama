@@ -316,7 +316,7 @@ void addViews(NativeModule& ui, UiModule& module, UiModule::Classes& classes)
             },
             [editLayout, member, name](NativeContext&, Args args) {
                 const std::optional<float> value =
-                    isNone(args[1]) ? std::nullopt : std::optional<float>(asReal(args[1]));
+                    isNone(args[1]) ? std::nullopt : std::optional<float>(float(asReal(args[1])));
                 if (value && std::isnan(*value)) {
                     invalidArgument(std::string(name) + " must be a number");
                 }

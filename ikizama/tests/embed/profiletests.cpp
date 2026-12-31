@@ -690,7 +690,7 @@ TEST(ProfileTests, twoProfilesTogether)
 {
     auto p = run(LEAF);
     const auto other =
-        run("fun other() : int {\n    var t = 0;\n    for (var i = 0; i < 100000; i += 1) {\n        t += i;\n"
+        run("fun other() : int {\n    var t = 0;\n    for (var i = 0; i < 1000000; i += 1) {\n        t += i;\n"
             "    }\n    return t;\n}\nother();\n");
     const auto time = p.summary.time + other.summary.time;
     const auto count = p.profile.samples.size() + other.profile.samples.size();

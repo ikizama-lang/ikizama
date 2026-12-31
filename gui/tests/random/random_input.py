@@ -52,6 +52,7 @@ TEXTS = ["a", "12", "-3.5", "è😀", "", " ", "0", "99999999999999999999", "man
 # Kakeibo makes its sample a part at a time, each of so many milliseconds on the clock of the computer: how far it is after
 # a command is not the same every time.
 LOADING = "Making a sample ledger"
+LOADS = {"kakeibo"}
 PROBLEM = re.compile(r"error\[|warning\[|internal error|U0\d\d\d", re.I)
 
 
@@ -59,7 +60,7 @@ class Session:
     def __init__(self, runner, program, environment):
         self.errors = tempfile.TemporaryFile()
         self.data = tempfile.TemporaryDirectory()
-        self.process = subprocess.Popen([runner, "drive", "--no-gpu", "--json", "--timeout", "30", str(program)],
+        self.process = subprocess.Popen([runner, "drive", "--no-gpu", "--json", "--timeout", "120", str(program)],
                                         stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=self.errors,
                                         cwd=self.data.name, env=environment)
 
@@ -152,6 +153,9 @@ def run(runner, name, seed, count, given=None):
         if LOADING in json.dumps(tree):
             # Until it has finished: from there on the state is the same again.
             session.ask(f'wait progressbar "{LOADING}" --state gone --timeout 60000')
+        if name in LOADS:
+            # The animations that follow the loading are at another point too.
+            session.ask("settle")
             tree = session.ask("tree")
         items = references(tree)
 

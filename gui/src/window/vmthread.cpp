@@ -635,14 +635,15 @@ void VmThread::runEventLoop()
 
 bool VmThread::handle(const Event& event)
 {
+    if (std::holds_alternative<events::Stop>(event)) {
+        return false;
+    }
+
     return std::visit(
         [this, &event](const auto& value) {
             using Type = std::decay_t<decltype(value)>;
 
-            if constexpr (std::is_same_v<Type, events::Stop>) {
-                return false;
-            }
-            else if constexpr (std::is_same_v<Type, events::Tick>) {
+            if constexpr (std::is_same_v<Type, events::Tick>) {
                 onTick(value);
             }
             else if constexpr (std::is_same_v<Type, events::WindowChanged>) {

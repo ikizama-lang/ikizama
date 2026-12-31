@@ -188,10 +188,11 @@ texts(20000);
     EXPECT_GT(recorded.share(recorded.type("string").allocated), 0.95);
     // Nothing is left of them.
     EXPECT_EQ(recorded.line(4).end, 0u);
-    // The samples in use at the peak are the bytes of the peak: the garbage that the sweep had not freed yet too.
+    // The samples in use at the peak are the bytes of the peak: the garbage that the sweep had not freed yet too. One
+    // sample more or less: with a collection after every allocation (IKIZAMA_GC_STRESS) the peak is smaller than one.
     EXPECT_NEAR(static_cast<double>(recorded.type("string").peak),
                 static_cast<double>(recorded.profile.memory.peak),
-                static_cast<double>(recorded.profile.memory.peak) * 0.1)
+                static_cast<double>(recorded.profile.memory.peak) * 0.1 + 4096)
         << memoryText(recorded.profile);
     EXPECT_GT(recorded.profile.memory.peak, recorded.profile.memory.end);
     EXPECT_GT(recorded.profile.memory.collector.count(), 0);
@@ -319,14 +320,15 @@ TEST(MemoryProfileTests, manyPointsAndSamplesAreJoined)
 {
     // An interval of a few bytes: a sample at almost every allocation.
     const auto recorded = run(R"(var n = 0;
-for (var i = 0; i < 200000; i += 1) {
+for (var i = 0; i < 400000; i += 1) {
     const pair = (i, i + 1);
     n += pair.0;
 }
 )",
                               memoryOnly(16));
     EXPECT_LE(recorded.profile.memory.points.size(), 2048u);
-    EXPECT_LT(recorded.profile.memory.allocations.size(), 199000u);
+    // The objects are larger, and more of them are sampled, where the standard library has its checks (MSVC in Debug).
+    EXPECT_LT(recorded.profile.memory.allocations.size(), 390000u);
     EXPECT_GT(recorded.share(recorded.line(3).allocated), 0.95);
 }
 

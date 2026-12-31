@@ -4,6 +4,7 @@
 #include "support.h"
 
 #include <ikizama/core/common/formatting.h>
+#include <ikizama/core/common/platform.h>
 #include <ikizama/core/common/variant.h>
 
 #include <unicode/coll.h>
@@ -15,10 +16,8 @@
 #include <charconv>
 #include <cmath>
 #include <limits>
-#include <locale>
 #include <map>
 #include <memory>
-#include <sstream>
 
 using namespace ikizama::core::common;
 using namespace ikizama::core::stdlib::support;
@@ -831,7 +830,7 @@ std::optional<ikiint64_t> ikizama::core::stdlib::support::parseInteger(const std
     return value;
 }
 
-// Independent of the locale (std::from_chars of the reals is missing in Apple libc++).
+// The syntax is checked here: platform::parseReal() takes more on some platforms (`inf`, `0x1p3`).
 std::optional<ikireal64_t> ikizama::core::stdlib::support::parseNumber(const std::string& text, bool& outOfRange)
 {
     outOfRange = false;
@@ -873,15 +872,7 @@ std::optional<ikireal64_t> ikizama::core::stdlib::support::parseNumber(const std
         return std::nullopt;
     }
 
-    std::istringstream stream(text[0] == '+' ? text.substr(1) : text);
-    stream.imbue(std::locale::classic());
-    ikireal64_t value = 0;
-    stream >> value;
-
-    if (stream.fail() || std::isinf(value)) {
-        outOfRange = true;
-        return std::nullopt;
-    }
-
+    const auto value = platform::parseReal(text[0] == '+' ? text.substr(1) : text);
+    outOfRange = !value;
     return value;
 }
