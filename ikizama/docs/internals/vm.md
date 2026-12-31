@@ -88,10 +88,14 @@ the operations that it calls have its options of GCC too (CMakeLists.txt).
 - With GCC `virtualmachine.cpp` is compiled with `-fno-crossjumping -fno-tree-tail-merge` (the handlers keep their own
   indirect jump; merged, the bare loops lost 12%), its functions and jump targets aligned (T93: else a change
   elsewhere moves them, ±8%) and `countStep()` is always inlined: compare by `cycles:u` after changing the loop.
+- **An error that crosses the C++ code that calls itself is never thrown again inside the `catch`** (`run()`, `call()`,
+  `callNative()`, the generators): `keepFailure()` in it, `throwFailure()` after it. With MSVC the stack is free only at the
+  end of the `catch`: a `throw;` at each level ended the process with a stack overflow on the way out of E0502. What is
+  thrown again can be a copy, so the address of an exception says nothing (`VirtualMachineException::isReported()`).
 - T93: the profiler of the time ([docs/tools.md](../tools.md), "The profile of the time"): `startProfile()`/
   `stopProfile()` (also of `embed::Vm`), the data in `profile.h` (`Profile`: the tree of the calls; `summarize()`,
   `profileText()`, `cpuProfile()`, whose member `ikizama` is the JSON summary), the recorder in `src/profiler.h` (a
-  thread that says when a sample is due). The loop has three instances, `dispatch<Loop::Ordinary|Debug|Profile>`: in
+  thread that says when a sample is due, woken by `platform::waitUntil()`: the clock of Windows ticks every 16 ms). The loop has three instances, `dispatch<Loop::Ordinary|Debug|Profile>`: in
   the last one the table of the handlers is read at each instruction, and the thread swaps it with one that sends
   every instruction to `do_profileSample` (MSVC: a test). A run called by the application takes a sample only at each
   interval of the program's own time (`Profiler::enter()`/`leave()`, U37: thousands of short calls in a frame). Native

@@ -89,6 +89,13 @@ std::string shown(const json::Value& answer, const fs::path& folder)
 
     for (auto at = text.find(path); at != std::string::npos; at = text.find(path)) {
         text.replace(at, path.size(), "${ROOT}");
+
+        // The rest of the path, with the separators of Windows.
+        for (auto i = at; i < text.size() && text[i] != ' ' && text[i] != '\n'; ++i) {
+            if (text[i] == '\\') {
+                text[i] = '/';
+            }
+        }
     }
 
     // The programs given as text are in the temporary folder: how far the root is from it is of the system.

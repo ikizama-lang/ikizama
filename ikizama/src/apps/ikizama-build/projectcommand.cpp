@@ -762,7 +762,8 @@ int runCommand(const Arguments& args)
         }
 
         if (!fs::is_regular_file(file, error)) {
-            driver::printError(std::cerr, "no project file '" + driver::pathToUtf8(file) + "'", colors);
+            driver::printError(
+                std::cerr, "no project file '" + driver::pathToUtf8(file.generic_u8string()) + "'", colors);
             return driver::EXIT_NO_INPUT;
         }
     }

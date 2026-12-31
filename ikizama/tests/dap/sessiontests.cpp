@@ -121,6 +121,9 @@ TEST_P(SessionTests, run)
                 replaceAll(text, root, "${ROOT}");
                 replaceAll(text, work, "${WORK}");
 #ifdef _WIN32
+                // The messages of the compiler and the stack traces have `/` on every platform.
+                replaceAll(text, workspace.generic_string(), "${ROOT}");
+                replaceAll(text, workDirectory.generic_string(), "${WORK}");
                 replaceAll(text, "\\\\", "/");
 #endif
                 const std::lock_guard lock(outputMutex);

@@ -545,7 +545,7 @@ ikizama_e2e(project_test EXIT 0 COMMAND ikizama-build test --project projects/ch
 ikizama_e2e(project_describe EXIT 0 COMMAND ikizama-build describe --project projects/chain
     STDOUT project_describe.stdout STDERR empty.stderr)
 ikizama_e2e(project_describe_json EXIT 0 COMMAND ikizama-build describe --json --project projects/chain
-    STDOUT_REGEX "^{\"name\":\"chain\",\"version\":\"0\\.2\\.0\",\"root\":\".*projects/chain\",\"dependencies\":\\[\\],\"targets\":\\[{\"name\":\"core\",\"kind\":\"library\",\"version\":\"1\\.0\\.0\",\"sources\":\\[\"core/core\\.iki\"\\],\"libraries\":\\[\\],\"output\":\"build/lib/core\\.ikl\"},.*{\"name\":\"tests\",\"kind\":\"test\",.*\"libraries\":\\[\"text\"\\],\"output\":null}\\]}\n$"
+    STDOUT_REGEX "^{\"name\":\"chain\",\"version\":\"0\\.2\\.0\",\"root\":\".*projects[^\"]+chain\",\"dependencies\":\\[\\],\"targets\":\\[{\"name\":\"core\",\"kind\":\"library\",\"version\":\"1\\.0\\.0\",\"sources\":\\[\"core/core\\.iki\"\\],\"libraries\":\\[\\],\"output\":\"build/lib/core\\.ikl\"},.*{\"name\":\"tests\",\"kind\":\"test\",.*\"libraries\":\\[\"text\"\\],\"output\":null}\\]}\n$"
     STDERR empty.stderr)
 ikizama_e2e(project_which_executable EXIT 64 COMMAND ikizama-build run --project projects/chain
     STDERR project_which_executable.stderr)

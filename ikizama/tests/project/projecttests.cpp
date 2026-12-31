@@ -50,8 +50,9 @@ protected:
 
     void write(const std::string& path, const std::string& text) const
     {
-        fs::create_directories((root / path).parent_path());
-        std::ofstream(root / path, std::ios::binary) << text;
+        const auto file = root / fs::path(std::u8string(path.begin(), path.end()));
+        fs::create_directories(file.parent_path());
+        std::ofstream(file, std::ios::binary) << text;
     }
 
     [[nodiscard]] ikizama::embed::Result<project::Project> load(const std::string& declarations) const

@@ -444,7 +444,7 @@ io::println(io::readAll() == "");
 TEST_F(SystemLibraryTests, argumentsAndEnvironment)
 {
 #ifdef _WIN32
-    _putenv_s("IKIZAMA_TEST_VARIABLE", "valüe");
+    _wputenv_s(L"IKIZAMA_TEST_VARIABLE", L"val\u00FCe");
 #else
     setenv("IKIZAMA_TEST_VARIABLE", "valüe", 1);
 #endif

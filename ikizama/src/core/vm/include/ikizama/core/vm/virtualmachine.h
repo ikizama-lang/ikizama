@@ -17,6 +17,7 @@
 #include <atomic>
 #include <chrono>
 #include <cstdint>
+#include <exception>
 #include <span>
 #include <unordered_map>
 #include <iostream>
@@ -597,6 +598,11 @@ private:
     // The error E0502 when the C++ stack is about to end (platform::stackNearlyExhausted()): called by whatever calls itself
     // as deep as the values or the program go.
     void checkNativeStack() const;
+    // What crosses the C++ code that calls itself is thrown again out of the `catch`: `catch (...) { ...; keepFailure(); }`,
+    // then throwFailure(). With MSVC the stack below a `catch` is free only at its end: a `throw;` in it at each level of a
+    // recursion, on the way out of a stack that is nearly full, would need more stack than there is.
+    void keepFailure();
+    [[noreturn]] void throwFailure();
     bool equalValues(const ::ikizama::core::common::Constant& a, const ::ikizama::core::common::Constant& b);
     // `<`, `<=`, `>`, `>=`: `compare` for the instances, the first different element of the tuples.
     bool orderedValues(const ::ikizama::core::common::Constant& a,
@@ -788,12 +794,12 @@ private:
     ikisize_t m_globalBase = 0;
     std::unordered_map<const ::ikizama::core::common::Chunk*, std::int32_t> m_fileOffsets;
     std::vector<Profile::File> m_profileFiles;
-    // T53: the debugger, the marks of the statements of the functions, the running hook (not called again meanwhile),
-    // the error that the hook was told of (once, also when it crosses runs), the base of the script of the program.
+    // T53: the debugger, the marks of the statements of the functions, the running hook (not called again meanwhile), the
+    // base of the script of the program.
     DebugHooks* m_debugHooks = nullptr;
     std::unordered_map<const ::ikizama::core::common::Function*, std::vector<std::uint8_t>> m_statementMarks;
     bool m_inDebugHook = false;
-    const void* m_reportedError = nullptr;
+    std::exception_ptr m_failure;
     ikisize_t m_programBase = 0;
     // T53b: the old code of the functions given new code, by the function that runs it (kept for the life of the VM: the
     // frames, the generators and the descriptors of the classes refer to it), with the function that replaced it; the

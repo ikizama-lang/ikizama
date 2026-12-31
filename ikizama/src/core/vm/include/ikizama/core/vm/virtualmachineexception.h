@@ -88,6 +88,18 @@ public:
         m_exitCode = code;
     }
 
+    // T53: whether the debugger was told of the error: once, also when it crosses the runs of the native functions that
+    // called back into the program (as a copy, where throwing it again makes one).
+    [[nodiscard]] bool isReported() const
+    {
+        return m_reported;
+    }
+
+    void setReported()
+    {
+        m_reported = true;
+    }
+
     // T42: the stack trace of an `error` value: one line per frame, `f (main.iki:3)`, innermost first.
     [[nodiscard]] std::string traceText() const
     {
@@ -289,6 +301,7 @@ private:
     std::vector<::ikizama::core::common::UnicodeString> m_files;
     std::optional<std::string> m_programCode;
     std::optional<int> m_exitCode;
+    bool m_reported = false;
 };
 
 class VirtualMachineCorruptedBinaryException : public std::exception

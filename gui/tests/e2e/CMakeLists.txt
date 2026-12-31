@@ -151,7 +151,8 @@ gui_e2e(example_editor_start EXIT 0 COMMAND ikizama-gui --headless --frames 3 ed
     STDOUT empty.stderr STDERR empty.stderr)
 # The showcase (examples/kakeibo): driven and started as the others; the tests of its core and its report on the terminal,
 # which need no window, by ikizama-dev.
-gui_e2e(example_kakeibo EXIT 0 COMMAND ikizama-gui drive --no-gpu kakeibo/kakeibo.ikui --script kakeibo.drive
+# A command on more than 100,000 entries takes long in a build with the sanitizers.
+gui_e2e(example_kakeibo EXIT 0 COMMAND ikizama-gui drive --no-gpu --timeout 600 kakeibo/kakeibo.ikui --script kakeibo.drive
     STDOUT kakeibo.transcript STDERR empty.stderr)
 # Its frames: enough to make the sample ledger, a part at each one.
 gui_e2e(example_kakeibo_start EXIT 0 COMMAND ikizama-gui --headless --frames 150 kakeibo/kakeibo.ikui

@@ -2,6 +2,8 @@
 
 // The only place for platform-specific APIs (Windows / Linux / macOS).
 
+#include <chrono>
+#include <condition_variable>
 #include <cstddef>
 #include <cstdint>
 #include <cstdlib>
@@ -9,6 +11,7 @@
 #include <filesystem>
 #include <functional>
 #include <memory>
+#include <mutex>
 #include <optional>
 #include <string>
 #include <system_error>
@@ -48,6 +51,13 @@ inline void storeWords(void* target, std::uint64_t low, std::uint64_t high)
 // process, whatever the size of the stack that the thread of the host has. False when the limits of the stack are not
 // known (a fiber of the host).
 [[nodiscard]] bool stackNearlyExhausted();
+
+// wake.wait_until(), as precise as an interval of less than a millisecond needs: Windows wakes a thread that waits on a
+// condition variable at the next tick of its clock, up to 16 ms later. The result is the one of ended().
+bool waitUntil(std::unique_lock<std::mutex>& lock,
+               std::condition_variable& wake,
+               std::chrono::steady_clock::time_point time,
+               const std::function<bool()>& ended);
 
 // T69: whether the names of the environment variables ignore the case (Windows: `Path` and `PATH` are one variable).
 #ifdef _WIN32

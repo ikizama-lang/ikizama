@@ -55,7 +55,8 @@ jobs:
         run: mkdir -p "${{ github.workspace }}/.vcpkg-cache"
 
       - name: Restore vcpkg binary cache
-        uses: actions/cache@v4
+        id: vcpkg
+        uses: actions/cache/restore@v4
         with:
           path: .vcpkg-cache
           key: vcpkg-${{ matrix.cache }}-${{ hashFiles('vcpkg.json', 'vcpkg-configuration.json', 'ikizama/cmake/dependencies/vcpkg.cmake') }}
@@ -63,6 +64,14 @@ jobs:
 
       - name: Configure
         run: cmake --preset ${{ matrix.configure }}
+
+      # Now, not at the end of the job: also a job that fails later, or is cancelled, has built the libraries.
+      - name: Save vcpkg binary cache
+        if: always() && steps.vcpkg.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: .vcpkg-cache
+          key: ${{ steps.vcpkg.outputs.cache-primary-key }}
 
       - name: Build
         run: cmake --build --preset ${{ matrix.preset }} --parallel
@@ -173,7 +182,8 @@ jobs:
         run: mkdir -p "${{ github.workspace }}/.vcpkg-cache"
 
       - name: Restore vcpkg binary cache
-        uses: actions/cache@v4
+        id: vcpkg
+        uses: actions/cache/restore@v4
         with:
           path: .vcpkg-cache
           key: vcpkg-${{ matrix.cache }}-${{ hashFiles('vcpkg.json', 'vcpkg-configuration.json', 'ikizama/cmake/dependencies/vcpkg.cmake') }}
@@ -181,6 +191,14 @@ jobs:
 
       - name: Configure
         run: cmake --preset ${{ matrix.configure }} -DIKIZAMA_BUILD_TESTS=OFF
+
+      # Now, not at the end of the job: also a job that fails later, or is cancelled, has built the libraries.
+      - name: Save vcpkg binary cache
+        if: always() && steps.vcpkg.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: .vcpkg-cache
+          key: ${{ steps.vcpkg.outputs.cache-primary-key }}
 
       - name: Build
         run: cmake --build --preset ${{ matrix.preset }} --parallel
@@ -220,6 +238,11 @@ jobs:
           cd hello
           "$bin/ikizama-build" test
           "$bin/ikizama-build" package
+          # The licenses of the VM and of its libraries go with the program.
+          cmake -E tar tf build/package/hello-* > files.txt
+          for license in ikizama/LICENSE ikizama/NOTICE icu.txt magic-enum.txt; do
+            grep -q "licenses/$license" files.txt
+          done
 
       - name: Upload the archive of the tools
         uses: actions/upload-artifact@v4
@@ -269,7 +292,8 @@ jobs:
         run: mkdir -p "${{ github.workspace }}/.vcpkg-cache"
 
       - name: Restore vcpkg binary cache
-        uses: actions/cache@v4
+        id: vcpkg
+        uses: actions/cache/restore@v4
         with:
           path: .vcpkg-cache
           key: vcpkg-linux-${{ hashFiles('vcpkg.json', 'vcpkg-configuration.json', 'ikizama/cmake/dependencies/vcpkg.cmake') }}
@@ -277,6 +301,14 @@ jobs:
 
       - name: Configure
         run: cmake --preset linux-clang-fuzz
+
+      # Now, not at the end of the job: also a job that fails later, or is cancelled, has built the libraries.
+      - name: Save vcpkg binary cache
+        if: always() && steps.vcpkg.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: .vcpkg-cache
+          key: ${{ steps.vcpkg.outputs.cache-primary-key }}
 
       - name: Build
         run: cmake --build --preset linux-clang-fuzz --parallel --target ikizama-fuzzers ikizamac
@@ -361,7 +393,8 @@ jobs:
         run: mkdir -p "${{ github.workspace }}/.vcpkg-cache"
 
       - name: Restore vcpkg binary cache
-        uses: actions/cache@v4
+        id: vcpkg
+        uses: actions/cache/restore@v4
         with:
           path: .vcpkg-cache
           key: vcpkg-gui-${{ matrix.shaders && 'shaders-' || '' }}${{ matrix.cache }}-${{ hashFiles('vcpkg.json', 'vcpkg-configuration.json', 'ikizama/cmake/dependencies/vcpkg.cmake') }}
@@ -372,6 +405,14 @@ jobs:
 
       - name: Configure
         run: cmake --preset ${{ matrix.configure }} -DIKIZAMA_BUILD_GUI=ON -DIKIZAMA_GUI_SHADER_TOOLS=${{ matrix.shaders && 'ON' || 'OFF' }}
+
+      # Now, not at the end of the job: also a job that fails later, or is cancelled, has built the libraries.
+      - name: Save vcpkg binary cache
+        if: always() && steps.vcpkg.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: .vcpkg-cache
+          key: ${{ steps.vcpkg.outputs.cache-primary-key }}
 
       - name: Build
         run: cmake --build --preset ${{ matrix.preset }} --parallel

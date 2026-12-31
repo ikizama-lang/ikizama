@@ -22,6 +22,9 @@
 #include <fcntl.h>
 #include <io.h>
 #include <windows.h>
+#ifndef CREATE_WAITABLE_TIMER_HIGH_RESOLUTION
+#define CREATE_WAITABLE_TIMER_HIGH_RESOLUTION 0x00000002
+#endif
 // After windows.h.
 #include <bcrypt.h>
 #include <shellapi.h>
@@ -109,6 +112,62 @@ bool stackNearlyExhausted()
     const auto here = reinterpret_cast<std::uintptr_t>(__builtin_frame_address(0));
 #endif
     return here >= bounds.low && here < bounds.high && here - bounds.low < STACK_RESERVE;
+}
+
+bool waitUntil(std::unique_lock<std::mutex>& lock,
+               std::condition_variable& wake,
+               std::chrono::steady_clock::time_point time,
+               const std::function<bool()>& ended)
+{
+#ifdef _WIN32
+    using Clock = std::chrono::steady_clock;
+    // More than a tick of the clock of the system.
+    constexpr auto PRECISE = std::chrono::milliseconds(20);
+
+    if (time - Clock::now() > PRECISE && wake.wait_until(lock, time - PRECISE, ended)) {
+        return true;
+    }
+
+    // One per thread, closed with it; null before Windows 10 1803.
+    struct Timer
+    {
+        HANDLE handle =
+            CreateWaitableTimerExW(nullptr, nullptr, CREATE_WAITABLE_TIMER_HIGH_RESOLUTION, TIMER_ALL_ACCESS);
+        Timer() = default;
+        Timer(const Timer&) = delete;
+        Timer& operator=(const Timer&) = delete;
+        ~Timer()
+        {
+            if (handle != nullptr) {
+                CloseHandle(handle);
+            }
+        }
+    };
+    thread_local const Timer owned;
+    const auto timer = owned.handle;
+
+    if (timer != nullptr) {
+        // The end is seen when the timer is over: at most PRECISE later.
+        for (auto left = time - Clock::now(); !ended() && left.count() > 0; left = time - Clock::now()) {
+            LARGE_INTEGER due;
+            // In units of 100 ns, negative: from now.
+            due.QuadPart = -std::max<LONGLONG>(left.count() / 100, 1);
+            lock.unlock();
+
+            if (!SetWaitableTimer(timer, &due, 0, nullptr, nullptr, FALSE)) {
+                std::this_thread::yield();
+            }
+            else {
+                WaitForSingleObject(timer, INFINITE);
+            }
+
+            lock.lock();
+        }
+
+        return ended();
+    }
+#endif
+    return wake.wait_until(lock, time, ended);
 }
 
 bool isTerminal(OutputStream stream)
@@ -244,7 +303,9 @@ std::vector<std::string> commandLineArguments(int argc, char* argv[])
 bool randomBytes(void* bytes, std::size_t size)
 {
 #if defined(_WIN32)
-    return BCryptGenRandom(
+    // The system refuses a null pointer, also for no bytes.
+    return size == 0 ||
+           BCryptGenRandom(
                nullptr, static_cast<PUCHAR>(bytes), static_cast<ULONG>(size), BCRYPT_USE_SYSTEM_PREFERRED_RNG) == 0;
 #elif defined(__APPLE__)
     arc4random_buf(bytes, size);

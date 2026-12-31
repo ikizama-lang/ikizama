@@ -318,6 +318,7 @@ void VirtualMachine::nextNativeValue(GeneratorObject& generator)
         generator.value = *value;
         generator.hasValue = true;
         m_heap.barrier(&generator);
+        return;
     } catch (const NativeError& e) {
         m_inNative = wasInNative;
         finishGenerator(generator);
@@ -326,12 +327,14 @@ void VirtualMachine::nextNativeValue(GeneratorObject& generator)
         // The step limit or an interruption (countSteps()).
         m_inNative = wasInNative;
         finishGenerator(generator);
-        throw;
+        keepFailure();
     } catch (const std::exception& e) {
         m_inNative = wasInNative;
         finishGenerator(generator);
         throw error("E0508", UnicodeString::fromUTF8(std::string("error in the host: ") + e.what()));
     }
+
+    throwFailure();
 }
 
 Constant VirtualMachine::callForGenerator(GeneratorObject& generator, const Constant& value)
@@ -347,8 +350,10 @@ Constant VirtualMachine::callForGenerator(GeneratorObject& generator, const Cons
     } catch (...) {
         // A runtime error in the function ends the generator, as one in a generator function does.
         finishGenerator(generator);
-        throw;
+        keepFailure();
     }
+
+    throwFailure();
 }
 
 bool VirtualMachine::closeGenerator(GeneratorObject& generator)

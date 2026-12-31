@@ -238,7 +238,7 @@ TEST(ProfileTests, theTimeOfARecursionIsCountedOnce)
     }
     return fib(n - 1) + fib(n - 2);
 }
-fib(23);
+fib(27);
 )");
     check(p);
     EXPECT_GT(p.total("fib"), 0.8) << p.text();
@@ -257,13 +257,14 @@ TEST(ProfileTests, aVeryDeepRecursion)
     return 1 + down(n - 1);
 }
 fun again() {
-    for (var i = 0; i < 60; i += 1) {
+    for (var i = 0; i < 100; i += 1) {
         down(5000);
     }
 }
 again();
 )";
-    const auto p = run(source);
+    // A sample of so deep a stack takes more than the interval of the other tests in a build with the sanitizers.
+    const auto p = run(source, ProfileOptions{1ms, false});
     check(p);
     EXPECT_GT(p.total("down"), 0.7) << p.text();
     EXPECT_NE(p.function("(...)"), nullptr) << p.text();
@@ -276,7 +277,7 @@ again();
 
     const auto exact = run(source, everyCall());
     check(exact);
-    EXPECT_EQ(exact.calls("down"), 60u * 5001u);
+    EXPECT_EQ(exact.calls("down"), 100u * 5001u);
     EXPECT_LT(exact.profile.nodes.size(), 1000u);
 }
 
@@ -343,7 +344,7 @@ fun wait() {
 }
 fun work() : int {
     var total = 0;
-    for (var i = 0; i < 100000; i += 1) {
+    for (var i = 0; i < 500000; i += 1) {
         total += i % 7;
     }
     return total;
@@ -461,7 +462,7 @@ TEST(ProfileTests, aProgramThatStops)
     const std::string work = R"(import os;
 fun work() : int {
     var total = 0;
-    for (var i = 0; i < 100000; i += 1) {
+    for (var i = 0; i < 500000; i += 1) {
         total += i % 7;
     }
     return total;
@@ -472,7 +473,7 @@ work();
     for (const auto& options : {samples(), everyCall()}) {
         for (const std::string end : {"panic(\"no\");", "os::exit(3);", "for (;;) { work(); }"}) {
             Options settings;
-            settings.stepLimit = 300000;
+            settings.stepLimit = 1500000;
             const auto p = run(work + end, options, settings);
             // os::exit has no message.
             EXPECT_EQ(p.error.empty(), end == "os::exit(3);") << end;
@@ -499,7 +500,7 @@ TEST(ProfileTests, theCodeOfALibrary)
                                      "works.iki");
     ASSERT_TRUE(library.ok()) << library.error().text;
     libraries.add("works", library.value());
-    const auto program = vm.compile("import works;\nworks::work(200000);\n", "main.iki");
+    const auto program = vm.compile("import works;\nworks::work(500000);\n", "main.iki");
     ASSERT_TRUE(program.ok()) << program.error().text;
     vm.startProfile(samples());
     ASSERT_TRUE(vm.run(program.value()).ok());
@@ -550,7 +551,7 @@ TEST(ProfileTests, theCallsOfTheApplication)
     const auto program = vm.compile(R"(import app;
 export fun work() {
     var total = 0;
-    for (var i = 0; i < 50000; i += 1) {
+    for (var i = 0; i < 300000; i += 1) {
         total += i % 7;
     }
 }
@@ -659,7 +660,7 @@ TEST(ProfileTests, stoppedWhileTheProgramRuns)
         const auto program = vm.compile(R"(import app;
 fun work() {
     var total = 0;
-    for (var i = 0; i < 100000; i += 1) {
+    for (var i = 0; i < 500000; i += 1) {
         total += i % 7;
     }
 }

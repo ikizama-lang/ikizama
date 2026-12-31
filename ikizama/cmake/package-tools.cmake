@@ -5,9 +5,10 @@
 #         [-DOUTPUT=<directory>] -P ikizama/cmake/package-tools.cmake
 #
 # writes ikizama-<version>-<platform>.tar.gz (.zip for Windows) into OUTPUT (default: the current directory), with a folder of
-# the same name: bin/ (stripped), licenses/, README.md, CHANGELOG.md. LIBRARIES: the shared libraries that the tools need next to
+# the same name: bin/ (stripped), share/ikizama/licenses/, README.md, CHANGELOG.md. LIBRARIES: the shared libraries that the tools need next to
 # them (the ICU DLLs of Windows). LICENSES: the `copyright` files of the vcpkg ports linked into the tools, kept as
-# licenses/<port>.txt (the name of their directory).
+# <port>.txt (the name of their directory). They are where `ikizama-build package` looks for them: they go with every
+# program that has the VM in it.
 
 cmake_minimum_required(VERSION 3.21)
 
@@ -35,7 +36,8 @@ set(name "ikizama-${version}-${PLATFORM}")
 set(stage "${OUTPUT}/.stage-${PLATFORM}")
 set(folder "${stage}/${name}")
 file(REMOVE_RECURSE "${stage}")
-file(MAKE_DIRECTORY "${folder}/licenses")
+set(licenses "${folder}/share/ikizama/licenses")
+file(MAKE_DIRECTORY "${licenses}")
 
 execute_process(
     COMMAND "${CMAKE_COMMAND}" --install "${BUILD}" --config "${CONFIG}" --component tools --strip --prefix "${folder}"
@@ -56,10 +58,10 @@ endforeach()
 foreach (license ${LICENSES})
     get_filename_component(port "${license}" DIRECTORY)
     get_filename_component(port "${port}" NAME)
-    configure_file("${license}" "${folder}/licenses/${port}.txt" COPYONLY)
+    configure_file("${license}" "${licenses}/${port}.txt" COPYONLY)
 endforeach()
 
-file(COPY "${repository}/LICENSE" "${repository}/NOTICE" DESTINATION "${folder}/licenses")
+file(COPY "${repository}/LICENSE" "${repository}/NOTICE" DESTINATION "${licenses}/ikizama")
 file(COPY "${ikizama}/CHANGELOG.md" DESTINATION "${folder}")
 file(WRITE "${folder}/README.md" "# Ikizama ${version}
 
@@ -75,7 +77,7 @@ The tools of the language Ikizama for ${PLATFORM}. Add the folder `bin` to the `
 
 The documentation, from the first program on: https://github.com/ikizama-lang/ikizama/blob/main/ikizama/docs/getting-started.md
 
-The licenses, of Ikizama and of the libraries in it, are in `licenses`.
+The licenses, of Ikizama and of the libraries in it, are in `share/ikizama/licenses`.
 ")
 
 if (PLATFORM MATCHES "^win")

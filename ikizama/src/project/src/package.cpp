@@ -46,6 +46,11 @@ std::string fileName(const std::string& text)
         name += valid ? c : '-';
     }
 
+    // The name of a folder of Windows does not end with a dot.
+    for (auto it = name.rbegin(); it != name.rend() && *it == '.'; ++it) {
+        *it = '-';
+    }
+
     return name;
 }
 

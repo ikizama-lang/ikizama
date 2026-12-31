@@ -3,6 +3,7 @@
 #include "format.h"
 
 #include <ikizama/core/common/diagnosticrenderer.h>
+#include <ikizama/core/common/platform.h>
 #include <ikizama/core/common/source.h>
 #include <ikizama/core/compiler/component.h>
 #include <ikizama/core/driver/driver.h>
@@ -103,6 +104,8 @@ int runFormatCommand(const FormatArguments& args, bool colors)
 
     for (const auto& input : args.inputs) {
         if (input == "-") {
+            // The line ends of the source, on every platform.
+            common::platform::setBinaryStdio();
             const auto source = readBytes(std::cin);
             const auto result = formatText("<stdin>", source, args.options, colors);
 
@@ -130,7 +133,7 @@ int runFormatCommand(const FormatArguments& args, bool colors)
         }
 
         for (const auto& path : inputFiles(input)) {
-            const auto name = driver::pathToUtf8(path);
+            const auto name = driver::pathToUtf8(path.generic_u8string());
             std::ifstream in(path, std::ios::binary);
 
             if (!in) {

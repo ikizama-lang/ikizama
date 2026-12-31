@@ -362,6 +362,16 @@ std::optional<Constant> VirtualMachine::callContract(const Constant& instance,
     return std::nullopt;
 }
 
+void VirtualMachine::keepFailure()
+{
+    m_failure = std::current_exception();
+}
+
+void VirtualMachine::throwFailure()
+{
+    std::rethrow_exception(std::exchange(m_failure, nullptr));
+}
+
 void VirtualMachine::checkNativeStack() const
 {
     if (platform::stackNearlyExhausted()) [[unlikely]] {

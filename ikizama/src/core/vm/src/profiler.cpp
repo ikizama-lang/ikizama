@@ -1,5 +1,7 @@
 #include "profiler.h"
 
+#include <ikizama/core/common/platform.h>
+
 #include <magic_enum/magic_enum.hpp>
 
 #include <algorithm>
@@ -200,7 +202,7 @@ void Profiler::watch(std::chrono::microseconds interval)
     std::unique_lock lock(m_mutex);
     auto next = Clock::now() + interval;
 
-    while (!m_wake.wait_until(lock, next, [this] { return m_ended; })) {
+    while (!common::platform::waitUntil(lock, m_wake, next, [this] { return m_ended; })) {
         m_due.store(true, std::memory_order_relaxed);
 
         if (auto* table = m_table.load(std::memory_order_acquire)) {

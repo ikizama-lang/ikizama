@@ -78,4 +78,6 @@ function(ikizama_gui_embed_shaders _TARGET _DIRECTORY)
         COMMENT "Embedding the shaders of the GUI"
         VERBATIM)
     target_sources(${_TARGET} PRIVATE ${_OUTPUT} ${_SOURCES})
+    # Only shown in the project: Visual Studio would compile them by itself, for an old model of shaders.
+    set_source_files_properties(${_SOURCES} TARGET_DIRECTORY ${_TARGET} PROPERTIES VS_TOOL_OVERRIDE None)
 endfunction()

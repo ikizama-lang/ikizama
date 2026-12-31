@@ -812,6 +812,11 @@ std::vector<fs::path> entriesOf(const fs::path& folder, std::error_code& error)
         named.emplace_back(utf8Of(it->path().filename()), it->path());
     }
 
+    // Windows has an error of its own for the entries of a file.
+    if (std::error_code ignored; error && fs::is_regular_file(folder, ignored)) {
+        error = std::make_error_code(std::errc::not_a_directory);
+    }
+
     std::sort(named.begin(), named.end());
     std::vector<fs::path> entries;
 

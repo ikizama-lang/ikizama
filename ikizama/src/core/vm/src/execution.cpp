@@ -163,7 +163,6 @@ Variant VirtualMachine::interpret(const LinkedProgram& program)
 
     // T53: the functions of an earlier program may be gone (their addresses reused).
     m_statementMarks.clear();
-    m_reportedError = nullptr;
     checkNotCollecting(m_heap, "VirtualMachine::interpret()");
     m_heap.references().setThread(std::this_thread::get_id());
     profileStart();
@@ -250,12 +249,12 @@ Constant VirtualMachine::run(std::size_t stopDepth)
             }
 
             return dispatch<Loop::Ordinary>(stopDepth);
-        } catch (const VirtualMachineException& exception) {
+        } catch (VirtualMachineException& exception) {
             // T53: the debugger sees the error before the frames unwind (once: the same exception crosses the runs of
             // the native functions that called back into the program).
             // T44b: not os::exit, which only ends the program.
-            if (m_debugHooks && !m_inDebugHook && m_reportedError != &exception && !exception.exitCode()) [[unlikely]] {
-                m_reportedError = &exception;
+            if (m_debugHooks && !m_inDebugHook && !exception.isReported() && !exception.exitCode()) [[unlikely]] {
+                exception.setReported();
                 const bool caught = exception.isCatchable() && !m_handlers.empty();
                 m_inDebugHook = true;
 
@@ -270,24 +269,25 @@ Constant VirtualMachine::run(std::size_t stopDepth)
 
                 if (std::exchange(m_frameRestarted, false)) {
                     // T53b: the hook restarted a frame: the error is gone, the program goes on there.
-                    m_reportedError = nullptr;
                     continue;
                 }
             }
 
-            if (!catchError(exception)) {
-                // T93: the frames are still there.
-                profileEnd();
-
-                if (m_runDepth == 1) {
-                    profileMemoryEnd();
-                }
-
-                throw;
+            if (catchError(exception)) {
+                continue;
             }
 
-            m_reportedError = nullptr;
+            // T93: the frames are still there.
+            profileEnd();
+
+            if (m_runDepth == 1) {
+                profileMemoryEnd();
+            }
+
+            keepFailure();
         }
+
+        throwFailure();
     }
 }
 
@@ -467,13 +467,15 @@ Constant VirtualMachine::callNative(const NativeFunction* native, ikisize_t newB
         throw exit;
     } catch (const VirtualMachineException&) {
         // A runtime error of a function of the program that the host called back (T45).
-        throw;
+        keepFailure();
     } catch (const VirtualMachineCorruptedBinaryException&) {
         throw;
     } catch (const std::exception& e) {
         // T45: any other failure of the host is a runtime error of the program, never an exception through the VM.
         throw error("E0508", UnicodeString::fromUTF8(std::string("error in the host: ") + e.what()), native);
     }
+
+    throwFailure();
 }
 
 Constant VirtualMachine::call(const Constant& callee, std::span<const Constant> arguments)
@@ -504,7 +506,6 @@ Constant VirtualMachine::call(const Constant& callee, std::span<const Constant> 
         m_heap.references().setThread(std::this_thread::get_id());
         // The step limit counts each call of the host.
         m_steps = 0;
-        m_reportedError = nullptr;
     }
 
     if (m_profiler) [[unlikely]] {
@@ -578,8 +579,10 @@ Constant VirtualMachine::call(const Constant& callee, std::span<const Constant> 
             profileCallEnd(fromHost);
         }
 
-        throw;
+        keepFailure();
     }
+
+    throwFailure();
 }
 
 const Constant& VirtualMachine::global(ikisize_t slot) const

@@ -688,7 +688,7 @@ build::project(name: "shapes", version: "1.0/..", targets: [shapes, tests], file
     const auto loaded = project::loadProject(root / "shapes/project.iki", load);
     ASSERT_TRUE(loaded) << loaded.error().text;
     const auto file = project::packageSources(loaded.value(), environment, load);
-    EXPECT_TRUE(file.starts_with("build/package/shapes-1.0-..")) << file;
+    EXPECT_TRUE(file.starts_with("build/package/shapes-1.0---")) << file;
     write("extract.cmake",
           "file(ARCHIVE_EXTRACT INPUT \"${CMAKE_CURRENT_LIST_DIR}/shapes/" + file +
               "\" DESTINATION \"${CMAKE_CURRENT_LIST_DIR}/vendor\")\n");
@@ -699,9 +699,9 @@ build::project(name: "shapes", version: "1.0/..", targets: [shapes, tests], file
         << readAll(root / "cmake.err");
     std::vector<std::string> names;
 
-    for (const auto& entry : fs::recursive_directory_iterator(root / "vendor/shapes-1.0-..")) {
+    for (const auto& entry : fs::recursive_directory_iterator(root / "vendor/shapes-1.0---")) {
         if (entry.is_regular_file()) {
-            names.push_back(entry.path().lexically_relative(root / "vendor/shapes-1.0-..").generic_string());
+            names.push_back(entry.path().lexically_relative(root / "vendor/shapes-1.0---").generic_string());
         }
     }
 
@@ -720,7 +720,7 @@ build::project(name: "shapes", version: "1.0/..", targets: [shapes, tests], file
 
     // Another project uses it.
     write("app/project.iki", R"(import build;
-const shapes = build::path("../vendor/shapes-1.0-..").library("shapes");
+const shapes = build::path("../vendor/shapes-1.0---").library("shapes");
 build::project(name: "app", targets: [build::executable(name: "app", main: "main.iki", libraries: [shapes])]);
 )");
     write("app/main.iki", "import shapes;\nshapes::two();\n");

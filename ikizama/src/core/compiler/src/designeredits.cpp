@@ -184,12 +184,11 @@ Extent extentOf(const Source& source, const Span& range)
     }
 
     if (const auto* after = source.tokenFrom(range.end)) {
-        for (const auto& comment : after->comments()) {
-            if (!comment.ownLine && source.newlinesBetween(range.end, comment.span.start) == 0) {
-                extent.end = comment.span.end;
-            }
+        const auto& comments = after->comments();
 
-            break;
+        if (!comments.empty() && !comments.front().ownLine &&
+            source.newlinesBetween(range.end, comments.front().span.start) == 0) {
+            extent.end = comments.front().span.end;
         }
     }
 
