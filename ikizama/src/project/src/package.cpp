@@ -1,6 +1,7 @@
 #include <ikizama/project/package.h>
 
 #include "archive.h"
+#include "dlls.h"
 
 #include <ikizama/core/common/bytecode.h>
 #include <ikizama/core/common/platform.h>
@@ -10,6 +11,7 @@
 #include <ikizama/core/stdlib/stdlib.h>
 
 #include <algorithm>
+#include <map>
 #include <optional>
 #include <set>
 #include <system_error>
@@ -308,28 +310,29 @@ std::string ikizama::project::packageExecutable(const Project& project,
     }
 
     const auto runtime = findRuntime(project, options.runtime);
+    const auto runtimeBytes = read(runtime, driver::pathToUtf8(runtime));
     std::vector<ArchiveFile> files;
 
     try {
-        files.push_back({target.name + platform::EXECUTABLE_EXTENSION,
-                         driver::packProgram(read(runtime, driver::pathToUtf8(runtime)), packaged),
-                         true});
-    } catch (const PackageError&) {
-        throw;
+        files.push_back(
+            {target.name + platform::EXECUTABLE_EXTENSION, driver::packProgram(runtimeBytes, packaged), true});
     } catch (const std::runtime_error& e) {
         throw PackageError(driver::EXIT_NO_INPUT, "cannot use '" + driver::pathToUtf8(runtime) + "': " + e.what());
     }
 
     if (platform::WINDOWS_PATHS) {
-        // The libraries of the VM (ICU) are DLLs beside it.
+        // The libraries of the VM (ICU) are DLLs beside it, with those of the other tools.
+        std::map<std::string, std::vector<std::byte>> libraries;
         std::error_code error;
 
         for (fs::directory_iterator it(runtime.parent_path(), error), end; !error && it != end; it.increment(error)) {
             if (it->path().extension() == ".dll") {
-                files.push_back({driver::pathToUtf8(it->path().filename()),
-                                 read(it->path(), driver::pathToUtf8(it->path())),
-                                 false});
+                libraries[driver::pathToUtf8(it->path().filename())] = read(it->path(), driver::pathToUtf8(it->path()));
             }
+        }
+
+        for (const auto& name : neededDlls(runtimeBytes, libraries)) {
+            files.push_back({name, std::move(libraries.at(name)), false});
         }
     }
 

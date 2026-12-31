@@ -275,6 +275,11 @@ jobs:
           if grep -i "freetype" files.txt; then
             exit 1
           fi
+          # The program runs from another folder, with what is beside it.
+          mkdir ../packaged
+          cd ../packaged
+          cmake -E tar xf ../hello/build/package/hello-*
+          hello-*/hello
 
       - name: Upload the archive of the tools
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

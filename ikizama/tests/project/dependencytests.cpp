@@ -1,6 +1,7 @@
 // T77b: the projects that a project uses, by path and from git repositories made here, the lock file, the packages.
 
 #include "archive.h"
+#include "dlls.h"
 #include "versions.h"
 
 #include <ikizama/core/common/bytecode.h>
@@ -370,6 +371,27 @@ TEST_F(DependencyTests, aProgramAtTheEndOfTheVm)
     common::writeBytecodeFile(root / "vm", vm);
     EXPECT_FALSE(driver::readPackagedProgram(root / "vm"));
     EXPECT_FALSE(driver::readPackagedProgram(root / "missing"));
+}
+
+// On Windows the folder of the VM has the DLLs of the GUI too: only those of the VM go with a program.
+TEST(PackageTests, theDllsOfTheVm)
+{
+    using namespace std::string_literals;
+    const std::map<std::string, std::vector<std::byte>> libraries{{"icuuc78.dll", bytesOf("..\0ICUDT78.dll\0"s)},
+                                                                  {"icudt78.dll", bytesOf("data")},
+                                                                  {"icuin78.dll", bytesOf("\0icuuc78.dll\0"s)},
+                                                                  {"SDL3.dll", bytesOf("\0KERNEL32.dll\0"s)},
+                                                                  {"freetype.dll", bytesOf("\0zlib1.dll\0"s)},
+                                                                  {"zlib1.dll", bytesOf("")}};
+    const auto needed = [&](const std::string& executable) {
+        return project::neededDlls(bytesOf(executable), libraries);
+    };
+    using Names = std::vector<std::string>;
+    EXPECT_EQ(needed("MZ..\0KERNEL32.dll\0ICUUC78.dll\0"s), (Names{"icudt78.dll", "icuuc78.dll"}));
+    EXPECT_EQ(needed("sdl3.dll\0icuin78.dll\0"s), (Names{"SDL3.dll", "icudt78.dll", "icuin78.dll", "icuuc78.dll"}));
+    // A part of another name, a text that goes on.
+    EXPECT_EQ(needed("myzlib1.dll\0freetype.dll is not here\0"s), Names{});
+    EXPECT_EQ(needed(""), Names{});
 }
 
 TEST_F(DependencyTests, aProjectOfThisMachine)

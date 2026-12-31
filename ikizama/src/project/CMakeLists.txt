@@ -24,6 +24,8 @@ target_sources(${TARGET_NAME} PRIVATE
     src/dependencies.cpp
     src/archive.h
     src/archive.cpp
+    src/dlls.h
+    src/dlls.cpp
     src/package.cpp
 )
 
