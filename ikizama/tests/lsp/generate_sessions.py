@@ -100,6 +100,20 @@ s.comment("Closed: no diagnostics.")
 s.note("textDocument/didClose", {"textDocument": {"uri": "${ROOT}/errors.iki"}})
 s.end()
 
+# --- uris ---
+s = Session("uris", "A module opened under another way of writing its URI than the one of the server (as `file:///d%3A/x` of VS Code\nfor `file:///D:/x`): it is the same file for the documents that import it.")
+s.init()
+s.openText("uses.iki", "import \"geo.iki\";\nconst _n = geo::hidden();\n")
+s.comment("The server reads the module from the disk, under its own URI.")
+s.at("textDocument/definition", "uses.iki", {"line": 1, "character": 18})
+s.at("textDocument/hover", "geo.iki", pos(geo, "area("))
+s.comment("The module opened with `hidden` exported: uses.iki is compiled again, without the error; the definition is in the\ndocument of the client.")
+s.openText("%67eo.iki", geo.replace("fun hidden", "export fun hidden"))
+s.at("textDocument/definition", "uses.iki", {"line": 1, "character": 18})
+s.comment("Private again.")
+s.note("textDocument/didChange", {"textDocument": {"uri": "${ROOT}/%67eo.iki", "version": 2}, "contentChanges": [{"text": geo}]})
+s.end()
+
 # --- completion ---
 s = Session("completion", "Completion: members after `.` (classes, lists), after `::` (namespaces, modules, libraries), the visible\nnames and the keywords, the files after `import \"` (T51).")
 s.init()

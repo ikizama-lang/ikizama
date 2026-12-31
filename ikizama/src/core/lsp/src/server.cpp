@@ -234,6 +234,18 @@ void Server::Impl::didOpen(const Value& params)
     doc.text = item["text"].asString();
     doc.version = item["version"].asInteger();
     doc.open = true;
+
+    // What was read from the disk for the server itself, under another way of writing the URI.
+    for (auto it = m_documents.begin(); it != m_documents.end();) {
+        if (!it->second.open && it->first != uri && it->second.identity == doc.identity) {
+            m_analyses.erase(it->first);
+            it = m_documents.erase(it);
+        }
+        else {
+            ++it;
+        }
+    }
+
     m_documents[uri] = std::move(doc);
 
     // The documents that import it see its text now.

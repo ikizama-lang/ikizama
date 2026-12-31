@@ -132,6 +132,7 @@ language, ordered by topic. The programs of the 0.1 that must change are under "
 - An expression in parentheses did not know the type expected of it (`const x : int? = (if (c) 1 else none);`).
 - `path::withExtension("..", "txt")` was `...txt`; a path that ends with `.` or `..` has no name to change (E0505).
 - An application of the GUI that ended with an animation paused could crash at its exit.
+- On Windows the editors kept showing the errors of a file after the module it imports had been corrected but not saved.
 - Rotated or scaled text in the GUI could have dark pixels at the edges of its glyphs.
 - An application of the GUI none of whose windows could be opened ran for ever with nothing on the screen; it ends with the
   exit code 1.

@@ -138,13 +138,16 @@ Server::Impl::Analysis& Server::Impl::analysis(const std::string& uri)
 
 std::string Server::Impl::uriOf(const std::filesystem::path& identity) const
 {
+    const std::string* found = nullptr;
+
     for (const auto& [uri, document] : m_documents) {
-        if (document.identity == identity) {
-            return uri;
+        // As the client writes it, when it is open there.
+        if (document.identity == identity && (!found || document.open)) {
+            found = &uri;
         }
     }
 
-    return pathToUri(identity);
+    return found ? *found : pathToUri(identity);
 }
 
 const ::ikizama::core::common::FileLibraryLoader& Server::Impl::librariesFor(const std::filesystem::path& file)
@@ -324,8 +327,11 @@ Value Server::Impl::projectDiagnostics(const Analysis& analysis, const Project& 
 void Server::Impl::touch(const std::string& uri, const std::filesystem::path& identity)
 {
     for (auto& [other, analysis] : m_analyses) {
-        const auto reads = std::find(analysis.uris.begin(), analysis.uris.end(), uri) != analysis.uris.end() ||
-                           analysis.libraryFiles.contains(identity);
+        // By the file, not by its URI: the client may write it in another way than the server (`file:///d%3A/x` of
+        // VS Code, `file:///D:/x`).
+        const auto& paths = analysis.compilation->paths;
+        const auto reads =
+            std::ranges::find(paths, identity) != paths.end() || analysis.libraryFiles.contains(identity);
 
         if (const auto it = m_documents.find(other); reads && other != uri && it != m_documents.end()) {
             it->second.dirty = true;

@@ -1,0 +1,19 @@
+# A module opened under another way of writing its URI than the one of the server (as `file:///d%3A/x` of VS Code
+# for `file:///D:/x`): it is the same file for the documents that import it.
+{"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {"processId": null, "rootUri": "${ROOT}", "capabilities": {}}}
+{"jsonrpc": "2.0", "method": "initialized", "params": {}}
+{"jsonrpc": "2.0", "method": "textDocument/didOpen", "params": {"textDocument": {"uri": "${ROOT}/uses.iki", "languageId": "ikizama", "version": 1, "text": "import \"geo.iki\";\nconst _n = geo::hidden();\n"}}}
+
+# The server reads the module from the disk, under its own URI.
+{"jsonrpc": "2.0", "id": 2, "method": "textDocument/definition", "params": {"textDocument": {"uri": "${ROOT}/uses.iki"}, "position": {"line": 1, "character": 18}}}
+{"jsonrpc": "2.0", "id": 3, "method": "textDocument/hover", "params": {"textDocument": {"uri": "${ROOT}/geo.iki"}, "position": {"line": 3, "character": 11}}}
+
+# The module opened with `hidden` exported: uses.iki is compiled again, without the error; the definition is in the
+# document of the client.
+{"jsonrpc": "2.0", "method": "textDocument/didOpen", "params": {"textDocument": {"uri": "${ROOT}/%67eo.iki", "languageId": "ikizama", "version": 1, "text": "// A module of the sessions of the language server.\n\n/// The area of a rectangle.\nexport fun area(w : real, h : real) : real {\n    return w * h;\n}\n\nexport class Shape {\n    public var size : int = 1;\n}\n\nexport fun hidden() : int {\n    return 1;\n}\n"}}}
+{"jsonrpc": "2.0", "id": 4, "method": "textDocument/definition", "params": {"textDocument": {"uri": "${ROOT}/uses.iki"}, "position": {"line": 1, "character": 18}}}
+
+# Private again.
+{"jsonrpc": "2.0", "method": "textDocument/didChange", "params": {"textDocument": {"uri": "${ROOT}/%67eo.iki", "version": 2}, "contentChanges": [{"text": "// A module of the sessions of the language server.\n\n/// The area of a rectangle.\nexport fun area(w : real, h : real) : real {\n    return w * h;\n}\n\nexport class Shape {\n    public var size : int = 1;\n}\n\nfun hidden() : int {\n    return 1;\n}\n"}]}}
+{"jsonrpc": "2.0", "id": 5, "method": "shutdown", "params": null}
+{"jsonrpc": "2.0", "method": "exit", "params": null}
