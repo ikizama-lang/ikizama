@@ -1,5 +1,7 @@
 #pragma once
 
+#include <ikizama/core/common/json.h>
+
 #include <cstddef>
 #include <filesystem>
 #include <iosfwd>
@@ -17,6 +19,8 @@ namespace lsp {
 // The `file:` URI of an absolute path.
 [[nodiscard]] std::string pathToUri(const std::filesystem::path& path);
 
+// A line or a character of a position (`uinteger`, at most 2^31 - 1), whatever number the client sends.
+[[nodiscard]] int positionNumber(const ::ikizama::core::common::json::Value& value, int missing = 0);
 // The byte offset in a UTF-8 text of an LSP position (0-based line, character in UTF-16 code units); positions past
 // the end of a line are its end, lines past the end of the text are the end of the text.
 [[nodiscard]] std::size_t utf8Offset(const std::string& text, int line, int character);

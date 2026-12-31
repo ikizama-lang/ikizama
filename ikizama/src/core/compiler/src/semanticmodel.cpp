@@ -778,7 +778,8 @@ int32_t SemanticModel::offsetOf(int32_t fileId, int32_t line, int32_t column) co
         --end;
     }
 
-    return std::clamp(start + std::max(0, column), start, end);
+    // Not start + column: an editor may send the largest number for the end of the line.
+    return start + std::clamp(column, 0, end - start);
 }
 
 std::pair<int32_t, int32_t> SemanticModel::positionOf(int32_t fileId, int32_t offset) const

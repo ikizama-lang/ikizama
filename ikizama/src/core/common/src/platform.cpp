@@ -120,6 +120,13 @@ bool stackNearlyExhausted()
     return here >= bounds.low && here < bounds.high && here - bounds.low < STACK_RESERVE;
 }
 
+void wakePromptly() noexcept
+{
+#ifdef _WIN32
+    SetThreadPriority(GetCurrentThread(), THREAD_PRIORITY_HIGHEST);
+#endif
+}
+
 bool waitUntil(std::unique_lock<std::mutex>& lock,
                std::condition_variable& wake,
                std::chrono::steady_clock::time_point time,

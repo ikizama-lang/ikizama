@@ -149,7 +149,9 @@ TEST(DriveCommandTests, JsonObjects)
               "click #save --button right --at 3,4");
     EXPECT_EQ(request(R"({"command": "drag", "selector": "#box", "dx": 10, "dy": -5})"), "drag #box 10 -5");
     EXPECT_EQ(request(R"({"command": "drag", "selector": "#box", "to": "#place"})"), "drag #box to #place");
-    EXPECT_EQ(request(R"({"command": "type", "text": "a \"b\""})"), "type \"a \\\"b\\\"\"");
+    // Out of the macro: MSVC reads the escapes of a raw string in its argument.
+    const std::string quotes = R"({"command": "type", "text": "a \"b\""})";
+    EXPECT_EQ(request(quotes), "type \"a \\\"b\\\"\"");
     EXPECT_EQ(request(R"({"command": "key", "key": "Ctrl+S Return"})"), "key Ctrl+S Return");
     EXPECT_EQ(request(R"({"command": "check", "ignore": ["tab", "small"]})"), "check --ignore tab,small");
     EXPECT_EQ(request(R"({"command": "wait", "selector": "#a", "state": "gone", "timeout": 300})"),

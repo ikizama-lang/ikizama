@@ -6,6 +6,7 @@
 #include <cstdint>
 #include <algorithm>
 #include <istream>
+#include <limits>
 #include <ostream>
 #include <stdexcept>
 
@@ -93,6 +94,11 @@ std::optional<std::filesystem::path> uriToPath(const std::string& uri)
 std::string pathToUri(const std::filesystem::path& path)
 {
     return ::ikizama::core::common::fileUri(path);
+}
+
+int positionNumber(const ::ikizama::core::common::json::Value& value, int missing)
+{
+    return static_cast<int>(std::clamp<std::int64_t>(value.asInteger(missing), 0, std::numeric_limits<int>::max()));
 }
 
 std::size_t utf8Offset(const std::string& text, int line, int character)

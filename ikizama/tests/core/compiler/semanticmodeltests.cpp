@@ -8,6 +8,7 @@
 
 #include <algorithm>
 #include <atomic>
+#include <limits>
 #include <string>
 
 using namespace ikizama::core::common;
@@ -596,6 +597,8 @@ TEST(SemanticModelTests, Positions)
     EXPECT_EQ(c.model().positionOf(0, offset), std::pair(2, 8));
     EXPECT_EQ(c.model().symbol(c.model().symbolAt(0, offset)->symbol).name, "a");
     EXPECT_EQ(c.model().offsetOf(0, 0, 100), 10); // clamped to the end of the line
+    // The end of the line as some editors write it.
+    EXPECT_EQ(c.model().offsetOf(0, 2, std::numeric_limits<int32_t>::max()), c.model().offsetOf(0, 2, 1000));
 }
 
 TEST(SemanticModelTests, ClassNamesInTypes)

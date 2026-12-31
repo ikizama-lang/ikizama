@@ -131,9 +131,9 @@ Value Server::Impl::completion(const Value& params)
 
     // The text of the line before the position.
     const auto& doc = document(uri);
-    const auto line = static_cast<int>(params["position"]["line"].asInteger());
+    const auto line = positionNumber(params["position"]["line"]);
     const auto lineStart = utf8Offset(doc.text, line, 0);
-    const auto cursor = utf8Offset(doc.text, line, static_cast<int>(params["position"]["character"].asInteger()));
+    const auto cursor = utf8Offset(doc.text, line, positionNumber(params["position"]["character"]));
     const auto before = doc.text.substr(lineStart, cursor - lineStart);
 
     // T34b: `#[dep`: the attributes.
@@ -269,7 +269,7 @@ Value Server::Impl::completion(const Value& params)
                 std::u8string(partial.begin(),
                               partial.begin() + static_cast<std::ptrdiff_t>(slash == std::string::npos ? 0 : slash)));
         const auto segment = slash == std::string::npos ? partial : partial.substr(slash + 1);
-        const auto character = static_cast<int>(params["position"]["character"].asInteger());
+        const auto character = positionNumber(params["position"]["character"]);
         const auto editRange = Value::makeObject(
             {{"start", position(line, character - utf16Length(segment))}, {"end", position(line, character)}});
         std::error_code error;
@@ -374,7 +374,7 @@ Value Server::Impl::completion(const Value& params)
             --written;
         }
 
-        const auto character = static_cast<int>(params["position"]["character"].asInteger());
+        const auto character = positionNumber(params["position"]["character"]);
 
         // `wrap:ui::` without a space: the `:` of the property is not of the value.
         while (written < before.size() && before[written] == ':') {

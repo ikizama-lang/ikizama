@@ -162,14 +162,14 @@ public:
         Anchors anchors;
         anchors.left = AnchorLine::ofParent(AnchorEdge::Left);
         anchors.verticalCenter = AnchorLine::ofParent(AnchorEdge::VerticalCenter);
-        anchors.leftMargin = 16;
+        anchors.leftMargin = 16.0F;
         m_title->setAnchors(anchors);
         static const char* const Notes[] = {"tap me", "drag the list", "flick it", "wheel", "past the edge"};
         auto note = text(*this, Notes[index % 5], 12, Muted);
         Anchors right;
         right.right = AnchorLine::ofParent(AnchorEdge::Right);
         right.verticalCenter = AnchorLine::ofParent(AnchorEdge::VerticalCenter);
-        right.rightMargin = 22;
+        right.rightMargin = 22.0F;
         note->setAnchors(right);
         auto line = add(*this, std::make_shared<Rectangle>());
         line->setColor(Color::rgb(0xe6e9f0));
@@ -214,7 +214,7 @@ private:
 
         setColor(color);
         m_title->setColor(m_selected ? Accent : Ink);
-        m_title->setFontWeight(m_selected ? 650 : 400);
+        m_title->setFontWeight(m_selected ? 650.0F : 400.0F);
     }
 
     int m_index;
@@ -454,15 +454,12 @@ void updateStatus(InputDemoLogic::Parts& parts, Scene& scene)
     // The hovered item that has a name.
     const Item* hovered = nullptr;
 
-    for (const Item* item : const_cast<InputRouter&>(input).itemsAt(input.pointerPosition())) {
-        for (const Item* named = item; named != nullptr; named = named->parent()) {
-            if (!named->name().empty()) {
-                hovered = named;
-                break;
-            }
-        }
+    if (const auto items = const_cast<InputRouter&>(input).itemsAt(input.pointerPosition()); !items.empty()) {
+        hovered = items.front();
 
-        break;
+        while (hovered != nullptr && hovered->name().empty()) {
+            hovered = hovered->parent();
+        }
     }
 
     status += " · under it: " + (input.hasPointer() ? describeItem(hovered) : std::string("none"));

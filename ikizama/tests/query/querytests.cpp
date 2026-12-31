@@ -179,10 +179,8 @@ void expectParsed(const std::string& outline, const std::string& name)
     const auto compilation =
         compiler::compileProgram(file, file, withBodies(outline), compiler::MemoryModuleLoader{}, options);
 
-    for (const auto& diagnostic : compilation.diagnostics.diagnostics()) {
-        ADD_FAILURE() << name << ": " << diagnostic.message << "\n" << withBodies(outline);
-        break;
-    }
+    const auto& diagnostics = compilation.diagnostics.diagnostics();
+    EXPECT_TRUE(diagnostics.empty()) << name << ": " << diagnostics.front().message << "\n" << withBodies(outline);
 }
 
 class QueryCases : public testing::TestWithParam<fs::path>

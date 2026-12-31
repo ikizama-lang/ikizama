@@ -491,11 +491,11 @@ Value Server::Impl::inlayHint(const Value& params)
     auto& analysis = this->analysis(params["textDocument"]["uri"].asString());
     const auto& model = analysis.model();
     const auto start = model.offsetOf(analysis.file,
-                                      static_cast<int32_t>(params["range"]["start"]["line"].asInteger()),
-                                      static_cast<int32_t>(params["range"]["start"]["character"].asInteger()));
+                                      positionNumber(params["range"]["start"]["line"]),
+                                      positionNumber(params["range"]["start"]["character"]));
     const auto end = model.offsetOf(analysis.file,
-                                    static_cast<int32_t>(params["range"]["end"]["line"].asInteger(1 << 30)),
-                                    static_cast<int32_t>(params["range"]["end"]["character"].asInteger()));
+                                    positionNumber(params["range"]["end"]["line"], 1 << 30),
+                                    positionNumber(params["range"]["end"]["character"]));
     Value hints = Value::makeArray();
 
     for (const auto& symbol : model.symbols()) {

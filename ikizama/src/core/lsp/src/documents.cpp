@@ -380,9 +380,8 @@ Value Server::Impl::location(const Analysis& analysis, const Span& span) const
 
 int32_t Server::Impl::offsetOf(const Analysis& analysis, const Value& position) const
 {
-    return analysis.model().offsetOf(analysis.file,
-                                     static_cast<int32_t>(position["line"].asInteger()),
-                                     static_cast<int32_t>(position["character"].asInteger()));
+    return analysis.model().offsetOf(
+        analysis.file, positionNumber(position["line"]), positionNumber(position["character"]));
 }
 
 Value Server::Impl::toLsp(const Diagnostic& diagnostic, const Analysis& analysis) const

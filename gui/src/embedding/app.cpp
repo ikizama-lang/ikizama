@@ -8,6 +8,8 @@
 
 #include <SDL3/SDL_init.h>
 #include <SDL3/SDL_log.h>
+// Only for the callbacks: the `main` is the one of the application (without this the header defines one, on Windows).
+#define SDL_MAIN_HANDLED
 #include <SDL3/SDL_main.h>
 
 #include <utility>
@@ -138,6 +140,7 @@ void App::shutdown()
 int App::run()
 {
     g_starting = this;
+    SDL_SetMainReady();
     SDL_EnterAppMainCallbacks(0, nullptr, appInit, appIterate, appEvent, appQuit);
     g_starting = nullptr;
     return exitCode();

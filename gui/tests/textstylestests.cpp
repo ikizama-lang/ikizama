@@ -99,7 +99,7 @@ TEST(TextEditTests, MarksMoveWithTheText)
     Editor editor({300, 200});
     editor.field->setText("one two three\nfour five");
     TextMarkStyle bold;
-    bold.weight = 700;
+    bold.weight = 700.0F;
     TextMarkStyle red;
     red.color = Color::rgb(0xff0000);
     editor.field->mark(4, 7, bold); // "two"

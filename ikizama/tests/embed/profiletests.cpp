@@ -344,7 +344,7 @@ fun wait() {
 }
 fun work() : int {
     var total = 0;
-    for (var i = 0; i < 500000; i += 1) {
+    for (var i = 0; i < 3000000; i += 1) {
         total += i % 7;
     }
     return total;

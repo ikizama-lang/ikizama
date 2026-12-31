@@ -88,7 +88,7 @@ TEST(TextLayoutTests, MeasuresAText)
 TEST(TextLayoutTests, TheLineHeightCanBeSet)
 {
     TextStyle textStyle = style();
-    textStyle.lineHeight = 2;
+    textStyle.lineHeight = 2.0F;
     const TextLayout tall = layout("a\nb", textStyle);
     ASSERT_EQ(tall.lines.size(), 2u);
     EXPECT_FLOAT_EQ(tall.lines[0].height, 40);

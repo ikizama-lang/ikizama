@@ -95,7 +95,7 @@ TEST(AnchorTests, FillTheParentWithMargins)
 
     // A margin of its own.
     Anchors anchors = item->anchors();
-    anchors.leftMargin = 20;
+    anchors.leftMargin = 20.0F;
     item->setAnchors(anchors);
     scene.updateLayout();
     EXPECT_EQ(item->geometry(), (Rect{20, 8, 372, 84}));
@@ -152,7 +152,7 @@ TEST(AnchorTests, AnEdgeAndTheCenterSetTheSize)
     auto item = add(scene.root(), box(10, 10));
     Anchors anchors;
     anchors.left = AnchorLine::ofParent(AnchorEdge::Left);
-    anchors.leftMargin = 20;
+    anchors.leftMargin = 20.0F;
     anchors.horizontalCenter = AnchorLine::ofParent(AnchorEdge::HorizontalCenter);
     anchors.bottom = AnchorLine::ofParent(AnchorEdge::Bottom);
     anchors.verticalCenter = AnchorLine::ofParent(AnchorEdge::VerticalCenter);
@@ -206,7 +206,7 @@ TEST(AnchorTests, Baselines)
     Anchors anchors;
     anchors.left = AnchorLine::of(title, AnchorEdge::Right);
     anchors.baseline = AnchorLine::of(title, AnchorEdge::Baseline);
-    anchors.leftMargin = 8;
+    anchors.leftMargin = 8.0F;
     note->setAnchors(anchors);
     scene.updateLayout();
     EXPECT_GT(title->baselineOffset(), note->baselineOffset());
@@ -239,7 +239,7 @@ TEST(AnchorTests, MirroredRightToLeft)
     auto item = add(scene.root(), box(50, 10));
     Anchors anchors;
     anchors.left = AnchorLine::ofParent(AnchorEdge::Left);
-    anchors.leftMargin = 10;
+    anchors.leftMargin = 10.0F;
     item->setAnchors(anchors);
     auto centered = add(scene.root(), box(20, 10));
     anchors = {};
@@ -440,7 +440,7 @@ TEST(LayoutTests, RowLayoutFillsAndKeepsThePreferredSizes)
     c->setHeight(10);
     properties = fillWidth();
     properties.horizontalStretch = 2;
-    properties.maximumWidth = 100;
+    properties.maximumWidth = 100.0F;
     c->setLayoutProperties(properties);
     scene.updateLayout();
     // 230 left: 1 part for b, 2 for c up to its maximum, the rest to b.
@@ -460,7 +460,7 @@ TEST(LayoutTests, ImplicitSizeAndConstraints)
     add(*layout, box(50, 20));
     auto b = add(*layout, blank());
     LayoutProperties properties = fillWidth();
-    properties.minimumWidth = 30;
+    properties.minimumWidth = 30.0F;
     b->setLayoutProperties(properties);
     scene.updateLayout();
     EXPECT_EQ(layout->geometry(), (Rect{0, 0, 100, 30}));
@@ -486,7 +486,7 @@ TEST(LayoutTests, ShortSpaceShrinksTowardTheMinimums)
     layout->setWidth(100);
     auto a = add(*layout, box(100, 10));
     LayoutProperties properties;
-    properties.minimumWidth = 50;
+    properties.minimumWidth = 50.0F;
     a->setLayoutProperties(properties);
     auto b = add(*layout, box(50, 10));
     scene.updateLayout();
@@ -509,8 +509,8 @@ TEST(LayoutTests, TheMinimumWinsOverTheMaximum)
     layout->setWidth(300);
     auto item = add(*layout, blank());
     LayoutProperties properties = fillWidth();
-    properties.minimumWidth = 80;
-    properties.maximumWidth = 50;
+    properties.minimumWidth = 80.0F;
+    properties.maximumWidth = 50.0F;
     item->setLayoutProperties(properties);
     scene.updateLayout();
     EXPECT_EQ(item->width(), 80);
@@ -533,7 +533,7 @@ TEST(LayoutTests, TheWidthSetIsThePreferredOne)
 
     // A preferred width wins over the width set.
     LayoutProperties properties;
-    properties.preferredWidth = 40;
+    properties.preferredWidth = 40.0F;
     item->setLayoutProperties(properties);
     scene.updateLayout();
     EXPECT_EQ(item->width(), 40);
@@ -556,7 +556,7 @@ TEST(LayoutTests, ColumnLayoutWithMarginsAndAlignments)
     a->setLayoutProperties(properties);
     auto b = add(*layout, box(30, 10));
     properties = {};
-    properties.topMargin = 3;
+    properties.topMargin = 3.0F;
     b->setLayoutProperties(properties);
     scene.updateLayout();
     EXPECT_EQ(layout->height(), 33);
@@ -892,7 +892,7 @@ TEST(LayoutTreeTests, TheTreeShowsTheLayoutProperties)
     auto icon = add(*layout, box(16, 16, "icon"));
     auto title = add(*layout, blank("title"));
     LayoutProperties properties = fillWidth();
-    properties.minimumWidth = 20;
+    properties.minimumWidth = 20.0F;
     properties.horizontalAlignment = Alignment::Center;
     title->setLayoutProperties(properties);
     title->setHeight(10);
@@ -900,7 +900,7 @@ TEST(LayoutTreeTests, TheTreeShowsTheLayoutProperties)
     Anchors anchors;
     anchors.right = AnchorLine::of(layout, AnchorEdge::Right);
     anchors.top = AnchorLine::ofParent(AnchorEdge::Top);
-    anchors.rightMargin = 2;
+    anchors.rightMargin = 2.0F;
     badge->setAnchors(anchors);
     auto grid = add(scene.root(), std::make_shared<GridLayout>());
     grid->setColumns(2);

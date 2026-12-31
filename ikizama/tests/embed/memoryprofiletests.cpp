@@ -301,7 +301,7 @@ TEST(MemoryProfileTests, withTheTime)
         const auto recorded = run(R"(import strings;
 fun make() : int {
     var n = 0;
-    for (var i = 0; i < 20000; i += 1) {
+    for (var i = 0; i < 60000; i += 1) {
         n += strings::repeat("ab", 40).length();
     }
     return n;
@@ -311,8 +311,9 @@ make();
                                   options);
         EXPECT_GT(recorded.share(recorded.function("strings::repeat").allocated), 0.8) << memoryText(recorded.profile);
         const auto times = summarize(recorded.profile);
+        const auto text = profileText(recorded.profile);
         EXPECT_GT(times.time.count(), 0);
-        EXPECT_NE(profileText(recorded.profile).find("make"), std::string::npos);
+        EXPECT_NE(text.find("make"), std::string::npos) << text;
     }
 }
 

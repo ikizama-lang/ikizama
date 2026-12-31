@@ -108,8 +108,8 @@ LayoutDemoLogic::Parts build(Scene& scene)
     header->setLayoutProperties(fill(true, false));
     auto bar = add(*header, std::make_shared<RowLayout>());
     Anchors anchors = Anchors::fill();
-    anchors.leftMargin = 14;
-    anchors.rightMargin = 14;
+    anchors.leftMargin = 14.0F;
+    anchors.rightMargin = 14.0F;
     bar->setAnchors(anchors);
     bar->setSpacing(8);
     rectangle(*bar, {22, 22}, White, 6);
@@ -118,7 +118,7 @@ LayoutDemoLogic::Parts build(Scene& scene)
     parts.title->setMaxLines(1);
     parts.title->setElide(TextElide::End);
     LayoutProperties title = fill(true, false);
-    title.minimumWidth = 40;
+    title.minimumWidth = 40.0F;
     parts.title->setLayoutProperties(title);
 
     for (int index = 0; index < 3; ++index) {
@@ -143,7 +143,7 @@ LayoutDemoLogic::Parts build(Scene& scene)
         Anchors left;
         left.left = AnchorLine::ofParent(AnchorEdge::Left);
         left.verticalCenter = AnchorLine::ofParent(AnchorEdge::VerticalCenter);
-        left.leftMargin = 12;
+        left.leftMargin = 12.0F;
         label->setAnchors(left);
         ++index;
     }

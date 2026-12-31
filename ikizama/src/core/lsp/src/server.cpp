@@ -260,13 +260,12 @@ void Server::Impl::didChange(const Value& params)
             continue;
         }
 
-        const auto start = utf8Offset(doc.text,
-                                      static_cast<int>((*range)["start"]["line"].asInteger()),
-                                      static_cast<int>((*range)["start"]["character"].asInteger()));
-        const auto end = std::max(start,
-                                  utf8Offset(doc.text,
-                                             static_cast<int>((*range)["end"]["line"].asInteger()),
-                                             static_cast<int>((*range)["end"]["character"].asInteger())));
+        const auto start = utf8Offset(
+            doc.text, positionNumber((*range)["start"]["line"]), positionNumber((*range)["start"]["character"]));
+        const auto end = std::max(
+            start,
+            utf8Offset(
+                doc.text, positionNumber((*range)["end"]["line"]), positionNumber((*range)["end"]["character"])));
         doc.text.replace(start, end - start, change["text"].asString());
     }
 
