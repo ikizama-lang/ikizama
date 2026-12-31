@@ -102,7 +102,7 @@ import time;
 
 fun slowText(n : int) : string {
     if (n == 3) {
-        time::sleep(time::Duration::milliseconds(60));
+        time::sleep(time::Duration::milliseconds(250));
     }
 
     return $"{n}";
@@ -153,6 +153,7 @@ export component Main : ui::Window {
     recorded.run->application().shutdown();
     ASSERT_TRUE(recorded.run->errors().empty()) << joined(recorded.run->errors());
     const FrameReport report = recorded.frames->report();
+    // Much longer than the wait of onCompleted, which a busy computer can make several times as long.
     const FrameWork* work = worst(report);
     ASSERT_NE(work, nullptr);
     EXPECT_EQ(work->kind, WorkKind::Binding);
