@@ -111,7 +111,15 @@ const tests = {
         const actions = async (needle, kind) => {
             const start = positionOf(document, needle);
             const range = new vscode.Range(start, positionOf(document, needle, needle.length));
-            return (await vscode.commands.executeCommand('vscode.executeCodeActionProvider', document.uri, range, kind)) ?? [];
+            try {
+                return (await vscode.commands.executeCommand('vscode.executeCodeActionProvider', document.uri, range, kind)) ?? [];
+            } catch (error) {
+                // The editor cancels a request now and then, and asks again.
+                if (error.message === 'Canceled') {
+                    return [];
+                }
+                throw error;
+            }
         };
         const find = async (needle, kind, title) => waitFor(`the action "${title}"`, async () =>
             (await actions(needle, kind)).find((action) => action.title === title));

@@ -46,7 +46,8 @@ function readTimes(text) {
         if (!source || !(line > 0)) {
             return null;
         }
-        const name = path.normalize(source);
+        // As the documents of VS Code are named: with the drive in lower case on Windows.
+        const name = vscode.Uri.file(path.normalize(source)).fsPath;
         if (!files.has(name)) {
             files.set(name, new Map());
         }
