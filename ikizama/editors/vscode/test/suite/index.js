@@ -144,12 +144,15 @@ const tests = {
         const original = fs.readFileSync(document.uri.fsPath, 'utf8');
         try {
             await onSave({'source.fixAll.ikizama': 'explicit'});
-            const back = new vscode.WorkspaceEdit();
-            back.replace(document.uri, new vscode.Range(0, 0, document.lineCount, 0), code);
-            assert.ok(await vscode.workspace.applyEdit(back));
-            await vscode.window.showTextDocument(document);
-            await vscode.commands.executeCommand('workbench.action.files.save');
-            assert.strictEqual(fs.readFileSync(document.uri.fsPath, 'utf8'), fixed);
+            // The first save may come before the editor has taken the setting.
+            await waitFor('the fixes on save', async () => {
+                const back = new vscode.WorkspaceEdit();
+                back.replace(document.uri, new vscode.Range(0, 0, document.lineCount, 0), code);
+                assert.ok(await vscode.workspace.applyEdit(back));
+                await vscode.window.showTextDocument(document);
+                await vscode.commands.executeCommand('workbench.action.files.save');
+                return fs.readFileSync(document.uri.fsPath, 'utf8') === fixed;
+            });
         } finally {
             await onSave(undefined);
             fs.writeFileSync(document.uri.fsPath, original);
