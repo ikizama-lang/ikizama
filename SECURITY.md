@@ -14,4 +14,7 @@ These are security problems:
 A wrong error message, a crash that touches no memory of others or a program that never ends are not: they are bugs, and an
 issue is the place for them.
 
+The packages of a [release](https://github.com/ikizama-lang/ikizama/releases) are attested: `gh attestation verify <file> -R ikizama-lang/ikizama`
+tells whether the CI of this repository built them.
+
 Corrections are made for the **last version published**: until the 1.0 there are no older versions kept up to date.
