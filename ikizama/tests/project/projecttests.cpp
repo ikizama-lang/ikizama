@@ -530,11 +530,11 @@ TEST_F(ProjectTests, projectFilesOfTheEditor)
     documents.add(
         file,
         "import build;\nbuild::project(name: \"edited\", targets: [build::executable(name: \"a\", main: \"app.iki\")]);\n");
-    project::LoadOptions options;
-    options.offline = true;
-    options.loader = &documents;
-    options.cache = root / "cache";
-    const auto edited = project::loadProject(file, options);
+    project::LoadOptions loading;
+    loading.offline = true;
+    loading.loader = &documents;
+    loading.cache = root / "cache";
+    const auto edited = project::loadProject(file, loading);
     ASSERT_TRUE(edited) << edited.error().text;
     EXPECT_EQ(edited.value().name, "edited");
 
@@ -542,8 +542,8 @@ TEST_F(ProjectTests, projectFilesOfTheEditor)
           "import build;\nconst geo = build::git(\"https://example.com/geo\", tag: \"v1.0.0\");\n"
           "build::project(name: \"a\", targets: [build::executable(name: \"a\", main: \"app.iki\", "
           "libraries: [geo.library(\"geo\")])]);\n");
-    options.loader = nullptr;
-    const auto offline = project::loadProject(file, options);
+    loading.loader = nullptr;
+    const auto offline = project::loadProject(file, loading);
     ASSERT_FALSE(offline);
     EXPECT_EQ(offline.error().code, "E0806");
     EXPECT_FALSE(fs::exists(root / "cache"));

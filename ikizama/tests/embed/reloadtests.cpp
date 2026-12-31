@@ -589,7 +589,7 @@ io::println(f(Box(5)));
             EXPECT_TRUE(changed.ok());
             auto reloaded = vm.reload(changed.value());
             EXPECT_TRUE(reloaded.ok()) << reloaded.error().text;
-            std::string names;
+            names.clear();
 
             for (const auto& frame : debugger.frames()) {
                 names += frame.name + (frame.oldCode ? "*" : "") + " ";

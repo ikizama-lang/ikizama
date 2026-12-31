@@ -120,6 +120,9 @@ language, ordered by topic. The programs of the 0.1 that must change are under "
   silence; it is E0511 like the other changes. A heap whose `compare` fails is left as it was.
 - Memory used after it was freed when a method of a class called by the VM (`compare`, `equals`, `hash`, `toString`), or
   the function of a `filter` or `takeWhile` of a generator, replaced or removed the values being compared or passed on.
+- A correct program could be refused, or not, from one run to the next (`` `is` needs a value of a union type ``): the type
+  that a name had after an `if` that leaves the iteration (`if (x is none) { continue; }`) stayed when its block ended,
+  and a new name could take it.
 - A value held by the data of the host could be collected while still in use when that data moved from an object of the
   host to another during a collection (in the GUI, a handler of an item added to a tree already marked).
 - A `json::Value` nested tens of thousands of levels deep, a chain of as many `filter`s of a generator and as many

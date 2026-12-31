@@ -237,11 +237,11 @@ Variant Compiler::visit(const ForStmt& stmt)
             OpStackPopWriter(chunk(), chunk().currentLine(), stackSize).write();
         }
     } catch (...) {
-        m_env = previous;
+        endScope(previous);
         throw;
     }
 
-    m_env = previous;
+    endScope(previous);
 
     return Variant();
 }
@@ -757,13 +757,13 @@ void Compiler::compileForIn(const ForStmt& stmt)
         compile(stmt.body());
     } catch (...) {
         m_loops.pop_back();
-        m_env = loopEnv;
+        endScope(loopEnv);
         throw;
     }
 
     const auto loop = popLoop();
     warnUnused(*m_env);
-    m_env = loopEnv;
+    endScope(loopEnv);
     // End of the iteration: its variables go (and the closures that captured them keep their values).
     OpStackPopWriter(chunk(), chunk().currentLine(), iterationBase).write();
 
@@ -882,13 +882,13 @@ void Compiler::compileForGenerator(const ForStmt& stmt, const Type& type, ikisiz
             compile(stmt.body());
         } catch (...) {
             m_loops.pop_back();
-            m_env = loopEnv;
+            endScope(loopEnv);
             throw;
         }
 
         const auto loop = popLoop();
         warnUnused(*m_env);
-        m_env = loopEnv;
+        endScope(loopEnv);
         OpStackPopWriter(chunk(), chunk().currentLine(), iterationBase).write();
 
         for (const auto pc : loop.continueJumps) {
@@ -1207,10 +1207,10 @@ void Compiler::compileTryCatch(const TryStmt& stmt)
         warnUnused(*m_env);
         OpStackPopWriter(chunk(), chunk().currentLine(), h).write();
     } catch (...) {
-        m_env = previous;
+        endScope(previous);
         throw;
     }
 
-    m_env = previous;
+    endScope(previous);
     OpGotoWriter(chunk(), 0, chunk().codeSize()).writeOnlyCodeAt(pcEnd);
 }

@@ -210,7 +210,7 @@ Variant Compiler::visit(const MatchStmt& stmt)
                 OpStackPopWriter(chunk(), chunk().currentLine(), slot + 1).write();
             }
 
-            m_env = enclosing;
+            endScope(enclosing);
             toEnd.push_back(chunk().codeSize());
             OpGotoWriter(chunk(), line, 0).write();
             guarded = guardFails.has_value();
@@ -224,7 +224,7 @@ Variant Compiler::visit(const MatchStmt& stmt)
             }
         }
     } catch (...) {
-        m_env = enclosing;
+        endScope(enclosing);
         m_narrowings = saved;
         throw;
     }
@@ -351,7 +351,7 @@ Variant Compiler::visit(const MatchExpr& expr)
             OpLocalVariableSetWriter(chunk(), line, slot).write();
             OpStackPopWriter(chunk(), line, slot + 1).write();
             m_env->decStack(chunk(), names + 1);
-            m_env = enclosing;
+            endScope(enclosing);
             toEnd.push_back(chunk().codeSize());
             OpGotoWriter(chunk(), line, 0).write();
             guarded = guardFails.has_value();
@@ -365,7 +365,7 @@ Variant Compiler::visit(const MatchExpr& expr)
             }
         }
     } catch (...) {
-        m_env = enclosing;
+        endScope(enclosing);
         throw;
     }
 

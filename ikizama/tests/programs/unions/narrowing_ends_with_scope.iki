@@ -1,0 +1,54 @@
+// expect-output: 5\n1\n2\nnone\n
+// The narrowing after an `if` that leaves (`continue`) ends with the scope of its name: the compiler kept it by the
+// address of the name, which is read when another one is assigned (a use after free, seen by ASan) and which the next name
+// could take, with a type that is not its own (E0318 on a correct program, now and then).
+import io;
+
+fun find(n : int) : int | none {
+    if (n > 1) {
+        return n;
+    }
+    return none;
+}
+
+fun textOf(n : int) : string | int {
+    if (n > 0) {
+        return "text";
+    }
+    return n;
+}
+
+var total = 0;
+for (n in range(0, 4)) {
+    const found = find(n);
+    if (found is none) {
+        continue;
+    }
+    total += found;
+}
+// The narrowings of the names assigned are forgotten: all of them are read.
+if (total > 0) {
+    total = 5;
+}
+io::println(total);
+
+for (n in range(0, 2)) {
+    const text = textOf(n);
+    if (text is int) {
+        continue;
+    }
+    total = text.length();
+}
+// New names, of other types.
+const first = textOf(-1);
+const second = find(3);
+const third = find(0);
+if (first is int) {
+    io::println(first + 2);
+}
+if (second is int) {
+    io::println(second - 1);
+}
+if (third is none) {
+    io::println("none");
+}

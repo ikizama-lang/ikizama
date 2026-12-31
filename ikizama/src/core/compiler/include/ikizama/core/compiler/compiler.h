@@ -323,6 +323,9 @@ private:
     static void forgetNarrowings(ExpressionAnalyzer::NarrowingFrame& frame,
                                  const std::set<::ikizama::core::common::RawString>& names);
     void forgetNarrowings(const std::set<::ikizama::core::common::RawString>& names);
+    // The scope m_env (or some, one in the other) ends: back to previous, the one around. The narrowings of its names are
+    // forgotten: they are found by the address of the symbol, which another name may take.
+    void endScope(const std::shared_ptr<Environment>& previous);
     // T32: a name of a type seen from scope, also across the functions (a type is not a captured value).
     [[nodiscard]] const Symbol* findTypeName(const std::shared_ptr<Environment>& scope,
                                              const ::ikizama::core::common::RawString& name) const;

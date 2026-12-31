@@ -1115,6 +1115,24 @@ void Compiler::forgetNarrowings(const std::set<RawString>& names)
     }
 }
 
+void Compiler::endScope(const std::shared_ptr<Environment>& previous)
+{
+    for (const auto* scope = m_env.get(); scope != nullptr && scope != previous.get();
+         scope = scope->enclosing().get()) {
+        for (auto& frame : m_narrowings) {
+            if (frame.empty()) {
+                continue;
+            }
+
+            for (const auto& [name, symbol] : scope->symbols()) {
+                frame.erase(&symbol);
+            }
+        }
+    }
+
+    m_env = previous;
+}
+
 void Compiler::prepareAnalyzer(ExpressionAnalyzer& analyzer)
 {
     // T56.

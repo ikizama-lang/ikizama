@@ -335,11 +335,11 @@ Variant Compiler::visit(const BlockStmt& stmt)
             OpStackPopWriter(chunk(), chunk().currentLine(), stackSize).write();
         }
     } catch (...) {
-        m_env = previous;
+        endScope(previous);
         throw;
     }
 
-    m_env = previous;
+    endScope(previous);
 
     return Variant();
 }

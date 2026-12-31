@@ -731,13 +731,13 @@ void Compiler::compileForRange(const ForStmt& stmt, ikisize_t start)
         compile(stmt.body());
     } catch (...) {
         m_loops.pop_back();
-        m_env = loopEnv;
+        endScope(loopEnv);
         throw;
     }
 
     const auto loop = popLoop();
     warnUnused(*m_env);
-    m_env = loopEnv;
+    endScope(loopEnv);
 
     // ForRange drops the iteration at the end of the body; `continue` drops it before its jump, so with one the end of
     // the body drops it too (the same height where they meet).

@@ -124,7 +124,8 @@ share is in an internal header.
   an `EnumDescriptor` string constant, `common/enums.h`, gives their names).
 - T32: unions (`Type::unionOf`, `isAssignable()` instead of `==` in the type checks, `is` and `typeof` through the
   `TypeTest` instruction) and the narrowing of the types: `ExpressionAnalyzer::Facts` of a condition, frames of
-  narrowed types kept by the compiler (`m_narrowings`), names never narrowed in `narrowing.h`.
+  narrowed types kept by the compiler (`m_narrowings`), names never narrowed in `narrowing.h`. Their key is the address
+  of the symbol, which lives as long as its scope: a scope ends only with `Compiler::endScope()`, which forgets them.
 - T32b: values carry their type at run time: an int its enum (`Constant::p.data.tag`, `Enum Tag`/`ToInt`, set at
   creation), a list/map/function its type when it goes into a union with others of its kind (`ikiobject::m_typeTag`,
   `TypeTest Tag`; `entryTags()`, annotated by the analysis on `Expr::entryTags()`, written by `Compiler::emit()`);

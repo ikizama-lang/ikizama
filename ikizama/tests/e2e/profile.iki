@@ -4,7 +4,7 @@ import os;
 // A function that has all the time (T93: the tests of --profile).
 fun busy() : int {
     var total = 0;
-    for (var i = 0; i < 50000; i += 1) {
+    for (var i = 0; i < 500000; i += 1) {
         total += i % 7;
     }
     return total;
