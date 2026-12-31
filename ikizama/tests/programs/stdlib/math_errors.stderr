@@ -1,0 +1,9 @@
+error[E0501]: integer overflow: math::pow(2, 63) does not fit in `int`
+ --> stdlib/math_errors.iki:7:13
+  |
+7 | io::println(math::pow(2, 63));
+  |             ^^^^^^^^^^^^^^^^
+  |
+  = note: stack trace (innermost call first):
+            at math::pow (native)
+            at <script> (stdlib/math_errors.iki:7)

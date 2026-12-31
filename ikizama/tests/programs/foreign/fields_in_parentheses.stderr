@@ -1,0 +1,11 @@
+error[E0100]: expected `)` to close the fields of the variant, found `:`
+ --> foreign/fields_in_parentheses.iki:3:19
+  |
+3 |     Circle(radius : real),
+  |           -       ^ expected `)`
+  |           |
+  |           unclosed delimiter
+  |
+  = help: fields with names are written in braces: `Circle { radius : ... }`
+
+error: could not compile `foreign/fields_in_parentheses.iki` due to 1 previous error

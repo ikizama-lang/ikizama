@@ -1,0 +1,9 @@
+testing/prices.iki
+  bread  (bread, testing/prices.iki:14)
+testing/shop.iki
+  the price of an apple  (apple, testing/shop.iki:18)
+  unknownItem  (unknownItem, testing/shop.iki:23)
+  average  (average, testing/shop.iki:29)
+  receiptOfTwo  (receiptOfTwo, testing/shop.iki:35)
+  totals  (totals, testing/shop.iki:40)
+  discounts  (discounts, testing/shop.iki:45)

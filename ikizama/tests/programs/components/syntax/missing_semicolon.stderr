@@ -1,0 +1,51 @@
+error[E0100]: expected `;` after the value of the property, found identifier `height`
+ --> components/syntax/missing_semicolon.ikui:6:17
+  |
+6 |     width: 100.0
+  |                 ^ expected `;`
+7 |     height: 20.0;
+  |     ------ unexpected identifier `height`
+  |
+  = fix: add `;`
+  |
+6 -     width: 100.0
+6 +     width: 100.0;
+
+error[E0100]: expected `;` after the value of the property, found `}`
+ --> components/syntax/missing_semicolon.ikui:8:26
+  |
+8 |     io::Text { text: "a" }
+  |                          ^ expected `;`
+  |
+  = fix: add `;`
+  |
+8 -     io::Text { text: "a" }
+8 +     io::Text { text: "a"; }
+
+error[E0100]: expected `;` after the declaration of the property, found identifier `signal`
+  --> components/syntax/missing_semicolon.ikui:9:28
+   |
+ 9 |     property size : int = 1
+   |                            ^ expected `;`
+10 |     signal moved(x : int)
+   |     ------ unexpected identifier `signal`
+   |
+   = fix: add `;`
+   |
+ 9 -     property size : int = 1
+ 9 +     property size : int = 1;
+
+error[E0100]: expected `;` after the declaration of the signal, found identifier `onMoved`
+  --> components/syntax/missing_semicolon.ikui:10:26
+   |
+10 |     signal moved(x : int)
+   |                          ^ expected `;`
+11 |     onMoved(x) { }
+   |     ------- unexpected identifier `onMoved`
+   |
+   = fix: add `;`
+   |
+10 -     signal moved(x : int)
+10 +     signal moved(x : int);
+
+error: could not compile `components/syntax/missing_semicolon.ikui` due to 4 previous errors

@@ -1,0 +1,19 @@
+// expect-output: dog: woof\ncat: meow\n
+// T34: a class exported by a module, extended in another module (and an abstract one).
+import "animals.iki";
+import io;
+
+class Cat : animals::Animal {
+    fun init() {
+        super.init("cat");
+    }
+
+    override fun sound() : string {
+        return "meow";
+    }
+}
+
+const all : list<animals::Animal> = [animals::Dog("dog"), Cat()];
+for (a in all) {
+    io::println(a.describe());
+}

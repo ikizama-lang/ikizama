@@ -1,0 +1,97 @@
+// expect-output: int 2\nstring a\nint 42\nstring z\nint 8\nint 6\nint 11\nBox<string>\ntrue\nfalse\nNamed<string>\nint 4\nstring w\nint 1 string b\nnamed string s\nweird true\nweird false\n
+// T35b: instances of one generic class with different type arguments in one union: each one takes its type where it
+// goes into the union, also an instance of a subclass (generic or not) and one made by a generic function.
+import io;
+use io::println;
+
+class Box<T> {
+    public var value : T;
+    fun init(value : T) {
+        this.value = value;
+    }
+}
+
+class Named<T> : Box<T> {
+    public var name : string;
+    fun init(name : string, value : T) {
+        this.name = name;
+        super.init(value);
+    }
+}
+
+class IntBox : Box<int> {
+    fun init() {
+        super.init(7);
+    }
+}
+
+class Weird<T, U> : Box<T> {
+    public var other : U;
+    fun init(value : T, other : U) {
+        this.other = other;
+        super.init(value);
+    }
+}
+
+fun describe(b : Box<int> | Box<string>) : string {
+    if (b is Box<int>) {
+        return $"int {b.value + 1}";
+    }
+    return $"string {b.value}";
+}
+
+fun wrap<T>(x : T) : Box<T> {
+    return Box(x);
+}
+
+println(describe(Box(1)));
+println(describe(Box("a")));
+println(describe(Named("n", 41)));
+println(describe(Named("n", "z")));
+println(describe(IntBox()));
+// A subclass seen as its base class.
+const named : Box<int> = Named("m", 5);
+println(describe(named));
+println(describe(wrap(10)));
+
+// The instance keeps the most specific type it was given: a Named<string> seen as a Box<string> is still told apart
+// from a Named<int>.
+const v : Box<int> | Box<string> = Named("q", "w");
+println(typeof(v));
+println(v is Named<string>);
+println(v is Named<int>);
+const n : Named<int> | Named<string> = Named("r", "s");
+const again : Box<int> | Box<string> = n;
+println(typeof(n));
+
+// match: each type of the class is a part of the coverage; a subclass is tested with what its base class tells.
+fun show(b : Box<int> | Box<string>) : string {
+    return match (b) {
+        IntBox => "int 4",
+        Named<string> => $"named string {b.value}",
+        x : Box<int> => $"int {x.value}",
+        Box<string> => $"string {b.value}",
+    };
+}
+println(show(IntBox()));
+println(show(Box("w")));
+const items : list<Box<int> | Box<string>> = [Box(1), Box("b")];
+var text = "";
+for (item in items) {
+    text = text + (if (text == "") "" else " ") + match (item) {
+        x : Box<int> => $"int {x.value}",
+        x : Box<string> => $"string {x.value}",
+    };
+}
+println(text);
+println(show(again));
+
+// Two types of a subclass with a type parameter that its base class does not have.
+fun weird(w : Weird<int, string> | Weird<int, bool>) : string {
+    if (w is Weird<int, bool>) {
+        return $"weird {w.other}";
+    }
+    return $"weird {w.other.length() > 0}";
+}
+println(weird(Weird(1, "x")));
+println(weird(Weird(2, false)));

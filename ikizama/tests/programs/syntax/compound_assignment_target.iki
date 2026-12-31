@@ -1,0 +1,3 @@
+// expect-error: parse 3:9 E0103 invalid left-hand side of assignment
+// T41: only variables, fields and elements can be the target of a compound assignment.
+(1 + 2) += 3;

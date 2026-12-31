@@ -1,0 +1,34 @@
+// expect-output: big\nmid\nsmall\ntrue\n4\n0\n12\n7\n
+
+// T56: `if` gives a value; its type is the type of the values, or the one that contains the others.
+
+import io;
+use io::println;
+
+fun size(n : int) : string {
+    return if (n > 5) "big" elif (n > 2) "mid" else "small";
+}
+println(size(7));
+println(size(3));
+println(size(0));
+
+// The expected type contains both values.
+const nothing : int? = if (size(0) == "big") 1 else none;
+println(nothing is none);
+
+// The conditions narrow the types in the values.
+fun next(x : int | none) : int {
+    return if (x is int) x + 1 else 0;
+}
+println(next(3));
+println(next(none));
+
+// In an expression, and nested; only the chosen value is evaluated.
+fun loud(x : int) : int {
+    println(x);
+    return x;
+}
+const total = 2 + (if (true) 10 else loud(1000));
+println(total);
+const maybe : int | none = 7;
+println(if (maybe is none) 0 else if (maybe > 5) maybe else -maybe);

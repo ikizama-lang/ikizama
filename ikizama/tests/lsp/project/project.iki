@@ -1,0 +1,16 @@
+import build;
+
+const colors = build::library(name: "colors", version: "0.1.0", sources: ["colors.iki"]);
+
+const shapes = build::library(
+    name: "shapes",
+    version: "1.0.0",
+    sources: ["shapes/shape.iki", "shapes/square.iki"],
+    libraries: [colors]
+);
+
+const app = build::executable(name: "app", main: "main.iki", libraries: [shapes]);
+
+const tests = build::test(name: "tests", sources: build::files("tests/*.iki"), libraries: [shapes]);
+
+build::project(name: "drawing", version: "0.2.0", targets: [colors, shapes, app, tests]);

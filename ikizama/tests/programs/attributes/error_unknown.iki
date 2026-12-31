@@ -1,0 +1,12 @@
+// expect-error: compile 5:3 E0242 unknown attribute `deprecatd`
+
+// T34b: only the attributes of the language exist.
+
+#[deprecatd]
+fun a() {}
+
+#[inline]
+fun b() {}
+
+a();
+b();

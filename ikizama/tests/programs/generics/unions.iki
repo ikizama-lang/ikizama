@@ -1,0 +1,50 @@
+// expect-output: 5\n4\nnone\n3\nfallback\nbad\n
+// T33: type parameters in unions. `T?` given an `int?` or an `int` is `int`; the value of a `T?` that is not `none` is
+// a `T` (narrowed by `is none`); a type parameter can be a union.
+import io;
+use io::println;
+
+fun orElse<T>(x : T?, fallback : T) : T {
+    if (x is none) {
+        return fallback;
+    }
+    return x;
+}
+
+fun firstOrNone<T>(items : list<T>) : T? {
+    if (items.length() == 0) {
+        return none;
+    }
+    return items[0];
+}
+
+fun valueOr<T>(result : T | error, fallback : T) : T {
+    if (result is error) {
+        return fallback;
+    }
+    return result;
+}
+
+fun parse(text : string) : int | error {
+    if (text == "x") {
+        return error("bad");
+    }
+    return 3;
+}
+
+const missing : int? = none;
+println($"{orElse(missing, 5)}");
+println($"{orElse(4, 5)}");
+const nothing = firstOrNone<string>([]);
+if (nothing is none) {
+    println("none");
+}
+println($"{valueOr(parse("1"), 0)}");
+const mixed = orElse<int | string>(none, "fallback");
+if (mixed is string) {
+    println(mixed);
+}
+const failed = parse("x");
+if (failed is error) {
+    println(failed.message);
+}

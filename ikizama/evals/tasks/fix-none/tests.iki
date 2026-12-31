@@ -1,0 +1,23 @@
+import "solution.iki";
+
+fun people() : map<string, solution::Person> {
+    const hana = solution::Person();
+    const address = solution::Address();
+    address.city = "Kyoto";
+    hana.address = address;
+    const ren = solution::Person();
+    ren.address = solution::Address();
+    return {"Hana": hana, "Ren": ren, "Mio": solution::Person()};
+}
+
+#[test]
+fun cities() {
+    assert(solution::cityOf(people(), "Hana") == "KYOTO");
+}
+
+#[test]
+fun unknown() {
+    for (name in ["Ren", "Mio", "Aoi"]) {
+        assert(solution::cityOf(people(), name) == "UNKNOWN", name);
+    }
+}

@@ -1,0 +1,6 @@
+// expect-error: parse 5:5 E0113 `use` is allowed only at the top level of a file or inside a namespace
+import io;
+
+fun f() {
+    use io::println;
+}

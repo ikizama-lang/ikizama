@@ -1,0 +1,6 @@
+// expect-error: scan 5:1 E0008 a line of a multi-line string less indented than its closing quotes
+// T57.
+const _a = """
+    fine
+  less
+    """;

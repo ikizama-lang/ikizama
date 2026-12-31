@@ -1,0 +1,72 @@
+error[E0200]: undefined variable `missing`
+ --> errors/compile_no_cascading_errors.iki:7:15
+  |
+7 | var a : int = missing + 1;
+  |               ^^^^^^^ not found in this scope
+
+error[E0200]: undefined variable `missing`
+ --> errors/compile_no_cascading_errors.iki:8:9
+  |
+8 | var b = missing;
+  |         ^^^^^^^ not found in this scope
+
+warning[W0001]: unused variable `c`
+ --> errors/compile_no_cascading_errors.iki:9:5
+  |
+9 | var c : int = a + b * 2;
+  |     ^
+  |
+  = help: if this is intentional, prefix it with an underscore: `_c`
+  = fix: prefix it with an underscore (intentionally unused) (to review)
+  |
+9 - var c : int = a + b * 2;
+9 + var _c : int = a + b * 2;
+
+warning[W0001]: unused variable `d`
+  --> errors/compile_no_cascading_errors.iki:13:5
+   |
+13 | var d : int = f(unknown(1, 2) + 3) + true;
+   |     ^
+   |
+   = help: if this is intentional, prefix it with an underscore: `_d`
+   = fix: prefix it with an underscore (intentionally unused) (to review)
+   |
+13 - var d : int = f(unknown(1, 2) + 3) + true;
+13 + var _d : int = f(unknown(1, 2) + 3) + true;
+
+error[E0200]: undefined function `unknown`
+  --> errors/compile_no_cascading_errors.iki:13:17
+   |
+13 | var d : int = f(unknown(1, 2) + 3) + true;
+   |                 ^^^^^^^ not found in this scope
+   |
+   = help: there is no type for any value: write a union such as `int | string`, or a type parameter (`fun f<T>(x : T)`)
+
+error[E0302]: cannot add `bool` to `int`
+  --> errors/compile_no_cascading_errors.iki:13:36
+   |
+13 | var d : int = f(unknown(1, 2) + 3) + true;
+   |               -------------------- ^ ---- bool
+   |               |
+   |               int
+   |
+   = note: there are no implicit conversions between `int` and `bool`
+
+error[E0200]: undefined function `notCallable`
+  --> errors/compile_no_cascading_errors.iki:14:18
+   |
+14 | var e : string = notCallable(f(true));
+   |                  ^^^^^^^^^^^ not found in this scope
+
+error[E0300]: mismatched types
+  --> errors/compile_no_cascading_errors.iki:14:32
+   |
+ 6 | import io; use io::print; fun f(x : int) : int { return x; }
+   |                                 - parameter `x` declared here
+...
+14 | var e : string = notCallable(f(true));
+   |                                ^^^^ expected `int`, found `bool`
+   |
+   = note: argument 1 of the call
+
+error: could not compile `errors/compile_no_cascading_errors.iki` due to 6 previous errors; 2 warnings emitted

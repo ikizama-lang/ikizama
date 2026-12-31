@@ -1,0 +1,102 @@
+--- objects
+Card
+  Card/Text
+  Card/Area
+Main
+  Main/Card
+
+=== {"kind": "setProperty", "object": "Card/Area", "values": {"label": "\"moved\"", "visible": "false"}}
+@@ 11
+-        label: "area";
++        label: "moved";
+@@ 13
++        visible: false;
+--- objects
+Card
+  Card/Text
+  Card/Area
+Main
+  Main/Card
+
+=== {"kind": "setProperty", "object": "Card/Area", "values": {"label": "\"moved\"", "width": "8.0"}}
+@@ 11
+-        label: "area";
+-        width: 20.0;
++        label: "moved";
++        width: 8.0;
+--- objects
+Card
+  Card/Text
+  Card/Area
+Main
+  Main/Card
+
+=== {"kind": "setProperty", "object": "Card/Text", "values": {"width": "1.0", "label": "\"b\""}}
+@@ 9
+-    ui::Text { text: "a"; }
++    ui::Text { text: "a"; width: 1.0; label: "b"; }
+--- objects
+Card
+  Card/Text
+  Card/Area
+Main
+  Main/Card
+
+=== {"kind": "setProperty", "object": "Main/Card", "values": {"label": "\"card\"", "visible": "true"}}
+@@ 22
++        label: "card";
++        visible: true;
+--- objects
+Card
+  Card/Text
+  Card/Area
+Main
+  Main/Card
+
+=== {"kind": "setProperty", "object": "Card/Area", "values": {"width": "1.0", "width": "2.0"}}
+refused: the property `width` is given twice
+
+=== {"kind": "setProperty", "object": "Card/Area", "values": {"width": ""}}
+refused: the property `width` has no value
+
+=== {"kind": "setProperty", "object": "Card/Area", "name": "width", "values": {"label": "\"a\""}}
+refused: `values` is given in place of `name`, `value` and `target`
+
+=== {"kind": "addHandler", "object": "Main/Card", "name": "onOpened"}
+@@ 22
++
++        onOpened(times, why) { }
+--- objects
+Card
+  Card/Text
+  Card/Area
+Main
+  Main/Card
+
+=== {"kind": "addHandler", "object": "Card/Text", "name": "onCompleted"}
+@@ 9
+-    ui::Text { text: "a"; }
++    ui::Text { text: "a"; onCompleted { } }
+--- objects
+Card
+  Card/Text
+  Card/Area
+Main
+  Main/Card
+
+=== {"kind": "addHandler", "object": "Card", "name": "onOpened"}
+@@ 9
++    onOpened(times, why) { }
++
+--- objects
+Card
+  Card/Text
+  Card/Area
+Main
+  Main/Card
+
+=== {"kind": "addHandler", "object": "Card/Area", "name": "onClicked"}
+refused: `Card/Area` already has `onClicked`
+
+=== {"kind": "addHandler", "object": "Card/Area", "name": "clicked"}
+refused: `clicked` is not the name of a handler

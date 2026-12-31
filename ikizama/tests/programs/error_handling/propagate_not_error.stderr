@@ -1,0 +1,21 @@
+error[E0320]: `?` on a value of type `int`, which is never an error
+ --> error_handling/propagate_not_error.iki:6:23
+  |
+6 |     return (_count()?)? + 1;
+  |            -----------^ `?` propagates an error
+  |            |
+  |            this is of type `int`
+  |
+  = help: remove the `?`, or give the value a type such as `error | int`
+
+error[E0320]: `?` on a value that is always an error
+  --> error_handling/propagate_not_error.iki:14:18
+   |
+14 |     return fail()?;
+   |            ------^ `?` propagates an error
+   |            |
+   |            this is of type `error`
+   |
+   = help: return it, or stop with `panic(...)`
+
+error: could not compile `error_handling/propagate_not_error.iki` due to 2 previous errors

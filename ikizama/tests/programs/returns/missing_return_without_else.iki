@@ -1,0 +1,8 @@
+// expect-error: compile 8:1 function `f` must return a value of type `int` on all paths
+
+fun f(x : int) : int
+{
+    if (x > 0) {
+        return 1;
+    }
+}

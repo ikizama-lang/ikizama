@@ -1,0 +1,19 @@
+// expect-error: compile 8:26 E0300 mismatched types
+// T64: the fields are given with their types; equality needs fields that can be compared, never an order; `is` with a
+// variant of another enum; a variant without data is not called.
+enum Shape { Empty, Circle(real), Rect { width : real, height : real } }
+enum Action { Run((int) -> int), Stop }
+enum Other { One(int) }
+
+const _a = Shape::Circle("one");
+const _b = Shape::Rect(1.0);
+const _c = Shape::Circle(radius: 1.0);
+const _d = Shape::Rect(width: 1.0, depth: 2.0);
+const _e = Action::Stop == Action::Stop;
+const _f = Shape::Empty < Shape::Empty;
+const _g = Shape::Empty();
+const s = Shape::Empty;
+const _h = s is Other::One;
+const _i = s is Shape;
+const _j : Shape::Circle = Shape::Circle(1.0);
+const _k = Shape::Circle(1.0) == Other::One(1);

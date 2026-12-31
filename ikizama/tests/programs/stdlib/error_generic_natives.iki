@@ -1,0 +1,13 @@
+// expect-error: compile 7:12 E0307 no overload of function `math::max` takes the arguments `(T, T)`
+// T33b: the generic overloads have constraints: a type parameter must have them, and the types given must satisfy them.
+import math;
+import strings;
+
+fun largest<T>(a : T, b : T) : T {
+    return math::max(a, b);
+}
+
+const _largest = largest(1, 2);
+const _flags = math::max(true, false);
+const _mixed = math::max([1].length(), 2.5);
+const _nested = strings::join([() => 1], ", ");

@@ -1,0 +1,52 @@
+// expect-output: 3.5\n40\nint 4\nx\n4\n
+// T35: a class extends a generic class with its type arguments (`class IntBox : Named<int>`) or with its own type
+// parameters (`class Named<T> : Box<T>`); the inherited members have the types that it gives to its base class, and an
+// override takes them.
+import io;
+use io::println;
+
+class Box<T> {
+    public var value : T;
+    fun init(value : T) {
+        this.value = value;
+    }
+    fun get() : T {
+        return this.value;
+    }
+}
+
+class Named<T> : Box<T> {
+    public var name : string;
+    fun init(name : string, value : T) {
+        super.init(value);
+        this.name = name;
+    }
+    fun describe() : string {
+        return this.name;
+    }
+}
+
+class IntBox : Named<int> {
+    fun init(value : int) {
+        super.init("int", value);
+    }
+    override fun get() : int {
+        return this.value * 10;
+    }
+}
+
+// Without `init`: the parameters of the constructor of the base class, with its type arguments.
+class Text : Box<string> {}
+
+fun total(box : Box<int>) : int {
+    return box.get();
+}
+
+const named = Named("x", 2.5);
+println(named.get() + 1.0);
+const i = IntBox(4);
+println(total(i));
+println(i.describe() + " " + i.value.toString());
+println(Text("x").get());
+const boxes : list<Box<int>> = [Box(1), IntBox(3)];
+println(boxes[0].get() + boxes[1].value);

@@ -1,0 +1,48 @@
+// expect-output: 42\nciao\nnone\n2.5\ntrue\n[7] [    7] 7\n[ab] [   ab] ab\nnone or 3\n0one2.5none\n0 one 2.5 none \nlast: none\n3 x\ntrue\n
+// T33a: printable values. A `T : printable` (none, bool, int, real, string and their unions) is printed and
+// interpolated by the type of its value at run time; so is a union of printable types passed to `io::print`,
+// `io::println` and `strings::toString`.
+import io;
+import strings;
+use io::println;
+
+fun show<T : printable>(value : T) {
+    println(value);
+}
+
+fun describe<T : printable>(value : T) : string {
+    return $"[{value}] [{value:>5}] " + strings::toString(value);
+}
+
+fun optional<T : printable>(value : T?) : string {
+    return $"{value}";
+}
+
+fun same<T : printable>(a : T, b : T) : bool {
+    return a == b;
+}
+
+show(42);
+show("ciao");
+show(none);
+show(2.5);
+show(true);
+println(describe(7));
+println(describe("ab"));
+println(optional<int>(none) + " or " + optional(3));
+
+const values : list<int | string | real | none> = [0, "one", 2.5, none];
+var line = "";
+for (value in values) {
+    io::print(value);
+    line = line + strings::toString(value) + " ";
+}
+println();
+println(line);
+const last : string? = none;
+println($"last: {last}");
+const pair : int | string = 3;
+io::print(pair);
+io::print(" ");
+show<int | string>("x");
+println(same(pair, 3));

@@ -1,0 +1,13 @@
+error[E0216]: the class `Point` has no member `z`
+ --> classes/no_member.iki:8:3
+  |
+8 | p.z = 3;
+  |   ^ not a field or a method of `Point`
+  |
+  = help: did you mean `x`?
+  = fix: change to `x` (to review)
+  |
+8 - p.z = 3;
+8 + p.x = 3;
+
+error: could not compile `classes/no_member.iki` due to 1 previous error

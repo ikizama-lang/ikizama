@@ -1,0 +1,30 @@
+error[E0216]: the type `error` has no field `mesage`
+ --> error_handling/error_fields.iki:5:14
+  |
+5 | const _m = e.mesage;
+  |              ^^^^^^ not a field of `error`
+  |
+  = note: an error has the fields `message`, `code` and `trace`
+  = help: did you mean `message`?
+  = fix: change to `message`
+  |
+5 - const _m = e.mesage;
+5 + const _m = e.message;
+
+error[E0202]: cannot assign to the field `code` of an error
+ --> error_handling/error_fields.iki:6:3
+  |
+6 | e.code = "other";
+  |   ^^^^ the fields of an error are read-only
+  |
+  = help: make another error: `error(message, code)`
+
+error[E0202]: cannot assign to the field `message` of an error
+ --> error_handling/error_fields.iki:7:3
+  |
+7 | e.message += "!";
+  |   ^^^^^^^ the fields of an error are read-only
+  |
+  = help: make another error: `error(message, code)`
+
+error: could not compile `error_handling/error_fields.iki` due to 3 previous errors

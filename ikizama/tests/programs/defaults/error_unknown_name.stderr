@@ -1,0 +1,27 @@
+error[E0333]: function `greet` has no parameter `greting`
+ --> defaults/error_unknown_name.iki:8:25
+  |
+3 | fun greet(name : string, greeting : string = "hi") : string {
+  |     ------------------------------------------------------- `greet` is declared here
+...
+8 | const _b = greet("Ana", greting: "yo");
+  |                         ^^^^^^^ unknown parameter
+  |
+  = help: a parameter with a similar name exists: `greeting`
+  = fix: change to `greeting`
+  |
+8 - const _b = greet("Ana", greting: "yo");
+8 + const _b = greet("Ana", greeting: "yo");
+
+error[E0333]: function `greet` has no parameter `other`
+ --> defaults/error_unknown_name.iki:9:25
+  |
+3 | fun greet(name : string, greeting : string = "hi") : string {
+  |     ------------------------------------------------------- `greet` is declared here
+...
+9 | const _c = greet("Ana", other: "yo");
+  |                         ^^^^^ unknown parameter
+  |
+  = note: its parameters are `name`, `greeting`
+
+error: could not compile `defaults/error_unknown_name.iki` due to 2 previous errors

@@ -1,0 +1,60 @@
+// What `ikizama-gui test` prints for the failures (U12).
+import io;
+import ui;
+
+const window = ui::Window(title: "Failing", width: 200.0, height: 120.0);
+const area = ui::MouseArea(name: "broken", width: 50.0, height: 20.0);
+area.onClicked(fun (_event) {
+    const empty : list<int> = [];
+    io::println($"{empty[0]}");
+});
+const save = ui::Text("Save", name: "save");
+window.content.add(ui::Column(children: [area, save, ui::Text("Save all")]));
+io::println("the top level");
+
+#[test]
+fun passes() {
+    assert(ui::test::text("#save") == "Save");
+}
+
+#[test("the name of the report")]
+fun wrongText() {
+    io::println("clicking");
+    ui::test::click("\"Sav\"");
+}
+
+#[test]
+fun severalItems() {
+    ui::test::click("Text");
+}
+
+#[test]
+fun notASelector() {
+    ui::test::click("Text >");
+}
+
+#[test]
+fun handlerFails() {
+    ui::test::click("#broken");
+}
+
+fun again() {
+    ui::after(100, again);
+}
+
+#[test]
+fun neverSettles() {
+    again();
+    ui::test::settle(timeout: 1000);
+}
+
+#[test]
+fun newTree() {
+    ui::test::snapshotTree("new", save);
+}
+
+// U12b: the problems of the layout, one per line.
+#[test]
+fun layoutProblems() {
+    ui::test::checkLayout();
+}

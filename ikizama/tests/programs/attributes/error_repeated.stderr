@@ -1,0 +1,20 @@
+error[E0245]: the attribute `#[deprecated]` is written twice
+ --> attributes/error_repeated.iki:5:15
+  |
+5 | #[deprecated] #[deprecated("old")]
+  | ------------- ^^^^^^^^^^^^^^^^^^^^ again
+  | |
+  | already here
+
+warning[W0009]: use of the deprecated function `a`
+ --> attributes/error_repeated.iki:8:1
+  |
+5 | #[deprecated] #[deprecated("old")]
+  |               -------------------- deprecated here
+...
+8 | a();
+  | ^ deprecated
+  |
+  = note: function `a` is deprecated
+
+error: could not compile `attributes/error_repeated.iki` due to 1 previous error; 1 warning emitted

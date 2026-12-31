@@ -1,0 +1,23 @@
+// U16: the errors of the states and of the transitions.
+// expect-error: compile 7:5 E0265 `Settings` has no states
+import ui;
+
+component Settings {
+    property dark : bool = false;
+    states { on when (dark) { dark: false; } }
+}
+
+component Card : ui::Item {
+    ui::Text { id: caption; }
+
+    states {
+        oepn { widht: 1.0; }
+        open when (1) { width: "wide"; caption.text: 3; depth: 2; }
+        other { caption: 3; }
+    }
+    transitions {
+        * -> opne { width: ui::Ease(80); caption.text: ui::Ease(80); }
+        open -> * { width: 80; }
+    }
+    ui::Animation { states { a { to: 1.0; } } }
+}

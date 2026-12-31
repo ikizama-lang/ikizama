@@ -1,0 +1,46 @@
+import "solution.iki";
+
+#[test]
+fun forgetsTheOldest() {
+    const cache = solution::LruCache<string, int>(2);
+    cache.put("a", 1);
+    cache.put("b", 2);
+    assert(cache.get("a") == 1);
+    cache.put("c", 3);
+    assert(cache.get("b") == none);
+    assert(cache.get("a") == 1 and cache.get("c") == 3);
+    assert(cache.length() == 2);
+}
+
+#[test]
+fun putAgain() {
+    const cache = solution::LruCache<int, string>(2);
+    cache.put(1, "a");
+    cache.put(2, "b");
+    cache.put(1, "c");
+    cache.put(3, "d");
+    assert(cache.get(1) == "c");
+    assert(!cache.contains(2));
+}
+
+#[test]
+fun containsDoesNotUse() {
+    const cache = solution::LruCache<int, int>(2);
+    cache.put(1, 1);
+    cache.put(2, 2);
+    assert(cache.contains(1));
+    cache.put(3, 3);
+    assert(!cache.contains(1));
+}
+
+#[test]
+fun manyKeys() {
+    const cache = solution::LruCache<int, int>(20_000);
+
+    for (i in range(0, 60_000)) {
+        cache.put(i, i);
+        cache.get(i - 5);
+    }
+
+    assert(cache.length() == 20_000);
+}

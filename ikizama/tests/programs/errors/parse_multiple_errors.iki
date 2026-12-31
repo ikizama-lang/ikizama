@@ -1,0 +1,6 @@
+// expect-error: parse 4:15 E0100 expected expression, found `;`
+// The parser recovers at the next statement and reports every syntax error.
+
+var x : int = ;
+var y : int = 1
+var z : int = 2;

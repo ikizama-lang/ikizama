@@ -1,0 +1,9 @@
+// expect-error: compile 7:20 E0327 cannot infer the type of the parameter `x`
+
+// T56: the types of the parameters come from a function type expected there.
+
+fun apply(x : int, f : (int) -> int) : int { return f(x); }
+
+const _identity = (x) => x;
+const _pair : (int) -> int = (a, _b) => a;
+apply(1, (_x) => 2);

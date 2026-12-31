@@ -1,0 +1,19 @@
+// T84: the types of other languages, as they are written.
+var a : int[] = [1];
+var b : [string] = ["a"];
+var c : [string: int] = {"a": 1};
+var d : string[][] = [["a"]];
+var e : (int) => int = (x) => x;
+var f : (x: int, y: int) -> int = (x, y) => x + y;
+var g : fn(int) -> int = (x) => x;
+var i : list[int] = [1];
+var j : map[string, list[int]] = {"a": [1]};
+var k : map[string]int = {"a": 1};
+var l : []int = [1];
+var m : [][]string = [["a"]];
+fun n(s : &string, x : &mut Foo, y : *Foo) { }
+class Foo { }
+fun h(f : (int) => bool, xs : int[]?) : int[] { return if (f(1)) xs ?? [] else []; }
+
+// expect-error: parse 2:9 E0136 the type of a list is `list<int>`
+// expect-fixed: safe

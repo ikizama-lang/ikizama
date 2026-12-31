@@ -1,0 +1,55 @@
+warning[W0001]: unused constant `x`
+ --> constants/constants_are_immutable.iki:5:9
+  |
+5 | { const x = 1; x = 2; }
+  |         ^
+  |
+  = help: if this is intentional, prefix it with an underscore: `_x`
+
+error[E0206]: cannot assign to constant `x`
+ --> constants/constants_are_immutable.iki:5:16
+  |
+5 | { const x = 1; x = 2; }
+  |         -      ^ cannot assign to a constant
+  |         |
+  |         `x` is declared as a constant here
+  |
+  = help: to change its value, declare it with `var`
+
+warning[W0001]: unused constant `g`
+ --> constants/constants_are_immutable.iki:6:37
+  |
+6 | { fun f() : int { return 1; } const g = f(); g = 3; } // cannot assign to constant `g`
+  |                                     ^
+  |
+  = help: if this is intentional, prefix it with an underscore: `_g`
+
+error[E0206]: cannot assign to constant `g`
+ --> constants/constants_are_immutable.iki:6:46
+  |
+6 | { fun f() : int { return 1; } const g = f(); g = 3; } // cannot assign to constant `g`
+  |                                     -        ^ cannot assign to a constant
+  |                                     |
+  |                                     `g` is declared as a constant here
+  |
+  = help: to change its value, declare it with `var`
+
+warning[W0001]: unused constant `s`
+ --> constants/constants_are_immutable.iki:7:9
+  |
+7 | { const s : string = 'a'; fun h() : none { s = 'b'; } h(); } // cannot assign to constant `s`
+  |         ^
+  |
+  = help: if this is intentional, prefix it with an underscore: `_s`
+
+error[E0206]: cannot assign to constant `s`
+ --> constants/constants_are_immutable.iki:7:44
+  |
+7 | { const s : string = 'a'; fun h() : none { s = 'b'; } h(); } // cannot assign to constant `s`
+  |         -                                  ^ cannot assign to a constant
+  |         |
+  |         `s` is declared as a constant here
+  |
+  = help: to change its value, declare it with `var`
+
+error: could not compile `constants/constants_are_immutable.iki` due to 3 previous errors; 3 warnings emitted

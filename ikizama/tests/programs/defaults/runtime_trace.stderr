@@ -1,0 +1,10 @@
+error[E0500]: integer division by 0
+ --> defaults/runtime_trace.iki:9:30
+  |
+9 | fun ratio(a : int, b : int = a / zero) : int {
+  |                              ^^^^^^^^
+  |
+  = note: stack trace (innermost call first):
+            at ratio (defaults/runtime_trace.iki:9)
+            at compute (defaults/runtime_trace.iki:13)
+            at <script> (defaults/runtime_trace.iki:15)

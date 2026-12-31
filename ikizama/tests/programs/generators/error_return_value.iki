@@ -1,0 +1,9 @@
+// expect-error: compile 6:16 E0408 a generator function cannot return a value
+// T43: a generator function ends with `return;`.
+fun _numbers(limit : int) : generator<int> {
+    yield 1;
+    if (limit < 2) {
+        return 1;
+    }
+    yield 2;
+}

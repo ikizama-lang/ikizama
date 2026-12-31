@@ -1,0 +1,12 @@
+error[E0122]: parameter `b` needs a default value
+ --> defaults/error_default_order.iki:4:20
+  |
+4 | fun f(a : int = 1, b : int) : int {
+  |       -            ^ no default value
+  |       |
+  |       `a` has a default value
+  |
+  = note: the parameters with a default value come after the other ones
+  = help: give it a default value, or move it before `a`
+
+error: could not compile `defaults/error_default_order.iki` due to 1 previous error

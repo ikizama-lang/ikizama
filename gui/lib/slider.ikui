@@ -1,0 +1,309 @@
+import math;
+import ui;
+
+// A number without the noise of its last digits: `40`, `0.35`.
+fun numberText(value : real) : string {
+    const rounded = (value * 1000.0).round().toReal() / 1000.0;
+    return if (rounded == rounded.round().toReal()) $"{rounded.round()}" else $"{rounded}";
+}
+
+// The value on the steps from the minimum, inside the bounds.
+fun snapped(value : real, minimum : real, maximum : real, step : real) : real {
+    if (maximum <= minimum) {
+        return minimum;
+    }
+    const stepped = if (step > 0.0) minimum + ((value - minimum) / step).round().toReal() * step else value;
+    return math::clamp(stepped, minimum, maximum);
+}
+
+// Where the value is between the bounds, 0 to 1.
+fun fractionOf(value : real, minimum : real, maximum : real) : real {
+    return if (maximum > minimum) math::clamp((value - minimum) / (maximum - minimum), 0.0, 1.0) else 0.0;
+}
+
+// What a key does to a value: a step, a page (ten steps), the ends; none for another key.
+fun valueAfter(key : int, mirrored : bool, value : real, minimum : real, maximum : real, step : real) : real? {
+    const unit = if (step > 0.0) step else (maximum - minimum) / 100.0;
+    const side = if (mirrored) 0.0 - unit else unit;
+    if (key == ui::Key::Right) {
+        return value + side;
+    }
+    if (key == ui::Key::Left) {
+        return value - side;
+    }
+    if (key == ui::Key::Up) {
+        return value + unit;
+    }
+    if (key == ui::Key::Down) {
+        return value - unit;
+    }
+    if (key == ui::Key::PageUp) {
+        return value + 10.0 * unit;
+    }
+    if (key == ui::Key::PageDown) {
+        return value - 10.0 * unit;
+    }
+    if (key == ui::Key::Home) {
+        return minimum;
+    }
+    if (key == ui::Key::End) {
+        return maximum;
+    }
+    return none;
+}
+
+// The line of a slider, filled between two fractions of its length (from its start: the left, the bottom when it is
+// vertical).
+component Track : ui::Rectangle {
+    property start : real = 0.0;
+    property end : real = 0.0;
+    property vertical : bool = false;
+
+    radius: 2.0;
+    color: if (this.disabled) theme.control else theme.controlPressed;
+    borderWidth: if (theme.highContrast) theme.borderWidth else 0.0;
+    borderColor: theme.borderStrong;
+
+    ui::Rectangle {
+        radius: 2.0;
+        x: if (vertical) 0.0 else (if (this.mirrored) 1.0 - end else start) * parent.width;
+        y: if (vertical) (1.0 - end) * parent.height else 0.0;
+        width: if (vertical) parent.width else (end - start) * parent.width;
+        height: if (vertical) (end - start) * parent.height else parent.height;
+        color: if (this.disabled) theme.textDisabled else theme.accent;
+    }
+}
+
+// What is dragged: a circle of the size of an indicator, with the ring of the focus.
+component Thumb : ui::Rectangle {
+    property hot : bool = false;
+    property held : bool = false;
+    property ringed : bool = false;
+
+    width: theme.indicatorSize;
+    height: theme.indicatorSize;
+    radius: self.width / 2.0;
+    color:
+        if (this.disabled) theme.textDisabled
+        else if (held) theme.accentPressed
+        else if (hot) theme.accentHover
+        else theme.accent;
+    borderWidth: 2.0;
+    borderColor: theme.surface;
+    shadows: [ui::Shadow(color: theme.shadow, y: 1.0, blur: 3.0)];
+
+    FocusRing { visible: ringed; corner: parent.width / 2.0; }
+}
+
+// A value between two bounds, dragged along a line: `Slider { maximum: 11.0; value: volume; onMoved(v) { volume = v; } }`.
+// The arrows move it by a step, PageUp and PageDown by ten, Home and End to its bounds.
+#[ui::palette("Values", icon = "slider")]
+export component Slider : Control {
+    #[ui::metadata("Value")]
+    property minimum : real = 0.0;
+    #[ui::metadata("Value")]
+    property maximum : real = 1.0;
+    #[input]
+    #[ui::metadata("Value")]
+    property value : real = 0.0;
+    // The values it takes, from the minimum; 0: any.
+    #[ui::metadata("Value", minimum = 0.0)]
+    property step : real = 0.0;
+    // Vertical, its minimum is at the bottom.
+    #[ui::metadata("Appearance")]
+    property orientation : ui::Orientation = ui::Orientation::Horizontal;
+    // The user changed the value.
+    signal moved(value : real);
+
+    private property vertical : bool = orientation == ui::Orientation::Vertical;
+    private property fraction : real = fractionOf(value, minimum, maximum);
+
+    implicitWidth: if (vertical) theme.controlHeight else 160.0;
+    implicitHeight: if (vertical) 160.0 else theme.controlHeight;
+    ringed: false;
+    preventStealing: true;
+    accessibleRole: ui::Role::Slider;
+    accessibleValue: numberText(value);
+    accessibleMinimum: minimum;
+    accessibleMaximum: maximum;
+
+    onPressed(event) { follow(event.x, event.y); }
+    onPositionChanged(event) {
+        if (this.pressed) {
+            follow(event.x, event.y);
+        }
+    }
+    onKeyPressed(event) {
+        const next = valueAfter(event.key, this.mirrored && !vertical, value, minimum, maximum, step);
+        if (next is real) {
+            change(next);
+        }
+        else {
+            event.ignore();
+        }
+    }
+
+    // The value where the pointer is.
+    private fun follow(x : real, y : real) {
+        const length = (if (vertical) this.height else this.width) - thumb.width;
+        if (length <= 0.0) {
+            return;
+        }
+        const along = ((if (vertical) y else x) - thumb.width / 2.0) / length;
+        const at = if (vertical || this.mirrored) 1.0 - along else along;
+        change(minimum + at * (maximum - minimum));
+    }
+
+    private fun change(to : real) {
+        const next = snapped(to, minimum, maximum, step);
+        if (next != value) {
+            value = next;
+            moved(next);
+        }
+    }
+
+    Track {
+        anchors.centerIn: parent;
+        width: if (vertical) 4.0 else this.width - thumb.width;
+        height: if (vertical) this.height - thumb.height else 4.0;
+        vertical: vertical;
+        end: fraction;
+    }
+    Thumb {
+        id: thumb;
+        hot: this.containsMouse;
+        held: this.pressed;
+        ringed: this.visibleFocus;
+        x:
+            if (vertical) (this.width - self.width) / 2.0
+            else (if (this.mirrored) 1.0 - fraction else fraction) * (this.width - self.width);
+        y: if (vertical) (1.0 - fraction) * (this.height - self.height) else (this.height - self.height) / 2.0;
+    }
+}
+
+// Two values, the ends of a range: `RangeSlider { maximum: 100.0; first: 20.0; second: 80.0; }`. The pointer drags the
+// nearest one; with the keyboard each one has the focus in turn.
+#[ui::palette("Values", icon = "range-slider")]
+export component RangeSlider : ui::MouseArea {
+    #[ui::metadata("Value")]
+    property minimum : real = 0.0;
+    #[ui::metadata("Value")]
+    property maximum : real = 1.0;
+    // The ends of the range, the first never above the second.
+    #[input]
+    #[ui::metadata("Value")]
+    property first : real = 0.0;
+    #[input]
+    #[ui::metadata("Value")]
+    property second : real = 1.0;
+    #[ui::metadata("Value", minimum = 0.0)]
+    property step : real = 0.0;
+    // The user changed one of them.
+    signal moved(first : real, second : real);
+
+    private property start : real = fractionOf(first, minimum, maximum);
+    private property end : real = fractionOf(second, minimum, maximum);
+    // The end that the pointer drags: the second, or the first.
+    private var dragsSecond : bool = false;
+
+    implicitWidth: 160.0;
+    implicitHeight: theme.controlHeight;
+    // A layout without room never makes it lower than it is.
+    layout.minimumHeight: this.implicitHeight;
+    hoverEnabled: true;
+    preventStealing: true;
+    // U28: a group of two sliders, its thumbs.
+    accessibleRole: ui::Role::Group;
+    accessibleValue: $"{numberText(first)}-{numberText(second)}";
+
+    onPressed(event) {
+        const at = valueAt(event.x);
+        // The nearest; of two in the same place, the one on the side of the pointer.
+        const toFirst = math::abs(at - first);
+        const toSecond = math::abs(at - second);
+        dragsSecond = toSecond < toFirst || (toSecond == toFirst && at > second);
+        (if (dragsSecond) secondThumb else firstThumb).forceActiveFocus();
+        change(dragsSecond, at);
+    }
+    onPositionChanged(event) {
+        if (this.pressed) {
+            change(dragsSecond, valueAt(event.x));
+        }
+    }
+
+    private fun valueAt(x : real) : real {
+        const length = this.width - firstThumb.width;
+        if (length <= 0.0) {
+            return minimum;
+        }
+        const along = (x - firstThumb.width / 2.0) / length;
+        return minimum + (if (this.mirrored) 1.0 - along else along) * (maximum - minimum);
+    }
+
+    private fun change(ofSecond : bool, to : real) {
+        const next = snapped(to, minimum, maximum, step);
+        const before = if (ofSecond) second else first;
+        const kept = if (ofSecond) math::max(next, first) else math::min(next, second);
+        if (kept == before) {
+            return;
+        }
+        if (ofSecond) {
+            second = kept;
+        }
+        else {
+            first = kept;
+        }
+        moved(first, second);
+    }
+
+    private fun press(event : ui::KeyEvent, ofSecond : bool) {
+        const value = if (ofSecond) second else first;
+        const next = valueAfter(event.key, this.mirrored, value, minimum, maximum, step);
+        if (next is real) {
+            change(ofSecond, next);
+        }
+        else {
+            event.ignore();
+        }
+    }
+
+    private fun placeOf(fraction : real, thumb : ui::Item) : real {
+        return (if (this.mirrored) 1.0 - fraction else fraction) * (this.width - thumb.width);
+    }
+
+    Track {
+        anchors.centerIn: parent;
+        width: this.width - firstThumb.width;
+        height: 4.0;
+        start: start;
+        end: end;
+    }
+    Thumb {
+        id: firstThumb;
+        x: placeOf(start, self);
+        anchors.verticalCenter: parent.verticalCenter;
+        hot: this.containsMouse;
+        ringed: self.visibleFocus;
+        focusPolicy: ui::FocusPolicy::Tab;
+        accessibleRole: ui::Role::Slider;
+        accessibleName: "From";
+        accessibleValue: numberText(first);
+        accessibleMinimum: minimum;
+        accessibleMaximum: maximum;
+        onKeyPressed(event) { press(event, false); }
+    }
+    Thumb {
+        id: secondThumb;
+        x: placeOf(end, self);
+        anchors.verticalCenter: parent.verticalCenter;
+        hot: this.containsMouse;
+        ringed: self.visibleFocus;
+        focusPolicy: ui::FocusPolicy::Tab;
+        accessibleRole: ui::Role::Slider;
+        accessibleName: "To";
+        accessibleValue: numberText(second);
+        accessibleMinimum: minimum;
+        accessibleMaximum: maximum;
+        onKeyPressed(event) { press(event, true); }
+    }
+}

@@ -1,0 +1,8 @@
+// T84: `===` between values that are not objects.
+const x = 1;
+const s = "a";
+const a = x === 1;
+const b = s !== "b";
+
+// expect-error: compile 4:13 E0302 cannot compare `int` with `int` using `===`
+// expect-fixed: safe

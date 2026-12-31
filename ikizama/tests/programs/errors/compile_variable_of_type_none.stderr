@@ -1,0 +1,21 @@
+error[E0306]: variable `x` of type `none` must be initialized
+ --> errors/compile_variable_of_type_none.iki:3:5
+  |
+3 | var x : none;
+  |     ^   ---- `none` has no default value
+  |
+  = help: write `var x = none;`, or declare another type
+
+warning[W0001]: unused variable `x`
+ --> errors/compile_variable_of_type_none.iki:3:5
+  |
+3 | var x : none;
+  |     ^
+  |
+  = help: if this is intentional, prefix it with an underscore: `_x`
+  = fix: prefix it with an underscore (intentionally unused) (to review)
+  |
+3 - var x : none;
+3 + var _x : none;
+
+error: could not compile `errors/compile_variable_of_type_none.iki` due to 1 previous error; 1 warning emitted

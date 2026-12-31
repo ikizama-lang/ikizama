@@ -1,0 +1,21 @@
+warning[W0001]: unused variable `x`
+ --> errors/compile_division_by_zero_constant.iki:4:5
+  |
+4 | var x : int = (40 + 2) / (3 - 3);
+  |     ^
+  |
+  = help: if this is intentional, prefix it with an underscore: `_x`
+  = fix: prefix it with an underscore (intentionally unused) (to review)
+  |
+4 - var x : int = (40 + 2) / (3 - 3);
+4 + var _x : int = (40 + 2) / (3 - 3);
+
+error[E0500]: integer division by 0
+ --> errors/compile_division_by_zero_constant.iki:4:15
+  |
+4 | var x : int = (40 + 2) / (3 - 3);
+  |               ^^^^^^^^^^^^^^^^^^ this constant expression always fails
+  |
+  = note: an expression of constants is evaluated by the compiler
+
+error: could not compile `errors/compile_division_by_zero_constant.iki` due to 1 previous error; 1 warning emitted

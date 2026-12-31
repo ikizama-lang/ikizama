@@ -1,0 +1,9 @@
+error[E0505]: json::of: this value cannot be converted to JSON
+ --> json/error_of_function.iki:5:13
+  |
+5 | values.push(json::of((x : int) => x + 1));
+  |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |
+  = note: stack trace (innermost call first):
+            at json::of (native)
+            at <script> (json/error_of_function.iki:5)

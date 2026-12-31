@@ -1,0 +1,7 @@
+// expect-error: compile 5:22 E0302 cannot compare `Color` with `Size`
+// T31: an enum is a nominal type: its values are compared only with the values of the same enum, never with ints.
+enum Color { Red }
+enum Size { Big }
+const b = Color::Red == Size::Big;
+const i = Color::Red == 0;
+const n = Color::Red + 1;

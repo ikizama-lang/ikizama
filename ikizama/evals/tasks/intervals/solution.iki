@@ -1,0 +1,20 @@
+export fun merge(intervals : list<(int, int)>) : list<(int, int)> {
+    const merged : list<(int, int)> = [];
+
+    for ((start, end) in intervals.sorted()) {
+        const last = merged.last();
+
+        if (last != none and start <= last.1) {
+            merged[merged.length() - 1] = (last.0, if (end > last.1) end else last.1);
+        }
+        else {
+            merged.push((start, end));
+        }
+    }
+
+    return merged;
+}
+
+export fun covered(intervals : list<(int, int)>, point : int) : bool {
+    return intervals.any((interval) => interval.0 <= point and point <= interval.1);
+}

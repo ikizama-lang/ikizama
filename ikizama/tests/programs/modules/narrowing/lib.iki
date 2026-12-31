@@ -1,0 +1,26 @@
+// A local narrowed by `is`: the variables of the other modules, whatever their names, cannot change it.
+export fun check(x : int) : string {
+    const value : string | error = if (x > 0) "positive" else error("negative");
+
+    if (value is error) {
+        return value.message;
+    }
+
+    return value;
+}
+
+// A variable of this module that one of its functions assigns is never narrowed in it.
+export var last : int | string = 0;
+
+export fun remember(text : string) {
+    last = text;
+}
+
+export fun lastText() : string {
+    if (last is string) {
+        remember("again");
+        return "text";
+    }
+
+    return "number";
+}

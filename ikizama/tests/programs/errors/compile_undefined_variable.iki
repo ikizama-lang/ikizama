@@ -1,0 +1,4 @@
+// expect-error: compile 4:15 undefined variable `y`
+
+const x : int = 1;
+var z : int = y + x;

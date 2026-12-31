@@ -1,0 +1,43 @@
+error[E0331]: `?.` on a value of type `User | error | none`, which can be an error or `none`
+  --> optional/error_chaining.iki:15:18
+   |
+15 |     return load()?.name;
+   |            ------^ propagate the error, or chain over `none`?
+   |            |
+   |            this is of type `User | error | none`
+   |
+   = note: `?.` propagates an error (like `?`) and chains over `none` (the chain is `none`)
+   = help: propagate the error first, then chain: put the value and its `?` in parentheses, `(value?)?.member`
+
+error[E0332]: `?.` on a value of type `User`, which is never `none` nor an error
+  --> optional/error_chaining.iki:17:21
+   |
+17 | const _a = User("a")?.name;
+   |            ---------^ nothing to chain over
+   |            |
+   |            this is of type `User`
+   |
+   = help: remove the `?`: `value.member`
+
+error[E0309]: the type `User?` has no members
+  --> optional/error_chaining.iki:19:18
+   |
+19 | const _b = maybe.name;
+   |            ----- ^^^^ no member `name`
+   |            |
+   |            this is of type `User?`
+   |
+   = note: the instances of classes have fields and methods; `string`, `int`, `real`, `bool`, lists, maps, enums and errors have their own
+   = help: the value can be `none`: `?.` gives `none` then (`value?.name`), or test it first (`if (value is none) ...`)
+
+error[E0332]: `?.` on a value that is always `none`
+  --> optional/error_chaining.iki:21:19
+   |
+21 | const _c = nothing?.name;
+   |            -------^ the chain is always `none`
+   |            |
+   |            this is of type `none`
+   |
+   = help: a value of type `none` has no members
+
+error: could not compile `optional/error_chaining.iki` due to 4 previous errors

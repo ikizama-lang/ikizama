@@ -1,0 +1,6 @@
+// expect-error: compile 5:19 E0302 cannot add `int` to `int | string`
+// T32: the operations on a union need its narrowing (only `==`/`!=` with a common type are allowed).
+import io;
+fun f(x : int | string) {
+    io::println(x + 1);
+}

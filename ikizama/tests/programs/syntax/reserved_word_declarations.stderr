@@ -1,0 +1,73 @@
+error[E0100]: expected function name, found reserved word `type`
+ --> syntax/reserved_word_declarations.iki:5:5
+  |
+5 | fun type() {}
+  |     ^^^^ expected function name
+  |
+  = help: `type` is reserved for a future version of the language and cannot be used as a name: choose another one, for example `kind`
+
+error[E0100]: expected parameter name, found reserved word `where`
+ --> syntax/reserved_word_declarations.iki:6:10
+  |
+6 | fun area(where : int) : int { return 0; }
+  |          ^^^^^ expected parameter name
+  |
+  = help: `where` is reserved for a future version of the language and cannot be used as a name: choose another one, for example `place`
+
+error[E0100]: expected class name, found reserved word `module`
+ --> syntax/reserved_word_declarations.iki:7:7
+  |
+7 | class module {}
+  |       ^^^^^^ expected class name
+  |
+  = help: `module` is reserved for a future version of the language and cannot be used as a name: choose another one, for example `unit`
+
+error[E0100]: expected variable name, found reserved word `struct`
+ --> syntax/reserved_word_declarations.iki:9:9
+  |
+9 |     var struct : int = 0;
+  |         ^^^^^^ expected variable name
+  |
+  = help: `struct` is reserved for a future version of the language and cannot be used as a name: choose another one, for example `record`
+
+error[E0100]: expected function name, found reserved word `async`
+  --> syntax/reserved_word_declarations.iki:10:9
+   |
+10 |     fun async() {}
+   |         ^^^^^ expected function name
+   |
+   = help: `async` is reserved for a future version of the language and cannot be used as a name: choose another one
+
+error[E0100]: expected enum value name, found reserved word `await`
+  --> syntax/reserved_word_declarations.iki:12:19
+   |
+12 | enum Color { Red, await }
+   |                   ^^^^^ expected enum value name
+   |
+   = help: `await` is reserved for a future version of the language and cannot be used as a name: choose another one
+
+error[E0100]: expected namespace name, found reserved word `trait`
+  --> syntax/reserved_word_declarations.iki:13:11
+   |
+13 | namespace trait {}
+   |           ^^^^^ expected namespace name
+   |
+   = help: `trait` is reserved for a future version of the language and cannot be used as a name: choose another one
+
+error[E0100]: expected type name, found reserved word `impl`
+  --> syntax/reserved_word_declarations.iki:14:10
+   |
+14 | typename impl = int;
+   |          ^^^^ expected type name
+   |
+   = help: `impl` is reserved for a future version of the language and cannot be used as a name: choose another one
+
+error[E0100]: expected variable name, found reserved word `await`
+  --> syntax/reserved_word_declarations.iki:15:10
+   |
+15 | for (var await in [1, 2]) {}
+   |          ^^^^^ expected variable name
+   |
+   = help: `await` is reserved for a future version of the language and cannot be used as a name: choose another one
+
+error: could not compile `syntax/reserved_word_declarations.iki` due to 9 previous errors

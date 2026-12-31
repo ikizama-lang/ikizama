@@ -1,0 +1,36 @@
+// expect-output: 7|7|text|true|none|-9223372036854775808|0.1|nan|-inf|1e+12\n7truenone2.5ok\n\n[  7] Color::Blue x\n7 seven\nShape::None\n12345678901234567890123456789012345678901234567890 7\n
+// T40: an interpolated string is joined by one instruction (Concat): its pieces are the texts and the values, the ones
+// of type none, bool, int and real converted by it, the other ones formatted first. A lone value, no text at all, the
+// extreme numbers, specifications, enums and unions.
+import io;
+import math;
+
+enum Color {
+    Red,
+    Blue
+}
+
+fun lone(n : int) : string {
+    return $"{n}";
+}
+
+var n = 7;
+n = n + 0;
+const s = "text";
+const minimum = math::MIN_INT;
+const infinity = math::INFINITY;
+io::println(lone(n) + "|" + $"{n}|{s}|{true}|{none}|{minimum}|{0.1}|{infinity - infinity}|{-infinity}|{1000000.0 * 1000000.0}");
+io::println($"{n}{true}{none}{2.5}{if (s.length() == 4) "ok" else "no"}");
+io::println($"");
+const c = Color::Blue;
+io::println($"[{n:>3}] {c} {s.substring(0, 1).replace("t", "x")}");
+const u : int | string = n;
+const words : int | string = "seven";
+io::println($"{u} {words}");
+enum Shape {
+    None,
+    Some(int)
+}
+io::println($"{Shape::None}");
+const long = "1234567890123456789012345678901234567890";
+io::println($"{long}1234567890 {n}");

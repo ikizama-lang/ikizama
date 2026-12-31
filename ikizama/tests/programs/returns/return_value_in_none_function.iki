@@ -1,0 +1,6 @@
+// expect-error: compile 5:12 E0401 mismatched types
+
+fun f()
+{
+    return 1;
+}

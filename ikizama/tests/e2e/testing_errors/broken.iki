@@ -1,0 +1,6 @@
+// T44f: a test of a wrong shape: the file does not compile.
+
+#[test]
+fun withParameter(x : int) {
+    assert(x > 0);
+}

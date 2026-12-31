@@ -1,0 +1,32 @@
+// expect-error: compile 5:11 E0219 the constant field `tag` is not assigned
+// T61: a `const` field is assigned once, by its value or at the top level of the `init` of its class.
+class User {
+    public const id : int;
+    const tag : string;
+    public const kind : string = "user";
+    public var name : string;
+    fun init(id : int, name : string) {
+        this.id = id;
+        this.name = name;
+        this.id = 2;
+        this.kind = "x";
+        if (id > 0) {
+            this.tag = "positive";
+        }
+    }
+    fun reset() {
+        this.id = 0;
+        this.id += 1;
+    }
+}
+class Admin : User {
+    fun init() {
+        super.init(1, "root");
+        this.id = 3;
+    }
+}
+class NoInit {
+    const n : int;
+}
+const u = User(1, "a");
+u.id = 5;

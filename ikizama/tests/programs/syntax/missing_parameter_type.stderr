@@ -1,0 +1,9 @@
+error[E0100]: expected `:` after the parameter name, found `)`
+ --> syntax/missing_parameter_type.iki:3:8
+  |
+3 | fun f(a) { }
+  |        ^ expected `:`
+  |
+  = help: parameters are declared with their type: `a : int`
+
+error: could not compile `syntax/missing_parameter_type.iki` due to 1 previous error

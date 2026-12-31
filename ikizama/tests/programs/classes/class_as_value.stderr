@@ -1,0 +1,21 @@
+warning[W0001]: unused variable `p`
+ --> classes/class_as_value.iki:3:5
+  |
+3 | var p = Point;
+  |     ^
+  |
+  = help: if this is intentional, prefix it with an underscore: `_p`
+  = fix: prefix it with an underscore (intentionally unused) (to review)
+  |
+3 - var p = Point;
+3 + var _p = Point;
+
+error[E0215]: the class `Point` is not a value
+ --> classes/class_as_value.iki:3:9
+  |
+3 | var p = Point;
+  |         ^^^^^ a class
+  |
+  = help: to create an instance, call it: `Point(...)`
+
+error: could not compile `classes/class_as_value.iki` due to 1 previous error; 1 warning emitted

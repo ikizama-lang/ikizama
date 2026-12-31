@@ -1,0 +1,33 @@
+error[E0207]: library `fs` has no member `readText`
+  --> foreign/member_families.iki:15:1
+   |
+15 | fs::readText("x");
+   | ^^^^^^^^^^^^ not found in `fs`
+   |
+   = help: there are `fs::readBytes`, `fs::readFile` and `fs::readLines`
+
+error[E0216]: the class `Shelf` has no member `addEverything`
+  --> foreign/member_families.iki:16:9
+   |
+16 | Shelf().addEverything();
+   |         ^^^^^^^^^^^^^ not a field or a method of `Shelf`
+   |
+   = help: there are `addBook` and `addShelf`
+
+error[E0216]: the type `string` has no method `padLeftWithZeros`
+  --> foreign/member_families.iki:17:5
+   |
+17 | "a".padLeftWithZeros(3);
+   |     ^^^^^^^^^^^^^^^^ not a method of `string`
+   |
+   = help: there are `padEnd` and `padStart`
+
+error[E0216]: the type `list<int>` has no method `firstOrDefaultValue`
+  --> foreign/member_families.iki:18:5
+   |
+18 | [1].firstOrDefaultValue();
+   |     ^^^^^^^^^^^^^^^^^^^ not a method of `list<int>`
+   |
+   = help: there is `first`
+
+error: could not compile `foreign/member_families.iki` due to 4 previous errors

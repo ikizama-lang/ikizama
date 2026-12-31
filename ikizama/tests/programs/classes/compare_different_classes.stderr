@@ -1,0 +1,9 @@
+error[E0302]: cannot compare `A` with `B` using `==`
+ --> classes/compare_different_classes.iki:5:3
+  |
+5 | a == B();
+  | - ^^ --- B
+  | |
+  | A
+
+error: could not compile `classes/compare_different_classes.iki` due to 1 previous error

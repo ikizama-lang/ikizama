@@ -1,0 +1,9 @@
+// expect-error: compile 9:5 E0205 variable `_shape` of type `Shape` must be initialized
+// T64: an enum with data has no default value (an internal error until T35, found by the fuzzing of the semantic
+// model).
+enum Shape {
+    Empty,
+    Circle(real),
+}
+
+var _shape : Shape;

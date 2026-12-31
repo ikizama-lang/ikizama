@@ -1,0 +1,4 @@
+// expect-error: runtime 4 math::trunc(1e+30) does not fit in `int`
+// T41: a real out of the range of int has no int (E0505).
+import io; import math;
+io::println(math::trunc(1000000000000000000000000000000.0));

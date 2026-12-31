@@ -1,0 +1,51 @@
+error[E0100]: expected attribute name after `#[`, found `]`
+ --> attributes/error_syntax.iki:6:3
+  |
+6 | #[]
+  |   ^ expected attribute name after `#[`
+
+error[E0100]: expected `)` to close the arguments of the attribute, found `]`
+ --> attributes/error_syntax.iki:9:19
+  |
+9 | #[deprecated("old"]
+  |             -     ^ expected `)`
+  |             |
+  |             unclosed delimiter
+  |
+  = fix: add `)` (to review)
+  |
+9 - #[deprecated("old"]
+9 + #[deprecated("old")]
+
+error[E0100]: expected `)` to close the arguments of the attribute, found `+`
+  --> attributes/error_syntax.iki:12:16
+   |
+12 | #[deprecated(1 + 2)]
+   |             -  ^ expected `)`
+   |             |
+   |             unclosed delimiter
+
+error[E0100]: expected `]` to close the attribute, found keyword `fun`
+  --> attributes/error_syntax.iki:15:13
+   |
+15 | #[deprecated
+   | --          ^ expected `]`
+   | |
+   | unclosed delimiter
+16 | fun d() {}
+   | --- unexpected keyword `fun`
+   |
+   = fix: add `]` (to review)
+   |
+15 - #[deprecated
+15 + #[deprecated]
+
+error[E0100]: expected declaration after the attribute, found `}`
+  --> attributes/error_syntax.iki:19:18
+   |
+19 |     #[deprecated]
+   |                  ^ expected declaration after the attribute
+20 | }
+   | - unexpected `}`
+
+error: could not compile `attributes/error_syntax.iki` due to 5 previous errors

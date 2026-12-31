@@ -1,0 +1,87 @@
+warning[W0003]: function `f` is never used
+ --> errors/compile_errors_in_same_function.iki:5:31
+  |
+5 | import io; use io::print; fun f(n : int) : int {
+  |                               ^
+  |
+  = help: if this is intentional, prefix it with an underscore: `_f`
+  = fix: prefix it with an underscore (intentionally unused) (to review)
+  |
+5 - import io; use io::print; fun f(n : int) : int {
+5 + import io; use io::print; fun _f(n : int) : int {
+
+warning[W0001]: unused variable `a`
+ --> errors/compile_errors_in_same_function.iki:6:9
+  |
+6 |     var a : int = missing;
+  |         ^
+  |
+  = help: if this is intentional, prefix it with an underscore: `_a`
+  = fix: prefix it with an underscore (intentionally unused) (to review)
+  |
+6 -     var a : int = missing;
+6 +     var _a : int = missing;
+
+error[E0200]: undefined variable `missing`
+ --> errors/compile_errors_in_same_function.iki:6:19
+  |
+6 |     var a : int = missing;
+  |                   ^^^^^^^ not found in this scope
+
+warning[W0001]: unused variable `b`
+ --> errors/compile_errors_in_same_function.iki:7:9
+  |
+7 |     var b : bool = n;
+  |         ^
+  |
+  = help: if this is intentional, prefix it with an underscore: `_b`
+  = fix: prefix it with an underscore (intentionally unused) (to review)
+  |
+7 -     var b : bool = n;
+7 +     var _b : bool = n;
+
+error[E0300]: mismatched types
+ --> errors/compile_errors_in_same_function.iki:7:20
+  |
+7 |     var b : bool = n;
+  |             ----   ^ expected `bool`, found `int`
+  |             |
+  |             expected due to this
+
+error[E0301]: the condition must be of type `bool`, found `int`
+ --> errors/compile_errors_in_same_function.iki:8:9
+  |
+8 |     if (n) {
+  |         ^ expected `bool`, found `int`
+  |
+  = help: there is no truthiness: compare the value explicitly, for example `n != 0`
+
+error[E0302]: cannot add `bool` to `int`
+ --> errors/compile_errors_in_same_function.iki:9:17
+  |
+9 |         print(1 + true);
+  |               - ^ ---- bool
+  |               |
+  |               int
+  |
+  = note: there are no implicit conversions between `int` and `bool`
+
+error[E0300]: mismatched types
+  --> errors/compile_errors_in_same_function.iki:12:13
+   |
+ 5 | import io; use io::print; fun f(n : int) : int {
+   |                                 - `n` is declared here with type `int`
+...
+12 |         n = 'ten';
+   |             ^^^^^ expected `int`, found `string`
+
+error[E0401]: mismatched types
+  --> errors/compile_errors_in_same_function.iki:14:12
+   |
+ 5 | import io; use io::print; fun f(n : int) : int {
+   |                                            --- expected `int` because of the return type
+...
+14 |     return 'done';
+   |            ^^^^^^ expected `int`, found `string`
+
+error: could not compile `errors/compile_errors_in_same_function.iki` due to 6 previous errors; 3 warnings emitted

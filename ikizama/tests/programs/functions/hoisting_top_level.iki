@@ -1,0 +1,28 @@
+// expect-output: 42\n3\n5\n3\n
+// T10: functions are hoisted, at the top level and inside other functions; a function reads the current value of
+// the top-level variables.
+// compile-flags: -A W0007
+import io;
+use io::println;
+
+var r : int = f();
+fun f() : int { return g() + 1; }
+fun g() : int { return 41; }
+println(r);
+
+fun nested() : int {
+    return 1 + two();
+    fun two() : int { return 2; }
+}
+println(nested());
+
+var x : int = 1;
+fun readX() : int { return x; }
+x = 5;
+println(readX());
+
+var n : int = 0;
+for (var i : int = 0; i < 3; i = i + 1) {
+    n = n + i;
+}
+println(n);

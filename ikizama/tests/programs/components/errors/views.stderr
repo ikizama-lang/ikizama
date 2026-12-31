@@ -1,0 +1,53 @@
+warning[W0002]: unused parameter `x`
+  --> components/errors/views.ikui:12:27
+   |
+12 |                 onClicked(x, y) { name = "c"; }
+   |                           ^
+   |
+   = help: if this is intentional, prefix it with an underscore: `_x`
+   = fix: prefix it with an underscore (intentionally unused) (to review)
+   |
+12 -                 onClicked(x, y) { name = "c"; }
+12 +                 onClicked(_x, y) { name = "c"; }
+
+warning[W0002]: unused parameter `y`
+  --> components/errors/views.ikui:12:30
+   |
+12 |                 onClicked(x, y) { name = "c"; }
+   |                              ^
+   |
+   = help: if this is intentional, prefix it with an underscore: `_y`
+   = fix: prefix it with an underscore (intentionally unused) (to review)
+   |
+12 -                 onClicked(x, y) { name = "c"; }
+12 +                 onClicked(x, _y) { name = "c"; }
+
+error[E0206]: cannot assign to the element `name` of a view
+  --> components/errors/views.ikui:12:35
+   |
+ 9 |         for (name in names) {
+   |              ---- declared by this `for`
+...
+12 |                 onClicked(x, y) { name = "c"; }
+   |                                   ^^^^ cannot assign to an element
+   |
+   = help: change the element in the list or in the model
+
+error[E0266]: a view has one `for`: `ui::View` has two
+  --> components/errors/views.ikui:16:9
+   |
+16 |         for (index in range(0, 2)) ui::Text { }
+   |         ^^^ the second one
+   |
+   = note: the rows of a view are the elements of one list or model
+   = help: put the elements in one model, or the others in a view of their own
+
+error[E0314]: cannot repeat an object over a value of type `int`
+  --> components/errors/views.ikui:18:26
+   |
+18 |     ui::View { for (x in 3) ui::Text { } }
+   |                          ^ not a list
+   |
+   = note: the repeaters of a component go over a `list<T>` (`range(0, n)` is one) or a `ui::Model<T>`
+
+error: could not compile `components/errors/views.ikui` due to 3 previous errors; 2 warnings emitted

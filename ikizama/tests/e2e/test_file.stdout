@@ -1,0 +1,65 @@
+testing/shop.iki
+  ok      the price of an apple
+  FAILED  unknownItem
+  ERROR   average
+  ok      receiptOfTwo
+  FAILED  totals
+  FAILED  discounts
+
+  --- unknownItem (testing/shop.iki:23)
+  error[E0527]: assertion `prices::of("pear") > 0` failed: pears are sold
+    left: 0
+    right: 0
+    --> testing/shop.iki:25:5
+     |
+  25 |     assert(prices::of("pear") > 0, "pears are sold");
+     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+     |
+     = note: stack trace (innermost call first):
+               at unknownItem (testing/shop.iki:25)
+               at <host> (native)
+  output:
+    looking for a pear
+
+  --- average (testing/shop.iki:29)
+  error[E0500]: integer division by 0
+    --> testing/shop.iki:31:17
+     |
+  31 |     io::println(10 / count);
+     |                 ^^^^^^^^^^
+     |
+     = note: stack trace (innermost call first):
+               at average (testing/shop.iki:31)
+               at <host> (native)
+
+  --- totals (testing/shop.iki:40)
+  error[E0527]: the snapshot `totals` differs from testing/shop.snapshots/totals.txt (- saved, + now)
+      apple: 3
+    - bread: 5
+    + bread: 4
+      milk: 2
+    --> testing/shop.iki:41:5
+     |
+  41 |     test::snapshot("totals", $"apple: {prices::of("apple")}\nbread: {prices::of("bread")}\nmilk: 2");
+     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+     |
+     = note: stack trace (innermost call first):
+               at test::snapshot (native)
+               at totals (testing/shop.iki:41)
+               at <host> (native)
+
+  --- discounts (testing/shop.iki:45)
+  error[E0527]: the snapshot `discounts` is new (testing/shop.snapshots/discounts.txt): check the value, then write it with `ikizama-dev test --bless`
+    + none yet
+    --> testing/shop.iki:46:5
+     |
+  46 |     test::snapshot("discounts", "none yet");
+     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+     |
+     = note: stack trace (innermost call first):
+               at test::snapshot (native)
+               at discounts (testing/shop.iki:46)
+               at <host> (native)
+  warning: the snapshot `old` is not compared by any test (delete its file if it is obsolete)
+
+FAILED: 6 tests: 2 passed, 3 failed, 1 error

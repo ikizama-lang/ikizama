@@ -1,0 +1,8 @@
+export fun square(side : int) : int {
+    const area = side * side;
+    return area;
+}
+
+export fun half(value : int, by : int) : int {
+    return value / by;
+}

@@ -1,0 +1,20 @@
+error[E0328]: the values of the `if` have different types: `int` and `string`
+ --> control_flow/error_if_expression.iki:5:33
+  |
+5 | const _mixed = if (true) 1 else "a";
+  |                          -      ^^^ this is of type `string`
+  |                          |
+  |                          this is of type `int`
+  |
+  = note: the type of an `if` is the type of its values, or the one that contains the others
+  = help: if both are meant, declare the type: `const x : int | string = if (...) ...;`
+
+error[E0301]: the condition must be of type `bool`, found `int`
+ --> control_flow/error_if_expression.iki:6:21
+  |
+6 | const counted = if (1) 2 else 3;
+  |                     ^ expected `bool`, found `int`
+  |
+  = help: there is no truthiness: compare the value explicitly, for example `n != 0`
+
+error: could not compile `control_flow/error_if_expression.iki` due to 2 previous errors

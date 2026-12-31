@@ -1,0 +1,9 @@
+error[E0500]: integer division by 0
+ --> stats.iki:2:12
+  |
+2 |     return total / count;
+  |            ^^^^^^^^^^^^^
+  |
+  = note: stack trace (innermost call first):
+            at mean (stats.iki:2)
+            at <script> (modules/app.iki:5)

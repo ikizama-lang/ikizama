@@ -1,0 +1,27 @@
+error[E0128]: a component has no `id`
+ --> components/syntax/ids.ikui:5:5
+  |
+5 |     id: root;
+  |     ^^^^^^^^ the component itself
+  |
+  = help: use `this`, the component, in its whole tree
+
+error[E0128]: the `id` comes first in its object
+ --> components/syntax/ids.ikui:8:9
+  |
+8 |         id: late;
+  |         ^^^^^^^^ after other members
+  |
+  = help: move it to the first line of the object
+
+error[E0128]: an object has one `id`
+  --> components/syntax/ids.ikui:12:9
+   |
+11 |         id: one;
+   |             --- its name is here
+12 |         id: two;
+   |         ^^^^^^^ a second name
+   |
+   = help: remove one of them
+
+error: could not compile `components/syntax/ids.ikui` due to 3 previous errors

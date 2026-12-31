@@ -1,0 +1,10 @@
+// T84: the functions of other languages that are methods here.
+const xs = [1, 2];
+const a = xs.length();
+const b = (1 + 2).toString();
+const c = 3.toReal();
+const d = "4".toInt();
+const e = "abc".length() + xs.length();
+
+// expect-error: compile 3:11 E0200 undefined function `len`
+// expect-fixed: safe

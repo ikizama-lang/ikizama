@@ -1,0 +1,31 @@
+error[E0015]: a string is written between quotes, `"..."`, not between backticks
+ --> foreign/backticks.iki:4:13
+  |
+4 | io::println(`hello`);
+  |             ^^^^^^^ a string of another language
+  |
+  = fix: write `"..."`
+  |
+4 - io::println(`hello`);
+4 + io::println("hello");
+
+error[E0015]: an interpolated string is written `$"...{x}..."`, not between backticks
+ --> foreign/backticks.iki:5:13
+  |
+5 | io::println(`hello ${name}, ${name.length()}`);
+  |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ a string of another language
+  |
+  = fix: write `$"..."`
+  |
+5 - io::println(`hello ${name}, ${name.length()}`);
+5 + io::println($"hello {name}, {name.length()}");
+
+error[E0015]: a string is written between quotes, `"..."`, not between backticks
+ --> foreign/backticks.iki:6:13
+  |
+6 | io::println(`two
+  |             ^^^^ a string of another language
+  |
+  = help: a string of several lines is written between two lines with `"""`
+
+error: could not compile `foreign/backticks.iki` due to 3 previous errors

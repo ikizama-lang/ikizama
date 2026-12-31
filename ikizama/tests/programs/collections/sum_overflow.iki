@@ -1,0 +1,6 @@
+// expect-error: runtime 6:13 E0501 integer overflow
+// T44e: `sum()` of ints that do not fit in an int is an overflow, as `+`.
+import io;
+import math;
+
+io::println([math::MAX_INT, 1].sum());

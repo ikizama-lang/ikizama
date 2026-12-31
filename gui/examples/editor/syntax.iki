@@ -1,0 +1,97 @@
+// The colors of the syntax of Ikizama for the editor (U29): its words (the keywords of the language and those of the
+// components in the .ikui files), comments, strings and numbers, in the colors of the theme.
+import ui;
+
+const keywords = [
+    "and",
+    "as",
+    "break",
+    "catch",
+    "class",
+    "const",
+    "continue",
+    "elif",
+    "else",
+    "enum",
+    "export",
+    "finally",
+    "for",
+    "fun",
+    "if",
+    "import",
+    "in",
+    "is",
+    "match",
+    "namespace",
+    "or",
+    "panic",
+    "return",
+    "super",
+    "this",
+    "try",
+    "typename",
+    "typeof",
+    "use",
+    "var",
+    "while",
+    "yield",
+    "abstract",
+    "override",
+    "private",
+    "protected",
+    "public",
+    "static"
+];
+
+// Keywords only in the files of components (DU3).
+const componentWords = ["component", "property", "signal", "id", "behavior", "states", "transitions", "self", "parent"];
+
+const types = ["bool", "int", "real", "string", "bytes", "list", "map", "error", "generator"];
+
+// The syntax of a source of Ikizama (`components`: a .ikui file), with the colors of a light or a dark theme.
+export fun ikizama(components : bool, dark : bool) : ui::Syntax {
+    const words : list<string> = [];
+
+    for (word in keywords) {
+        words.push(word);
+    }
+
+    if (components) {
+        for (word in componentWords) {
+            words.push(word);
+        }
+    }
+
+    const keyword = ui::SpanStyle(color: ui::color(if (dark) "#c4a7ff" else "#7c3aed"), weight: 600);
+    const typeName = ui::SpanStyle(color: ui::color(if (dark) "#67e8f9" else "#0e7490"));
+    const constant = ui::SpanStyle(color: ui::color(if (dark) "#fda4af" else "#be123c"));
+    const number = ui::SpanStyle(color: ui::color(if (dark) "#fcd34d" else "#b45309"));
+    const text = ui::SpanStyle(color: ui::color(if (dark) "#86efac" else "#15803d"));
+    const comment = ui::SpanStyle(color: ui::color(if (dark) "#9ca3af" else "#6b7280"), italic: true);
+    const call = ui::SpanStyle(color: ui::color(if (dark) "#93c5fd" else "#1d4ed8"));
+    const attribute = ui::SpanStyle(color: ui::color(if (dark) "#f0abfc" else "#a21caf"));
+    return ui::Syntax(
+        keywords: words,
+        types: types,
+        constants: ["true", "false", "none"],
+        lineComment: "//",
+        blockComment: ("/*", "*/"),
+        nestedComments: true,
+        strings: ["\""],
+        multilineStrings: ["\"\"\""],
+        stringPrefixes: ["r", "b", "$"],
+        capitalizedTypes: true,
+        functions: true,
+        attributeStart: "#[",
+        styles: [
+            (ui::SyntaxKind::Keyword, keyword),
+            (ui::SyntaxKind::Type, typeName),
+            (ui::SyntaxKind::Constant, constant),
+            (ui::SyntaxKind::Number, number),
+            (ui::SyntaxKind::String, text),
+            (ui::SyntaxKind::Comment, comment),
+            (ui::SyntaxKind::Function, call),
+            (ui::SyntaxKind::Attribute, attribute)
+        ]
+    );
+}

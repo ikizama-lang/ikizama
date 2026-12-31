@@ -1,0 +1,8 @@
+// expect-error: compile 4:5 E0207 namespace `n` has no member `v`
+// A variable is a member of its namespace only after its declaration.
+import io;
+use n::v;
+namespace n {
+    var v = 1;
+}
+io::println(n::v);

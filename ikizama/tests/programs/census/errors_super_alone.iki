@@ -1,0 +1,4 @@
+// T91, from the census of the coverage.
+const g = super;
+
+// expect-error: parse 2:16 E0100 expected `.` after `super`, found `;`

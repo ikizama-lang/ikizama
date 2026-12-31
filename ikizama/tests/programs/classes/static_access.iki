@@ -1,0 +1,30 @@
+// expect-error: compile 14:16 E0218 `this` is only available in the methods of a class
+// T61: the static members are reached through the name of their class, also in the class; they are private unless
+// declared `public` or `protected` (T61b: the static functions are public); they are not inherited; the fields and the
+// methods need an instance.
+class Shape {
+    static var secret = 1;
+    protected static var shared = 2;
+    public static const LIMIT = 3;
+    public var x : int = 0;
+    fun init() {
+        Shape::secret += 1;
+    }
+    static fun peek() : int {
+        return this.x;
+    }
+    fun f() : int { return secret; }
+    fun g() : int { return Shape::LIMIT + Shape::shared + Shape::secret; }
+}
+class Circle : Shape {
+    fun k() : int { return Shape::shared + Shape::secret; }
+    fun m() : int { return Circle::shared; }
+}
+const _a = Shape::secret;
+const _b = Shape::shared;
+const _c = Shape::x;
+const _d = Shape::f;
+const _e = Shape::LIMT;
+Shape::LIMIT = 4;
+use Shape::secret as hidden;
+const _f = hidden;

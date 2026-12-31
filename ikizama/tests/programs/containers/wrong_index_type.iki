@@ -1,0 +1,3 @@
+// expect-error: compile 3:7 E0300 mismatched types
+const items = [1, 2];
+items["first"];

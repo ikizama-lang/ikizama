@@ -1,0 +1,9 @@
+// expect-error: compile 7:5 E0201 the name `later` is defined multiple times
+// A function defined twice whose second definition captures a variable declared between the two (found by
+// compilerfuzzer): only the redefinition is reported, never an internal compiler error.
+
+fun later() {}
+var f : (int) -> int = (x) => x;
+fun later() {
+    f = (x) => f(x);
+}

@@ -1,0 +1,75 @@
+// T70: the examples of the documentation: a function, a class and its method, an output, one only compiled, one of
+// another language, an indented comment.
+import io;
+import "units.iki";
+
+// The area of a rectangle.
+// ```
+// geometry::area(2.0, 3.0); // => 6.0
+// geometry::area(
+//     1.5,
+//     2.0
+// ); // => 3.0
+// ```
+// Of a square:
+// ```ikizama
+// const side = 4.0;
+// geometry::area(side, side); // => side * side // the value is an expression too
+// ```
+// Not an example:
+// ```text
+// area = w * h
+// ```
+export fun area(w : real, h : real) : real {
+    return w * h;
+}
+
+/// A point.
+/// ```
+/// const p = geometry::Point(3, 4);
+/// p.x; // => 3
+/// ```
+export class Point {
+    public var x : int;
+    public var y : int;
+
+    fun init(x : int, y : int) {
+        this.x = x;
+        this.y = y;
+    }
+
+    // The squared distance from the origin.
+    // ```
+    // import io;
+    // io::println("a point"); // prints: a point
+    // const p = geometry::Point(3, 4);
+    // p.squared(); // => 25
+    // io::println($"{p.squared()}\nend");
+    // // prints: 25
+    // // prints: end
+    // ```
+    fun squared() : int {
+        return this.x * this.x + this.y * this.y;
+    }
+}
+
+// Writes to the console what it is given.
+// ``` no-run
+// geometry::fail("never run");
+// ```
+export fun fail(message : string) {
+    panic message;
+}
+
+// Its length in metres.
+// ```
+// geometry::metres(2); // => 2000
+// ```
+export fun metres(kilometres : int) : int {
+    return kilometres * units::KILO;
+}
+
+#[test]
+fun tested() {
+    assert(area(1.0, 1.0) == 1.0);
+}

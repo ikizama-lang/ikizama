@@ -1,0 +1,3 @@
+wordcount: unknown option `--nope`
+Usage: wordcount [options] [files...]
+Run `wordcount --help` for the options.

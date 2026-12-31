@@ -1,0 +1,6 @@
+// expect-error: runtime 6:34 E0500 integer division by 0
+// expect-trace: <lambda>:6 <script>:6
+// T44e: an error in the function given to `map` (`filter`, `any`...) has the stack trace of an ordinary call.
+import io;
+
+io::println([4, 2, 0].map((x) => 8 / x).length());

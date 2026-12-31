@@ -1,0 +1,38 @@
+warning[W0001]: unused variable `size`
+ --> errors/namespace_errors.iki:8:5
+  |
+8 | var size = 1;
+  |     ^^^^
+  |
+  = help: if this is intentional, prefix it with an underscore: `_size`
+  = fix: prefix it with an underscore (intentionally unused) (to review)
+  |
+8 - var size = 1;
+8 + var _size = 1;
+
+error[E0209]: expected a value, found namespace `geo`
+ --> errors/namespace_errors.iki:9:9
+  |
+9 | println(geo);
+  |         ^^^ a namespace, not a value
+  |
+  = help: use one of its members: `geo::...`
+
+error[E0208]: `size` is not a namespace
+  --> errors/namespace_errors.iki:10:9
+   |
+ 8 | var size = 1;
+   |     ---- `size` is declared here
+...
+10 | println(size::x);
+   |         ^^^^ not a namespace
+   |
+   = note: `::` reads a member of a namespace
+
+error[E0200]: undefined namespace `nowhere`
+  --> errors/namespace_errors.iki:11:9
+   |
+11 | println(nowhere::x);
+   |         ^^^^^^^ not found in this scope
+
+error: could not compile `errors/namespace_errors.iki` due to 3 previous errors; 1 warning emitted

@@ -1,0 +1,7 @@
+Hana: Where am I?
+Guide: Welcome to Ikizama, Hana.
+Guide is stage::Mood::Happy
+the guide is at 3
+lines: 2
+the narrator says: Once upon a time... I am Narrator.
+refused: argument 1: expected `stage::Actor`, found `int`

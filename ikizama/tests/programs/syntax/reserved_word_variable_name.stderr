@@ -1,0 +1,97 @@
+error[E0100]: expected variable name, found reserved word `async`
+ --> syntax/reserved_word_variable_name.iki:5:5
+  |
+5 | var async = 1;
+  |     ^^^^^ expected variable name
+  |
+  = help: `async` is reserved for a future version of the language and cannot be used as a name: choose another one
+
+error[E0100]: expected variable name, found reserved word `await`
+ --> syntax/reserved_word_variable_name.iki:6:5
+  |
+6 | var await = 1;
+  |     ^^^^^ expected variable name
+  |
+  = help: `await` is reserved for a future version of the language and cannot be used as a name: choose another one
+
+error[E0100]: expected variable name, found reserved word `interface`
+ --> syntax/reserved_word_variable_name.iki:7:5
+  |
+7 | var interface = 1;
+  |     ^^^^^^^^^ expected variable name
+  |
+  = help: `interface` is reserved for a future version of the language and cannot be used as a name: choose another one
+
+error[E0100]: expected variable name, found reserved word `trait`
+ --> syntax/reserved_word_variable_name.iki:8:5
+  |
+8 | var trait = 1;
+  |     ^^^^^ expected variable name
+  |
+  = help: `trait` is reserved for a future version of the language and cannot be used as a name: choose another one
+
+error[E0100]: expected variable name, found reserved word `impl`
+ --> syntax/reserved_word_variable_name.iki:9:5
+  |
+9 | var impl = 1;
+  |     ^^^^ expected variable name
+  |
+  = help: `impl` is reserved for a future version of the language and cannot be used as a name: choose another one
+
+error[E0100]: expected variable name, found reserved word `defer`
+  --> syntax/reserved_word_variable_name.iki:10:5
+   |
+10 | var defer = 1;
+   |     ^^^^^ expected variable name
+   |
+   = help: `defer` is reserved for a future version of the language and cannot be used as a name: choose another one
+
+error[E0100]: expected variable name, found reserved word `operator`
+  --> syntax/reserved_word_variable_name.iki:11:5
+   |
+11 | var operator = 1;
+   |     ^^^^^^^^ expected variable name
+   |
+   = help: `operator` is reserved for a future version of the language and cannot be used as a name: choose another one, for example `op`
+
+error[E0100]: expected variable name, found reserved word `macro`
+  --> syntax/reserved_word_variable_name.iki:12:5
+   |
+12 | var macro = 1;
+   |     ^^^^^ expected variable name
+   |
+   = help: `macro` is reserved for a future version of the language and cannot be used as a name: choose another one
+
+error[E0100]: expected constant name, found reserved word `type`
+  --> syntax/reserved_word_variable_name.iki:13:7
+   |
+13 | const type = 1;
+   |       ^^^^ expected constant name
+   |
+   = help: `type` is reserved for a future version of the language and cannot be used as a name: choose another one, for example `kind`
+
+error[E0100]: expected constant name, found reserved word `module`
+  --> syntax/reserved_word_variable_name.iki:14:7
+   |
+14 | const module = 1;
+   |       ^^^^^^ expected constant name
+   |
+   = help: `module` is reserved for a future version of the language and cannot be used as a name: choose another one, for example `unit`
+
+error[E0100]: expected constant name, found reserved word `where`
+  --> syntax/reserved_word_variable_name.iki:15:7
+   |
+15 | const where = 1;
+   |       ^^^^^ expected constant name
+   |
+   = help: `where` is reserved for a future version of the language and cannot be used as a name: choose another one, for example `place`
+
+error[E0100]: expected constant name, found reserved word `struct`
+  --> syntax/reserved_word_variable_name.iki:16:7
+   |
+16 | const struct = 1;
+   |       ^^^^^^ expected constant name
+   |
+   = help: `struct` is reserved for a future version of the language and cannot be used as a name: choose another one, for example `record`
+
+error: could not compile `syntax/reserved_word_variable_name.iki` due to 12 previous errors

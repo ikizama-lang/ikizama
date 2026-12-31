@@ -1,0 +1,86 @@
+{
+  "Class": {
+    "prefix": "class",
+    "body": [
+      "class ${1:Name} {",
+      "\tvar ${2:x} : ${3:int};",
+      "",
+      "\tfun init(${2:x} : ${3:int}) {",
+      "\t\tthis.${2:x} = ${2:x};",
+      "\t}",
+      "\t$0",
+      "}"
+    ],
+    "description": "Class with a field and a constructor"
+  },
+  "Function": {
+    "prefix": "fun",
+    "body": ["fun ${1:name}(${2:x : int}) : ${3:int} {", "\t$0", "}"],
+    "description": "Function declaration"
+  },
+  "Enum": {
+    "prefix": "enum",
+    "body": ["enum ${1:Name} {", "\t${2:First},", "\t${3:Second}$0", "}"],
+    "description": "Enum declaration"
+  },
+  "Type alias": {
+    "prefix": "typename",
+    "body": ["typename ${1:Name} = ${2:(int) -> none};$0"],
+    "description": "Another name of a type"
+  },
+  "If": {
+    "prefix": "if",
+    "body": ["if (${1:condition}) {", "\t$0", "}"],
+    "description": "if statement"
+  },
+  "If else": {
+    "prefix": "ifelse",
+    "body": ["if (${1:condition}) {", "\t$2", "}", "else {", "\t$0", "}"],
+    "description": "if/else statement"
+  },
+  "Match": {
+    "prefix": "match",
+    "body": ["match (${1:value}) {", "\t${2:pattern} => ${3:result},", "\t_ => ${4:other},$0", "}"],
+    "description": "match statement (the first arm whose pattern matches)"
+  },
+  "While": {
+    "prefix": "while",
+    "body": ["while (${1:condition}) {", "\t$0", "}"],
+    "description": "while loop"
+  },
+  "For": {
+    "prefix": "for",
+    "body": ["for (var ${1:i} = 0; $1 < ${2:count}; $1 = $1 + 1) {", "\t$0", "}"],
+    "description": "for loop"
+  },
+  "Labeled loop": {
+    "prefix": "@loop",
+    "body": ["@${1:outer}: while (${2:condition}) {", "\t$0", "}"],
+    "description": "Loop with a label, for break @label and continue @label"
+  },
+  "Try catch": {
+    "prefix": "try",
+    "body": ["try {", "\t$1", "} catch (${2:e}) {", "\t$0", "}"],
+    "description": "Handle the runtime errors of a block"
+  },
+  "Try finally": {
+    "prefix": "tryfinally",
+    "body": ["try {", "\t$1", "} finally {", "\t$0", "}"],
+    "description": "A block that runs however the code before it ends"
+  },
+  "Namespace": {
+    "prefix": "namespace",
+    "body": ["namespace ${1:name} {", "\t$0", "}"],
+    "description": "Namespace declaration"
+  },
+  "Import": {
+    "prefix": "import",
+    "body": ["import \"${1:module}.iki\";"],
+    "description": "Import a module"
+  },
+  "Import as": {
+    "prefix": "importas",
+    "body": ["import \"${1:module}.iki\" as ${2:name};"],
+    "description": "Import a module with another name"
+  }
+}

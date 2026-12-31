@@ -1,0 +1,46 @@
+// expect-output: caught E0513: no text\ncaught E0513: cannot compare\ncaught E0513: no hash\ncaught E0511\n
+// expect-error: runtime 23:9 E0513 no text
+// expect-trace: toString:23 <script>:46
+// T34c: a runtime error in a method of a contract goes through the operator that called it, and is caught like any
+// other; a map changed by the `equals` of its keys while they are compared is an error (E0511).
+import io;
+use io::println;
+
+const tricky : map<Tricky, int> = {};
+
+#[implements(printable, ordered, key)]
+class Broken {
+    fun equals(other : Broken) : bool {
+        return this === other;
+    }
+    fun compare(_other : Broken) : int {
+        panic("cannot compare");
+    }
+    fun hash() : int {
+        panic("no hash");
+    }
+    fun toString() : string {
+        panic("no text");
+    }
+}
+
+#[implements(key)]
+class Tricky {
+    fun equals(_other : Tricky) : bool {
+        tricky.clear();
+        return false;
+    }
+    fun hash() : int {
+        return 1;
+    }
+}
+
+const broken = Broken();
+try { println(broken); } catch (e) { println($"caught {e.code}: {e.message}"); }
+try { println(broken < Broken()); } catch (e) { println($"caught {e.code}: {e.message}"); }
+try { const m : map<Broken, int> = {broken: 1}; println(m.length()); } catch (e) {
+    println($"caught {e.code}: {e.message}");
+}
+tricky[Tricky()] = 1;
+try { tricky[Tricky()] = 2; } catch (e) { println($"caught {e.code}"); }
+println($"{broken}");

@@ -1,0 +1,61 @@
+// The example of the animations (U15), at fixed times of the virtual clock: the values of what moves, the images of a
+// spring halfway and at its end, a sequence that runs its parts, a spinner that stops, the animations off.
+import ui;
+import "../../examples/motion.ikui" as app;
+
+use ui::test::advance;
+use ui::test::click;
+use ui::test::find;
+use ui::test::text;
+
+app::Motion();
+
+#[test]
+fun cardComesWithASpring() {
+    const card = find("#card");
+    assert(card.x == -240.0 && card.opacity == 0.0);
+    click("#showButton");
+    advance(150);
+    // On its way.
+    assert(card.x > -240.0 && card.x < 24.0 && card.opacity > 0.0);
+    ui::test::snapshot("card_150", wait: false);
+    // The spring comes to rest; the spinner, which turns forever, is not waited for.
+    ui::test::settle();
+    assert(card.x == 24.0 && card.opacity == 1.0);
+    ui::test::snapshot("card");
+}
+
+#[test]
+fun pulseRunsItsParts() {
+    const dot = find("#dot");
+    click("#pulseButton");
+    advance(150);
+    assert(dot.scale > 1.4);
+    ui::test::snapshot("pulse_150", wait: false);
+    ui::test::settle();
+    assert(dot.scale == 1.0 && text("#status") == "Pulses: 1");
+    // Again from its start.
+    click("#pulseButton");
+    ui::test::settle();
+    assert(text("#status") == "Pulses: 2");
+}
+
+#[test]
+fun spinnerStops() {
+    const ring = find("#spinner >> #ring");
+    advance(300);
+    assert(ring.rotation > 0.0);
+    click("#busyButton");
+    const still = ring.rotation;
+    advance(300);
+    assert(ring.rotation == still);
+}
+
+#[test]
+fun withoutAnimations() {
+    ui::appearance().motion = ui::MotionPreference::Reduced;
+    click("#showButton");
+    assert(find("#card").x == 24.0);
+    click("#pulseButton");
+    assert(find("#dot").scale == 1.0 && text("#status") == "Pulses: 1");
+}

@@ -1,0 +1,10 @@
+error[E0214]: unknown library `io`
+ --> project.iki:2:8
+  |
+2 | import io;
+  |        ^^ not a library
+  |
+  = note: to import a file, write its path in quotes: `import "io.iki";`
+
+error: could not compile `project.iki` due to 1 previous error
+note: a project file can import only `build`, `math` and `strings`

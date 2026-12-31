@@ -1,0 +1,81 @@
+$ type main.iki:21:25
+main.iki:21:25: Point
+$ type main.iki:21:20
+main.iki:21:20: (real, real) -> real
+$ type main.iki:21:29
+main.iki:21:15: real
+$ type main.iki:21:30
+main.iki:21:30: real
+$ type main.iki:23:9
+main.iki:23:9: int
+$ type main.iki:5:3
+error: nothing is known of main.iki:5:3
+$ type main.iki:1:1
+error: nothing is known of main.iki:1:1
+$ type main.iki:13:1
+error: nothing is known of main.iki:13:1
+$ type main.iki:1:200
+error: line 1 of main.iki has 10 characters
+$ type main.iki:100:1
+error: main.iki has 29 lines
+$ definition main.iki:28:19
+main.iki:9:9: fun Point::length() : real
+$ definition main.iki:27:4
+library io: fun io::println(value : none)
+library io: fun io::println(value : bool)
+library io: fun io::println(value : int)
+library io: fun io::println(value : real)
+library io: fun io::println(value : string)
+library io: fun io::println()
+$ definition main.iki:27:9
+main.iki:14:11: namespace util
+$ definition main.iki:2:8
+geo.iki:1:1: import geo
+$ definition main.iki:1:8
+library: import io
+$ definition main.iki:16:18
+error: no name at main.iki:16:18: it is an expression of type `int`
+$ references main.iki:14:11
+main.iki:14:11: declaration: namespace util {
+main.iki:27:9: read: println(util::twice(3));
+$ references main.iki:22:33
+main.iki:22:18: declaration: @outer: for (var i = 0; i < 3; i = i + 1) {
+main.iki:22:25: read: @outer: for (var i = 0; i < 3; i = i + 1) {
+main.iki:22:32: write: @outer: for (var i = 0; i < 3; i = i + 1) {
+main.iki:22:36: read: @outer: for (var i = 0; i < 3; i = i + 1) {
+main.iki:23:9: read: if (i == 1) {
+$ members main.iki:28:19
+var x : real
+var y : real
+fun length() : real
+$ members main.iki:20:5
+var x : real
+var y : real
+fun length() : real
+$ members main.iki:27:9
+fun util::twice(n : int) : int
+$ signature main.iki:21:30
+area(w : real, h : real) : real
+argument 2: h : real
+$ signature main.iki:27:21
+twice(n : int) : int
+argument 1: n : int
+$ signature main.iki:27:4
+println(value : none)
+println(value : bool)
+println(value : int)
+println(value : real)
+println(value : string)
+println()
+$ signature main.iki:20:5
+error: no function is called at main.iki:20:5
+$ visible main.iki:16:9
+n: n : int
+twice: fun util::twice(n : int) : int
+io: import io
+geo: import geo
+println: fun io::println(value : none) (+5 overloads)
+Point: class Point
+util: namespace util
+p: var p : Point
+total: const total : real

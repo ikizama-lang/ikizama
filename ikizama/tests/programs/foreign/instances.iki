@@ -1,0 +1,14 @@
+// T84: the instances of other languages.
+class Point {
+    var x : int;
+    fun init(x : int) { this.x = x; }
+    fun get() : int { return this.x; }
+}
+
+const a = new Point(1);
+const b = new Point(2).get();
+const c = Point { x: 3 };
+const d = Point { x: 4, }.get();
+
+// expect-error: parse 8:11 E0134 an instance is made by calling its class, without `new`
+// expect-fixed: review

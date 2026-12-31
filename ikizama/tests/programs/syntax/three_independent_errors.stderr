@@ -1,0 +1,26 @@
+error[E0100]: expected expression, found `;`
+ --> syntax/three_independent_errors.iki:4:19
+  |
+4 | var a : int = 1 + ;
+  |                   ^ expected expression
+
+error[E0100]: expected expression, found `;`
+ --> syntax/three_independent_errors.iki:6:16
+  |
+6 |     return x * ;
+  |                ^ expected expression
+
+error[E0100]: expected `)` to close the parenthesis, found `;`
+ --> syntax/three_independent_errors.iki:8:21
+  |
+8 | var b : bool = (true;
+  |                -    ^ expected `)`
+  |                |
+  |                unclosed delimiter
+  |
+  = fix: add `)` (to review)
+  |
+8 - var b : bool = (true;
+8 + var b : bool = (true);
+
+error: could not compile `syntax/three_independent_errors.iki` due to 3 previous errors

@@ -1,0 +1,31 @@
+ok: 1 window
+window "Wrong" 300x200
+
+> check
+ok: 9 problems
+cut @2 Text #cut "much too long for it" [0,0 40x16.94]: the text needs 128.85x16.94, its box is 40x16.94
+elided @3 Text #elided "much too long for it" [0,30 40x16.94] elided: the text does not show all of itself: "much too long for it"
+covered @4 MouseArea #first [100,0 40x40]: at its center 120,20 it is under @5 MouseArea #second
+overlap @5 MouseArea #second [120,20 40x40]: it overlaps @4 MouseArea #first [100,0 40x40]: a click there goes to one of them
+outside @6 MouseArea #outside [280,100 40x40]: it goes out of the window (300x200): 20x40 of its 40x40 are shown
+small @7 MouseArea #small [200,0 16x16]: 16x16 is smaller than 24x24: hard to hit with the mouse or a finger
+tab @8 MouseArea #untabbable [200,100 40x40]: it takes the mouse but cannot be reached with Tab: neither it nor its parent is in the chain of Tab (`focusPolicy`)
+empty @9 Item #empty [0,150 0x0]: it has no size (0x0) but 1 child with one: its parent gives them no room
+taborder @7 MouseArea #small [200,0 16x16]: Tab comes to it from @6 MouseArea #outside [280,100 20x40], below it: the keys go against the order of reading (`tabNext`, or the order of the items)
+
+> check --ignore cut,overlap,covered
+ok: 6 problems
+elided @3 Text #elided "much too long for it" [0,30 40x16.94] elided: the text does not show all of itself: "much too long for it"
+outside @6 MouseArea #outside [280,100 40x40]: it goes out of the window (300x200): 20x40 of its 40x40 are shown
+small @7 MouseArea #small [200,0 16x16]: 16x16 is smaller than 24x24: hard to hit with the mouse or a finger
+tab @8 MouseArea #untabbable [200,100 40x40]: it takes the mouse but cannot be reached with Tab: neither it nor its parent is in the chain of Tab (`focusPolicy`)
+empty @9 Item #empty [0,150 0x0]: it has no size (0x0) but 1 child with one: its parent gives them no room
+taborder @7 MouseArea #small [200,0 16x16]: Tab comes to it from @6 MouseArea #outside [280,100 20x40], below it: the keys go against the order of reading (`tabNext`, or the order of the items)
+
+> check #first
+ok: 1 problem
+covered @4 MouseArea #first [100,0 40x40]: at its center 120,20 it is under @5 MouseArea #second
+
+> check --ignore bogus
+error[U0007]: `bogus` is not a kind of problem of the layout: cut, elided, overlap, covered, outside, empty, small, tab, unnamed, contrast, taborder
+

@@ -1,0 +1,89 @@
+// The accessibility (U28) of the pages of the gallery: what a screen reader is told of each one (its accessibility tree,
+// kept as snapshots: roles, names, states), the checks of the layout with the colors and the sizes that a person may ask
+// of the system, and the actions of a screen reader.
+import ui;
+import "../../examples/gallery.ikui" as gallery;
+
+use ui::test::act;
+use ui::test::click;
+use ui::test::has;
+use ui::test::text;
+
+gallery::Gallery();
+
+const appearance = ui::appearance();
+const pages = [
+    "Buttons",
+    "Choices",
+    "Values",
+    "Fields",
+    "Containers",
+    "Lists",
+    "Texts",
+    "Images",
+    "Motion",
+    "Dialogs",
+    "Menus",
+    "Drag and drop",
+    "Desktop"
+];
+
+fun open(page : string) {
+    click($"tab \"{page}\"");
+}
+
+#[test]
+fun everyPageTold() {
+    for (page in pages) {
+        open(page);
+        ui::test::snapshotAccessibility($"page-{page.toLower().replace(" ", "-")}");
+    }
+}
+
+// Every control has a name, every text can be read, Tab follows the order of reading: in each scheme, with more contrast
+// and with larger texts (where the labels of the narrow panel at the side may end with an ellipsis).
+#[test]
+fun everyPageChecked() {
+    for (look in ["light", "dark", "high contrast", "dark high contrast", "larger texts"]) {
+        appearance.scheme = if (look.contains("dark")) ui::ColorScheme::Dark else ui::ColorScheme::Light;
+        appearance.highContrast = look.contains("high");
+        appearance.textScale = if (look == "larger texts") 1.25 else 1.0;
+        for (page in pages) {
+            open(page);
+            ui::test::settle();
+            ui::test::checkLayout(ignore: if (look == "larger texts") "elided" else "");
+        }
+    }
+}
+
+#[test]
+fun aScreenReaderActs() {
+    open("Choices");
+    act("#milkBox", "click");
+    assert(has("#milkBox", "checked"));
+    open("Values");
+    act("#volumeSlider", "increment");
+    assert(text("#volumeText") == "41");
+    act("#guests", "decrement");
+    assert(ui::test::accessibilityTree("#guests").contains("value=1"));
+    open("Fields");
+    act("#nameField", "set-value", "Grace Hopper");
+    assert(text("#greeting") == "Hello, Grace Hopper");
+    open("Lists");
+    act("treeitem \"Rocky\"", "expand");
+    assert(ui::test::accessibilityTree("#bodyTree").contains("treeitem \"Mercury\""));
+    act("treeitem \"Rocky\"", "collapse");
+    assert(!ui::test::accessibilityTree("#bodyTree").contains("Mercury"));
+}
+
+// The focus of a screen reader is the one of the keyboard: on the tab chosen of the bar, on the current row of a list.
+#[test]
+fun theFocusIsTold() {
+    open("Lists");
+    assert(ui::test::accessibilityTree().contains("tab \"Lists\" [") && has("tab \"Lists\"", "selected"));
+    act("#planetList", "focus");
+    ui::test::pressKey("Down");
+    assert(ui::test::accessibilityTree("#planetList").contains("listitem \"Mercury 58 million km\""));
+    const line = ui::test::accessibilityTree("#planetList").split("\n").filter((l) => l.contains("Mercury"))[0];
+    assert(line.contains("focused") && line.contains("selected"), line);
+}

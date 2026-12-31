@@ -1,0 +1,106 @@
+error[E0219]: the constant field `tag` is not assigned
+ --> classes/const_field_errors.iki:5:11
+  |
+5 |     const tag : string;
+  |           ^^^ no value
+...
+8 |     fun init(id : int, name : string) {
+  |         ---- `init` does not assign it
+  |
+  = note: a `const` field gets its value once: in its declaration, or by an assignment at the top level of `init`, before any `return`
+  = help: assign it in `init`: `this.tag = ...;`
+
+error[E0206]: cannot assign to the constant field `id`
+  --> classes/const_field_errors.iki:11:14
+   |
+ 9 |         this.id = id;
+   |              -- it gets its value here
+...
+11 |         this.id = 2;
+   |              ^^ cannot assign to a constant field
+   |
+   = note: a `const` field gets its value once: in its declaration, or by an assignment at the top level of the `init` of `User`
+   = help: to change its value, declare it with `var`
+
+error[E0206]: cannot assign to the constant field `kind`
+  --> classes/const_field_errors.iki:12:14
+   |
+ 6 |     public const kind : string = "user";
+   |                  ---- it has its value here
+...
+12 |         this.kind = "x";
+   |              ^^^^ cannot assign to a constant field
+   |
+   = note: a `const` field gets its value once: in its declaration, or by an assignment at the top level of the `init` of `User`
+   = help: to change its value, declare it with `var`
+
+error[E0206]: cannot assign to the constant field `tag`
+  --> classes/const_field_errors.iki:14:18
+   |
+ 5 |     const tag : string;
+   |           --- `tag` is declared here
+...
+14 |             this.tag = "positive";
+   |                  ^^^ cannot assign to a constant field
+   |
+   = note: a `const` field gets its value once: in its declaration, or by an assignment at the top level of the `init` of `User`
+   = help: to change its value, declare it with `var`
+
+error[E0206]: cannot assign to the constant field `id`
+  --> classes/const_field_errors.iki:18:14
+   |
+ 9 |         this.id = id;
+   |              -- it gets its value here
+...
+18 |         this.id = 0;
+   |              ^^ cannot assign to a constant field
+   |
+   = note: a `const` field gets its value once: in its declaration, or by an assignment at the top level of the `init` of `User`
+   = help: to change its value, declare it with `var`
+
+error[E0206]: cannot assign to the constant field `id`
+  --> classes/const_field_errors.iki:19:14
+   |
+ 9 |         this.id = id;
+   |              -- it gets its value here
+...
+19 |         this.id += 1;
+   |              ^^ cannot assign to a constant field
+   |
+   = note: a `const` field gets its value once: in its declaration, or by an assignment at the top level of the `init` of `User`
+   = help: to change its value, declare it with `var`
+
+error[E0206]: cannot assign to the constant field `id`
+  --> classes/const_field_errors.iki:25:14
+   |
+ 9 |         this.id = id;
+   |              -- it gets its value here
+...
+25 |         this.id = 3;
+   |              ^^ cannot assign to a constant field
+   |
+   = note: a `const` field gets its value once: in its declaration, or by an assignment at the top level of the `init` of `User`
+   = help: to change its value, declare it with `var`
+
+error[E0219]: the constant field `n` is not assigned
+  --> classes/const_field_errors.iki:29:11
+   |
+29 |     const n : int;
+   |           ^ no value
+   |
+   = note: a `const` field gets its value once: in its declaration, or by an assignment at the top level of `init`, before any `return`
+   = help: give it a value, or assign it in `init`: `fun init(...) { this.n = ...; }`
+
+error[E0206]: cannot assign to the constant field `id`
+  --> classes/const_field_errors.iki:32:3
+   |
+ 9 |         this.id = id;
+   |              -- it gets its value here
+...
+32 | u.id = 5;
+   |   ^^ cannot assign to a constant field
+   |
+   = note: a `const` field gets its value once: in its declaration, or by an assignment at the top level of the `init` of `User`
+   = help: to change its value, declare it with `var`
+
+error: could not compile `classes/const_field_errors.iki` due to 9 previous errors

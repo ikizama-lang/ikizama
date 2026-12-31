@@ -1,0 +1,9 @@
+error[E0505]: strings::substring: the range 2..2+5 is outside of a string of 4 character(s)
+ --> stdlib/strings_substring_out_of_range.iki:3:9
+  |
+3 | var x = strings::substring("日本語!", 2, 5);
+  |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |
+  = note: stack trace (innermost call first):
+            at strings::substring (native)
+            at <script> (stdlib/strings_substring_out_of_range.iki:3)

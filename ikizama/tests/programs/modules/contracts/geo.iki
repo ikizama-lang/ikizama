@@ -1,0 +1,10 @@
+// T34c: a class of a module with derived constraints.
+#[derive(ordered, key, printable)]
+export class Point {
+    public const x : int;
+    public const y : int;
+    fun init(x : int, y : int) {
+        this.x = x;
+        this.y = y;
+    }
+}

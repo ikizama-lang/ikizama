@@ -1,0 +1,11 @@
+// expect-error: compile 11:7 E0237 the class `Triangle` does not implement the abstract methods `area`, `sides`
+// T34: a concrete class that does not implement the abstract methods of its base classes (E0237).
+abstract class Shape {
+    abstract fun area() : real;
+    abstract fun perimeter() : real;
+}
+abstract class Polygon : Shape {
+    override fun perimeter() : real { return 0.0; }
+    abstract fun sides() : int;
+}
+class Triangle : Polygon { }

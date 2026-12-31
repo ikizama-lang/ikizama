@@ -1,0 +1,25 @@
+warning[W0006]: this condition is always `true`
+ --> control_flow/statements.iki:9:24
+  |
+9 | { var i : int = 0; if (true) i = 42; println(i); }
+  |                        ^^^^
+
+warning[W0006]: this condition is always `false`
+  --> control_flow/statements.iki:10:24
+   |
+10 | { var i : int = 0; if (false) i = 42; else i = 43; println(i); }
+   |                        ^^^^^  ------- this branch is never executed
+
+warning[W0006]: this condition is always `false`
+  --> control_flow/statements.iki:13:24
+   |
+13 | { var i : int = 0; if (false) i = 42; elif (true) i = 43; println(i); }
+   |                        ^^^^^  ------- this branch is never executed
+
+warning[W0006]: this condition is always `true`
+  --> control_flow/statements.iki:13:45
+   |
+13 | { var i : int = 0; if (false) i = 42; elif (true) i = 43; println(i); }
+   |                                             ^^^^
+
+warning: `control_flow/statements.iki` generated 4 warnings

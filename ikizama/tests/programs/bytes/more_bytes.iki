@@ -1,0 +1,55 @@
+// expect-output: (true, false, 2, -1, 2)\n([b"a", b"b", b"", b"c"], [b"a", b"b,c"], [b""], [b"a"])\n(b"\\xff\\xff", b"a", b"a")\n(1, 513, 67305985, -216736835806494207)\n(258, 16909060, 72623864001003004)\n(-128, 128, -50462977, 4244504319)\n(b"\\x02\\x01", b"\\x00\\x00\\x01\\x02", b"\\xff", b"\\xff")\n(b"\\x00\\x00\\x00\\x00\\x00\\x00\\xf8?", b"\\xbf\\xb9\\x99\\x99\\x99\\x99\\x99\\x9a", b"\\xcd\\xcc\\xcc=")\n(1.5, 0.10000000149011612)\n(b"\\x00\\x00\\x80\\x7f", b"\\x00\\x00\\x00\\x00\\x00\\x00\\xf8\\x7f", b"\\x00\\x00\\xc0\\x7f")\ntrue\n(33, false, b"")\nE0505: bytes::readInt: the size of an int is 1, 2, 4 or 8 bytes, not 3\nE0509: bytes::readInt: the 4 byte(s) from the position 6 are outside of the bytes (length 9)\nE0509: bytes::readInt: the 1 byte(s) from the position -1 are outside of the bytes (length 9)\nE0509: bytes::readInt: the 8 byte(s) from the position 9223372036854775807 are outside of the bytes (length 9)\nE0501: integer overflow: bytes::readInt: 18446744073709551615 does not fit in `int`\nE0505: bytes::readReal: the size of a real is 4 or 8 bytes, not 2\nE0509: bytes::readReal: the 8 byte(s) from the position 2 are outside of the bytes (length 9)\nE0505: bytes::fromInt: 256 does not fit in 1 byte(s) (-128 to 255)\nE0505: bytes::fromInt: -129 does not fit in 1 byte(s) (-128 to 255)\nE0505: bytes::fromInt: the size of an int is 1, 2, 4 or 8 bytes, not 0\nE0505: bytes::fromReal: 1e+39 does not fit in 4 bytes\nE0505: bytes::fromReal: the size of a real is 4 or 8 bytes, not 3\nE0505: bytes::random: the count -1 is not between 0 and 268435456\nE0505: bytes::split: the separator is empty\nE0505: bytes::split: the limit 0 is less than 1\nE0505: bytes::replace: the bytes to replace are empty\nE0505: bytes::replace: the count -1 is less than 0\n
+// T82: more functions of the bytes, the numbers in binary data.
+import bytes;
+import debug;
+import io;
+import math;
+use io::println;
+
+println(debug::inspect((b"".isEmpty(), b"\x00".isEmpty(), b"abab".findLast(b"ab"), b"abab".findLast(b"x"), b"ab".findLast(b""))));
+println(debug::inspect((b"a,b,,c".split(b","), b"a,b,c".split(b",", 2), b"".split(b","), b"a".split(b",", limit: 1))));
+println(debug::inspect((b"aaaa".replace(b"aa", b"\xff"), b"aaa".replace(b"a", b"", 2), b"a".replace(b"a", b"b", count: 0))));
+
+const data = b"\x01\x02\x03\x04\xff\xfe\xfd\xfc\x80";
+println(debug::inspect((data.readInt(0, 1), data.readInt(0, 2), data.readInt(0, 4), data.readInt(0, 8))));
+println(debug::inspect((data.readInt(0, 2, bigEndian: true), data.readInt(0, 4, bigEndian: true), data.readInt(0, 8, bigEndian: true))));
+println(debug::inspect((data.readInt(8, 1), data.readInt(8, 1, signed: false), data.readInt(4, 4), data.readInt(4, 4, signed: false))));
+println(debug::inspect((bytes::fromInt(258, 2), bytes::fromInt(258, 4, bigEndian: true), bytes::fromInt(-1, 1), bytes::fromInt(255, 1))));
+for (value in [0, 1, -1, 127, 128, -128, 65535, math::MAX_INT, math::MIN_INT]) {
+    for (big in [false, true]) {
+        assert(bytes::fromInt(value, 8, big).readInt(0, 8, bigEndian: big) == value);
+    }
+}
+
+println(debug::inspect((bytes::fromReal(1.5), bytes::fromReal(-0.1, bigEndian: true), bytes::fromReal(0.1, size: 4))));
+println(debug::inspect((bytes::fromReal(1.5).readReal(0), bytes::fromReal(0.1, 4, true).readReal(0, 4, true))));
+println(debug::inspect((bytes::fromReal(math::INFINITY, 4), bytes::fromReal(math::NAN), bytes::fromReal(-math::NAN, 4))));
+println(math::isNaN(bytes::fromReal(math::NAN, 4).readReal(0, size: 4)));
+
+const token = bytes::random(33);
+println(debug::inspect((token.length(), token == bytes::random(33), bytes::random(0))));
+
+fun attempt(work : () -> none) {
+    try {
+        work();
+    } catch (e) {
+        println($"{e.code}: {e.message}");
+    }
+}
+attempt(fun () { data.readInt(0, 3); });
+attempt(fun () { data.readInt(6, 4); });
+attempt(fun () { data.readInt(-1, 1); });
+attempt(fun () { data.readInt(math::MAX_INT, 8); });
+attempt(fun () { b"\xff\xff\xff\xff\xff\xff\xff\xff".readInt(0, 8, signed: false); });
+attempt(fun () { data.readReal(0, 2); });
+attempt(fun () { data.readReal(2); });
+attempt(fun () { bytes::fromInt(256, 1); });
+attempt(fun () { bytes::fromInt(-129, 1); });
+attempt(fun () { bytes::fromInt(1, 0); });
+attempt(fun () { bytes::fromReal("1e39".toReal(), 4); });
+attempt(fun () { bytes::fromReal(1.0, 3); });
+attempt(fun () { bytes::random(-1); });
+attempt(fun () { data.split(b""); });
+attempt(fun () { data.split(b"a", 0); });
+attempt(fun () { data.replace(b"", b"a"); });
+attempt(fun () { data.replace(b"a", b"", -1); });

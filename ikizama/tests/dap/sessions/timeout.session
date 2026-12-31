@@ -1,0 +1,7 @@
+# T85: the time limit of a launch: the program stops at the error, where it was, then ends with the exit code of a limit.
+{"command": "initialize", "arguments": {"clientID": "tests", "adapterID": "ikizama"}}
+{"command": "launch", "arguments": {"program": "${ROOT}/loop.iki", "timeout": 0.25}}
+{"command": "configurationDone"}
+{"command": "exceptionInfo", "arguments": {"threadId": 1}}
+{"command": "continue", "arguments": {"threadId": 1}}
+{"command": "disconnect", "arguments": {}}

@@ -1,0 +1,18 @@
+// T88: no name is close, but the library, the class or the type has some that start with the same word.
+// expect-error: compile 15:1 E0207 library `fs` has no member `readText`
+import fs;
+
+class Shelf {
+    fun addBook() {
+    }
+
+    fun addShelf() {
+    }
+
+    fun remove() {
+    }
+}
+fs::readText("x");
+Shelf().addEverything();
+"a".padLeftWithZeros(3);
+[1].firstOrDefaultValue();

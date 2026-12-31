@@ -1,0 +1,17 @@
+warning[W0001]: variable `x` is assigned to, but never used
+ --> containers/not_iterable.iki:2:6
+  |
+2 | for (x in 42) {
+  |      ^
+  |
+  = help: if this is intentional, prefix it with an underscore: `_x`
+
+error[E0314]: cannot iterate over a value of type `int`
+ --> containers/not_iterable.iki:2:11
+  |
+2 | for (x in 42) {
+  |           ^^ of type `int`
+  |
+  = note: `for (... in ...)` goes over the elements of a list, a set or a deque, the keys of a map, the values of a generator, or bytes
+
+error: could not compile `containers/not_iterable.iki` due to 1 previous error; 1 warning emitted

@@ -1,0 +1,89 @@
+error[E0127]: a component has no `init`
+ --> components/syntax/wrong_members.ikui:5:9
+  |
+5 |     fun init() { }
+  |         ^^^^ a constructor
+  |
+  = note: a component is made from its declaration: its properties, then its objects
+
+error[E0127]: a component has no abstract functions
+ --> components/syntax/wrong_members.ikui:6:5
+  |
+6 |     abstract fun area() : real;
+  |     ^^^^^^^^ not allowed here
+  |
+  = note: a component is always whole: it can be made where its name is written
+
+error[E0119]: `static` is not allowed on a property: each instance has its own
+ --> components/syntax/wrong_members.ikui:7:5
+  |
+7 |     static property size : int = 1;
+  |     ^^^^^^ not allowed here
+
+error[E0127]: expected a declaration after the modifiers, found identifier `width`
+ --> components/syntax/wrong_members.ikui:8:13
+  |
+8 |     private width: 10.0;
+  |             ^^^^^ expected a declaration
+  |
+  = help: a component declares `property`, `signal`, `var`, `const` and `fun`
+
+error[E0100]: expected `:` after the name of the property, found `=`
+ --> components/syntax/wrong_members.ikui:9:19
+  |
+9 |     property size = 1;
+  |                   ^ expected `:`
+  |
+  = help: a property is declared with its type: `property size : int = 0;`
+
+error[E0100]: expected `(` after the name of the signal, found `;`
+  --> components/syntax/wrong_members.ikui:10:17
+   |
+10 |     signal moved;
+   |                 ^ expected `(`
+   |
+   = help: a signal has parameters as a function, also when they are none: `signal moved();`
+
+error[E0127]: expected a member of the component, found number `100`
+  --> components/syntax/wrong_members.ikui:10:18
+   |
+10 |     signal moved;
+   |                  ^ expected a member of the component
+11 |     100;
+   |     --- unexpected number `100`
+   |
+   = note: a component has `property`, `signal`, `var`, `const` and `fun` declarations, properties (`width: 100.0;`), handlers (`onClicked { ... }`), behaviors (`behavior opacity: ...;`), `states`, `transitions` and objects (`ui::Text { ... }`, also after `for` and `if`)
+
+error[E0127]: expected an object after `for (...)`, found identifier `width`
+  --> components/syntax/wrong_members.ikui:12:20
+   |
+12 |     for (x in [1]) width: 10.0;
+   |                    ^^^^^ expected an object
+   |
+   = note: `for` and `if` in a tree make objects: `for (x in items) ui::Text { ... }`, or several in braces; the properties go in the objects (`visible: ready;`)
+
+error[E0100]: expected `in` after the variable, found identifier `of`
+  --> components/syntax/wrong_members.ikui:13:12
+   |
+13 |     for (x of [1]) io::Text { }
+   |            ^^ expected `in`
+   |
+   = help: a repeater makes an object for each element: `for (x in items) ui::Text { ... }`
+
+error[E0127]: expected an object after the condition, found identifier `width`
+  --> components/syntax/wrong_members.ikui:14:17
+   |
+14 |     if (true) { width: 10.0; }
+   |                 ^^^^^ expected an object
+   |
+   = note: `for` and `if` in a tree make objects: `for (x in items) ui::Text { ... }`, or several in braces; the properties go in the objects (`visible: ready;`)
+
+error[E0100]: expected `=` after the type of the constant, found `;`
+  --> components/syntax/wrong_members.ikui:15:21
+   |
+15 |     const step : int;
+   |                     ^ expected `=`
+   |
+   = help: a constant must be initialized: `const step : int = ...;`
+
+error: could not compile `components/syntax/wrong_members.ikui` due to 11 previous errors

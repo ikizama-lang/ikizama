@@ -1,0 +1,22 @@
+Riverside Books: 4 books, opened in 1998
+  Kokoro, Natsume Soseki: Format::Paperback, novel/classic
+  Snow Country, Kawabata Yasunari: Format::Hardcover, novel
+  Kitchen, Yoshimoto Banana: Format::Ebook, novel/modern
+  Genji I (The Tale of Genji), Murasaki Shikibu: Format::Paperback, classic
+{
+  "shop": "Riverside Books",
+  "restock": [
+    {
+      "title": "Kokoro",
+      "missing": 1,
+      "cost": 4.75
+    },
+    {
+      "title": "Genji I",
+      "missing": 2,
+      "cost": 12.0
+    }
+  ],
+  "total": 16.75
+}
+E0526: cannot read a `Catalog` from JSON: $.books[0] has no member "author" (the field `author` of `Book`)

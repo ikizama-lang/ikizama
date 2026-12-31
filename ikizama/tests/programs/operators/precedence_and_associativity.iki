@@ -1,0 +1,22 @@
+// expect-output: 4\n2\n-6\n-6\n9\n2\n18\ntrue\ntrue\n7\n2\n-1\n
+// The binary operators are left associative; unary operators bind tighter than all of them. The operands are
+// variables, so that the VM computes the values (constants would be folded by the compiler).
+// compile-flags: -A W0007
+import io;
+use io::println;
+
+var a = 10;
+var b = 4;
+var c = 2;
+println(a - b - c);          // (10 - 4) - 2
+println(a / b / c + 1);      // (10 / 4) / 2 + 1
+println(-c * 3);             // (-2) * 3
+println(c * -3);             // 2 * (-3)
+println(a - b + 3);          // (10 - 4) + 3
+println(a % b % 3);          // (10 % 4) % 3
+println(a + b * 2 - c * 0);  // 10 + 8 - 0
+println(!false == true);     // (!false) == true
+println(a > b == b > c);     // (a > b) == (b > c)
+println(1 | 2 & 3 ^ 4 + 1);  // 1 | ((2 & 3) ^ 5)
+println(a >> 1 >> 1);        // (10 >> 1) >> 1
+println(-a % 3);             // (-10) % 3: the sign of the dividend

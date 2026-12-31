@@ -1,0 +1,14 @@
+error[E0118]: `try` without `catch` or `finally`
+ --> error_handling/try_without_handler.iki:5:2
+  |
+3 | try {
+  | --- this `try` catches nothing
+...
+5 | }
+  |  ^ expected `catch` or `finally`
+6 | var _after = 2;
+  | --- unexpected keyword `var`
+  |
+  = help: add `catch (e) { ... }` to handle the runtime errors, or `finally { ... }`
+
+error: could not compile `error_handling/try_without_handler.iki` due to 1 previous error

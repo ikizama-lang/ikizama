@@ -1,0 +1,11 @@
+import ui;
+
+component Main : ui::Window {
+    property count : int = 0;
+    titel: "Wrong";
+    ui::Text {
+        text: count;
+        widht: 10.0;
+        onClicked { count += 1; }
+    }
+}

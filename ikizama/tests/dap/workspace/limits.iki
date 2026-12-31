@@ -1,0 +1,19 @@
+// T85: a program that goes above the limits of the debugger.
+import io;
+
+fun spin(start : int) : int {
+    var n = start;
+
+    while (true) {
+        n = (n + 1) % 1000;
+    }
+}
+
+var sum = 0;
+
+for (i in range(0, 100)) {
+    sum += i;
+}
+
+io::println(sum);
+io::println(spin(0));

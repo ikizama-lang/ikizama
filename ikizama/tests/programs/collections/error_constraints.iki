@@ -1,0 +1,29 @@
+// expect-error: compile 15:16 E0324 `min` needs elements that are `ordered`: `Point` is not
+// T44e: the collection functions that compare, print, count or add the elements need elements that can be (E0324),
+// a function of the right type, and their arguments.
+import io;
+use io::println;
+
+class Point {
+    public const x : int;
+    fun init(x : int) {
+        this.x = x;
+    }
+}
+
+const points = [Point(1), Point(2)];
+println(points.min().x);
+points.sort();
+println(points.sorted().length());
+println(points.join(", "));
+const functions = [(x : int) => x];
+println(functions.counts().length());
+println(["a", "b"].sum());
+println(points.sortedBy((p) => p).length());
+println(points.map((p) => p.x).filter((x) => x).length());
+println([1, 2].slice().length());
+println({1, 2}.findIndex((x) => x == 1));
+const numbers : heap<int> = [2, 1];
+println(numbers.map((x) => x).length());
+println(range(0, "10").length());
+println({"a": 1}.sortedKeys((a, b) => 0).length());

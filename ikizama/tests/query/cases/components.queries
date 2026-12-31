@@ -1,0 +1,6 @@
+symbols card.ikui
+outline card.ikui
+outline card.ikui --all
+definition card.ikui Card
+members card.ikui Card
+references card.ikui Card.title

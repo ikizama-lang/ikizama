@@ -1,0 +1,281 @@
+// The charts, made of paths and rectangles: general components, which know nothing of the ledger but its categories.
+import math;
+import ui;
+import controls;
+import "store.ikui";
+import "core/dates.iki";
+import "core/ledger.iki";
+import "core/money.iki";
+import "core/reports.iki";
+
+use controls::Label;
+use controls::TextStyle;
+use controls::theme;
+use ledger::Category;
+use money::Money;
+use reports::Summary;
+
+fun pointAt(center : real, radius : real, turn : real) : string {
+    const angle = (turn - 0.25) * math::TAU;
+    return $"{center + radius * math::cos(angle):.3} {center + radius * math::sin(angle):.3}";
+}
+
+// A part of a ring, from a turn (0: the top, clockwise) as SVG data.
+export fun arc(center : real, radius : real, start : real, sweep : real) : string {
+    if (sweep < 0.0005) {
+        return "";
+    }
+
+    // A whole turn would end where it starts, and draw nothing.
+    const end = start + math::min(sweep, 0.9999);
+    const large = if (sweep > 0.5) 1 else 0;
+    return $"M {pointAt(center, radius, start)} A {radius} {radius} 0 {large} 1 {pointAt(center, radius, end)}";
+}
+
+// What was spent in a month by category. The parts move to their new places when the month changes; the one under the
+// pointer is told in the middle.
+export component Donut : ui::Item {
+    property summary : Summary = Summary(dates::Month(2000, 1), []);
+    property thickness : real = 22.0;
+    // The category under the pointer.
+    property current : Category? = none;
+    signal chosen(category : Category);
+
+    implicitWidth: 200.0;
+    implicitHeight: 200.0;
+    accessibleRole: ui::Role::Image;
+    accessibleName: $"{summary.spent} spent, by category";
+
+    private fun amountOf(category : Category?) : Money {
+        return if (category is Category) summary.of(category) else summary.spent;
+    }
+
+    private fun startOf(category : Category) : real {
+        var start = 0.0;
+
+        for (other in ledger::spending) {
+            if (other == category) {
+                break;
+            }
+
+            start += summary.of(other).of(summary.spent);
+        }
+
+        return start;
+    }
+
+    private fun categoryAt(x : real, y : real) : Category? {
+        const dx = x - this.width / 2.0;
+        const dy = y - this.width / 2.0;
+        const distance = math::hypot(dx, dy);
+
+        if (distance > this.width / 2.0 || distance < this.width / 2.0 - 2.0 * thickness) {
+            return none;
+        }
+
+        const angle = math::atan2(dy, dx) / math::TAU + 0.25;
+        const turn = if (angle < 0.0) angle + 1.0 else angle;
+        return ledger::spending.find((c) => turn >= startOf(c) && turn < startOf(c) + summary.of(c).of(summary.spent));
+    }
+
+    ui::Path {
+        data: arc(this.width / 2.0, this.width / 2.0 - thickness, 0.0, 1.0);
+        stroke: theme.control;
+        strokeWidth: thickness;
+    }
+    for (category in ledger::spending) Slice {
+        size: this.width;
+        thickness: this.thickness;
+        start: startOf(category);
+        sweep: summary.of(category).of(summary.spent);
+        color: store::colorOf(category, theme.dark);
+        strong: current == category;
+    }
+    ui::ColumnLayout {
+        anchors.centerIn: parent;
+        Label {
+            layout.horizontalAlignment: ui::Alignment::Center;
+            text: current?.name() ?? "Spent";
+            style: TextStyle::Caption;
+        }
+        Label {
+            layout.horizontalAlignment: ui::Alignment::Center;
+            text: amountOf(current).short();
+            style: TextStyle::Title;
+        }
+    }
+    ui::MouseArea {
+        id: area;
+        anchors.fill: parent;
+        hoverEnabled: true;
+        // The same choices are in the list of the categories, for the keyboard.
+        focusPolicy: ui::FocusPolicy::Click;
+        cursor: if (current is none) ui::Cursor::Arrow else ui::Cursor::PointingHand;
+        onPositionChanged(event) { current = categoryAt(event.x, event.y); }
+        onExited { current = none; }
+        onClicked(event) {
+            const category = categoryAt(event.x, event.y);
+
+            if (category is Category) {
+                chosen(category);
+            }
+        }
+    }
+}
+
+component Slice : ui::Path {
+    property size : real = 0.0;
+    property thickness : real = 0.0;
+    property start : real = 0.0;
+    property sweep : real = 0.0;
+    property color : ui::Color = theme.accent;
+    property strong : bool = false;
+
+    behavior start: ui::Ease(theme.durationLong, "in-out-cubic");
+    behavior sweep: ui::Ease(theme.durationLong, "in-out-cubic");
+    behavior strokeWidth: ui::Ease(theme.duration, theme.curve);
+
+    data: arc(size / 2.0, size / 2.0 - thickness, start, sweep);
+    stroke: color;
+    strokeWidth: if (strong) thickness * 1.35 else thickness;
+}
+
+fun highestOf(months : list<Summary>) : Money {
+    return months.reduce(money::zero, (most, m) => [most, m.income, m.spent].max());
+}
+
+// The income and the expenses of some months (or quarters, or years), side by side; one is chosen with a click, or with Tab and Space.
+export component Columns : ui::Item {
+    property months : list<Summary> = [];
+    property current : dates::Month = dates::Month(2000, 1);
+    // The highest bar, which the others are measured by.
+    property highest : Money = highestOf(months);
+    // Many years in a small window: no space between the columns, thinner bars, the name of a column every five.
+    private property dense : bool = this.width < months.length().toReal() * 1.8 * theme.fontSize;
+    signal chosen(month : dates::Month);
+
+    implicitHeight: 200.0;
+    implicitWidth: 400.0;
+
+    ui::RowLayout {
+        anchors.fill: parent;
+        spacing: if (dense) 0.0 else theme.spacingSmall;
+        // The places stay, and their bars grow or shrink to the values of the months that they get.
+        for (index in range(0, months.length())) MonthColumn {
+            layout.fillWidth: true;
+            layout.fillHeight: true;
+            layout.horizontalStretch: 1.0;
+            summary: months[index];
+            highest: this.highest;
+            named: !dense || months.length() <= 12 || months[index].count != 12 || months[index].month.year % 5 == 0;
+            chosen: months[index].contains(current);
+            onClicked { this.chosen(months[index].month); }
+        }
+    }
+}
+
+component MonthColumn : controls::Control {
+    property summary : Summary = Summary(dates::Month(2000, 1), []);
+    property highest : Money = money::zero;
+    property chosen : bool = false;
+    property named : bool = true;
+
+    accessibleName: $"{summary.title()}: {summary.income} in, {summary.spent} out";
+    accessibleState: if (chosen) "selected" else "";
+    cursor: ui::Cursor::PointingHand;
+
+    ui::Rectangle {
+        anchors.fill: parent;
+        radius: theme.radius;
+        color: if (chosen) theme.selection else theme.text.withAlpha(if (this.containsMouse) 0.05 else 0.0);
+        behavior color: ui::Ease(theme.durationShort);
+    }
+    ui::Item {
+        id: plot;
+        anchors.left: parent.left;
+        anchors.right: parent.right;
+        anchors.top: parent.top;
+        anchors.topMargin: theme.spacing;
+        anchors.bottom: caption.top;
+        anchors.bottomMargin: theme.spacingSmall;
+
+        Bar {
+            anchors.right: parent.horizontalCenter;
+            anchors.rightMargin: 1.0;
+            anchors.bottom: parent.bottom;
+            part: summary.income.of(highest);
+            room: plot.height;
+            width: math::clamp(plot.width / 2.0 - 2.0, 2.0, 10.0);
+            color: store::colorOf(Category::Income, theme.dark);
+        }
+        Bar {
+            anchors.left: parent.horizontalCenter;
+            anchors.leftMargin: 1.0;
+            anchors.bottom: parent.bottom;
+            part: summary.spent.of(highest);
+            room: plot.height;
+            width: math::clamp(plot.width / 2.0 - 2.0, 2.0, 10.0);
+            color: theme.accentText;
+        }
+    }
+    Label {
+        id: caption;
+        anchors.horizontalCenter: parent.horizontalCenter;
+        anchors.bottom: parent.bottom;
+        anchors.bottomMargin: theme.spacingSmall;
+        text: if (named) summary.caption() else "";
+        style: TextStyle::Caption;
+    }
+    controls::ToolTip {
+        text: $"{summary.title()}\n{summary.income} in\n{summary.spent} out";
+    }
+}
+
+component Bar : ui::Rectangle {
+    property part : real = 0.0;
+    property room : real = 0.0;
+
+    behavior part: ui::Spring(450, 0.15);
+
+    height: math::max(2.0, part * room);
+    radius: 3.0;
+}
+
+// How a value went, as a line over its shadow.
+export component Trend : ui::Item {
+    property values : list<real> = [];
+    property color : ui::Color = theme.accentText;
+
+    implicitWidth: 80.0;
+    implicitHeight: 28.0;
+
+    private fun line(closed : bool) : string {
+        const count = values.length();
+
+        if (count < 2 || this.width <= 0.0) {
+            return "";
+        }
+
+        const low = values.min();
+        const span = math::max(values.max() - low, 0.001);
+        const points : list<string> = [];
+
+        for (index, value in values) {
+            const x = index.toReal() / (count - 1).toReal() * this.width;
+            const y = 2.0 + (1.0 - (value - low) / span) * (this.height - 4.0);
+            points.push($"{x:.2} {y:.2}");
+        }
+
+        const drawn = "M " + points.join(" L ");
+        return if (closed) $"{drawn} L {this.width:.2} {this.height:.2} L 0 {this.height:.2} Z" else drawn;
+    }
+
+    ui::Path { data: line(true); fill: color.withAlpha(0.14); stroke: ui::color("transparent"); }
+    ui::Path {
+        data: line(false);
+        stroke: color;
+        strokeWidth: 2.0;
+        joinStyle: ui::JoinStyle::Round;
+        capStyle: ui::CapStyle::Round;
+    }
+}

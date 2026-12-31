@@ -1,0 +1,56 @@
+error[E0300]: mismatched types
+ --> errors/compile_compound_assignment_errors.iki:6:1
+  |
+3 | var number = 1;
+  |     ------ `number` is declared here with type `int`
+...
+6 | number += "b";
+  | ^^^^^^^^^^^^^ expected `int`, found `string`
+
+error[E0206]: cannot assign to constant `fixed`
+ --> errors/compile_compound_assignment_errors.iki:7:1
+  |
+4 | const fixed = 2;
+  |       ----- `fixed` is declared as a constant here
+...
+7 | fixed += 1;
+  | ^^^^^ cannot assign to a constant
+  |
+  = help: to change its value, declare it with `var`
+
+error[E0302]: cannot subtract `int` from `string`
+ --> errors/compile_compound_assignment_errors.iki:8:6
+  |
+8 | text -= 1;
+  | ---- ^^ - int
+  | |
+  | string
+  |
+  = note: there are no implicit conversions between `string` and `int`
+
+error[E0302]: cannot add `real` to `int`
+  --> errors/compile_compound_assignment_errors.iki:16:5
+   |
+16 | p.v += 1.0;
+   | --- ^^ --- real
+   | |
+   | int
+   |
+   = note: there are no implicit conversions between `int` and `real`
+   = help: convert the int, `x.toReal()`, or the real, `x.round()` or `x.trunc()`
+
+error[E0302]: cannot add `int` to `() -> int`
+  --> errors/compile_compound_assignment_errors.iki:17:5
+   |
+17 | p.m += 1;
+   | --- ^^ - int
+   | |
+   | () -> int
+
+error[E0300]: mismatched types
+  --> errors/compile_compound_assignment_errors.iki:19:1
+   |
+19 | items[0] += "x";
+   | ^^^^^^^^^^^^^^^ expected `int`, found `string`
+
+error: could not compile `errors/compile_compound_assignment_errors.iki` due to 6 previous errors

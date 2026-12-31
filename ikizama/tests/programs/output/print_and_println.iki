@@ -1,0 +1,14 @@
+// expect-value: none
+// expect-output: hello world\n
+// expect-output: 42 4.5 true\n
+// expect-output: done
+
+import io; use io::print; use io::println; print(('hello'));
+print((' '));
+println(('world'));
+print((42));
+print((' '));
+print((4.5));
+print((' '));
+println((true));
+print(('done'));

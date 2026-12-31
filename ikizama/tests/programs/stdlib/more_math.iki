@@ -1,0 +1,31 @@
+// expect-output: (-1, 0, 1, 0, -1, 1)\n(3, -4, -4, 3, -6)\n(1, 2, -2, 0, 0)\n0\n(6, 5, 0, 12, 12, 0)\n(3.14, 3, -3, 0.1, 0.13)\n(1200, 1000, 100, 0, 0)\n(1e+300, 1.5, 0, 5e-324, inf)\n(inf, 1e+308, true)\n(true, false, true, true)\n(true, false, false)\n(2.5, 3, 5)\n(3, -2, 0, 1, 0, 0, 0, 0)\n(3, 3, true, 0)\n(180, true)\n(true, false, false)\n(8, 64, 63, 64, 0, 3, 64)\n(1.7976931348623157e+308, 2.220446049250313e-16, false)\n0\n
+import debug;
+import io;
+import math;
+use io::println;
+
+// T82: more functions of `math`.
+fun signOf<T : numeric>(x : T) : T {
+    return math::sign(x);
+}
+
+println(debug::inspect((math::sign(-3), math::sign(0), math::sign(2.5), math::sign(-0.0), signOf(-2), signOf(4.0))));
+println(debug::inspect((math::floorDiv(7, 2), math::floorDiv(-7, 2), math::floorDiv(7, -2), math::floorDiv(-7, -2), math::floorDiv(6, -1))));
+println(debug::inspect((math::floorMod(7, 3), math::floorMod(-7, 3), math::floorMod(7, -3), math::floorMod(-6, 3), math::floorMod(5, -1))));
+println(math::floorMod(-9223372036854775807 - 1, -1));
+println(debug::inspect((math::gcd(12, -18), math::gcd(0, 5), math::gcd(0, 0), math::lcm(4, 6), math::lcm(-4, 6), math::lcm(0, 3))));
+println(debug::inspect((math::roundTo(3.14159, 2), math::roundTo(2.5, 0), math::roundTo(-2.5, 0), math::roundTo(0.15, 1), math::roundTo(0.125, 2))));
+println(debug::inspect((math::roundTo(1234.5, -2), math::roundTo(999.96, 1), math::roundTo(60.0, -2), math::roundTo(40.0, -2), math::roundTo(-0.001, 1))));
+println(debug::inspect((math::roundTo("1e300".toReal(), 5), math::roundTo(1.5, 5000), math::roundTo("1e300".toReal(), -400), math::roundTo("5e-324".toReal(), 1074), math::roundTo(math::INFINITY, 2))));
+println(debug::inspect((math::roundTo(math::MAX_REAL, -308), math::roundTo("6e307".toReal(), -308), math::isNaN(math::roundTo(math::NAN, 1)))));
+println(debug::inspect((math::isClose(0.1 + 0.2, 0.3), math::isClose(1.0, 1.1), math::isClose(100.0, 101.0, 0.01), math::isClose(1.0, 1.0, tolerance: 0.0))));
+println(debug::inspect((math::isClose(math::INFINITY, math::INFINITY), math::isClose(math::INFINITY, 1.0), math::isClose(math::NAN, math::NAN))));
+println(debug::inspect((math::lerp(0.0, 10.0, 0.25), math::lerp(1.0, 3.0, 1.0), math::lerp(1.0, 3.0, 2.0))));
+println(debug::inspect((math::cbrt(27.0), math::cbrt(-8.0), math::sinh(0.0), math::cosh(0.0), math::tanh(0.0), math::asinh(0.0), math::acosh(1.0), math::atanh(0.0))));
+println(debug::inspect((math::log(8.0, 2.0), math::log(1000.0, 10.0), math::isClose(math::log(81.0, 3.0), 4.0), math::log(1.0))));
+println(debug::inspect((math::toDegrees(math::PI), math::isClose(math::toRadians(180.0), math::PI))));
+println(debug::inspect((math::isFinite(1.0), math::isFinite(math::INFINITY), math::isFinite(math::NAN))));
+println(debug::inspect((math::bitCount(255), math::bitCount(-1), math::leadingZeros(1), math::leadingZeros(0), math::leadingZeros(-1), math::trailingZeros(8), math::trailingZeros(0))));
+println(debug::inspect((math::MAX_REAL, math::EPSILON, math::NAN == math::NAN)));
+const log : (real) -> real = math::log;
+println(log(1.0));

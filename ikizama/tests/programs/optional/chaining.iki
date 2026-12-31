@@ -1,0 +1,79 @@
+// T57: `x?.m`: when x can be none (and not an error), the chain is none where x is none; otherwise it goes on with x.
+// expect-output: Ann\nnone\nBob\nnone\nhi Ann\nnobody\n3\nnone\nZed\nnone\n2\n4\ntrue\nnone\nnone\nboom\n1\n
+import io;
+import math;
+use io::println;
+
+class User {
+    public var name : string;
+    public var manager : User?;
+    public var visits : int;
+    fun init(name : string, manager : User?) {
+        this.name = name;
+        this.manager = manager;
+        this.visits = 0;
+    }
+    fun greet() : string {
+        return "hi " + this.name;
+    }
+}
+
+var lookups = 0;
+fun find(id : int) : User? {
+    lookups += 1;
+    if (id == 1) {
+        return User("Ann", User("Bob", none));
+    }
+    return none;
+}
+
+println(find(1)?.name);
+println(find(2)?.name);
+// Each `?.` of a chain: `none` when any of the values is none.
+println(find(1)?.manager?.name);
+println(find(1)?.manager?.manager?.name);
+// Methods, and `??` after the chain.
+println(find(1)?.greet());
+println(find(2)?.greet() ?? "nobody");
+// The value before `?.` is evaluated once.
+lookups = 0;
+const _name = find(1)?.manager?.name;
+println(lookups + 2);
+
+// Lists and maps, and the methods of a class of the host (its function is below the instance on the stack).
+const noList : list<int>? = none;
+println(noList?.length());
+const user = find(1);
+user?.name = "Zed";
+println(user?.name);
+const nobody : User? = none;
+println(nobody?.name);
+user?.visits += 2;
+println(user?.visits);
+const rng : math::Random? = math::Random(7);
+const roll = rng?.nextInt(4, 4);
+println(roll);
+const noRng : math::Random? = none;
+println(noRng?.nextInt(1, 6) is none);
+println(noRng?.nextInt(1, 6));
+
+// `error?`: nothing to propagate, `?.` chains over none.
+const noError : error? = none;
+println(noError?.message);
+const anError : error? = error("boom");
+println(anError?.message);
+
+// A value that can be an error: `?.` propagates it (T42), the chain goes on with the value.
+fun load(ok : bool) : User | error {
+    if (ok) {
+        return User("Kai", none);
+    }
+    return error("no user");
+}
+fun visits(ok : bool) : int | error {
+    return load(ok)?.visits + 1;
+}
+const count = visits(true);
+if (count is int) {
+    println(count);
+}

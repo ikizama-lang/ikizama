@@ -1,0 +1,42 @@
+error[E0247]: the class `Plain` implements `printable` but has no method `toString`
+ --> contracts/error_implements.iki:5:14
+  |
+5 | #[implements(printable)]
+  |              ^^^^^^^^^ needs `toString() : string`
+  |
+  = help: write `fun toString() : string { ... }`, or `#[derive(printable)]` to generate it from the fields
+
+error[E0247]: the method `equals` of `Wrong` does not have the type that `equatable` needs
+  --> contracts/error_implements.iki:11:9
+   |
+ 9 | #[implements(equatable, key)]
+   |              --------- implemented here
+...
+11 |     fun equals(other : int) : bool {
+   |         ^^^^^^^^^^^^^^^^^^^^^^^^^^ of type `(int) -> bool`
+   |
+   = note: `equatable` needs `equals(other : Wrong) : bool` (`other` of the class or of one of its base classes)
+
+error[E0247]: the method `hash` of `Wrong` does not have the type that `key` needs
+  --> contracts/error_implements.iki:14:9
+   |
+ 9 | #[implements(equatable, key)]
+   |                         --- implemented here
+...
+14 |     fun hash() : string {
+   |         ^^^^^^^^^^^^^^^ of type `() -> string`
+   |
+   = note: `key` needs `hash() : int`
+
+error[E0247]: the method `compare` of `Hidden` is not public
+  --> contracts/error_implements.iki:24:17
+   |
+19 | #[implements(ordered)]
+   |              ------- implemented here
+...
+24 |     private fun compare(_other : Hidden) : int {
+   |                 ^^^^^^^ `ordered` needs a public method
+   |
+   = help: remove `private` or `protected`
+
+error: could not compile `contracts/error_implements.iki` due to 4 previous errors

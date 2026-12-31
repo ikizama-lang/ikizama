@@ -1,0 +1,10 @@
+// expect-error: runtime 6:12 E0513 no such file
+// expect-trace: open:6 <script>:9
+// T42: `?` in the code of the script stops the program with the error (a panic), from the place where it was made.
+import io;
+fun open(_name : string) : string | error {
+    return error("no such file", "io.notFound");
+}
+
+const text = open("missing.txt")?;
+io::println(text);

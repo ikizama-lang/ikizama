@@ -1,0 +1,15 @@
+# T85: the limits of a launch: wrong values, a loop that never ends stopped by its steps (an evaluation that never ends has the
+# same limit and leaves the one of the program as it was), the exit code of a limit.
+{"command": "initialize", "arguments": {"clientID": "tests", "adapterID": "ikizama"}}
+{"command": "launch", "arguments": {"program": "${ROOT}/limits.iki", "maxSteps": 0}}
+{"command": "launch", "arguments": {"program": "${ROOT}/limits.iki", "maxMemory": "64MB"}}
+{"command": "launch", "arguments": {"program": "${ROOT}/limits.iki", "timeout": -1}}
+{"command": "launch", "arguments": {"program": "${ROOT}/limits.iki", "maxSteps": 1000, "maxMemory": "64M", "timeout": 600.5}}
+{"command": "setBreakpoints", "arguments": {"source": {"path": "${ROOT}/limits.iki"}, "breakpoints": [{"line": 18}]}}
+{"command": "configurationDone"}
+{"command": "evaluate", "arguments": {"expression": "spin(0)", "frameId": 0, "context": "repl"}}
+{"command": "evaluate", "arguments": {"expression": "sum", "frameId": 0, "context": "repl"}}
+{"command": "continue", "arguments": {"threadId": 1}}
+{"command": "exceptionInfo", "arguments": {"threadId": 1}}
+{"command": "continue", "arguments": {"threadId": 1}}
+{"command": "disconnect", "arguments": {}}

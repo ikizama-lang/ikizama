@@ -1,0 +1,52 @@
+error[E0352]: invalid regular expression
+ --> stdlib/regex_errors.iki:9:32
+  |
+9 | const _raw = regex::Regex(r"a+ (\d+");
+  |                                ^ a parenthesis without the other one
+  |
+  = help: for a pattern that comes from outside the program, `regex::Regex::parse` returns an `error`
+
+error[E0352]: invalid regular expression
+  --> stdlib/regex_errors.iki:10:31
+   |
+10 | const _escapes = regex::Regex("\t[z-a]");
+   |                               ^^^^^^^^^ the range ends before its start
+   |
+   = note: the pattern is `	[z-a]`, the error is at its index 4
+   = help: for a pattern that comes from outside the program, `regex::Regex::parse` returns an `error`
+
+error[E0352]: invalid regular expression
+  --> stdlib/regex_errors.iki:11:32
+   |
+11 | const _constant = regex::Regex(OPEN);
+   |                                ^^^^ a `[` without its `]`
+   |
+   = note: the pattern is `[a-z`, the error is at its index 0
+   = help: for a pattern that comes from outside the program, `regex::Regex::parse` returns an `error`
+
+error[E0352]: invalid regular expression
+  --> stdlib/regex_errors.iki:12:39
+   |
+12 | const _folded = regex::Regex(pattern: "a" + ")", ignoreCase: true);
+   |                                       ^^^^^^^^^ a parenthesis without the other one
+   |
+   = note: the pattern is `a)`, the error is at its index 1
+   = help: for a pattern that comes from outside the program, `regex::Regex::parse` returns an `error`
+
+error[E0352]: invalid regular expression
+  --> stdlib/regex_errors.iki:13:34
+   |
+13 | const _unicode = regex::Regex("花{x}");
+   |                                   ^ a repetition is written `{2}`, `{2,}` or `{2,5}`
+   |
+   = help: for a pattern that comes from outside the program, `regex::Regex::parse` returns an `error`
+
+error[E0300]: mismatched types
+  --> stdlib/regex_errors.iki:16:31
+   |
+16 | const _notText = regex::Regex(3);
+   |                               ^ expected `string`, found `int`
+   |
+   = note: argument 1 of the call
+
+error: could not compile `stdlib/regex_errors.iki` due to 6 previous errors

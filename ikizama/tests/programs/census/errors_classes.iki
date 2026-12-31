@@ -1,0 +1,53 @@
+// T91, from the census of the coverage: classes and operators declared wrong.
+enum Big {
+    Last = 9223372036854775807,
+    Next
+}
+
+class Plain {
+    const id : int;
+
+    fun init(ready : bool) {
+        if (ready) {
+            this.id = 1;
+        }
+    }
+}
+
+class Never {
+    const id : int;
+
+    fun init() {
+    }
+}
+
+#[implements(add, subtract, negate)]
+class Money {
+    fun add<T>(_other : T) : Money {
+        return this;
+    }
+
+    fun subtract(_other : Money, _times : int = 1) : Money {
+        return this;
+    }
+
+    fun negate(_times : int) : Money {
+        return this;
+    }
+}
+
+class Box<T : key> {
+    public var item : T;
+
+    fun init(item : T) {
+        this.item = item;
+    }
+}
+
+const _a : Plain<int> = Plain(true);
+const _b : Box = Box(1);
+const _c : Box<int, int> = Box(1);
+const _d : Box<real> = Box(1.5);
+const _m : map<Plain, int> = {};
+
+// expect-error: compile 4:5 E0501 integer overflow: the value of `Next` does not fit in `int`

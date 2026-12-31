@@ -1,0 +1,26 @@
+
+
+// Blank lines: at most one is kept, none at the start or the end of a block.
+import io;
+
+
+
+use io::println;
+fun f() {
+
+    println(1);
+
+
+    println(2);
+
+}
+class Point {
+
+    var x : int = 0;
+
+
+    var y : int = 0;
+    fun sum() : int { return this.x + this.y; }
+}
+
+

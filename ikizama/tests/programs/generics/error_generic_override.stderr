@@ -1,0 +1,14 @@
+error[E0234]: the method `m` of `Sub` does not have the type of the method it overrides
+  --> generics/error_generic_override.iki:14:18
+   |
+ 4 |     fun m<A>(x : A) : A {
+   |         --------------- the method of `Base`
+...
+14 |     override fun m<A : ordered>(x : A) : A {
+   |                  ^^^^^^^^^^^^^^^^^^^^^^^^^ of type `<A : ordered>(A) -> A`
+   |
+   = note: the method of `Base` is of type `<A>(A) -> A`
+   = note: a generic method is overridden by a method with as many type parameters, in the same order, with the same constraints
+   = note: an override takes the same parameters; it returns the same type, or a subclass of it
+
+error: could not compile `generics/error_generic_override.iki` due to 1 previous error

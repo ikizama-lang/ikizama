@@ -1,0 +1,66 @@
+// expect-output: E0509 pop from an empty list\n
+// expect-output: E0509 pop from an empty deque\n
+// expect-output: E0509 pop from an empty deque\n
+// expect-output: E0509 pop from an empty heap\n
+// expect-output: E0509 peek at an empty heap\n
+// expect-output: E0509 index 0 out of range for a list of length 0\n
+// expect-output: E0509 index 0 out of range for a deque of length 0\n
+// expect-output: E0509 index 0 out of range for a list of length 0\n
+// expect-output: -1\n
+// expect-output: E0509 min of an empty list\n
+// expect-output: E0509 max of an empty set\n
+// expect-output: -1\n
+// expect-output: 0\n
+// expect-output: \n
+// expect-output: []\n
+// expect-output: []\n
+// expect-output: []\n
+// expect-output: []\n
+// expect-output: []\n
+// expect-output: []\n
+// expect-output: true\n
+// expect-output: false\n
+// expect-output: {}\n
+// expect-output: true\n
+// expect-output: ([], [])\n
+// T91, from the census of the coverage: what an empty container answers, and the errors of the ones that need an element.
+import io;
+
+fun code(f : () -> int) : string {
+    try {
+        return f().toString();
+    }
+    catch (e) {
+        return $"{e.code} {e.message}";
+    }
+}
+
+const xs : list<int> = [];
+const d : deque<int> = [];
+const h : heap<int> = [];
+const s : set<int> = {};
+io::println(code(() => xs.pop()));
+io::println(code(() => d.pop()));
+io::println(code(() => d.popFront()));
+io::println(code(() => h.pop()));
+io::println(code(() => h.peek()));
+io::println(code(() => xs[0]));
+io::println(code(() => d[0]));
+io::println(code(() => xs.removeAt(0)));
+io::println(xs.first() ?? -1);
+io::println(code(() => xs.min()));
+io::println(code(() => s.max()));
+io::println(d.last() ?? -1);
+io::println(xs.sum());
+io::println(xs.join(","));
+io::println(xs.sorted());
+io::println(xs.reversed());
+io::println(xs.slice(0, 0));
+io::println(xs.zip(xs));
+io::println(xs.chunked(3));
+io::println(xs.windowed(1));
+io::println(xs.all((_x) => false));
+io::println(xs.any((_x) => true));
+io::println(s.union(s));
+io::println(s.isSubsetOf(s));
+io::println(xs.partition((x) => x > 0));

@@ -1,0 +1,3 @@
+// expect-error: compile 3:6 E0321 `panic` needs a string or an error, found `int`
+// T42: `panic` takes a message or an error.
+panic(42);

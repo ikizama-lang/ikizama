@@ -1,0 +1,18 @@
+// expect-output: [    Hana] [Hana    ] [  Hana  ] [Ha]\n[   7] [7   ] [+7] [0007] [-007] [ff] [FF] [111]\n[3.14] [  3.142] [+3.14] [0003.14] [3.1e+00] [3.14159e+00] [3]\n[**7**] [・・7] [true  ] [none]\n
+// T44a: the format specifications, `[[fill]align][+][0][width][.precision][kind]`.
+import io;
+
+var name = "Hana";
+var n = 7;
+var m = -7;
+var x = 3.14159;
+var flag = true;
+name = name + "";
+n = n + 0;
+m = m + 0;
+x = x + 0.0;
+flag = !!flag;
+io::println($"[{name:>8}] [{name:<8}] [{name:^8}] [{name:.2}]");
+io::println($"[{n:4}] [{n:<4}] [{n:+}] [{n:04}] [{m:04}] [{255:x}] [{255:X}] [{n:b}]");
+io::println($"[{x:.2}] [{x:7.3}] [{x:+.2}] [{x:07.2}] [{x:.1e}] [{x:e}] [{x:.0f}]");
+io::println($"[{n:*^5}] [{n:・>3}] [{flag:6}] [{none:<2}]");

@@ -1,0 +1,25 @@
+warning[W0001]: unused variable `z`
+ --> errors/compile_undefined_variable.iki:4:5
+  |
+4 | var z : int = y + x;
+  |     ^
+  |
+  = help: if this is intentional, prefix it with an underscore: `_z`
+  = fix: prefix it with an underscore (intentionally unused) (to review)
+  |
+4 - var z : int = y + x;
+4 + var _z : int = y + x;
+
+error[E0200]: undefined variable `y`
+ --> errors/compile_undefined_variable.iki:4:15
+  |
+4 | var z : int = y + x;
+  |               ^ not found in this scope
+  |
+  = help: did you mean `x`?
+  = fix: change to `x` (to review)
+  |
+4 - var z : int = y + x;
+4 + var z : int = x + x;
+
+error: could not compile `errors/compile_undefined_variable.iki` due to 1 previous error; 1 warning emitted

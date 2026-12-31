@@ -1,0 +1,5 @@
+import build;
+
+const one = build::executable(name: "app", main: "app.iki");
+const two = build::library(name: "app", sources: ["app.iki"]);
+build::project(name: "duplicate", targets: [one, two]);

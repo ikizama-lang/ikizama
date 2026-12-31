@@ -1,0 +1,114 @@
+error[E0302]: cannot add `T` to `T`
+ --> census/errors_type_parameters.iki:9:14
+  |
+9 |     return a + b;
+  |            - ^ - T
+  |            |
+  |            T
+  |
+  = note: `T` is a type parameter: its values can be of any type
+  = help: declare it `T : numeric` (`int` or `real`) for the arithmetic operators
+  = help: or `T : add` for `+` alone, also with the classes that implement it
+
+error[E0302]: cannot compare `T` with `T` using `<`
+  --> census/errors_type_parameters.iki:13:14
+   |
+13 |     return a < b;
+   |            - ^ - T
+   |            |
+   |            T
+   |
+   = note: `T` is a type parameter: its values can be of any type
+   = help: declare it `T : ordered` to compare its values
+
+error[E0302]: cannot compare `T` with `T` using `==`
+  --> census/errors_type_parameters.iki:17:14
+   |
+17 |     return a == b;
+   |            - ^^ - T
+   |            |
+   |            T
+   |
+   = note: `T` is a type parameter: its values can be of any type
+   = help: declare it `T : equatable` to compare its values
+
+error[E0302]: cannot apply unary operator `-` to type `T`
+  --> census/errors_type_parameters.iki:21:12
+   |
+21 |     return -a;
+   |            ^- T
+   |
+   = help: declare it `T : numeric` (`int` or `real`), or `T : negate`
+
+error[E0324]: `string` does not take `-` (`subtract`): it cannot be the type parameter `T` of `difference`
+  --> census/errors_type_parameters.iki:50:12
+   |
+50 | difference("a", "b");
+   |            ^^^ `T` is `string` here
+   |
+   = note: `difference` declares `T : subtract`
+   = note: `subtract` types take `-` between two of their values: `int`, `real` and the classes that implement `subtract`
+
+error[E0324]: `string` does not take `*` (`multiply`): it cannot be the type parameter `T` of `product`
+  --> census/errors_type_parameters.iki:51:9
+   |
+51 | product("a", "b");
+   |         ^^^ `T` is `string` here
+   |
+   = note: `product` declares `T : multiply`
+   = note: `multiply` types take `*` between two of their values: `int`, `real` and the classes that implement `multiply`
+
+error[E0324]: `string` does not take `/` (`divide`): it cannot be the type parameter `T` of `quotient`
+  --> census/errors_type_parameters.iki:52:10
+   |
+52 | quotient("a", "b");
+   |          ^^^ `T` is `string` here
+   |
+   = note: `quotient` declares `T : divide`
+   = note: `divide` types take `/` between two of their values: `int`, `real` and the classes that implement `divide`
+
+error[E0324]: `string` does not take `%` (`remainder`): it cannot be the type parameter `T` of `rest`
+  --> census/errors_type_parameters.iki:53:6
+   |
+53 | rest("a", "b");
+   |      ^^^ `T` is `string` here
+   |
+   = note: `rest` declares `T : remainder`
+   = note: `remainder` types take `%` between two of their values: `int`, `real` and the classes that implement `remainder`
+
+error[E0324]: `string` does not take `-` (`negate`): it cannot be the type parameter `T` of `opposite`
+  --> census/errors_type_parameters.iki:54:10
+   |
+54 | opposite("a");
+   |          ^^^ `T` is `string` here
+   |
+   = note: `opposite` declares `T : negate`
+   = note: `negate` types take the unary `-`: `int`, `real` and the classes that implement `negate`
+
+error[E0324]: `Plain` does not take `+` (`add`): it cannot be the type parameter `T` of `sum`
+  --> census/errors_type_parameters.iki:55:5
+   |
+55 | sum(Plain(), Plain());
+   |     ^^^^^^^ `T` is `Plain` here
+   |
+   = note: `sum` declares `T : add`
+   = note: `add` types take `+` between two of their values: `int`, `real`, `string` and the classes that implement `add`
+   = note: a class takes it with `#[implements(add)]` and a method `add` whose operand and result are of its own type
+
+error[E0302]: cannot compare `bool` with `bool` using `<`
+  --> census/errors_type_parameters.iki:56:6
+   |
+56 | true < false;
+   | ---- ^ ----- bool
+   | |
+   | bool
+
+error[E0302]: cannot apply unary operator `!` to type `int`
+  --> census/errors_type_parameters.iki:57:1
+   |
+57 | !1;
+   | ^- int
+   |
+   = help: there is no truthiness: compare the value explicitly, for example `n != 0`
+
+error: could not compile `census/errors_type_parameters.iki` due to 12 previous errors

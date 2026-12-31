@@ -1,0 +1,3 @@
+error: which executable? The project has 'app', 'fails'
+
+Try `ikizama-build --help`.

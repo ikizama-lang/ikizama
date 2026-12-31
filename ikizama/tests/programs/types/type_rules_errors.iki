@@ -1,0 +1,12 @@
+// expect-error: compile 6 cannot compare `int` with `none` using `==`
+// T06 / D2: `none` is comparable only with `none`, `bool` has no ordering, functions are not comparable.
+// Each block is one case: the errors do not interfere with each other.
+
+// TypeRulesErrors
+{ 1 == none; } // cannot compare `int` with `none` using `==`
+{ 1.5 == none; } // cannot compare `real` with `none` using `==`
+{ none != 1.5; } // cannot compare `none` with `real` using `!=`
+{ true < false; } // cannot compare `bool` with `bool` using `<`
+{ true >= false; } // cannot compare `bool` with `bool` using `>=`
+{ fun f(x : int) : bool { return true; } var g : (int) -> bool = f; g == f; } // cannot compare `(int) -> bool` with `(int) -> bool`
+{ fun f(x : int) : bool { return true; } var g : (real) -> bool = f; } // mismatched types

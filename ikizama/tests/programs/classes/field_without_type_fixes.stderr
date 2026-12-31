@@ -1,0 +1,61 @@
+error[E0116]: a field needs a type
+ --> classes/field_without_type_fixes.iki:5:9
+  |
+5 |     var count = 0;
+  |         ^^^^^ no type
+  |
+  = help: declare it: `var count : int = ...;`
+  = fix: write the type
+  |
+5 -     var count = 0;
+5 +     var count : int = 0;
+
+error[E0116]: a field needs a type
+ --> classes/field_without_type_fixes.iki:6:16
+  |
+6 |     public var limit = -1.5;
+  |                ^^^^^ no type
+  |
+  = help: declare it: `var limit : real = ...;`
+  = fix: write the type
+  |
+6 -     public var limit = -1.5;
+6 +     public var limit : real = -1.5;
+
+error[E0116]: a field needs a type
+ --> classes/field_without_type_fixes.iki:7:19
+  |
+7 |     protected var name = "tea";
+  |                   ^^^^ no type
+  |
+  = help: declare it: `var name : string = ...;`
+  = fix: write the type
+  |
+7 -     protected var name = "tea";
+7 +     protected var name : string = "tea";
+
+error[E0116]: a field needs a type
+ --> classes/field_without_type_fixes.iki:8:11
+  |
+8 |     const isOpen = true;
+  |           ^^^^^^ no type
+  |
+  = help: declare it: `const isOpen : bool = ...;`
+  = fix: write the type
+  |
+8 -     const isOpen = true;
+8 +     const isOpen : bool = true;
+
+error[E0116]: a field needs a type
+ --> classes/field_without_type_fixes.iki:9:9
+  |
+9 |     var data = b"x";
+  |         ^^^^ no type
+  |
+  = help: declare it: `var data : bytes = ...;`
+  = fix: write the type
+  |
+9 -     var data = b"x";
+9 +     var data : bytes = b"x";
+
+error: could not compile `classes/field_without_type_fixes.iki` due to 5 previous errors

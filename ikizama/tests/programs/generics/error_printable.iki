@@ -1,0 +1,21 @@
+// expect-error: compile 17:6 E0324 `list<() -> int>` is not printable: it cannot be the type parameter `T` of `show`
+// T33a: `printable` takes none, bool, int, real, string, the enums (T32b) their lists (T44h) and their unions; not a class
+// or a function, nor a list of them.
+import io;
+
+enum Color {
+    Red
+}
+
+class Point {}
+
+fun show<T : printable>(value : T) {
+    io::println(value);
+}
+
+show(1);
+show([() => 1]);
+show(Point());
+show(Color::Red);
+const mixed : Color | string = "red";
+show(mixed);

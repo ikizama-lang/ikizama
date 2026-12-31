@@ -1,0 +1,17 @@
+[break] debug/program.iki:32 (hit 1): total += i;
+  total: int = 0
+  i: int = 1
+  at debug/program.iki:32:5 in <script>
+[break] debug/program.iki:32 (hit 2): total += i;
+  total: int = 3
+  i: int = 3
+  at debug/program.iki:32:5 in <script>
+error[E0509]: index 10 out of range for a list of length 3
+  --> debug/program.iki:26:12
+   |
+26 |     return xs[wanted];
+   |            ^^^^^^^^^^
+   |
+   = note: stack trace (innermost call first):
+             at item (debug/program.iki:26)
+             at <script> (debug/program.iki:38)

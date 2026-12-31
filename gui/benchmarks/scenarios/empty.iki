@@ -1,0 +1,4 @@
+// U06: an empty window (the start of an application).
+import ui;
+
+const _window = ui::Window(title: "empty", width: 800.0, height: 600.0, color: ui::color("#ffffff"));

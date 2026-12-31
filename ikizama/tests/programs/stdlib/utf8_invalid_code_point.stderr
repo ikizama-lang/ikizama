@@ -1,0 +1,9 @@
+error[E0505]: utf8::fromCodePoint: 55296 is not a code point (0 to 0x10FFFF, without the surrogates 0xD800 to 0xDFFF)
+ --> stdlib/utf8_invalid_code_point.iki:4:1
+  |
+4 | utf8::fromCodePoint(55296);
+  | ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |
+  = note: stack trace (innermost call first):
+            at utf8::fromCodePoint (native)
+            at <script> (stdlib/utf8_invalid_code_point.iki:4)

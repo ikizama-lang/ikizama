@@ -1,0 +1,15 @@
+error[E0303]: expected function, found `int`
+ --> diagnostics/not_callable.iki:5:1
+  |
+4 | const limit : int = 10;
+  |       ----- `limit` is declared here with type `int`
+5 | limit(1);
+  | ^^^^^ call expression requires a function
+
+error[E0303]: expected function, found `int`
+ --> diagnostics/not_callable.iki:6:1
+  |
+6 | (limit + 1)(2);
+  | ^^^^^^^^^^^ call expression requires a function
+
+error: could not compile `diagnostics/not_callable.iki` due to 2 previous errors

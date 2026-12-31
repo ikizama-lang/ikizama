@@ -1,0 +1,11 @@
+// expect-error: runtime 7:5 E0515 cannot be closed by its own code
+// expect-trace: selfish:7 <script>:11
+// T43: a generator cannot close itself while it runs.
+const holder : list<generator<int>> = [];
+
+fun selfish() : generator<int> {
+    holder[0].close();
+    yield 1;
+}
+holder.push(selfish());
+holder[0].next();

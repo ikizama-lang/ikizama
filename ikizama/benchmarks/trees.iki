@@ -1,0 +1,40 @@
+// Allocation and garbage collection: binary trees made and walked, many short-lived and one long-lived.
+import io;
+
+class Tree {
+    public var left : Tree?;
+    public var right : Tree?;
+
+    fun init(left : Tree?, right : Tree?) {
+        this.left = left;
+        this.right = right;
+    }
+}
+
+fun make(depth : int) : Tree {
+    if (depth == 0) {
+        return Tree(none, none);
+    }
+    return Tree(make(depth - 1), make(depth - 1));
+}
+
+fun check(tree : Tree?) : int {
+    if (tree == none) {
+        return 0;
+    }
+    return 1 + check(tree.left) + check(tree.right);
+}
+
+fun run(maxDepth : int) : int {
+    const longLived = make(maxDepth);
+    var total = 0;
+    for (var depth = 4; depth <= maxDepth; depth = depth + 2) {
+        const iterations = 1 << (maxDepth - depth + 4);
+        for (var i = 0; i < iterations; i = i + 1) {
+            total = total + check(make(depth));
+        }
+    }
+    return total + check(longLived);
+}
+
+io::println(run(13));

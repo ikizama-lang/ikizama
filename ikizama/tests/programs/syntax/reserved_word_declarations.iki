@@ -1,0 +1,15 @@
+// expect-error: parse 5:5 E0100 expected function name, found reserved word `type`
+
+// T55: a reserved word as the name of a function, a parameter, a class, a field, a method, an enum value, a namespace.
+
+fun type() {}
+fun area(where : int) : int { return 0; }
+class module {}
+class Point {
+    var struct : int = 0;
+    fun async() {}
+}
+enum Color { Red, await }
+namespace trait {}
+typename impl = int;
+for (var await in [1, 2]) {}

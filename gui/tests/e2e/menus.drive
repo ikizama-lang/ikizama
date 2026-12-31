@@ -1,0 +1,20 @@
+# U25: the menus of the gallery driven from outside: the bar with the mouse and the keys, a submenu, the shortcuts of the
+# actions, a context menu.
+click Tab "Menus"
+click MenuBarItem "File"
+tree Menu --interactive
+hover MenuItem "Open recent"
+click MenuItem "letters.txt"
+get #menusTold text
+key Alt+V Down Return
+get #menusTold text
+key Ctrl+S Ctrl+B
+get #menusTold text
+get #boldButton states
+click #sheet --button right
+tree #sheetMenu --interactive
+key Escape
+focus #sheet
+key Shift+F10 R
+get #menusTold text
+check

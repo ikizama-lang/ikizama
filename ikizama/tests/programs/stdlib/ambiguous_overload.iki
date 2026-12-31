@@ -1,0 +1,4 @@
+// expect-error: compile 4:9 E0308 function `io::println` has several overloads
+// Without a declared type nothing chooses an overload.
+import io;
+var p = io::println;

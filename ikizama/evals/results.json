@@ -1,0 +1,1404 @@
+{
+ "haiku": {
+  "date": "2026-12-30",
+  "commit": "0ad8ed3b",
+  "summary": {
+   "tasks": 34,
+   "solved": 34,
+   "programs": 31,
+   "first_try": 30,
+   "compiled": 31,
+   "tests": 93,
+   "passed": 93,
+   "output_tokens": 146035,
+   "cost": 0.1091
+  },
+  "tasks": {
+   "bank": {
+    "kind": "write",
+    "level": 2,
+    "solved": true,
+    "rounds": 1,
+    "passed": 4,
+    "tests": 4,
+    "output_tokens": 3690,
+    "cost": 0.00527,
+    "model": "claude-haiku-5-5"
+   },
+   "calculator": {
+    "kind": "write",
+    "level": 3,
+    "solved": true,
+    "rounds": 1,
+    "passed": 4,
+    "tests": 4,
+    "output_tokens": 10702,
+    "cost": 0.00875,
+    "model": "claude-haiku-5-5"
+   },
+   "csv": {
+    "kind": "write",
+    "level": 3,
+    "solved": true,
+    "rounds": 1,
+    "passed": 3,
+    "tests": 3,
+    "output_tokens": 7043,
+    "cost": 0.00691,
+    "model": "claude-haiku-5-5"
+   },
+   "derivative": {
+    "kind": "write",
+    "level": 3,
+    "solved": true,
+    "rounds": 2,
+    "passed": 3,
+    "tests": 3,
+    "codes": [
+     "E0100"
+    ],
+    "output_tokens": 6429,
+    "cost": 0.00755,
+    "model": "claude-haiku-5-5"
+   },
+   "events": {
+    "kind": "write",
+    "level": 3,
+    "solved": true,
+    "rounds": 1,
+    "passed": 3,
+    "tests": 3,
+    "output_tokens": 3420,
+    "cost": 0.0051,
+    "model": "claude-haiku-5-5"
+   },
+   "fix-behavior": {
+    "kind": "fix",
+    "level": 2,
+    "solved": true,
+    "rounds": 1,
+    "passed": 3,
+    "tests": 3,
+    "output_tokens": 1545,
+    "cost": 0.0042,
+    "model": "claude-haiku-5-5"
+   },
+   "fix-habits": {
+    "kind": "fix",
+    "level": 2,
+    "solved": true,
+    "rounds": 1,
+    "passed": 3,
+    "tests": 3,
+    "output_tokens": 1939,
+    "cost": 0.00154,
+    "model": "claude-haiku-5-5"
+   },
+   "fix-none": {
+    "kind": "fix",
+    "level": 1,
+    "solved": true,
+    "rounds": 1,
+    "passed": 2,
+    "tests": 2,
+    "output_tokens": 1000,
+    "cost": 0.00103,
+    "model": "claude-haiku-5-5"
+   },
+   "fix-numbers": {
+    "kind": "fix",
+    "level": 1,
+    "solved": true,
+    "rounds": 1,
+    "passed": 3,
+    "tests": 3,
+    "output_tokens": 1098,
+    "cost": 0.00108,
+    "model": "claude-haiku-5-5"
+   },
+   "fizzbuzz": {
+    "kind": "write",
+    "level": 1,
+    "solved": true,
+    "rounds": 1,
+    "passed": 2,
+    "tests": 2,
+    "output_tokens": 738,
+    "cost": 0.00086,
+    "model": "claude-haiku-5-5"
+   },
+   "grades": {
+    "kind": "write",
+    "level": 1,
+    "solved": true,
+    "rounds": 1,
+    "passed": 2,
+    "tests": 2,
+    "output_tokens": 1117,
+    "cost": 0.00105,
+    "model": "claude-haiku-5-5"
+   },
+   "intervals": {
+    "kind": "write",
+    "level": 2,
+    "solved": true,
+    "rounds": 1,
+    "passed": 3,
+    "tests": 3,
+    "output_tokens": 2510,
+    "cost": 0.00176,
+    "model": "claude-haiku-5-5"
+   },
+   "inventory": {
+    "kind": "write",
+    "level": 2,
+    "solved": true,
+    "rounds": 1,
+    "passed": 3,
+    "tests": 3,
+    "output_tokens": 3931,
+    "cost": 0.0025,
+    "model": "claude-haiku-5-5"
+   },
+   "logs": {
+    "kind": "write",
+    "level": 2,
+    "solved": true,
+    "rounds": 1,
+    "passed": 3,
+    "tests": 3,
+    "output_tokens": 6887,
+    "cost": 0.00399,
+    "model": "claude-haiku-5-5"
+   },
+   "lru": {
+    "kind": "write",
+    "level": 3,
+    "solved": true,
+    "rounds": 1,
+    "passed": 4,
+    "tests": 4,
+    "output_tokens": 6259,
+    "cost": 0.00364,
+    "model": "claude-haiku-5-5"
+   },
+   "matrix": {
+    "kind": "write",
+    "level": 2,
+    "solved": true,
+    "rounds": 1,
+    "passed": 3,
+    "tests": 3,
+    "output_tokens": 2063,
+    "cost": 0.00154,
+    "model": "claude-haiku-5-5"
+   },
+   "maze": {
+    "kind": "write",
+    "level": 3,
+    "solved": true,
+    "rounds": 1,
+    "passed": 2,
+    "tests": 2,
+    "output_tokens": 5969,
+    "cost": 0.00349,
+    "model": "claude-haiku-5-5"
+   },
+   "modules": {
+    "kind": "write",
+    "level": 2,
+    "solved": true,
+    "rounds": 1,
+    "passed": 2,
+    "tests": 2,
+    "output_tokens": 796,
+    "cost": 0.00101,
+    "model": "claude-haiku-5-5"
+   },
+   "palindrome": {
+    "kind": "write",
+    "level": 1,
+    "solved": true,
+    "rounds": 1,
+    "passed": 2,
+    "tests": 2,
+    "output_tokens": 837,
+    "cost": 0.0009,
+    "model": "claude-haiku-5-5"
+   },
+   "people": {
+    "kind": "write",
+    "level": 3,
+    "solved": true,
+    "rounds": 1,
+    "passed": 3,
+    "tests": 3,
+    "output_tokens": 4243,
+    "cost": 0.00265,
+    "model": "claude-haiku-5-5"
+   },
+   "primes": {
+    "kind": "write",
+    "level": 1,
+    "solved": true,
+    "rounds": 1,
+    "passed": 2,
+    "tests": 2,
+    "output_tokens": 1611,
+    "cost": 0.00128,
+    "model": "claude-haiku-5-5"
+   },
+   "rational": {
+    "kind": "write",
+    "level": 2,
+    "solved": true,
+    "rounds": 1,
+    "passed": 4,
+    "tests": 4,
+    "output_tokens": 3843,
+    "cost": 0.00243,
+    "model": "claude-haiku-5-5"
+   },
+   "read-flow": {
+    "kind": "read",
+    "level": 3,
+    "solved": true,
+    "output_tokens": 1205,
+    "cost": 0.00121,
+    "model": "claude-haiku-5-5"
+   },
+   "read-match": {
+    "kind": "read",
+    "level": 2,
+    "solved": true,
+    "output_tokens": 1022,
+    "cost": 0.00108,
+    "model": "claude-haiku-5-5"
+   },
+   "read-values": {
+    "kind": "read",
+    "level": 1,
+    "solved": true,
+    "output_tokens": 830,
+    "cost": 0.00094,
+    "model": "claude-haiku-5-5"
+   },
+   "roman": {
+    "kind": "write",
+    "level": 2,
+    "solved": true,
+    "rounds": 1,
+    "passed": 3,
+    "tests": 3,
+    "output_tokens": 3240,
+    "cost": 0.00212,
+    "model": "claude-haiku-5-5"
+   },
+   "routes": {
+    "kind": "write",
+    "level": 3,
+    "solved": true,
+    "rounds": 1,
+    "passed": 3,
+    "tests": 3,
+    "output_tokens": 4372,
+    "cost": 0.0027,
+    "model": "claude-haiku-5-5"
+   },
+   "shapes": {
+    "kind": "write",
+    "level": 2,
+    "solved": true,
+    "rounds": 1,
+    "passed": 3,
+    "tests": 3,
+    "output_tokens": 1947,
+    "cost": 0.0015,
+    "model": "claude-haiku-5-5"
+   },
+   "spreadsheet": {
+    "kind": "write",
+    "level": 3,
+    "solved": true,
+    "rounds": 1,
+    "passed": 5,
+    "tests": 5,
+    "output_tokens": 29238,
+    "cost": 0.01518,
+    "model": "claude-haiku-5-5"
+   },
+   "stack": {
+    "kind": "write",
+    "level": 2,
+    "solved": true,
+    "rounds": 1,
+    "passed": 3,
+    "tests": 3,
+    "output_tokens": 3473,
+    "cost": 0.00225,
+    "model": "claude-haiku-5-5"
+   },
+   "temperatures": {
+    "kind": "write",
+    "level": 1,
+    "solved": true,
+    "rounds": 1,
+    "passed": 3,
+    "tests": 3,
+    "output_tokens": 1610,
+    "cost": 0.00132,
+    "model": "claude-haiku-5-5"
+   },
+   "template": {
+    "kind": "write",
+    "level": 3,
+    "solved": true,
+    "rounds": 1,
+    "passed": 4,
+    "tests": 4,
+    "output_tokens": 17798,
+    "cost": 0.00946,
+    "model": "claude-haiku-5-5"
+   },
+   "topwords": {
+    "kind": "write",
+    "level": 2,
+    "solved": true,
+    "rounds": 1,
+    "passed": 3,
+    "tests": 3,
+    "output_tokens": 2786,
+    "cost": 0.00189,
+    "model": "claude-haiku-5-5"
+   },
+   "wordcount": {
+    "kind": "write",
+    "level": 1,
+    "solved": true,
+    "rounds": 1,
+    "passed": 3,
+    "tests": 3,
+    "output_tokens": 844,
+    "cost": 0.0009,
+    "model": "claude-haiku-5-5"
+   }
+  }
+ },
+ "haiku+mcp": {
+  "date": "2026-12-30",
+  "commit": "0ad8ed3b",
+  "summary": {
+   "tasks": 34,
+   "solved": 34,
+   "programs": 31,
+   "first_try": 31,
+   "compiled": 31,
+   "tests": 93,
+   "passed": 93,
+   "output_tokens": 202731,
+   "cost": 0.2066
+  },
+  "tasks": {
+   "bank": {
+    "kind": "write",
+    "level": 2,
+    "solved": true,
+    "rounds": 1,
+    "passed": 4,
+    "tests": 4,
+    "output_tokens": 4161,
+    "cost": 0.00646,
+    "model": "claude-haiku-5-5",
+    "tool_calls": {
+     "check": 1,
+     "run": 1
+    }
+   },
+   "calculator": {
+    "kind": "write",
+    "level": 3,
+    "solved": true,
+    "rounds": 1,
+    "passed": 4,
+    "tests": 4,
+    "output_tokens": 10458,
+    "cost": 0.01169,
+    "model": "claude-haiku-5-5",
+    "tool_calls": {
+     "check": 1,
+     "reference": 1,
+     "test": 2
+    },
+    "tool_codes": [
+     "E0309",
+     "E0309",
+     "E0309",
+     "E0309",
+     "E0309",
+     "E0309",
+     "E0309",
+     "E0309",
+     "E0309",
+     "E0309"
+    ]
+   },
+   "csv": {
+    "kind": "write",
+    "level": 3,
+    "solved": true,
+    "rounds": 1,
+    "passed": 3,
+    "tests": 3,
+    "output_tokens": 8201,
+    "cost": 0.01017,
+    "model": "claude-haiku-5-5",
+    "tool_calls": {
+     "check": 2,
+     "test": 2
+    },
+    "tool_codes": [
+     "E0100"
+    ]
+   },
+   "derivative": {
+    "kind": "write",
+    "level": 3,
+    "solved": true,
+    "rounds": 1,
+    "passed": 3,
+    "tests": 3,
+    "output_tokens": 7530,
+    "cost": 0.00927,
+    "model": "claude-haiku-5-5",
+    "tool_calls": {
+     "check": 2,
+     "test": 1
+    },
+    "tool_codes": [
+     "E0100"
+    ]
+   },
+   "events": {
+    "kind": "write",
+    "level": 3,
+    "solved": true,
+    "rounds": 1,
+    "passed": 3,
+    "tests": 3,
+    "output_tokens": 6536,
+    "cost": 0.0097,
+    "model": "claude-haiku-5-5",
+    "tool_calls": {
+     "check": 2,
+     "test": 2
+    },
+    "tool_codes": [
+     "E0115",
+     "E0115",
+     "E0115",
+     "E0100",
+     "E0100",
+     "E0100",
+     "E0100",
+     "E0100",
+     "E0100",
+     "E0100",
+     "E0100",
+     "E0100",
+     "E0100",
+     "E0100"
+    ]
+   },
+   "fix-behavior": {
+    "kind": "fix",
+    "level": 2,
+    "solved": true,
+    "rounds": 1,
+    "passed": 3,
+    "tests": 3,
+    "output_tokens": 2266,
+    "cost": 0.0052,
+    "model": "claude-haiku-5-5",
+    "tool_calls": {
+     "check": 1,
+     "test": 1
+    }
+   },
+   "fix-habits": {
+    "kind": "fix",
+    "level": 2,
+    "solved": true,
+    "rounds": 1,
+    "passed": 3,
+    "tests": 3,
+    "output_tokens": 2380,
+    "cost": 0.0026,
+    "model": "claude-haiku-5-5",
+    "tool_calls": {
+     "check": 1,
+     "run": 1
+    }
+   },
+   "fix-none": {
+    "kind": "fix",
+    "level": 1,
+    "solved": true,
+    "rounds": 1,
+    "passed": 2,
+    "tests": 2,
+    "output_tokens": 1799,
+    "cost": 0.00257,
+    "model": "claude-haiku-5-5",
+    "tool_calls": {
+     "check": 2,
+     "run": 1
+    },
+    "tool_codes": [
+     "E0302",
+     "E0309",
+     "E0309",
+     "E0309"
+    ]
+   },
+   "fix-numbers": {
+    "kind": "fix",
+    "level": 1,
+    "solved": true,
+    "rounds": 1,
+    "passed": 3,
+    "tests": 3,
+    "output_tokens": 1651,
+    "cost": 0.00188,
+    "model": "claude-haiku-5-5",
+    "tool_calls": {
+     "check": 1,
+     "run": 1
+    }
+   },
+   "fizzbuzz": {
+    "kind": "write",
+    "level": 1,
+    "solved": true,
+    "rounds": 1,
+    "passed": 2,
+    "tests": 2,
+    "output_tokens": 1573,
+    "cost": 0.00204,
+    "model": "claude-haiku-5-5",
+    "tool_calls": {
+     "check": 1,
+     "test": 1
+    }
+   },
+   "grades": {
+    "kind": "write",
+    "level": 1,
+    "solved": true,
+    "rounds": 1,
+    "passed": 2,
+    "tests": 2,
+    "output_tokens": 1697,
+    "cost": 0.00214,
+    "model": "claude-haiku-5-5",
+    "tool_calls": {
+     "check": 1,
+     "test": 1
+    }
+   },
+   "intervals": {
+    "kind": "write",
+    "level": 2,
+    "solved": true,
+    "rounds": 1,
+    "passed": 3,
+    "tests": 3,
+    "output_tokens": 3735,
+    "cost": 0.00369,
+    "model": "claude-haiku-5-5",
+    "tool_calls": {
+     "check": 1,
+     "test": 2
+    },
+    "tool_codes": [
+     "E0200",
+     "E0200"
+    ]
+   },
+   "inventory": {
+    "kind": "write",
+    "level": 2,
+    "solved": true,
+    "rounds": 1,
+    "passed": 3,
+    "tests": 3,
+    "output_tokens": 9401,
+    "cost": 0.00971,
+    "model": "claude-haiku-5-5",
+    "tool_calls": {
+     "check": 2,
+     "reference": 1,
+     "test": 3
+    },
+    "tool_codes": [
+     "E0115",
+     "E0309",
+     "E0309",
+     "E0200",
+     "E0200"
+    ]
+   },
+   "logs": {
+    "kind": "write",
+    "level": 2,
+    "solved": true,
+    "rounds": 1,
+    "passed": 3,
+    "tests": 3,
+    "output_tokens": 6278,
+    "cost": 0.00507,
+    "model": "claude-haiku-5-5",
+    "tool_calls": {
+     "check": 1,
+     "test": 1
+    }
+   },
+   "lru": {
+    "kind": "write",
+    "level": 3,
+    "solved": true,
+    "rounds": 1,
+    "passed": 4,
+    "tests": 4,
+    "output_tokens": 11701,
+    "cost": 0.01053,
+    "model": "claude-haiku-5-5",
+    "tool_calls": {
+     "check": 2,
+     "format": 1,
+     "reference": 1,
+     "run": 1,
+     "test": 3
+    },
+    "tool_codes": [
+     "E0527"
+    ]
+   },
+   "matrix": {
+    "kind": "write",
+    "level": 2,
+    "solved": true,
+    "rounds": 1,
+    "passed": 3,
+    "tests": 3,
+    "output_tokens": 4658,
+    "cost": 0.00453,
+    "model": "claude-haiku-5-5",
+    "tool_calls": {
+     "check": 1,
+     "test": 2
+    }
+   },
+   "maze": {
+    "kind": "write",
+    "level": 3,
+    "solved": true,
+    "rounds": 1,
+    "passed": 2,
+    "tests": 2,
+    "output_tokens": 10056,
+    "cost": 0.00893,
+    "model": "claude-haiku-5-5",
+    "tool_calls": {
+     "check": 1,
+     "reference": 1,
+     "test": 2
+    },
+    "tool_codes": [
+     "E0527"
+    ]
+   },
+   "modules": {
+    "kind": "write",
+    "level": 2,
+    "solved": true,
+    "rounds": 1,
+    "passed": 2,
+    "tests": 2,
+    "output_tokens": 2707,
+    "cost": 0.00347,
+    "model": "claude-haiku-5-5",
+    "tool_calls": {
+     "check": 1,
+     "outline": 1,
+     "reference": 1,
+     "run": 2
+    },
+    "tool_codes": [
+     "E0210"
+    ]
+   },
+   "palindrome": {
+    "kind": "write",
+    "level": 1,
+    "solved": true,
+    "rounds": 1,
+    "passed": 2,
+    "tests": 2,
+    "output_tokens": 1842,
+    "cost": 0.002,
+    "model": "claude-haiku-5-5",
+    "tool_calls": {
+     "check": 1,
+     "test": 1
+    }
+   },
+   "people": {
+    "kind": "write",
+    "level": 3,
+    "solved": true,
+    "rounds": 1,
+    "passed": 3,
+    "tests": 3,
+    "output_tokens": 6876,
+    "cost": 0.0062,
+    "model": "claude-haiku-5-5",
+    "tool_calls": {
+     "check": 1,
+     "run": 3
+    },
+    "tool_codes": [
+     "E0015",
+     "E0200",
+     "E0200",
+     "E0200"
+    ]
+   },
+   "primes": {
+    "kind": "write",
+    "level": 1,
+    "solved": true,
+    "rounds": 1,
+    "passed": 2,
+    "tests": 2,
+    "output_tokens": 2778,
+    "cost": 0.00311,
+    "model": "claude-haiku-5-5",
+    "tool_calls": {
+     "check": 1,
+     "test": 2
+    },
+    "tool_codes": [
+     "E0507"
+    ]
+   },
+   "rational": {
+    "kind": "write",
+    "level": 2,
+    "solved": true,
+    "rounds": 1,
+    "passed": 4,
+    "tests": 4,
+    "output_tokens": 5435,
+    "cost": 0.00484,
+    "model": "claude-haiku-5-5",
+    "tool_calls": {
+     "check": 1,
+     "run": 1,
+     "test": 1
+    },
+    "tool_codes": [
+     "E0513"
+    ]
+   },
+   "read-flow": {
+    "kind": "read",
+    "level": 3,
+    "solved": true,
+    "output_tokens": 1075,
+    "cost": 0.00169,
+    "model": "claude-haiku-5-5",
+    "tool_calls": {
+     "run": 1
+    }
+   },
+   "read-match": {
+    "kind": "read",
+    "level": 2,
+    "solved": true,
+    "output_tokens": 1667,
+    "cost": 0.00199,
+    "model": "claude-haiku-5-5",
+    "tool_calls": {
+     "run": 1
+    }
+   },
+   "read-values": {
+    "kind": "read",
+    "level": 1,
+    "solved": true,
+    "output_tokens": 1180,
+    "cost": 0.00169,
+    "model": "claude-haiku-5-5",
+    "tool_calls": {
+     "run": 1
+    }
+   },
+   "roman": {
+    "kind": "write",
+    "level": 2,
+    "solved": true,
+    "rounds": 1,
+    "passed": 3,
+    "tests": 3,
+    "output_tokens": 3602,
+    "cost": 0.00446,
+    "model": "claude-haiku-5-5",
+    "tool_calls": {
+     "check": 1,
+     "reference": 1,
+     "test": 1
+    }
+   },
+   "routes": {
+    "kind": "write",
+    "level": 3,
+    "solved": true,
+    "rounds": 1,
+    "passed": 3,
+    "tests": 3,
+    "output_tokens": 4799,
+    "cost": 0.00618,
+    "model": "claude-haiku-5-5",
+    "tool_calls": {
+     "check": 1,
+     "reference": 2,
+     "test": 2
+    }
+   },
+   "shapes": {
+    "kind": "write",
+    "level": 2,
+    "solved": true,
+    "rounds": 1,
+    "passed": 3,
+    "tests": 3,
+    "output_tokens": 3842,
+    "cost": 0.00363,
+    "model": "claude-haiku-5-5",
+    "tool_calls": {
+     "check": 1,
+     "run": 1,
+     "test": 1
+    }
+   },
+   "spreadsheet": {
+    "kind": "write",
+    "level": 3,
+    "solved": true,
+    "rounds": 1,
+    "passed": 5,
+    "tests": 5,
+    "output_tokens": 40919,
+    "cost": 0.03228,
+    "model": "claude-haiku-5-5",
+    "tool_calls": {
+     "check": 2,
+     "reference": 2,
+     "test": 3
+    },
+    "tool_codes": [
+     "E0134"
+    ]
+   },
+   "stack": {
+    "kind": "write",
+    "level": 2,
+    "solved": true,
+    "rounds": 1,
+    "passed": 3,
+    "tests": 3,
+    "output_tokens": 4563,
+    "cost": 0.00413,
+    "model": "claude-haiku-5-5",
+    "tool_calls": {
+     "check": 1,
+     "test": 2
+    }
+   },
+   "temperatures": {
+    "kind": "write",
+    "level": 1,
+    "solved": true,
+    "rounds": 1,
+    "passed": 3,
+    "tests": 3,
+    "output_tokens": 2710,
+    "cost": 0.00321,
+    "model": "claude-haiku-5-5",
+    "tool_calls": {
+     "check": 1,
+     "run": 2,
+     "test": 1
+    },
+    "tool_codes": [
+     "E0329",
+     "E0329",
+     "E0329",
+     "E0329"
+    ]
+   },
+   "template": {
+    "kind": "write",
+    "level": 3,
+    "solved": true,
+    "rounds": 1,
+    "passed": 4,
+    "tests": 4,
+    "output_tokens": 19483,
+    "cost": 0.01523,
+    "model": "claude-haiku-5-5",
+    "tool_calls": {
+     "check": 1,
+     "run": 2
+    },
+    "tool_codes": [
+     "E0200",
+     "E0200",
+     "E0200",
+     "E0200",
+     "E0200",
+     "E0200",
+     "E0200",
+     "E0200",
+     "E0200",
+     "E0200",
+     "E0200",
+     "E0200",
+     "E0200",
+     "E0200",
+     "E0200",
+     "E0200",
+     "E0200",
+     "E0200",
+     "E0200",
+     "E0200",
+     "E0200",
+     "E0200"
+    ]
+   },
+   "topwords": {
+    "kind": "write",
+    "level": 2,
+    "solved": true,
+    "rounds": 1,
+    "passed": 3,
+    "tests": 3,
+    "output_tokens": 3377,
+    "cost": 0.00433,
+    "model": "claude-haiku-5-5",
+    "tool_calls": {
+     "check": 1,
+     "reference": 1,
+     "test": 1
+    }
+   },
+   "wordcount": {
+    "kind": "write",
+    "level": 1,
+    "solved": true,
+    "rounds": 1,
+    "passed": 3,
+    "tests": 3,
+    "output_tokens": 1795,
+    "cost": 0.00195,
+    "model": "claude-haiku-5-5",
+    "tool_calls": {
+     "check": 1,
+     "run": 1
+    }
+   }
+  }
+ },
+ "sonnet": {
+  "date": "2026-12-30",
+  "commit": "0ad8ed3b",
+  "summary": {
+   "tasks": 34,
+   "solved": 34,
+   "programs": 31,
+   "first_try": 31,
+   "compiled": 31,
+   "tests": 93,
+   "passed": 93,
+   "output_tokens": 43888,
+   "cost": 0.9966
+  },
+  "tasks": {
+   "bank": {
+    "kind": "write",
+    "level": 2,
+    "solved": true,
+    "rounds": 1,
+    "passed": 4,
+    "tests": 4,
+    "output_tokens": 1423,
+    "cost": 0.0795,
+    "model": "claude-haiku-5-5"
+   },
+   "calculator": {
+    "kind": "write",
+    "level": 3,
+    "solved": true,
+    "rounds": 1,
+    "passed": 4,
+    "tests": 4,
+    "output_tokens": 2497,
+    "cost": 0.08984,
+    "model": "claude-haiku-5-5"
+   },
+   "csv": {
+    "kind": "write",
+    "level": 3,
+    "solved": true,
+    "rounds": 1,
+    "passed": 3,
+    "tests": 3,
+    "output_tokens": 1944,
+    "cost": 0.08429,
+    "model": "claude-haiku-5-5"
+   },
+   "derivative": {
+    "kind": "write",
+    "level": 3,
+    "solved": true,
+    "rounds": 1,
+    "passed": 3,
+    "tests": 3,
+    "output_tokens": 1741,
+    "cost": 0.08249,
+    "model": "claude-haiku-5-5"
+   },
+   "events": {
+    "kind": "write",
+    "level": 3,
+    "solved": true,
+    "rounds": 1,
+    "passed": 3,
+    "tests": 3,
+    "output_tokens": 1750,
+    "cost": 0.08235,
+    "model": "claude-haiku-5-5"
+   },
+   "fix-behavior": {
+    "kind": "fix",
+    "level": 2,
+    "solved": true,
+    "rounds": 1,
+    "passed": 3,
+    "tests": 3,
+    "output_tokens": 827,
+    "cost": 0.0736,
+    "model": "claude-haiku-5-5"
+   },
+   "fix-habits": {
+    "kind": "fix",
+    "level": 2,
+    "solved": true,
+    "rounds": 1,
+    "passed": 3,
+    "tests": 3,
+    "output_tokens": 636,
+    "cost": 0.01297,
+    "model": "claude-haiku-5-5"
+   },
+   "fix-none": {
+    "kind": "fix",
+    "level": 1,
+    "solved": true,
+    "rounds": 1,
+    "passed": 2,
+    "tests": 2,
+    "output_tokens": 498,
+    "cost": 0.01102,
+    "model": "claude-haiku-5-5"
+   },
+   "fix-numbers": {
+    "kind": "fix",
+    "level": 1,
+    "solved": true,
+    "rounds": 1,
+    "passed": 3,
+    "tests": 3,
+    "output_tokens": 672,
+    "cost": 0.01275,
+    "model": "claude-haiku-5-5"
+   },
+   "fizzbuzz": {
+    "kind": "write",
+    "level": 1,
+    "solved": true,
+    "rounds": 1,
+    "passed": 2,
+    "tests": 2,
+    "output_tokens": 403,
+    "cost": 0.00957,
+    "model": "claude-haiku-5-5"
+   },
+   "grades": {
+    "kind": "write",
+    "level": 1,
+    "solved": true,
+    "rounds": 1,
+    "passed": 2,
+    "tests": 2,
+    "output_tokens": 351,
+    "cost": 0.00904,
+    "model": "claude-haiku-5-5"
+   },
+   "intervals": {
+    "kind": "write",
+    "level": 2,
+    "solved": true,
+    "rounds": 1,
+    "passed": 3,
+    "tests": 3,
+    "output_tokens": 777,
+    "cost": 0.01348,
+    "model": "claude-haiku-5-5"
+   },
+   "inventory": {
+    "kind": "write",
+    "level": 2,
+    "solved": true,
+    "rounds": 1,
+    "passed": 3,
+    "tests": 3,
+    "output_tokens": 1588,
+    "cost": 0.02194,
+    "model": "claude-haiku-5-5"
+   },
+   "logs": {
+    "kind": "write",
+    "level": 2,
+    "solved": true,
+    "rounds": 1,
+    "passed": 3,
+    "tests": 3,
+    "output_tokens": 2172,
+    "cost": 0.02798,
+    "model": "claude-haiku-5-5"
+   },
+   "lru": {
+    "kind": "write",
+    "level": 3,
+    "solved": true,
+    "rounds": 1,
+    "passed": 4,
+    "tests": 4,
+    "output_tokens": 1779,
+    "cost": 0.02358,
+    "model": "claude-haiku-5-5"
+   },
+   "matrix": {
+    "kind": "write",
+    "level": 2,
+    "solved": true,
+    "rounds": 1,
+    "passed": 3,
+    "tests": 3,
+    "output_tokens": 791,
+    "cost": 0.0136,
+    "model": "claude-haiku-5-5"
+   },
+   "maze": {
+    "kind": "write",
+    "level": 3,
+    "solved": true,
+    "rounds": 1,
+    "passed": 2,
+    "tests": 2,
+    "output_tokens": 2480,
+    "cost": 0.03048,
+    "model": "claude-haiku-5-5"
+   },
+   "modules": {
+    "kind": "write",
+    "level": 2,
+    "solved": true,
+    "rounds": 1,
+    "passed": 2,
+    "tests": 2,
+    "output_tokens": 405,
+    "cost": 0.01121,
+    "model": "claude-haiku-5-5"
+   },
+   "palindrome": {
+    "kind": "write",
+    "level": 1,
+    "solved": true,
+    "rounds": 1,
+    "passed": 2,
+    "tests": 2,
+    "output_tokens": 263,
+    "cost": 0.00803,
+    "model": "claude-haiku-5-5"
+   },
+   "people": {
+    "kind": "write",
+    "level": 3,
+    "solved": true,
+    "rounds": 1,
+    "passed": 3,
+    "tests": 3,
+    "output_tokens": 1500,
+    "cost": 0.0211,
+    "model": "claude-haiku-5-5"
+   },
+   "primes": {
+    "kind": "write",
+    "level": 1,
+    "solved": true,
+    "rounds": 1,
+    "passed": 2,
+    "tests": 2,
+    "output_tokens": 626,
+    "cost": 0.01162,
+    "model": "claude-haiku-5-5"
+   },
+   "rational": {
+    "kind": "write",
+    "level": 2,
+    "solved": true,
+    "rounds": 1,
+    "passed": 4,
+    "tests": 4,
+    "output_tokens": 1372,
+    "cost": 0.01952,
+    "model": "claude-haiku-5-5"
+   },
+   "read-flow": {
+    "kind": "read",
+    "level": 3,
+    "solved": true,
+    "output_tokens": 479,
+    "cost": 0.01212,
+    "model": "claude-haiku-5-5"
+   },
+   "read-match": {
+    "kind": "read",
+    "level": 2,
+    "solved": true,
+    "output_tokens": 333,
+    "cost": 0.00996,
+    "model": "claude-haiku-5-5"
+   },
+   "read-values": {
+    "kind": "read",
+    "level": 1,
+    "solved": true,
+    "output_tokens": 303,
+    "cost": 0.00908,
+    "model": "claude-haiku-5-5"
+   },
+   "roman": {
+    "kind": "write",
+    "level": 2,
+    "solved": true,
+    "rounds": 1,
+    "passed": 3,
+    "tests": 3,
+    "output_tokens": 1172,
+    "cost": 0.01734,
+    "model": "claude-haiku-5-5"
+   },
+   "routes": {
+    "kind": "write",
+    "level": 3,
+    "solved": true,
+    "rounds": 1,
+    "passed": 3,
+    "tests": 3,
+    "output_tokens": 1037,
+    "cost": 0.01615,
+    "model": "claude-haiku-5-5"
+   },
+   "shapes": {
+    "kind": "write",
+    "level": 2,
+    "solved": true,
+    "rounds": 1,
+    "passed": 3,
+    "tests": 3,
+    "output_tokens": 771,
+    "cost": 0.01363,
+    "model": "claude-haiku-5-5"
+   },
+   "spreadsheet": {
+    "kind": "write",
+    "level": 3,
+    "solved": true,
+    "rounds": 1,
+    "passed": 5,
+    "tests": 5,
+    "output_tokens": 7208,
+    "cost": 0.07842,
+    "model": "claude-haiku-5-5"
+   },
+   "stack": {
+    "kind": "write",
+    "level": 2,
+    "solved": true,
+    "rounds": 1,
+    "passed": 3,
+    "tests": 3,
+    "output_tokens": 865,
+    "cost": 0.01438,
+    "model": "claude-haiku-5-5"
+   },
+   "temperatures": {
+    "kind": "write",
+    "level": 1,
+    "solved": true,
+    "rounds": 1,
+    "passed": 3,
+    "tests": 3,
+    "output_tokens": 694,
+    "cost": 0.01277,
+    "model": "claude-haiku-5-5"
+   },
+   "template": {
+    "kind": "write",
+    "level": 3,
+    "solved": true,
+    "rounds": 1,
+    "passed": 4,
+    "tests": 4,
+    "output_tokens": 3298,
+    "cost": 0.03946,
+    "model": "claude-haiku-5-5"
+   },
+   "topwords": {
+    "kind": "write",
+    "level": 2,
+    "solved": true,
+    "rounds": 1,
+    "passed": 3,
+    "tests": 3,
+    "output_tokens": 845,
+    "cost": 0.01405,
+    "model": "claude-haiku-5-5"
+   },
+   "wordcount": {
+    "kind": "write",
+    "level": 1,
+    "solved": true,
+    "rounds": 1,
+    "passed": 3,
+    "tests": 3,
+    "output_tokens": 388,
+    "cost": 0.00927,
+    "model": "claude-haiku-5-5"
+   }
+  }
+ }
+}

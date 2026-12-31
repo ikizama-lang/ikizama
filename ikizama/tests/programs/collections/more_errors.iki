@@ -1,0 +1,25 @@
+// expect-error: compile 7:8 E0324 `binarySearch` needs elements that are `ordered`: `Point` is not
+// T82: the elements that the methods need (E0324), the arguments.
+class Point {
+    var x : int = 0;
+}
+const points = [Point()];
+points.binarySearch(Point());
+points.distinct();
+points.average();
+points.flatten();
+points.toMap();
+points.sumBy((_p) => "a");
+points.groupBy((p) => p);
+[((x : int) => x, 1)].toMap();
+[(x : int) => x].remove((x : int) => x);
+[1].take("a");
+[1].zip(1);
+const s = {1};
+s.pushAll([2]);
+const m = {"a": 1};
+m.setAll({1: 1});
+fun total<T : numeric>(values : list<T>) : T {
+    return values.sumBy((x) => x);
+}
+total([1]);

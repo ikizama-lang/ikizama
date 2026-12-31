@@ -1,0 +1,135 @@
+import regex;
+
+const CELL = regex::Regex(r"^([A-Z])([1-9][0-9]*)$");
+const TOKEN = regex::Regex(
+    r"\s*(SUM\([A-Z][1-9][0-9]*:[A-Z][1-9][0-9]*\)|[A-Z][1-9][0-9]*|[0-9]+(?:\.[0-9]+)?|[-+*])\s*"
+);
+const LETTERS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".characters();
+
+export class Sheet {
+    const texts : map<string, string> = {};
+
+    fun set(cell : string, text : string) {
+        this.texts[cell] = text;
+    }
+
+    fun value(cell : string) : real | error {
+        return Evaluation(this.texts).value(cell);
+    }
+}
+
+/// The values of the cells met while one is computed.
+class Evaluation {
+    const texts : map<string, string>;
+    const values : map<string, real | error> = {};
+    const open : set<string> = {};
+
+    fun init(texts : map<string, string>) {
+        this.texts = texts;
+    }
+
+    fun value(cell : string) : real | error {
+        if (this.values.contains(cell)) {
+            return this.values[cell];
+        }
+
+        if (!this.open.add(cell)) {
+            return error($"{cell} depends on itself", "cycle");
+        }
+
+        const value = this.compute(this.texts.get(cell, "0"));
+        this.open.remove(cell);
+        this.values[cell] = value;
+        return value;
+    }
+
+    fun compute(text : string) : real | error {
+        const number = text.trim().toRealOrNone();
+
+        if (number != none) {
+            return number;
+        }
+
+        if (!text.startsWith("=")) {
+            return wrong(text);
+        }
+
+        const tokens = tokensOf(text.substring(1, text.length() - 1));
+
+        if (tokens == none or tokens.length() % 2 == 0) {
+            return wrong(text);
+        }
+
+        var total = 0.0;
+        var sign = 1.0;
+        var term = 1.0;
+
+        for (index, token in tokens) {
+            const isSign = token == "+" or token == "-" or token == "*";
+
+            if (isSign != (index % 2 == 1)) {
+                return wrong(text);
+            }
+
+            if (!isSign) {
+                term *= this.factor(token)?;
+            }
+            elif (token != "*") {
+                total += sign * term;
+                term = 1.0;
+                sign = if (token == "+") 1.0 else -1.0;
+            }
+        }
+
+        return total + sign * term;
+    }
+
+    fun factor(token : string) : real | error {
+        if (token.startsWith("SUM(")) {
+            return this.sum(token.substring(4, token.length() - 5).split(":"));
+        }
+
+        return token.toRealOrNone() ?? this.value(token)?;
+    }
+
+    fun sum(corners : list<string>) : real | error {
+        const (left, top) = positionOf(corners[0]);
+        const (right, bottom) = positionOf(corners[1]);
+        var total = 0.0;
+
+        for (column in range(left, right + 1)) {
+            for (row in range(top, bottom + 1)) {
+                total += this.value($"{LETTERS[column]}{row}")?;
+            }
+        }
+
+        return total;
+    }
+}
+
+fun wrong(text : string) : error {
+    return error($"not a number nor a formula: {text}", "syntax");
+}
+
+/// The tokens of a formula, none when something else is in it.
+fun tokensOf(text : string) : list<string>? {
+    const tokens : list<string> = [];
+    var read = 0;
+
+    for (found in TOKEN.findAll(text)) {
+        if (found.start != read) {
+            return none;
+        }
+
+        tokens.push(found.group(1) ?? "");
+        read = found.end;
+    }
+
+    return if (read == text.length()) tokens else none;
+}
+
+/// The column, from 0, and the row of a cell.
+fun positionOf(cell : string) : (int, int) {
+    const found = CELL.find(cell);
+    return (LETTERS.indexOf(found?.group(1) ?? "A"), (found?.group(2) ?? "1").toInt());
+}

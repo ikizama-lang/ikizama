@@ -1,0 +1,3 @@
+0 1 1 2 3 5 8 13 21 34 55 
+byOne: 3, byTen: 20
+apply(square, 7) = 49

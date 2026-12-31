@@ -1,0 +1,15 @@
+// Integer arithmetic: a linear congruential generator mixed into a hash (*, %, +, >>, ^, &).
+import io;
+
+fun mix(n : int) : int {
+    var hash = 0;
+    var x = 12345;
+    for (var i = 0; i < n; i = i + 1) {
+        x = (x * 1103515245 + 12345) % 2147483648;
+        hash = (hash ^ (x >> 3)) & 16777215;
+        hash = hash + i % 7;
+    }
+    return hash;
+}
+
+io::println(mix(5000000));

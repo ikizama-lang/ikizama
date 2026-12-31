@@ -1,0 +1,48 @@
+// T44f: the tests of a small shop: passing, failing and failing with an error, with snapshots (receipt matches the
+// saved one, totals differs from it, discounts is new) and output.
+import io;
+import strings;
+import test;
+
+import "prices.iki";
+
+fun receipt(items : list<string>) : string {
+    const lines : list<string> = [];
+    for (item in items) {
+        lines.push($"{item}: {prices::of(item)}");
+    }
+    return strings::join(lines, "\n");
+}
+
+#[test("the price of an apple")]
+fun apple() {
+    assert(prices::of("apple") == 3);
+}
+
+#[test]
+fun unknownItem() {
+    io::println("looking for a pear");
+    assert(prices::of("pear") > 0, "pears are sold");
+}
+
+#[test]
+fun average() {
+    const count = prices::of("pear");
+    io::println(10 / count);
+}
+
+#[test]
+fun receiptOfTwo() {
+    test::snapshot("receipt", receipt(["apple", "bread"]));
+}
+
+#[test]
+fun totals() {
+    test::snapshot("totals", $"apple: {prices::of("apple")}\nbread: {prices::of("bread")}\nmilk: 2");
+}
+
+#[test]
+fun discounts() : error? {
+    test::snapshot("discounts", "none yet");
+    return error("discounts are not ready", "TODO");
+}

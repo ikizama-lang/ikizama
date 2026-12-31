@@ -1,0 +1,123 @@
+warning[W0009]: use of the deprecated function `countdown`
+  --> attributes/deprecated.iki:9:9
+   |
+ 9 | println(countdown(3));
+   |         ^^^^^^^^^ use `area`
+...
+11 | #[deprecated("use `area`")]
+   | --------------------------- deprecated here
+
+warning[W0009]: use of the deprecated field `Shape.corners`
+  --> attributes/deprecated.iki:25:21
+   |
+21 |     #[deprecated(note = "read `sides`", since = "1.2")]
+   |     --------------------------------------------------- deprecated here
+...
+25 |         return this.corners + this.sides;
+   |                     ^^^^^^^ read `sides`
+   |
+   = note: field `Shape.corners` is deprecated since 1.2: read `sides`
+
+warning[W0009]: use of the deprecated method `Shape.count`
+  --> attributes/deprecated.iki:58:16
+   |
+23 |     #[deprecated]
+   |     ------------- deprecated here
+...
+58 | println(square.count() + square.corners);
+   |                ^^^^^ deprecated
+   |
+   = note: method `Shape.count` is deprecated
+
+warning[W0009]: use of the deprecated field `Shape.corners`
+  --> attributes/deprecated.iki:58:33
+   |
+21 |     #[deprecated(note = "read `sides`", since = "1.2")]
+   |     --------------------------------------------------- deprecated here
+...
+58 | println(square.count() + square.corners);
+   |                                 ^^^^^^^ read `sides`
+   |
+   = note: field `Shape.corners` is deprecated since 1.2: read `sides`
+
+warning[W0009]: use of the deprecated class `Polygon`
+  --> attributes/deprecated.iki:59:17
+   |
+38 | #[deprecated("use `Shape`")]
+   | ---------------------------- deprecated here
+...
+59 | const polygon : Polygon = Polygon();
+   |                 ^^^^^^^ use `Shape`
+
+warning[W0009]: use of the deprecated class `Polygon`
+  --> attributes/deprecated.iki:59:27
+   |
+38 | #[deprecated("use `Shape`")]
+   | ---------------------------- deprecated here
+...
+59 | const polygon : Polygon = Polygon();
+   |                           ^^^^^^^ use `Shape`
+
+warning[W0009]: use of the deprecated value `Color::Crimson`
+  --> attributes/deprecated.iki:61:15
+   |
+43 | enum Color { Red, #[deprecated("use `Red`")] Crimson }
+   |                   -------------------------- deprecated here
+...
+61 | const color = Color::Crimson;
+   |               ^^^^^^^^^^^^^^ use `Red`
+
+warning[W0009]: use of the deprecated variable `level`
+  --> attributes/deprecated.iki:63:1
+   |
+48 | #[deprecated]
+   | ------------- deprecated here
+...
+63 | level = 6;
+   | ^^^^^ deprecated
+   |
+   = note: variable `level` is deprecated
+
+warning[W0009]: use of the deprecated enum `Mood`
+  --> attributes/deprecated.iki:64:9
+   |
+45 | #[deprecated]
+   | ------------- deprecated here
+...
+64 | println(Mood::Calm.toInt() + level - LIMIT);
+   |         ^^^^^^^^^^ deprecated
+   |
+   = note: enum `Mood` is deprecated
+
+warning[W0009]: use of the deprecated variable `level`
+  --> attributes/deprecated.iki:64:30
+   |
+48 | #[deprecated]
+   | ------------- deprecated here
+...
+64 | println(Mood::Calm.toInt() + level - LIMIT);
+   |                              ^^^^^ deprecated
+   |
+   = note: variable `level` is deprecated
+
+warning[W0009]: use of the deprecated constant `LIMIT`
+  --> attributes/deprecated.iki:64:38
+   |
+51 | #[deprecated(since = "0.9")]
+   | ---------------------------- deprecated here
+...
+64 | println(Mood::Calm.toInt() + level - LIMIT);
+   |                                      ^^^^^ deprecated
+   |
+   = note: constant `LIMIT` is deprecated since 0.9
+
+warning[W0009]: use of the deprecated type alias `Count`
+  --> attributes/deprecated.iki:65:11
+   |
+54 | #[deprecated("use `int`")]
+   | -------------------------- deprecated here
+...
+65 | const n : Count = 0;
+   |           ^^^^^ use `int`
+
+warning: `attributes/deprecated.iki` generated 12 warnings

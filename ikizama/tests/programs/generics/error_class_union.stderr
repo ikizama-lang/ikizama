@@ -1,0 +1,10 @@
+error[E0317]: the types `Box<T>` and `Box<int>` of a union cannot be told apart at run time
+  --> generics/error_class_union.iki:11:15
+   |
+11 | fun either<T>(b : Box<T> | Box<int>) : bool {
+   |               ^ in `Box<T> | Box<int>`
+   |
+   = note: a type parameter can be any type: `Box<T>` and `Box<int>` can be the same type
+   = help: wrap one of them in a class
+
+error: could not compile `generics/error_class_union.iki` due to 1 previous error

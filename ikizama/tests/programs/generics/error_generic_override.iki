@@ -1,0 +1,17 @@
+// expect-error: compile 14:18 E0234 the method `m` of `Sub` does not have the type of the method it overrides
+// T35: an override of a generic method has as many type parameters, in the same order, with the same constraints.
+class Base {
+    fun m<A>(x : A) : A {
+        return x;
+    }
+}
+class Same : Base {
+    override fun m<B>(x : B) : B {
+        return x;
+    }
+}
+class Sub : Base {
+    override fun m<A : ordered>(x : A) : A {
+        return x;
+    }
+}

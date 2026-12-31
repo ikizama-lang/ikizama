@@ -1,0 +1,49 @@
+error[E0302]: cannot add `bytes` to `string`
+ --> bytes/error_types.iki:5:20
+  |
+5 | const _mixed = "a" + b"b";
+  |                --- ^ ---- bytes
+  |                |
+  |                string
+  |
+  = note: there are no implicit conversions between `string` and `bytes`
+
+error[E0302]: cannot compare `bytes` with `string` using `<`
+ --> bytes/error_types.iki:6:24
+  |
+6 | const _compared = b"a" < "a";
+  |                   ---- ^ --- string
+  |                   |
+  |                   bytes
+  |
+  = note: there are no implicit conversions between `bytes` and `string`
+
+error[E0300]: mismatched types
+ --> bytes/error_types.iki:7:22
+  |
+7 | const _byte = b"abc"["x"];
+  |                      ^^^ expected `int`, found `string`
+  |
+  = note: bytes are indexed by position, an `int`
+
+error[E0216]: the type `bytes` has no method `toUpper`
+ --> bytes/error_types.iki:8:23
+  |
+8 | const _upper = b"abc".toUpper();
+  |                       ^^^^^^^ not a method of `bytes`
+  |
+  = note: `toUpper` is a method of `string`
+
+error[E0216]: the type `bytes` has no method `lenght`
+ --> bytes/error_types.iki:9:20
+  |
+9 | io::println(b"abc".lenght());
+  |                    ^^^^^^ not a method of `bytes`
+  |
+  = help: did you mean `length`?
+  = fix: change to `length`
+  |
+9 - io::println(b"abc".lenght());
+9 + io::println(b"abc".length());
+
+error: could not compile `bytes/error_types.iki` due to 5 previous errors

@@ -1,0 +1,23 @@
+// expect-value: true
+// expect-output: true
+
+// Functions are visible in the whole block: they can be called before their declaration.
+import io; use io::print; print(isEven(10));
+
+fun isEven(n : int) : bool
+{
+    if (n == 0) {
+        return true;
+    }
+    return isOdd(n - 1);
+}
+
+fun isOdd(n : int) : bool
+{
+    if (n == 0) {
+        return false;
+    }
+    return isEven(n - 1);
+}
+
+isEven(10) and isOdd(7);

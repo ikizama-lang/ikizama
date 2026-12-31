@@ -1,0 +1,5 @@
+// expect-error: runtime 5:9 E0501 integer overflow: abs(-9223372036854775808) does not fit in `int`
+// expect-trace: math::abs <script>:5
+import math;
+var smallest = -9223372036854775807 - 1;
+var x = math::abs(smallest);

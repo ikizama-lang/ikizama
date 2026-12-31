@@ -1,0 +1,12 @@
+error[E0206]: cannot assign to constant `limit`
+ --> constants/assign_to_constant.iki:6:1
+  |
+4 | import io; use io::print; const limit : int = 10;
+  |                                 ----- `limit` is declared as a constant here
+...
+6 | limit = 20;
+  | ^^^^^ cannot assign to a constant
+  |
+  = help: to change its value, declare it with `var`
+
+error: could not compile `constants/assign_to_constant.iki` due to 1 previous error

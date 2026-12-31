@@ -1,0 +1,39 @@
+// expect-output: 1\n4\n9\n12\n300\nabb\n
+
+// T56: anonymous functions in loops, in methods and in generic functions.
+
+import io;
+use io::println;
+
+// A new variable in each iteration: each function keeps its own.
+const squares : list<() -> int> = [];
+for (i in [1, 2, 3]) {
+    squares.push(() => i * i);
+}
+for (square in squares) {
+    println(square());
+}
+
+// `this` in a method, also in a field set by `init`.
+class Counter {
+    var count : int = 0;
+    public var step : () -> none = fun () { };
+    fun init() {
+        this.step = fun () { this.count += 1; };
+    }
+    fun adder() : (int) -> int {
+        return (n) => n + this.count;
+    }
+}
+const counter = Counter();
+counter.step();
+counter.step();
+println(counter.adder()(10));
+
+// The type parameters of the enclosing function.
+fun twice<T>(x : T, f : (T) -> T) : T {
+    const both = (y : T) => f(f(y));
+    return both(x);
+}
+println(twice(3, (x) => x * 10));
+println(twice("a", (s) => s + "b"));

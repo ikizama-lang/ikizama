@@ -1,0 +1,3 @@
+// expect-error: compile 3:9 E0215 the class `Point` is not a value
+class Point {}
+var p = Point;

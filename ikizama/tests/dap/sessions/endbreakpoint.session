@@ -1,0 +1,11 @@
+# A breakpoint at the closing brace of a function stays there and stops when the function returns, with the value it
+# returns first in its locals (T53).
+{"command": "initialize", "arguments": {"clientID": "tests", "adapterID": "ikizama", "linesStartAt1": true, "columnsStartAt1": true}}
+{"command": "launch", "arguments": {"program": "${ROOT}/main.iki"}}
+{"command": "setBreakpoints", "arguments": {"source": {"path": "${ROOT}/main.iki"}, "breakpoints": [{"line": 20}]}}
+{"command": "configurationDone"}
+{"command": "stackTrace", "arguments": {"threadId": 1, "levels": 1}}
+{"command": "scopes", "arguments": {"frameId": 0}}
+{"command": "variables", "arguments": {"variablesReference": 1}}
+{"command": "continue", "arguments": {"threadId": 1}}
+{"command": "disconnect", "arguments": {}}

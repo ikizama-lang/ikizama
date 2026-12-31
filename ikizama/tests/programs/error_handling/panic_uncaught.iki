@@ -1,0 +1,9 @@
+// expect-error: runtime 6:5 E0513 the configuration is missing
+// expect-trace: load:6 <script>:9
+// T42: a panic that nothing catches stops the program, like the runtime errors.
+
+fun load() {
+    panic("the configuration is missing");
+}
+
+load();

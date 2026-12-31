@@ -1,0 +1,16 @@
+// T44f: a module of the shop: its tests run when it is tested itself, not with shop.iki.
+
+export fun of(item : string) : int {
+    if (item == "apple") {
+        return 3;
+    }
+    if (item == "bread") {
+        return 4;
+    }
+    return 0;
+}
+
+#[test]
+fun bread() {
+    assert(of("bread") == 4);
+}

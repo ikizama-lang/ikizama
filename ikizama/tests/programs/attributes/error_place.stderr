@@ -1,0 +1,33 @@
+error[E0243]: the attribute `#[deprecated]` cannot be written before a statement
+ --> attributes/error_place.iki:9:1
+  |
+9 | #[deprecated]
+  | ^^^^^^^^^^^^^ not allowed here
+  |
+  = note: `#[deprecated]` can be written before a function, a method, a class, a field, an enum, a value of an enum, a variable, a constant or a type alias
+
+error[E0243]: the attribute `#[deprecated]` cannot be written before a statement
+  --> attributes/error_place.iki:14:1
+   |
+14 | #[deprecated]
+   | ^^^^^^^^^^^^^ not allowed here
+   |
+   = note: `#[deprecated]` can be written before a function, a method, a class, a field, an enum, a value of an enum, a variable, a constant or a type alias
+
+error[E0243]: the attribute `#[deprecated]` cannot be written before a statement
+  --> attributes/error_place.iki:17:1
+   |
+17 | #[deprecated]
+   | ^^^^^^^^^^^^^ not allowed here
+   |
+   = note: `#[deprecated]` can be written before a function, a method, a class, a field, an enum, a value of an enum, a variable, a constant or a type alias
+
+error[E0243]: the attribute `#[deprecated]` cannot be written before a statement
+  --> attributes/error_place.iki:23:5
+   |
+23 |     #[deprecated] while (x > 0) {
+   |     ^^^^^^^^^^^^^ not allowed here
+   |
+   = note: `#[deprecated]` can be written before a function, a method, a class, a field, an enum, a value of an enum, a variable, a constant or a type alias
+
+error: could not compile `attributes/error_place.iki` due to 4 previous errors

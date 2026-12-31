@@ -1,0 +1,325 @@
+import math;
+import ui;
+
+// The surface of what floats over the page: a list that drops down, a tooltip (a dialog has its own).
+component FloatingSurface : ui::Rectangle {
+    radius: theme.radius;
+    color: theme.raised;
+    borderWidth: theme.borderWidth;
+    borderColor: theme.border;
+    shadows: [ui::Shadow(color: theme.shadow, y: 4.0, blur: 14.0)];
+}
+
+// A short text about the item it is written in, shown while the pointer stays on it or the keyboard reaches it:
+// `ToolButton { icon: "save"; ToolTip { text: "Save the file"; } }`. The buttons have a property for it, `toolTip`.
+#[ui::palette("Text", icon = "message-square")]
+export component ToolTip : ui::Popup {
+    #[ui::metadata("Text")]
+    property text : string = "";
+    // A longer text wraps.
+    #[ui::metadata("Sizes", minimum = 40.0)]
+    property maximumWidth : real = 320.0;
+
+    hoverDelay: if (text == "") none else 600;
+    accessibleRole: ui::Role::ToolTip;
+    alignment: ui::Alignment::Center;
+    gap: 6.0;
+
+    FloatingSurface {
+        implicitWidth: label.width + 2.0 * theme.spacing;
+        implicitHeight: label.implicitHeight + 2.0 * theme.spacingSmall;
+        radius: theme.radiusSmall;
+
+        Label {
+            id: label;
+            x: theme.spacing;
+            y: theme.spacingSmall;
+            width: math::min(self.implicitWidth, maximumWidth);
+            text: text;
+            wrap: ui::TextWrap::Word;
+            color: theme.text;
+            fontSize: theme.captionSize;
+        }
+    }
+}
+
+// One of several texts, in a list that drops down:
+// `ComboBox { options: ["Small", "Medium", "Large"]; current: size; onActivated(i) { size = i; } }`. With `editable` a text
+// that is not among them can be written too.
+#[ui::palette("Choices", icon = "chevrons-up-down")]
+export component ComboBox : Control {
+    #[ui::metadata("Value")]
+    property options : list<string> = [];
+    // The position of the one chosen; -1: none.
+    #[input]
+    #[ui::metadata("Value")]
+    property current : int = 0 - 1;
+    // Shown while nothing is chosen (or written).
+    #[ui::metadata("Text")]
+    property placeholder : string = "";
+    // The text can be written: `text` is what the user wrote or chose.
+    #[ui::metadata("Input")]
+    property editable : bool = false;
+    #[input]
+    #[ui::metadata("Text")]
+    property text : string = "";
+    // The most rows shown at once; the others scroll.
+    #[ui::metadata("Sizes", minimum = 1.0)]
+    property maximumRows : int = 8;
+    // The user chose an option.
+    signal activated(index : int);
+    // The user wrote a text (`editable`).
+    signal edited(text : string);
+
+    // The option that the keyboard is on while the list is open.
+    private property highlighted : int = 0 - 1;
+    // What it shows.
+    property currentText : string = if (editable) text else optionAt(current);
+
+    implicitWidth: 13.0 * theme.fontSize;
+    focusPolicy: if (editable) ui::FocusPolicy::Click else ui::FocusPolicy::Strong;
+    // Written, its text has the focus wherever it is pressed.
+    focusScope: editable;
+    ringed: !editable;
+    accessibleRole: ui::Role::ComboBox;
+    // What it is for: the program names it, else its placeholder does.
+    accessibleName: placeholder;
+    accessibleState: (if (drop.opened) "expanded" else "collapsed") + " haspopup";
+    accessibleValue: currentText;
+
+    onClicked { toggle(); }
+    onKeyPressed(event) {
+        if (!takes(event)) {
+            event.ignore();
+        }
+    }
+    onOptionsChanged { if (highlighted >= options.length()) { highlighted = 0 - 1; } }
+
+    // Shows the list, or closes it.
+    fun toggle() {
+        if (drop.opened) {
+            drop.close();
+        }
+        else {
+            open();
+        }
+    }
+    fun open() {
+        if (options.length() > 0) {
+            highlighted = if (editable) starting(text) else current;
+            drop.open();
+        }
+    }
+
+    private fun optionAt(index : int) : string {
+        return if (index >= 0 && index < options.length()) options[index] else "";
+    }
+
+    private fun choose(index : int) {
+        drop.close();
+        if (index < 0 || index >= options.length()) {
+            return;
+        }
+        const changed = index != current || (editable && text != options[index]);
+        current = index;
+        text = options[index];
+        if (changed) {
+            activated(index);
+        }
+    }
+
+    // The next one, among those there are.
+    private fun step(distance : int) {
+        const last = options.length() - 1;
+        if (last < 0) {
+            return;
+        }
+        if (drop.opened) {
+            highlighted = math::clamp(highlighted + distance, 0, last);
+        }
+        else {
+            choose(math::clamp(current + distance, 0, last));
+        }
+    }
+
+    // The first option that starts with the text written, -1 for none.
+    private fun starting(written : string) : int {
+        const start = written.trim().toLower();
+        if (start != "") {
+            for (i, option in options) {
+                if (option.toLower().startsWith(start)) {
+                    return i;
+                }
+            }
+        }
+        return 0 - 1;
+    }
+
+    // The next option that starts with the key.
+    private fun find(key : int) : bool {
+        const from = if (drop.opened) highlighted else current;
+        for (i in range(1, options.length() + 1)) {
+            const at = (math::max(from, 0 - 1) + i) % options.length();
+            const first = options[at].trim().toLower();
+            if (first != "" && ui::Key::of(first.substring(0, 1)) == key) {
+                if (drop.opened) {
+                    highlighted = at;
+                }
+                else {
+                    choose(at);
+                }
+                return true;
+            }
+        }
+        return false;
+    }
+
+    // True when the key is for it.
+    private fun takes(event : ui::KeyEvent) : bool {
+        const key = event.key;
+        if (event.control || event.meta) {
+            return false;
+        }
+        if (key == ui::Key::F4 || (event.alt && (key == ui::Key::Down || key == ui::Key::Up))) {
+            toggle();
+            return true;
+        }
+        if (event.alt) {
+            return false;
+        }
+        if (key == ui::Key::Down) {
+            step(1);
+            return true;
+        }
+        if (key == ui::Key::Up) {
+            step(0 - 1);
+            return true;
+        }
+        if (key == ui::Key::Return || key == ui::Key::KeypadEnter) {
+            if (drop.opened) {
+                choose(highlighted);
+                return true;
+            }
+            if (!editable) {
+                open();
+            }
+            return !editable;
+        }
+        if (drop.opened && key == ui::Key::PageDown) {
+            step(maximumRows);
+            return true;
+        }
+        if (drop.opened && key == ui::Key::PageUp) {
+            step(0 - maximumRows);
+            return true;
+        }
+        if (drop.opened && key == ui::Key::Tab) {
+            drop.close();
+            return false;
+        }
+        if (editable) {
+            return false;
+        }
+        if (key == ui::Key::Space) {
+            if (drop.opened) {
+                choose(highlighted);
+            }
+            else {
+                open();
+            }
+            return true;
+        }
+        if (key == ui::Key::Home) {
+            step(0 - options.length());
+            return true;
+        }
+        if (key == ui::Key::End) {
+            step(options.length());
+            return true;
+        }
+        return find(key);
+    }
+
+    ui::Rectangle {
+        anchors.fill: parent;
+        visible: !editable;
+        radius: theme.radius;
+        color:
+            if (this.disabled) theme.control
+            else if (this.pressed || drop.opened) theme.controlPressed
+            else if (this.containsMouse) theme.controlHover
+            else theme.control;
+        behavior color: ui::Ease(theme.durationShort, theme.curve);
+        borderWidth: if (theme.highContrast) theme.borderWidth else 0.0;
+        borderColor: if (this.disabled) theme.textDisabled else theme.border;
+
+        Label {
+            anchors.left: parent.left;
+            anchors.right: parent.right;
+            anchors.leftMargin: theme.controlPadding * 0.75;
+            anchors.rightMargin: theme.controlPadding * 0.75 + theme.indicatorSize;
+            anchors.verticalCenter: parent.verticalCenter;
+            text: if (currentText != "") currentText else placeholder;
+            color: if (this.disabled) theme.textDisabled else if (currentText != "") theme.text else theme.textMuted;
+            elide: ui::TextElide::End;
+        }
+    }
+    if (editable) TextField {
+        anchors.fill: parent;
+        text: text;
+        placeholder: placeholder;
+        trailingRoom: theme.indicatorSize + 0.5 * theme.controlPadding;
+        onEdited(written) {
+            text = written;
+            current = options.indexOf(written);
+            highlighted = starting(written);
+            edited(written);
+        }
+    }
+    // The arrow; of an editable one, a part of its own that opens the list.
+    ui::MouseArea {
+        anchors.right: parent.right;
+        anchors.top: parent.top;
+        anchors.bottom: parent.bottom;
+        width: theme.indicatorSize + 0.75 * theme.controlPadding;
+        inputTransparent: !editable;
+        cursor: ui::Cursor::Arrow;
+        onClicked { toggle(); }
+
+        ui::Icon {
+            anchors.verticalCenter: parent.verticalCenter;
+            width: 0.9 * theme.indicatorSize;
+            height: 0.9 * theme.indicatorSize;
+            source: "chevron-down";
+            color: if (this.disabled) theme.textDisabled else theme.textMuted;
+        }
+    }
+
+    ui::Popup {
+        id: drop;
+        matchWidth: true;
+        // The keyboard stays on the combo box, which moves the row chosen.
+        takesFocus: false;
+        // U28: the list is the node, not the surface around it.
+        accessibleRole: ui::Role::None;
+
+        FloatingSurface {
+            implicitHeight: math::min(list.contentHeight, maximumRows.toReal() * theme.controlHeight) + 2.0 * list.y;
+
+            ListView {
+                id: list;
+                x: theme.spacingSmall;
+                y: theme.spacingSmall;
+                width: parent.width - 2.0 * self.x;
+                height: parent.height - 2.0 * self.y;
+                gutter: if (options.length() > maximumRows) 14.0 else 0.0;
+                currentIndex: highlighted;
+                activateOnClick: true;
+                focusPolicy: ui::FocusPolicy::None;
+                onActivated(index) { choose(index); }
+
+                for (option in options) ListItem { text: option; }
+            }
+        }
+    }
+}

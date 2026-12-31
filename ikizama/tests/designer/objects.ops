@@ -1,0 +1,41 @@
+// Insert: at the end, at an index, before an object, in a one-line object, in a block without braces, in an empty object.
+{"kind": "insert", "place": {"parent": "Card"}, "class": "ui::Text"}
+{"kind": "insert", "place": {"parent": "Card/Item", "index": 1}, "class": "ui::Text"}
+{"kind": "insert", "place": {"parent": "Card/Item", "index": 0}, "class": "ui::Area"}
+{"kind": "insert", "place": {"before": "Card/Text"}, "class": "ui::Item"}
+{"kind": "insert", "place": {"parent": "Card/Item#2", "index": 1}, "class": "ui::Text"}
+{"kind": "insert", "place": {"before": "Card/Text#2"}, "class": "ui::Item"}
+{"kind": "insert", "place": {"parent": "Main/Item"}, "class": "ui::Text"}
+{"kind": "insert", "place": {"parent": "Card/Area"}, "class": "ui::Text"}
+{"kind": "insert", "place": {"parent": "Main", "index": 0}, "text": "ui::Text { id: caption; text: \"pasted\"; label: caption.text; }"}
+// Remove: with its comments, in a one-line object, the only object of a `for`, of a branch, several.
+{"kind": "remove", "object": "Card/Text"}
+{"kind": "remove", "object": "Card/Item/Text"}
+{"kind": "remove", "object": "Card/Item#2/Text#2"}
+{"kind": "remove", "object": "Card/Text#2"}
+{"kind": "remove", "object": "Card/Text#3"}
+{"kind": "remove", "objects": ["Card/Item/Text", "Card/Item/Text#2"]}
+{"kind": "remove", "object": "Card/Area"}
+{"kind": "remove", "object": "Card"}
+// Move: down, up, into another parent, out of a one-line object, into a block, where it is.
+{"kind": "move", "object": "Card/Item/Text", "place": {"parent": "Card/Item"}}
+{"kind": "move", "object": "Card/Area", "place": {"parent": "Card", "index": 0}}
+{"kind": "move", "object": "Card/Item/Text#2", "place": {"parent": "Card/Area"}}
+{"kind": "move", "object": "Card/Item#2/Text", "place": {"parent": "Card"}}
+{"kind": "move", "object": "Card/Item#2/Text#2", "place": {"parent": "Card/Item#2", "index": 0}}
+{"kind": "move", "object": "Card/Text", "place": {"before": "Card/Text#2"}}
+{"kind": "move", "object": "Card/Item", "place": {"parent": "Card/Item", "index": 0}}
+{"kind": "move", "object": "Card/Item/Text", "place": {"parent": "Card/Item", "index": 0}}
+// Duplicate: with its ids renamed, in a block.
+{"kind": "duplicate", "object": "Card/Text"}
+{"kind": "duplicate", "object": "Card/Item"}
+{"kind": "duplicate", "object": "Card/Text#2"}
+// Wrap and unwrap.
+{"kind": "wrap", "objects": ["Card/Item/Text", "Card/Item/Text#2"], "class": "ui::Item"}
+{"kind": "wrap", "objects": ["Card/Text"], "class": "ui::Item"}
+{"kind": "wrap", "objects": ["Card/Item#2/Text"], "class": "ui::Item"}
+{"kind": "wrap", "objects": ["Card/Text#2"], "class": "ui::Item"}
+{"kind": "wrap", "objects": ["Card/Text", "Card/Area"], "class": "ui::Item"}
+{"kind": "unwrap", "object": "Card/Item"}
+{"kind": "unwrap", "object": "Card/Item#2"}
+{"kind": "unwrap", "object": "Card/Area"}

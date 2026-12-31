@@ -1,0 +1,42 @@
+// expect-output: 2026-03-28T14:30:00+01:00 2026-03-29T14:30:00+02:00 2026-03-29T15:30:00+02:00\n
+// expect-output: 23h\n
+// expect-output: 2026-03-29T03:30:00+02:00\n
+// expect-output: 2026-10-25T02:30:00+02:00 true 2026-10-25T02:30:00+01:00\n
+// expect-output: 2026-03-28T22:30:00+09:00 9 2026-03-28T19:15:00+05:45\n
+// expect-output: Europe/Rome 1h -03:30 UTC\n
+// expect-output: 2026-03-29 2026-03-28\n
+// expect-output: true true\n
+// expect-output: 2026-01-31T23:59:58.007Z 23 59 58 7 1769903998007 2026-02-28T23:59:58.007Z\n
+// expect-output: 1969-12-31T23:59:59.999Z 2026-02-01T00:59:58.007+01:00\n
+// expect-output: 1800-01-01T00:00:00+00:49:56\n
+// expect-output: true true true\n
+// expect-output: true\n
+// expect-output: true\n
+// expect-output: true\n
+// T44g: time::DateTime in time zones: the changes of the daylight saving time, the same instant elsewhere.
+import io;
+import time;
+
+const rome = "Europe/Rome";
+const before = time::DateTime(2026, 3, 28, 14, 30, zone: rome);
+// A day later on the clocks is 23 hours later.
+io::println($"{before} {before.plusDays(1)} {before + time::Duration::hours(24)}");
+io::println(before.plusDays(1) - before);
+// 02:30 does not exist on March 29 and comes twice on October 25: the first one.
+io::println(time::DateTime(2026, 3, 29, 2, 30, zone: rome));
+const twice = time::DateTime(2026, 10, 25, 2, 30, zone: rome);
+io::println($"{twice} {twice.isDaylightTime} {twice + time::Duration::hours(1)}");
+io::println($"{before.inZone("Asia/Tokyo")} {before.inZone("America/New_York").hour} {before.inZone("+05:45")}");
+io::println($"{before.zone} {before.offset} {before.inZone("-03:30").zone} {before.inZone("+00:00").zone}");
+io::println($"{before.inZone("Pacific/Auckland").date} {before.date}");
+io::println($"{before == before.inZone("UTC")} {before < before.plusMonths(1)}");
+const t = time::DateTime(2026, 1, 31, 23, 59, 58, 7, "UTC");
+io::println($"{t} {t.hour} {t.minute} {t.second} {t.millisecond} {t.timestamp} {t.plusMonths(1)}");
+io::println($"{time::DateTime::fromTimestamp(-1, "UTC")} {time::DateTime::fromTimestamp(t.timestamp, rome)}");
+// Before the time zones: the time of the sun, with its seconds.
+io::println(time::DateTime(1800, 1, 1, zone: rome));
+const zones = time::zones();
+io::println($"{zones.contains(rome)} {zones.contains("UTC")} {zones == zones.sorted()}");
+io::println(time::DateTime::now().timestamp - time::now() < 60000);
+io::println(time::DateTime::now().zone == time::localZone());
+io::println(time::DateTime(2026, 5, 4).date == time::Date(2026, 5, 4));

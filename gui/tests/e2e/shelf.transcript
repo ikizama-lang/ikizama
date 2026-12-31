@@ -1,0 +1,37 @@
+ok: 1 window
+window "Shelf" 200x160
+
+> tree --properties
+ok
+@1 Item [0,0 200x160] source=shelf.ikui:34:18
+  @2 Column [0,0 120x96.94] source=shelf.ikui:41:5
+    @3 Card [0,0 120x40] color=#ffffff bound=color source=shelf.ikui:42:38
+      @4 Text #caption "one 0" [0,0 37.6x16.94] bound=text source=shelf.ikui:21:5
+      @5 MouseArea [0,0 120x40] anchors=fill:@3 source=shelf.ikui:22:5
+    @6 Card [0,40 120x40] color=#ffffff bound=color source=shelf.ikui:42:38
+      @7 Text #caption "two 0" [0,40 37.15x16.94] bound=text source=shelf.ikui:21:5
+      @8 MouseArea [0,40 120x40] anchors=fill:@6 source=shelf.ikui:22:5
+    @9 Text #status "nothing" [0,80 49.77x16.94] bound=text source=shelf.ikui:46:9
+
+> click Card:nth(1)
+ok
+~ @4 label #caption "one 1" (was "one 0")
+~ @9 label #status "one 1" (was "nothing")
+
+> source #status
+ok
+shelf.ikui:46:9 Shelf/Column/Text
+
+> source Card:nth(2)
+ok
+shelf.ikui:42:38 Shelf/Column/Card
+shelf.ikui:7:18 Card
+
+> source "two 0"
+ok
+shelf.ikui:21:5 Card/Text
+
+> source @1
+ok
+shelf.ikui:34:18 Shelf
+

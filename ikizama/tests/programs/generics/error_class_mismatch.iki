@@ -1,0 +1,16 @@
+// expect-error: compile 14:32 E0300 mismatched types
+// T35: the type arguments of a class are invariant: a `Box<int>` is not a `Box<int?>` (a `Box<int?>` could hold
+// `none`); an argument of another type does not fit the inferred one.
+class Box<T> {
+    public var value : T;
+    fun init(value : T) {
+        this.value = value;
+    }
+}
+
+fun take(_box : Box<int?>) {}
+
+const ints = Box(1);
+const _strings : Box<string> = ints;
+take(ints);
+ints.value = "a";

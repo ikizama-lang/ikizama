@@ -1,0 +1,195 @@
+$ outline sample.iki
+// A point, with `=` by value.
+#[derive(equatable, printable)]
+export class Point {
+    public var x : int;
+    public const y : int;
+    protected var sum : list<int>;
+    public static const origin : int = 0;
+    protected static var made : int;
+
+    // A point from its coordinates.
+    fun init(x : int, y : int = 2);
+
+    static fun make(n : int = 3) : Point;
+    fun moved(by : int) : Point;
+}
+
+export abstract class Shape<T : ordered> {
+    abstract fun area(key : T) : real;
+    fun twice(key : T) : real;
+    protected fun sides() : int;
+}
+
+export class Square : Shape<int> {
+    override fun area(key : int) : real;
+}
+
+// A color.
+export enum Color {
+    Red = 1,
+    // Like the sea.
+    Blue = 2
+}
+
+export enum Figure {
+    Circle(real),
+    Rect { width : real, height : real },
+    Empty
+}
+
+export namespace tools {
+    fun same<K>(value : K) : K;
+
+    namespace deep {
+        const LIMIT : int = 10;
+    }
+}
+
+export typename Ids = list<int>;
+export var first : int;
+export var second : string;
+export const double : (int) -> int = ...;
+export const NAME : string = "sample";
+
+// The largest of two values.
+//
+// ```ikizama
+// larger(1, 2); // => 2
+// ```
+#[deprecated(note = "use max", since = "1.2")]
+export fun larger<T : ordered>(a : T, b : T) : T;
+
+export fun apply(f : (int) -> int, times : int = 1) : int;
+$ outline sample.iki --all
+// A point, with `=` by value.
+#[derive(equatable, printable)]
+export class Point {
+    public var x : int;
+    public const y : int;
+    protected var sum : list<int>;
+    var hidden : int;
+    static const secret : int = 3;
+    public static const origin : int = 0;
+    protected static var made : int;
+
+    // A point from its coordinates.
+    fun init(x : int, y : int = 2);
+
+    static fun make(n : int = 3) : Point;
+    fun moved(by : int) : Point;
+    private fun helper();
+}
+
+export abstract class Shape<T : ordered> {
+    abstract fun area(key : T) : real;
+    fun twice(key : T) : real;
+    protected fun sides() : int;
+}
+
+export class Square : Shape<int> {
+    override fun area(key : int) : real;
+}
+
+// A color.
+export enum Color {
+    Red = 1,
+    // Like the sea.
+    Blue = 2
+}
+
+export enum Figure {
+    Circle(real),
+    Rect { width : real, height : real },
+    Empty
+}
+
+export namespace tools {
+    fun same<K>(value : K) : K;
+
+    namespace deep {
+        const LIMIT : int = 10;
+    }
+}
+
+export typename Ids = list<int>;
+export var first : int;
+export var second : string;
+export const double : (int) -> int = ...;
+export const NAME : string = "sample";
+
+// The largest of two values.
+//
+// ```ikizama
+// larger(1, 2); // => 2
+// ```
+#[deprecated(note = "use max", since = "1.2")]
+export fun larger<T : ordered>(a : T, b : T) : T;
+
+export fun apply(f : (int) -> int, times : int = 1) : int;
+fun notExported();
+const point : Point = ...;
+fun describe(value : int | string) : int;
+$ members sample.iki Point
+fun Point::make(n : int = 3) : Point
+const Point::origin : int
+var x : int
+const y : int
+fun equals(other : Point) : bool
+fun moved(by : int) : Point
+fun toString() : string
+$ members sample.iki Point --all
+fun Point::make(n : int = 3) : Point
+const Point::secret : int
+const Point::origin : int
+var Point::made : int
+var x : int
+const y : int
+protected var sum : list<int>
+private var hidden : int
+fun equals(other : Point) : bool
+private fun helper()
+fun moved(by : int) : Point
+fun toString() : string
+$ definition sample.iki larger
+sample.iki:84:12: fun larger<T : ordered>(a : T, b : T) : T
+    // deprecated since 1.2: use max
+    // The largest of two values.
+    //
+    // ```ikizama
+    // larger(1, 2); // => 2
+    // ```
+$ signature sample.iki apply
+apply(f : (int) -> int, times : int = 1) : int
+$ type sample.iki Ids
+list<int>
+$ type sample.iki Figure::Circle
+(real) -> Figure
+$ type sample.iki first
+int
+$ members sample.iki Color
+fun Color::values() : list<Color>
+fun Color::fromInt(int) : Color
+const Color::Red : Color
+const Color::Blue : Color
+fun toInt() : int
+fun name() : string
+fun toString() : string
+$ type sample.iki describe
+(int | string) -> int
+$ type sample.iki:102:16
+sample.iki:102:16: int
+$ type sample.iki:105:12
+sample.iki:105:12: string
+$ definition sample.iki:36:27
+sample.iki:33:18: fun area(key : T) : real
+$ definition sample.iki Shape.area
+sample.iki:33:18: fun area(key : T) : real
+$ references sample.iki Shape.area
+error: the uses of `area` are not known: it is abstract, ask about the methods that override it
+$ outline nothing/like/this
+error: 'nothing/like/this' is not a source file, a compiled library (.ikl) nor the name of a library
+$ outline missing.ikl
+error: cannot read 'missing.ikl'
+$ outline sample.txt
+error: 'sample.txt' is not a source file, a compiled library (.ikl) nor the name of a library

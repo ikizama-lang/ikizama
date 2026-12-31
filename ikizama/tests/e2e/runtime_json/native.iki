@@ -1,0 +1,4 @@
+// T66: an error of a library function: its frame has no place.
+import strings;
+
+strings::repeat("a", -1);

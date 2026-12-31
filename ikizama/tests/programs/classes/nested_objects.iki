@@ -1,0 +1,22 @@
+// expect-value: "Ada (36) -> Bob (40)"
+// Fields of class type, chains of members, methods that return instances, the class used before its declaration.
+const ada = Person("Ada", 36);
+ada.friend = Person("Bob", 40);
+
+class Person {
+    public var name : string;
+    public var age : int;
+    public var friend : Person;
+
+    fun init(name : string, age : int) {
+        this.name = name;
+        this.age = age;
+        this.friend = this;
+    }
+
+    fun describe() : string {
+        return this.name + " (" + this.age + ") -> " + this.friend.name + " (" + this.friend.age + ")";
+    }
+}
+
+ada.describe();

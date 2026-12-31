@@ -1,0 +1,17 @@
+// T82: a program with a command (`args::Parser.command`), its arguments read by parseOrExit.
+import args;
+import io;
+import os;
+
+const parser = args::Parser("notes", description: "Keeps notes.");
+parser.flag("verbose", short: "v", help: "print what it does");
+const add = parser.command("add", help: "Adds a note.");
+add.listOption("tag", short: "t", help: "a tag of the note");
+add.positional("title");
+
+const options = parser.parseOrExit(os::args());
+const arguments = options.commandArguments();
+
+if (arguments is args::Arguments) {
+    io::println($"{options.command()} {arguments.getString("title")} [{arguments.getList("tag").join(",")}]");
+}

@@ -1,0 +1,19 @@
+// expect-output: 4\nlabel\n3\n
+// T35: a generic class of a module, extended and used with its type arguments.
+import io;
+import "box.iki";
+use io::println;
+
+class Labeled : box::Box<string> {
+    fun init() {
+        super.init("label");
+    }
+}
+
+const b : box::Box<int> = box::wrap(3);
+println(b.get() + 1);
+println(Labeled().get());
+fun first<T>(xs : list<T>) : T {
+    return xs[0];
+}
+println(first<box::Box<int>>([b]).value);

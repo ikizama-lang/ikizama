@@ -1,0 +1,7 @@
+// expect-error: compile 3:14 E0228 unknown constraint `orderd`
+// T33: the constraints are `equatable`, `ordered` and `key`.
+fun sort<T : orderd>(items : list<T>) : list<T> {
+    return items;
+}
+
+const _sorted = sort([1]);

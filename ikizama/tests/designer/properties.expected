@@ -1,0 +1,220 @@
+--- objects
+Card
+  Card/Text
+  Card/Item #panel
+    Card/Item/Text
+  Card/Item#2
+    Card/Item#2/Text
+
+=== {"kind": "setProperty", "object": "Card/Item", "name": "width", "value": "40.0"}
+@@ 13
+-        width: 20.0; // narrow
++        width: 40.0; // narrow
+--- objects
+Card
+  Card/Text
+  Card/Item #panel
+    Card/Item/Text
+  Card/Item#2
+    Card/Item#2/Text
+
+=== {"kind": "setProperty", "object": "Card/Item", "name": "label", "value": "\"box\""}
+@@ 15
++        label: "box";
+--- objects
+Card
+  Card/Text
+  Card/Item #panel
+    Card/Item/Text
+  Card/Item#2
+    Card/Item#2/Text
+
+=== {"kind": "setProperty", "object": "Card/Text", "name": "width", "value": "10.0"}
+@@ 10
+-    ui::Text { text: title; }
++    ui::Text { text: title; width: 10.0; }
+--- objects
+Card
+  Card/Text
+  Card/Item #panel
+    Card/Item/Text
+  Card/Item#2
+    Card/Item#2/Text
+
+=== {"kind": "setProperty", "object": "Card/Item#2", "name": "width", "value": "if (title == \"\") 0.0 else 80.0"}
+@@ 19
++        width: if (title == "") 0.0 else 80.0;
++
+--- objects
+Card
+  Card/Text
+  Card/Item #panel
+    Card/Item/Text
+  Card/Item#2
+    Card/Item#2/Text
+
+=== {"kind": "setProperty", "object": "Card", "name": "label", "value": "title"}
+@@ 8
+-    label: if (panel.visible) title else "";
++    label: title;
+--- objects
+Card
+  Card/Text
+  Card/Item #panel
+    Card/Item/Text
+  Card/Item#2
+    Card/Item#2/Text
+
+=== {"kind": "setProperty", "object": "Card/Item/Text", "name": "text", "value": "title"}
+@@ 16
+-        ui::Text { }
++        ui::Text { text: title; }
+--- objects
+Card
+  Card/Text
+  Card/Item #panel
+    Card/Item/Text
+  Card/Item#2
+    Card/Item#2/Text
+
+=== {"kind": "setProperty", "object": "Card/Item", "name": "width", "value": ""}
+refused: the property has no value
+
+=== {"kind": "removeProperty", "object": "Card/Item", "name": "width"}
+@@ 13
+-        width: 20.0; // narrow
+--- objects
+Card
+  Card/Text
+  Card/Item #panel
+    Card/Item/Text
+  Card/Item#2
+    Card/Item#2/Text
+
+=== {"kind": "removeProperty", "object": "Card/Item", "name": "visible"}
+@@ 14
+-        visible: true;
+--- objects
+Card
+  Card/Text
+  Card/Item #panel
+    Card/Item/Text
+  Card/Item#2
+    Card/Item#2/Text
+
+=== {"kind": "removeProperty", "object": "Card/Text", "name": "text"}
+@@ 10
+-    ui::Text { text: title; }
++    ui::Text { }
+--- objects
+Card
+  Card/Text
+  Card/Item #panel
+    Card/Item/Text
+  Card/Item#2
+    Card/Item#2/Text
+
+=== {"kind": "removeProperty", "object": "Card/Item", "name": "label"}
+refused: `Card/Item` gives no value to `label`
+
+=== {"kind": "setProperty", "object": "Card/Item#2/Text", "name": "width", "target": "Card/Item", "value": "width"}
+@@ 19
+-        ui::Text { text: "a"; }
++        ui::Text { text: "a"; width: panel.width; }
+--- objects
+Card
+  Card/Text
+  Card/Item #panel
+    Card/Item/Text
+  Card/Item#2
+    Card/Item#2/Text
+
+=== {"kind": "setProperty", "object": "Card/Item#2", "name": "width", "target": "Card/Text", "value": "width"}
+@@ 10
+-    ui::Text { text: title; }
++    ui::Text { id: text; text: title; }
+@@ 19
++        width: text.width;
++
+--- objects
+Card
+  Card/Text #text
+  Card/Item #panel
+    Card/Item/Text
+  Card/Item#2
+    Card/Item#2/Text
+
+=== {"kind": "setProperty", "object": "Card/Item#2/Text", "name": "width", "target": "Card/Item#2", "value": "width"}
+@@ 19
+-        ui::Text { text: "a"; }
++        ui::Text { text: "a"; width: parent.width; }
+--- objects
+Card
+  Card/Text
+  Card/Item #panel
+    Card/Item/Text
+  Card/Item#2
+    Card/Item#2/Text
+
+=== {"kind": "setProperty", "object": "Card/Text", "name": "label", "target": "Card/Text", "value": "text"}
+@@ 10
+-    ui::Text { text: title; }
++    ui::Text { text: title; label: self.text; }
+--- objects
+Card
+  Card/Text
+  Card/Item #panel
+    Card/Item/Text
+  Card/Item#2
+    Card/Item#2/Text
+
+=== {"kind": "setId", "object": "Card/Text", "name": "caption"}
+@@ 10
+-    ui::Text { text: title; }
++    ui::Text { id: caption; text: title; }
+--- objects
+Card
+  Card/Text #caption
+  Card/Item #panel
+    Card/Item/Text
+  Card/Item#2
+    Card/Item#2/Text
+
+=== {"kind": "setId", "object": "Card/Item#2"}
+@@ 19
++        id: item;
++
+--- objects
+Card
+  Card/Text
+  Card/Item #panel
+    Card/Item/Text
+  Card/Item#2 #item
+    Card/Item#2/Text
+
+=== {"kind": "setId", "object": "Card/Item", "name": "frame"}
+@@ 8
+-    label: if (panel.visible) title else "";
++    label: if (frame.visible) title else "";
+@@ 12
+-        id: panel;
++        id: frame;
+--- objects
+Card
+  Card/Text
+  Card/Item #frame
+    Card/Item/Text
+  Card/Item#2
+    Card/Item#2/Text
+
+=== {"kind": "setId", "object": "Card/Text", "name": "panel"}
+refused: the name `panel` is already used in the component
+
+=== {"kind": "setId", "object": "Card/Text", "name": "title"}
+refused: the name `title` is already used in the component
+
+=== {"kind": "setId", "object": "Card/Text", "name": "2x"}
+refused: `2x` is not a name
+
+=== {"kind": "setId", "object": "Card"}
+refused: `Card` is the component itself

@@ -1,0 +1,16 @@
+// T37: a `continue @outer` does not end the outer loop: the function needs no final `return`.
+// expect-value: 5
+
+fun f(n : int) : int {
+    var i = 0;
+    @outer: while (true) {
+        i = i + 1;
+        while (true) {
+            if (i < n) {
+                continue @outer;
+            }
+            return i;
+        }
+    }
+}
+f(5);

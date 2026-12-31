@@ -1,0 +1,6 @@
+// expect-value: "pi = 3.14, answer = 0042, [ab]"
+// T44a: an interpolated string made of constants is a constant (the program is one constant).
+import math;
+
+const answer = 42;
+$"pi = {math::PI:.2}, answer = {answer:04}, [{"ab"}]";

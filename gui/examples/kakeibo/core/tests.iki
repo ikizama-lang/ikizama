@@ -1,0 +1,239 @@
+// The tests of the core, without a window: ikizama-dev test gui/examples/kakeibo/core
+import "csv.iki";
+import "dates.iki";
+import "files.iki";
+import "history.iki";
+import "ledger.iki";
+import "money.iki";
+import "query.iki";
+import "reports.iki";
+import "sample.iki";
+
+use dates::Date;
+use dates::Month;
+use ledger::Category;
+use ledger::Change;
+use ledger::Entry;
+use money::Money;
+
+fun messageOf<T>(result : T | error) : string {
+    return if (result is error) result.message else "no error";
+}
+
+#[test]
+fun calendar() : error? {
+    assert(Month(2026, 1).plus(-1) == Month(2025, 12) && Month(2026, 11).plus(14) == Month(2028, 1));
+    assert(Month(2024, 2).days() == 29 && Month(2100, 2).days() == 28);
+    assert(Date::parse("2026-02-28")? < Date::parse("2026-10-01")?);
+    assert(Date::parse("2026-12-24")?.toString() == "2026-12-24");
+    assert(messageOf(Date::parse("2026-02-30")) == "`2026-02-30` is not a day");
+    assert(Date::parse("tomorrow") is error && Date::parse("2026--1") is error);
+    assert(Date::today() > Date(Month(2026, 1), 1));
+    return none;
+}
+
+#[test]
+fun amounts() : error? {
+    assert(Money(-123456789).toString() == "-€1,234,567.89");
+    assert(Money(5).toString() == "€0.05" && Money(-5).plain() == "-0.05");
+    assert(Money(123450).short() == "€1,235");
+    assert(Money::parse("-€1,234.5")? == Money(-123450) && Money::parse(".5")? == Money(50));
+
+    for (wrong in ["", "-", ".", "1.234", "12a", "1.2.3", "--1"]) {
+        assert(Money::parse(wrong) is error, wrong);
+    }
+
+    assert(money::sum([1, 2, 3], money::zero, (n) => Money(n)) == Money(6));
+    return none;
+}
+
+#[test]
+fun searches() : error? {
+    const market = Entry(1, Date::parse("2026-11-04")?, "Green market", Category::Food, Money(-3150), "Weekly shop");
+    const train = Entry(2, Date::parse("2026-04-14")?, "Train to Trieste", Category::Travel, Money(-8650));
+
+    fun found(text : string) : string | error {
+        const filter = query::parse(text)?;
+        return [market, train].filter((entry) => query::matches(filter, entry)).map((e) => e.id).join(" ");
+    }
+
+    const cases = [
+        ("", "1 2"),
+        ("MARKET", "1"),
+        ("shop", "1"),
+        ("market or train", "1 2"),
+        ("category:travel", "2"),
+        ("amount>50", "2"),
+        ("amount<=31.50", "1"),
+        ("month:2026-11", "1"),
+        ("date<2026-11-04", "2"),
+        ("-market", "2"),
+        ("-(market or train)", ""),
+        ("market amount>50 or trieste", "2"),
+        ("\"weekly shop\"", "1"),
+        ("\"to tri", "2"),
+    ];
+
+    for ((text, expected) in cases) {
+        assert(found(text)? == expected, text);
+    }
+
+    const wrong = [
+        ("(market", "a `(` is not closed"),
+        ("market)", "a `)` without its `(`"),
+        ("or market", "`or` needs something on both sides"),
+        ("market or", "something is missing at the end"),
+        ("payee:x", "no field `payee`: category, amount, date, month"),
+        ("amount>much", "`much` is not an amount"),
+    ];
+
+    for ((text, expected) in wrong) {
+        assert(messageOf(query::parse(text)) == expected, text);
+    }
+
+    return none;
+}
+
+#[test]
+fun commaSeparatedValues() : error? {
+    const entry = Entry(0, Date::parse("2026-12-01")?, "Clothes, \"new\"", Category::Shopping, Money(-990), "a\nb");
+    const back = csv::read(csv::write([entry]))?;
+    assert(
+        back.length() == 1 && back[0].payee == entry.payee && back[0].note == "a\nb" && back[0].amount == Money(-990)
+    );
+
+    // The columns in another order, no category, Windows line ends, an empty line.
+    const bank = csv::read("Amount,Date,Payee\r\n12.50,2026-01-02,Refund\r\n\r\n-3,2026-01-03,Kiosk\r\n")?;
+    assert(bank.map((e) => e.category.name()).join(" ") == "Income Shopping");
+
+    assert(messageOf(csv::read("date,payee\n")) == "the first line has no column `amount`");
+    const wrong = csv::read("date,payee,amount\n2026-01-01,a,1\n2026-13-01,b,2\n");
+    assert(messageOf(wrong) == "line 3: `2026-13` is not a month");
+    return none;
+}
+
+#[test]
+fun undoAndRedo() {
+    const history = history::History<Change>(limit: 2);
+    const entry = Entry(1, Date(Month(2026, 1), 1), "a", Category::Food, Money(-1));
+    history.record(Change::Add([entry]));
+    history.record(Change::Budget(category: Category::Food, before: Money(0), after: Money(100)));
+    history.record(Change::Remove([entry]));
+    const last = history.undo();
+    assert(last is Change && ledger::describe(ledger::inverse(last)) == "1 entry added");
+    assert(history.undo() is Change && history.undo() is none, "two at most");
+    assert(history.redo() is Change && history.canRedo());
+    history.record(Change::Add([]));
+    assert(!history.canRedo());
+}
+
+#[test]
+fun keptAsText() : error? {
+    const sample = sample::ledgerOf();
+    const back = ledger::Ledger::parse(sample.toText())?;
+    assert(back.toText() == sample.toText() && back.entries.length() == sample.entries.length());
+    assert(ledger::Ledger::parse("{}") is error && ledger::Ledger::parse("nothing") is error);
+    return none;
+}
+
+#[test]
+fun sums() {
+    const entries = sample::ledgerOf().entries;
+    const months = reports::Months::of(entries);
+    const history = reports::Period(reports::Span::Year, sample::lastMonth, months).parts(months);
+    assert(history.length() == 12 && history[0].month == Month(2026, 1));
+    // Every cent is in a month and in a category.
+    const all = money::sum(entries, money::zero, (entry) => entry.amount);
+    assert(money::sum(history, money::zero, (summary) => summary.balance()) == all);
+    // What comes back every month is found.
+    const payees = reports::recurring(months, sample::lastMonth).map((payment) => payment.payee);
+    assert(payees.slice(0, 2).join(", ") == "Rent, Gym", payees.join(", "));
+    // Nothing in the months before the first.
+    assert(months.summary(Month(2020, 1)).spent == money::zero);
+}
+
+// The index of the months follows the changes: the same as one made again.
+#[test]
+fun monthsFollow() {
+    const entries = sample::ledgerOf().entries;
+    const moved = entries[0];
+    const after = Entry(moved.id, Date(Month(2026, 9), 9), moved.payee, Category::Food, Money(-5), "");
+    const now = reports::Months::of(entries).with([moved, entries[1]], [after]);
+    const left = entries.slice(2);
+    left.push(after);
+    const again = reports::Months::of(left);
+
+    for (month in range(1, 13).map((n) => Month(2026, n))) {
+        assert(
+            now.get(month).map((e) => e.id).sorted() == again.get(month).map((e) => e.id).sorted(),
+            month.toString()
+        );
+    }
+
+    assert(now.last() == Month(2026, 12) && reports::Months::of([]).last() is none);
+}
+
+// The months, the quarters and the years of a period have the same sums as the whole.
+#[test]
+fun periods() {
+    const months = reports::Months::of(sample::ledgerOf(84).entries);
+
+    for ((span, parts, title) in [
+        (reports::Span::Year, 12, "2025"),
+        (reports::Span::FiveYears, 20, "2021–2025"),
+        (reports::Span::All, 7, "2020–2026"),
+    ]) {
+        const period = reports::Period(span, Month(2025, 5), months);
+        const whole = period.whole(months);
+        assert(whole.title() == title && period.parts(months).length() == parts, whole.title());
+        assert(money::sum(period.parts(months), money::zero, (part) => part.balance()) == whole.balance());
+        assert(money::sum(whole.payees.values(), money::zero, (paid) => paid) == whole.spent);
+        assert(period.lived(months) == period.count);
+    }
+
+    // A month is shown among those of its year, with the six that end with it.
+    const month = reports::Period(reports::Span::Month, Month(2025, 5), months);
+    assert(month.whole(months).title() == "May 2025" && month.before(months).title() == "April 2025");
+    assert(month.parts(months).length() == 12 && month.history(months).length() == 6);
+    assert(month.contains(Month(2025, 5)) && !month.contains(Month(2025, 6)));
+
+    const quarter = months.summary(Month(2026, 4), 3);
+    assert(quarter.title() == "Q2 2026" && quarter.contains(Month(2026, 6)) && !quarter.contains(Month(2026, 7)));
+    // Before the ledger there is nothing, and it does not count in an average.
+    const early = reports::Period(reports::Span::FiveYears, Month(2021, 1), months);
+    assert(early.lived(months) == 24 && early.before(months).spent == money::zero);
+    // The five years before are not all in the ledger: they are not compared.
+    assert(reports::Period(reports::Span::FiveYears, Month(2026, 1), months).before(months).spent == money::zero);
+}
+
+// The lines of the changes give the ledger back, also when some are done twice; one cut short ends them.
+#[test]
+fun changesAsLines() {
+    const entry = Entry(1, Date(Month(2026, 1), 1), "Kiosk", Category::Food, Money(-1));
+    const other = Entry(2, Date(Month(2026, 1), 2), "Bank", Category::Income, Money(5));
+    const lines = [
+        Change::Add([entry, other]),
+        Change::Edit(before: [entry], after: [entry.inCategory(Category::Travel)]),
+        Change::Remove([other]),
+        Change::Budget(category: Category::Food, before: Money(0), after: Money(100)),
+    ].map((change) => files::lineOf(change));
+    const twice = lines.slice(0);
+
+    for (line in lines) {
+        twice.push(line);
+    }
+
+    twice.push("{\"put\": [");
+    twice.push(files::lineOf(Change::Add([other])));
+    const now = files::replay(ledger::Ledger(), twice);
+    assert(now.entries.map((e) => $"{e.id} {e.category.name()}").join(", ") == "1 Travel");
+    assert(now.budgets[Category::Food] == Money(100));
+}
+
+#[test]
+fun manyEntries() {
+    const ledger = sample::houseLedger();
+    assert(ledger.entries.length() >= 100000 && ledger::counted(1234567) == "1,234,567 entries");
+    const now = reports::Months::of(ledger.entries).summary(sample::lastMonth);
+    assert(now.income >= Money(218000 * sample::housePeople) && now.spent > money::zero);
+}

@@ -1,0 +1,55 @@
+// The components of the catalog (`ikizama-dev components`), driven and tested as an application (U18).
+import ui;
+
+// A card with a title.
+//
+// Takes any item inside it.
+export component Card : ui::Rectangle {
+    /// The text above the content.
+    #[ui::metadata("Text", editor = "multiline")]
+    property title : string = "Untitled";
+    property level : int = -1;
+    property shade : ui::Color = ui::color("white");
+    private property hits : int;
+    // Someone clicked it.
+    signal clicked(times : int, place : string);
+
+    width: 120.0;
+    height: 40.0;
+    color: shade;
+
+    ui::Text { id: caption; text: $"{title} {hits}"; }
+    ui::MouseArea {
+        anchors.fill: parent;
+        onClicked { hits += 1; clicked(hits, title); }
+    }
+    states {
+        used when (hits > 0) { caption.x: 4.0; }
+        chosen { }
+    }
+}
+
+component Settings { property dark : bool; }
+
+export component Shelf : ui::Window {
+    property last : string = "nothing";
+    title: "Shelf";
+    width: 200.0;
+    height: 160.0;
+
+    Settings { id: settings; }
+    ui::Column {
+        for (name in ["one", "two"]) Card {
+            title: name;
+            onClicked(times, place) { last = $"{place} {times}"; }
+        }
+        ui::Text { id: status; text: last; }
+    }
+}
+
+#[test]
+fun clicksACard() {
+    ui::test::click("Card:nth(2)");
+    ui::test::click("Card:nth(2)");
+    assert(ui::test::text("#status") == "two 2");
+}

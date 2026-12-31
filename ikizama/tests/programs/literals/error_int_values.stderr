@@ -1,0 +1,193 @@
+error[E0300]: mismatched types
+  --> literals/error_int_values.iki:10:18
+   |
+10 | const a : real = 1 + 2;
+   |           ----   ^^^^^ expected `real`, found `int`
+   |           |
+   |           expected due to this
+   |
+   = help: there are no implicit conversions between `int` and `real`: convert the int, `x.toReal()`
+   = fix: convert it with `.toReal()`
+   |
+10 - const a : real = 1 + 2;
+10 + const a : real = (1 + 2).toReal();
+
+error[E0300]: mismatched types
+  --> literals/error_int_values.iki:11:18
+   |
+11 | const b : real = n;
+   |           ----   ^ expected `real`, found `int`
+   |           |
+   |           expected due to this
+   |
+   = help: there are no implicit conversions between `int` and `real`: convert the int, `x.toReal()`
+   = fix: convert it with `.toReal()`
+   |
+11 - const b : real = n;
+11 + const b : real = n.toReal();
+
+error[E0300]: mismatched types
+  --> literals/error_int_values.iki:12:17
+   |
+ 5 | fun scale(x : real) : real {
+   |           - parameter `x` declared here
+...
+12 | const c = scale(n);
+   |                 ^ expected `real`, found `int`
+   |
+   = note: argument 1 of the call
+   = help: there are no implicit conversions between `int` and `real`: convert the int, `x.toReal()`
+   = fix: convert it with `.toReal()`
+   |
+12 - const c = scale(n);
+12 + const c = scale(n.toReal());
+
+error[E0300]: mismatched types
+  --> literals/error_int_values.iki:13:18
+   |
+13 | const d : real = -n;
+   |           ----   ^^ expected `real`, found `int`
+   |           |
+   |           expected due to this
+   |
+   = help: there are no implicit conversions between `int` and `real`: convert the int, `x.toReal()`
+   = fix: convert it with `.toReal()`
+   |
+13 - const d : real = -n;
+13 + const d : real = (-n).toReal();
+
+error[E0300]: mismatched types
+  --> literals/error_int_values.iki:14:18
+   |
+14 | const e : real = ~1;
+   |           ----   ^^ expected `real`, found `int`
+   |           |
+   |           expected due to this
+   |
+   = help: there are no implicit conversions between `int` and `real`: convert the int, `x.toReal()`
+   = fix: convert it with `.toReal()`
+   |
+14 - const e : real = ~1;
+14 + const e : real = (~1).toReal();
+
+error[E0302]: cannot multiply `real` by `int`
+  --> literals/error_int_values.iki:15:15
+   |
+15 | const f = 1.5 * 2;
+   |           --- ^ - int
+   |           |
+   |           real
+   |
+   = note: there are no implicit conversions between `real` and `int`
+   = help: write the literal as a real: `2.0`
+   = fix: write `2.0`
+   |
+15 - const f = 1.5 * 2;
+15 + const f = 1.5 * 2.0;
+
+error[E0302]: cannot add `real` to `int`
+  --> literals/error_int_values.iki:16:17
+   |
+16 | const g = 1_000 + 1.5;
+   |           ----- ^ --- real
+   |           |
+   |           int
+   |
+   = note: there are no implicit conversions between `int` and `real`
+   = help: write the literal as a real: `1_000.0`
+   = fix: write `1_000.0`
+   |
+16 - const g = 1_000 + 1.5;
+16 + const g = 1_000.0 + 1.5;
+
+error[E0302]: cannot compare `real` with `int` using `>`
+  --> literals/error_int_values.iki:17:15
+   |
+17 | const h = 1.5 > -0xff;
+   |           --- ^ ----- int
+   |           |
+   |           real
+   |
+   = note: there are no implicit conversions between `real` and `int`
+   = help: write the literal as a real: `255.0`
+   = fix: write `255.0`
+   |
+17 - const h = 1.5 > -0xff;
+17 + const h = 1.5 > -255.0;
+
+error[E0302]: cannot add `real` to `int`
+  --> literals/error_int_values.iki:18:13
+   |
+18 | const i = n + 1.5;
+   |           - ^ --- real
+   |           |
+   |           int
+   |
+   = note: there are no implicit conversions between `int` and `real`
+   = help: convert the int, `x.toReal()`, or the real, `x.round()` or `x.trunc()`
+   = fix: convert it with `.toReal()` (to review)
+   |
+18 - const i = n + 1.5;
+18 + const i = n.toReal() + 1.5;
+
+error[E0302]: cannot add `int` to `real`
+  --> literals/error_int_values.iki:20:3
+   |
+20 | j += 1;
+   | - ^^ - int
+   | |
+   | real
+   |
+   = note: there are no implicit conversions between `real` and `int`
+   = help: write the literal as a real: `1.0`
+   = fix: write `1.0`
+   |
+20 - j += 1;
+20 + j += 1.0;
+
+error[E0300]: mismatched types
+  --> literals/error_int_values.iki:21:18
+   |
+21 | const k : real = 7 / 2;
+   |           ----   ^^^^^ expected `real`, found `int`
+   |           |
+   |           expected due to this
+   |
+   = help: there are no implicit conversions between `int` and `real`: convert the int, `x.toReal()`
+   = fix: convert it with `.toReal()` (to review)
+   |
+21 - const k : real = 7 / 2;
+21 + const k : real = (7 / 2).toReal();
+
+error[E0300]: mismatched types
+  --> literals/error_int_values.iki:22:15
+   |
+22 | const l = [1, 2.5];
+   |               ^^^ expected `int`, found `real`
+   |
+   = note: the elements of a list have one type
+   = help: there are no implicit conversions between `int` and `real`: convert the real, `x.round()` or `x.trunc()`
+
+error[E0300]: mismatched types
+  --> literals/error_int_values.iki:23:17
+   |
+23 | const m : int = 1.0;
+   |           ---   ^^^ expected `int`, found `real`
+   |           |
+   |           expected due to this
+   |
+   = help: there are no implicit conversions between `int` and `real`: convert the real, `x.round()` or `x.trunc()`
+   = fix: write `1`
+   |
+23 - const m : int = 1.0;
+23 + const m : int = 1;
+
+error[E0342]: the pattern `1` never matches a value of type `real`
+  --> literals/error_int_values.iki:25:5
+   |
+25 |     1 => "one",
+   |     ^ a value of type `int`
+   |
+   = note: a `real` is matched by a `real` value: `1.0`
+
+error: could not compile `literals/error_int_values.iki` due to 14 previous errors

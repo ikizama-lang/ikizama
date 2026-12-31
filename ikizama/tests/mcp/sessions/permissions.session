@@ -1,0 +1,5 @@
+# What the user grants in the configuration of the server.
+server --allow-read=data --allow-write=data
+{"jsonrpc":"2.0","id":1,"method":"tools/list"}
+call run {"file": "notes.iki"}
+call run {"code": "import fs;\nimport io;\nio::println(fs::exists(\"main.iki\"));"}

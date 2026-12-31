@@ -1,0 +1,25 @@
+// Strings: a number converted and concatenated (examples/benchmark.iki), interpolation and the methods of a string.
+import io;
+
+fun concatenating(n : int) : int {
+    var total = 0;
+    for (var i = 0; i < n; i = i + 1) {
+        const text = "テスト文字列 " + i;
+        total = total + text.length();
+    }
+    return total;
+}
+
+fun interpolating(n : int) : int {
+    var total = 0;
+    for (var i = 0; i < n; i = i + 1) {
+        const text = $"item {i} of {n}: {i * 2}";
+        if (text.contains("99")) {
+            total = total + 1;
+        }
+    }
+    return total;
+}
+
+io::println(concatenating(2000000));
+io::println(interpolating(1000000));

@@ -1,0 +1,15 @@
+// expect-output: 3 7 [26085, 26412, 98] 日本b あ\n2 1 [か|゙] true\nヒラガナー ひらがなー カタカナ\ntrue true false true false true false\nＡＢＣ　１２３ ABC ｱｲｳ ガ\n
+// T44a: code points, graphemes, normalization and the Japanese scripts.
+import io;
+import strings;
+import utf8;
+
+const codes = utf8::codePoints("日本b");
+io::println($"{strings::length("日本b")} {utf8::byteLength("日本b")} [{codes[0]}, {codes[1]}, {codes[2]}] {utf8::fromCodePoints(codes)} {utf8::fromCodePoint(12354)}");
+// か + the combining voiced mark (U+3099): two code points, one grapheme; NFC composes them into が.
+const ga = utf8::fromCodePoints([12363, 12441]);
+const decomposed = utf8::codePoints(utf8::nfd("が")).length();
+io::println($"{strings::length(ga)} {utf8::graphemeCount(ga)} [{strings::join(strings::characters(ga), "|")}] {utf8::nfc(ga) == "が" and decomposed == 2}");
+io::println($"{utf8::toKatakana("ひらがなー")} {utf8::toHiragana("ヒラガナー")} {utf8::toKatakana("カタカナ")}");
+io::println($"{utf8::isHiragana("ひらがなー")} {utf8::isKatakana("カタカナー")} {utf8::isKatakana("カタかな")} {utf8::isKanji("日本々")} {utf8::isKanji("")} {utf8::graphemes("👍🏽x").length() == 2} {utf8::isHiragana("a")}");
+io::println($"{utf8::toFullWidth("ABC 123")} {utf8::toHalfWidth("ＡＢＣ")} {utf8::toHalfWidth("アイウ")} {utf8::nfkc("ｶﾞ")}");

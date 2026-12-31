@@ -1,0 +1,11 @@
+error[E0108]: label `@outer` already used by an enclosing loop
+ --> errors/label_redeclared.iki:5:5
+  |
+4 | @outer: while (true) {
+  | ------ first declared here
+5 |     @outer: while (true) {
+  |     ^^^^^^ label already in use
+  |
+  = help: give the inner loop a different label
+
+error: could not compile `errors/label_redeclared.iki` due to 1 previous error

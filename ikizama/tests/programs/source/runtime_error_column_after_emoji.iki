@@ -1,0 +1,4 @@
+// expect-error: runtime 4:27 integer division by 0
+
+import io; use io::print; var zero : int = 0;
+print('😀'); var x : int = 10 / zero;

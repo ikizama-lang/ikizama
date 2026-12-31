@@ -1,0 +1,11 @@
+// expect-error: compile 9:9 E0209 expected a value, found namespace `geo`
+// T25: a namespace is not a value; `::` needs a namespace on its left; an unknown namespace.
+
+import io; use io::println; namespace geo {
+    const _pi = 3;
+}
+
+var size = 1;
+println(geo);
+println(size::x);
+println(nowhere::x);

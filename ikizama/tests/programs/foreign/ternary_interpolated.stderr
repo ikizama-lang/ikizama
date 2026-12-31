@@ -1,0 +1,7 @@
+error[E0134]: a value chosen by a condition is `if (c) a else b`, not `c ? a : b`
+ --> foreign/ternary_interpolated.iki:3:20
+  |
+3 | const b = $"{a > 0 ? "x" : "y"}";
+  |                    ^ not an operator of Ikizama
+
+error: could not compile `foreign/ternary_interpolated.iki` due to 1 previous error

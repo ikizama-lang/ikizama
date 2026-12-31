@@ -1,0 +1,26 @@
+// expect-error: compile 9:19 E0216 the enum `Shape` has no member `width`
+// T64: the fields of a variant are read after `is` (by position or by name, as declared); the methods of the values
+// and the variants with data are called; the fields cannot be changed.
+import io;
+
+enum Shape { Empty, Circle(real), Rect { width : real, height : real } }
+
+fun f(s : Shape) {
+    io::println(s.width);
+    if (s is Shape::Rect) {
+        io::println(s.0);
+        io::println(s.widht);
+        s.width = 2.0;
+    }
+    if (s is Shape::Circle) {
+        io::println(s.1);
+        io::println(s.radius);
+    }
+    if (s is Shape::Empty) {
+        io::println(s.0);
+    }
+    const _name = s.name;
+    const _make = Shape::Circle;
+}
+
+f(Shape::Empty);

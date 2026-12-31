@@ -1,0 +1,9 @@
+error[E0513]: cannot compare
+  --> collections/comparator_error.iki:11:9
+   |
+11 |         panic "cannot compare";
+   |         ^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: stack trace (innermost call first):
+             at <lambda> (collections/comparator_error.iki:11)
+             at <script> (collections/comparator_error.iki:24)

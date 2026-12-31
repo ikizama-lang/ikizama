@@ -1,0 +1,45 @@
+import "solution.iki";
+
+fun sample() : solution::Inventory {
+    const inventory = solution::Inventory();
+    inventory.add("pen", 1.5, 10);
+    inventory.add("lamp", 20.0, 2);
+    inventory.add("desk", 100.0, 1);
+    return inventory;
+}
+
+#[test]
+fun totalsAndOrder() {
+    const inventory = sample();
+    assert(inventory.total() == 155.0);
+    assert(inventory.names() == ["desk", "lamp", "pen"]);
+    inventory.add("pen", 2.0, 90);
+    assert(inventory.quantity("pen") == 100);
+    assert(inventory.names() == ["pen", "desk", "lamp"]);
+}
+
+#[test]
+fun removes() {
+    const inventory = sample();
+    assert(inventory.remove("lamp", 1) == none);
+    assert(inventory.quantity("lamp") == 1);
+    assert(inventory.remove("lamp", 1) == none);
+    assert(inventory.names() == ["desk", "pen"]);
+}
+
+fun codeOf(problem : error?) : string {
+    if (problem == none) {
+        return "";
+    }
+
+    return problem.code;
+}
+
+#[test]
+fun refuses() {
+    const inventory = sample();
+    assert(codeOf(inventory.remove("chair", 1)) == "missing");
+    assert(codeOf(inventory.remove("pen", 11)) == "short");
+    assert(inventory.quantity("pen") == 10);
+    assert(inventory.quantity("chair") == 0);
+}

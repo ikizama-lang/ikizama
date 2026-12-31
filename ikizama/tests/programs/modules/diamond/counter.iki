@@ -1,0 +1,2 @@
+import io; use io::println; println("counter starts");
+export var value = 0;

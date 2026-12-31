@@ -1,0 +1,4 @@
+// expect-error: compile 4:5 E0201 the name `println` is defined multiple times
+import io;
+use io::println;
+var println = 3;

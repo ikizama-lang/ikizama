@@ -1,0 +1,105 @@
+// catalog: reads a catalog of books from JSON into classes, finds what is low in stock and writes a report as JSON.
+// The module `json`: `json::parse`, `#[derive(json)]` (toJson and fromJson from the fields), `json::Value` for the
+// parts without a class, `json::stringify`.
+//
+//     ikizama-dev run examples/catalog.iki
+
+import io;
+import json;
+import strings;
+
+enum Format { Paperback, Hardcover, Ebook }
+
+#[derive(json)]
+class Book {
+    public var title : string;
+    public var author : string;
+    public var format : Format;
+    public var price : real;
+    public var stock : int;
+    public var tags : list<string>;
+    // Missing in the JSON (or null): none.
+    public var series : string?;
+}
+
+#[derive(json)]
+class Catalog {
+    public var shop : string;
+    public var books : list<Book>;
+    // Kept as it is: the catalog does not know its shape.
+    public var extra : json::Value = json::null();
+}
+
+// What the program writes: a class too, so that its JSON has a known shape.
+#[derive(json)]
+class Restock {
+    public var title : string;
+    public var missing : int;
+    public var cost : real;
+}
+
+const text = """
+    {
+      "shop": "Riverside Books",
+      "books": [
+        {"title": "Kokoro", "author": "Natsume Soseki", "format": "Paperback", "price": 9.5, "stock": 2,
+         "tags": ["novel", "classic"]},
+        {"title": "Snow Country", "author": "Kawabata Yasunari", "format": "Hardcover", "price": 18, "stock": 7,
+         "tags": ["novel"]},
+        {"title": "Kitchen", "author": "Yoshimoto Banana", "format": "Ebook", "price": 6.25, "stock": 0,
+         "tags": ["novel", "modern"], "series": null},
+        {"title": "Genji I", "author": "Murasaki Shikibu", "format": "Paperback", "price": 12, "stock": 1,
+         "tags": ["classic"], "series": "The Tale of Genji"}
+      ],
+      "extra": {"opened": 1998, "city": "Tokyo"}
+    }
+    """;
+
+fun report(source : string, minimum : int) : json::Value | error {
+    const catalog = Catalog::fromJson(json::parse(source)?)?;
+    io::println(
+        $"{catalog.shop}: {catalog.books.length()} books, opened in {catalog.extra.get("opened")?.asInt() ?? 0}"
+    );
+
+    const restocks : list<Restock> = [];
+    for (book in catalog.books) {
+        // An ebook is never out of stock.
+        if (book.format != Format::Ebook && book.stock < minimum) {
+            const restock = Restock();
+            restock.title = book.title;
+            restock.missing = minimum - book.stock;
+            restock.cost = book.price * restock.missing.toReal() / 2.0; // half the price for the shop
+            restocks.push(restock);
+        }
+        const series = if (book.series is string) $" ({book.series})" else "";
+        io::println($"  {book.title}{series}, {book.author}: {book.format}, {strings::join(book.tags, "/")}");
+    }
+
+    // A json::Value built by hand around the instances.
+    const result = json::object();
+    result.set("shop", json::of(catalog.shop));
+    result.set("restock", json::of(restocks));
+    var total = 0.0;
+    for (restock in restocks) {
+        total = total + restock.cost;
+    }
+    result.set("total", json::of(total));
+    return result;
+}
+
+const result = report(text, minimum: 3);
+if (result is error) {
+    io::eprintln(result.message);
+}
+else {
+    io::println(json::stringify(result, indent: 2));
+}
+
+// A catalog of another shape: the error says where.
+const broken = report(
+    "{\"shop\": \"x\", \"books\": [{\"title\": \"Kokoro\", \"stock\": \"two\"}], \"extra\": null}",
+    3
+);
+if (broken is error) {
+    io::println(broken.code + ": " + broken.message);
+}

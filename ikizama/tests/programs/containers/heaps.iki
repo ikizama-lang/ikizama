@@ -1,0 +1,35 @@
+// expect-output: 0\n0\n1\n2 3 4 5\n4\napple\nTask(priority: 1, name: "write")\nTask(priority: 2, name: "read")\n
+// T35: `heap<T>` (`T : ordered`): the smallest element first (a min-heap), made from a list where a heap is expected;
+// the instances of a class declared `ordered` by its `compare`.
+import io;
+use io::println;
+
+const numbers : heap<int> = [5, 1, 4, 2, 3];
+numbers.push(0);
+println(numbers.peek());
+println(numbers.pop());
+println(numbers.pop());
+// Sorted, the heap unchanged.
+var text = "";
+for (x in numbers.toList()) {
+    text += (if (text == "") "" else " ") + x.toString();
+}
+println(text);
+println(numbers.length());
+var words : heap<string>;
+words.push("pear");
+words.push("apple");
+println(words.pop());
+
+#[derive(ordered, printable)]
+class Task {
+    public const priority : int;
+    public const name : string;
+    fun init(priority : int, name : string) {
+        this.priority = priority;
+        this.name = name;
+    }
+}
+const tasks : heap<Task> = [Task(2, "read"), Task(3, "sleep"), Task(1, "write")];
+println(tasks.pop());
+println(tasks.pop());

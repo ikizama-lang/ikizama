@@ -1,0 +1,19 @@
+error[E0207]: namespace `a` has no member `b`
+ --> use/use_cycle.iki:3:5
+  |
+3 | use a::b as c;
+  |     ^^^^ not found in `a`
+
+error[E0200]: undefined namespace `c`
+ --> use/use_cycle.iki:5:9
+  |
+5 |     use c::d as b;
+  |         ^ not found in this scope
+  |
+  = help: did you mean `b`?
+  = fix: change to `b` (to review)
+  |
+5 -     use c::d as b;
+5 +     use b::d as b;
+
+error: could not compile `use/use_cycle.iki` due to 2 previous errors

@@ -1,0 +1,45 @@
+error[E0216]: the type `string` has no method `lenght`
+ --> methods/error_no_method.iki:2:20
+  |
+2 | const _a = "hello".lenght();
+  |                    ^^^^^^ not a method of `string`
+  |
+  = help: did you mean `length`?
+  = fix: change to `length`
+  |
+2 - const _a = "hello".lenght();
+2 + const _a = "hello".length();
+
+error[E0216]: the type `int` has no method `trim`
+ --> methods/error_no_method.iki:3:14
+  |
+3 | const _b = 5.trim();
+  |              ^^^^ not a method of `int`
+  |
+  = note: `trim` is a method of `string`
+
+error[E0216]: the type `real` has no method `toReal`
+ --> methods/error_no_method.iki:4:16
+  |
+4 | const _c = 1.5.toReal();
+  |                ^^^^^^ not a method of `real`
+  |
+  = note: `toReal` is a method of `int` and of `string`
+
+error[E0216]: the type `int` has no method `round`
+ --> methods/error_no_method.iki:5:14
+  |
+5 | const _d = 2.round();
+  |              ^^^^^ not a method of `int`
+  |
+  = note: `round` is a method of `real`
+
+error[E0216]: the type `bool` has no method `length`
+ --> methods/error_no_method.iki:6:17
+  |
+6 | const _e = true.length();
+  |                 ^^^^^^ not a method of `bool`
+  |
+  = note: `length` is a method of `string`
+
+error: could not compile `methods/error_no_method.iki` due to 5 previous errors

@@ -1,0 +1,20 @@
+# run, test, debug: programs that end well, badly, or never.
+server --timeout=2 --max-memory=16M
+call run {"file": "main.iki", "arguments": ["a", "--b"]}
+call run {"code": "import io;\nio::println(io::readAll().length());", "input": "日本\n"}
+call run {"code": "const xs = [1];\nxs[1];"}
+call run {"code": "import io;\nio::printn(1);"}
+call run {"code": "import os;\nos::exit(7);"}
+call run {"code": "while (true) {}", "timeout": 0.2}
+call run {"code": "const xs : list<string> = [];\nwhile (true) { xs.push($\"{xs.length()}\"); }"}
+call run {"code": "1;", "timeout": 60}
+call run {"code": "import io;\nimport uuid;\nio::println($\"{uuid::v4()}\");", "deterministic": true}
+call test {"file": "tests"}
+call test {"file": "tests/geometrytests.iki", "filter": "written", "update_snapshots": true}
+show tests/geometrytests.snapshots/total.txt
+call test {"code": "#[test]\nfun one() { assert(1 + 1 == 2); }"}
+call test {"file": "main.iki"}
+call debug {"file": "main.iki", "breaks": ["geometry.iki:22:sum > 0.0"], "prints": ["geometry.iki:13=this.width"], "trace": ["total"], "limit": 1}
+call debug {"code": "fun f(n : int) : int {\n    return 10 / n;\n}\nf(0);"}
+call debug {"code": "fun f(n : int) : int {\n    return n;\n}\nf(1);", "trace": []}
+call debug {"file": "main.iki", "breaks": ["99"]}

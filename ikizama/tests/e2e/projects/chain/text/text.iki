@@ -1,0 +1,5 @@
+import core;
+
+export fun show(x : int) : string {
+    return $"<{core::half(x)}>";
+}

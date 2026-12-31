@@ -1,0 +1,138 @@
+// expect-output: store::Money(cents: 100)\n
+// expect-output: true\n
+// expect-output: store::Money(cents: 500)\n
+// expect-output: store::Money(cents: 600)\n
+// expect-output: 600\n
+// expect-output: store::Money(cents: 42)\n
+// expect-output: EMPTY\n
+// expect-output: 11\n
+// expect-output: [false, false]\n
+// expect-output: named\n
+// expect-output: {\"count\": 13, \"name\": \"counter\"}\n
+// T91: pairs of features. Static members of generic, derived and inherited classes, in a namespace, with containers, bytes,
+// unions, optional values, default and named arguments, loops with `break` and `continue`, closures, enums.
+import debug;
+import io;
+
+enum Level {
+    Low = 1,
+    High = 5
+}
+
+typename Table = map<string, int | string>;
+
+namespace store {
+    #[derive(equatable, ordered, key, printable)]
+    #[implements(add)]
+    class Money {
+        public const cents : int;
+        public static var made = 0;
+        static const ZERO = Money(0);
+        private static const known : map<string, Money> = {};
+        private static const history : list<Money?> = [];
+
+        fun init(cents : int) {
+            this.cents = cents;
+            Money::made += 1;
+        }
+
+        fun add(other : Money) : Money {
+            return Money(this.cents + other.cents);
+        }
+
+        static fun named(name : string, cents : int = 100, level : Level = Level::Low) : Money {
+            const found = Money::known.getOrNone(name);
+
+            if (found != none) {
+                return found;
+            }
+
+            const money = Money(cents * level.toInt());
+            Money::known[name] = money;
+            Money::history.push(money);
+            Money::history.push(none);
+            return money;
+        }
+
+        static fun sum() : Money {
+            var total = Money::ZERO;
+
+            for (money in Money::history) {
+                if (money is none) {
+                    continue;
+                }
+
+                if (money.cents > 1000) {
+                    break;
+                }
+
+                total = total + money;
+            }
+
+            return total;
+        }
+
+        static fun parse(data : bytes) : Money | error {
+            if (data.isEmpty()) {
+                return error("no data", "EMPTY");
+            }
+
+            return Money(data[0]);
+        }
+
+        static fun twice(data : bytes) : Money | error {
+            const one = Money::parse(data)?;
+            return one + one;
+        }
+    }
+}
+
+use store::Money;
+
+io::println(Money::named("a"));
+io::println(Money::named("a", 5) === Money::named("a"));
+io::println(Money::named(level: Level::High, name: "b"));
+io::println(Money::sum());
+Money::named("c", level: Level::High, cents: 300);
+Money::named("d", 1);
+io::println(Money::sum().cents);
+io::println(debug::inspect(Money::twice(b"\x15")));
+
+match (Money::twice(b"")) {
+    e : error => {
+        io::println(e.code);
+    }
+    m => {
+        io::println(m.cents);
+    }
+}
+
+io::println(Money::made);
+const makers = [Money::parse, Money::twice];
+io::println(makers.map((make) => make(b"\x02") is error));
+
+class Counter<T> {
+    protected static var count = 0;
+    public var last : T;
+
+    fun init(last : T) {
+        this.last = last;
+        Counter::count += 1;
+    }
+
+    static fun table() : Table {
+        return {"count": Counter::count, "name": "counter"};
+    }
+}
+
+class Named : Counter<string> {
+    fun init() {
+        super.init("named");
+        Counter::count += 10;
+    }
+}
+
+Counter<int>(1);
+Counter<real>(1.5);
+io::println(Named().last);
+io::println(Counter::table());

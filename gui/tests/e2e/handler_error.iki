@@ -1,0 +1,17 @@
+// A runtime error in a timer (or a handler) is printed and the application goes on.
+import ui;
+import io;
+
+const _window = ui::Window(title: "Handlers", width: 100.0, height: 100.0);
+var ticks = 0;
+const timer = ui::every(100, fun () {
+    ticks += 1;
+    if (ticks == 2) {
+        panic("the second tick");
+    }
+    io::println($"tick {ticks}");
+});
+ui::after(350, fun () {
+    timer.stop();
+    ui::quit();
+});

@@ -1,0 +1,49 @@
+error[E0100]: expected another parameter after `,`, found `)`
+ --> foreign/last_comma.iki:6:12
+  |
+6 |     b : int,
+  |            ^ a comma after the last parameter
+  |
+  = note: the parameters of a function end without a comma, unlike the elements of a list
+  = fix: remove the comma
+  |
+6 -     b : int,
+6 +     b : int
+
+error[E0100]: expected another argument after `,`, found `)`
+  --> foreign/last_comma.iki:13:6
+   |
+13 |     2,
+   |      ^ a comma after the last argument
+   |
+   = note: the arguments of a call end without a comma, unlike the elements of a list
+   = fix: remove the comma
+   |
+13 -     2,
+13 +     2
+
+error[E0100]: expected another parameter after `,`, found `)`
+  --> foreign/last_comma.iki:15:26
+   |
+15 | const add3 = fun (x : int,) : int { return add(x, 3,); };
+   |                          ^ a comma after the last parameter
+   |
+   = note: the parameters of a function end without a comma, unlike the elements of a list
+   = fix: remove the comma
+   |
+15 - const add3 = fun (x : int,) : int { return add(x, 3,); };
+15 + const add3 = fun (x : int) : int { return add(x, 3,); };
+
+error[E0100]: expected another argument after `,`, found `)`
+  --> foreign/last_comma.iki:15:52
+   |
+15 | const add3 = fun (x : int,) : int { return add(x, 3,); };
+   |                                                    ^ a comma after the last argument
+   |
+   = note: the arguments of a call end without a comma, unlike the elements of a list
+   = fix: remove the comma
+   |
+15 - const add3 = fun (x : int,) : int { return add(x, 3,); };
+15 + const add3 = fun (x : int,) : int { return add(x, 3); };
+
+error: could not compile `foreign/last_comma.iki` due to 4 previous errors

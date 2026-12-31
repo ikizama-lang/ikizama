@@ -1,0 +1,52 @@
+// expect-output: circle 6\nsquare 4\nnone\nhello Hana\nColor::Red\nlist of 2\n
+// T32: unions of classes (told apart by the class), of a function type with other types, of an enum with other
+// types, of containers; typeof at run time.
+import io;
+
+class Circle {
+    public var radius : int;
+    fun init(radius : int) {
+        this.radius = radius;
+    }
+}
+class Square {
+    public var side : int;
+    fun init(side : int) {
+        this.side = side;
+    }
+}
+typename Shape = Circle | Square;
+
+fun measure(shape : Shape?) : string {
+    if (shape is Circle) {
+        return $"circle {shape.radius * 3}";
+    }
+    if (shape is Square) {
+        return $"square {shape.side * shape.side}";
+    }
+    return "none";
+}
+io::println(measure(Circle(2)));
+io::println(measure(Square(2)));
+io::println(measure(none));
+
+fun greet(name : string) : string {
+    return "hello " + name;
+}
+const action : ((string) -> string) | string = greet;
+if (action is string) {
+    io::println(action);
+}
+else {
+    io::println(action("Hana"));
+}
+
+enum Color { Red }
+const tagged : Color | string = Color::Red;
+if (tagged is Color) {
+    io::println(tagged);
+}
+const items : list<int> | map<string, int> = [1, 2];
+if (items is list<int>) {
+    io::println($"list of {items.length()}");
+}

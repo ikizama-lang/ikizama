@@ -1,0 +1,71 @@
+// U06: 2,000 icons, 400 images (a photo with round corners, an SVG) and 24 layers (opacity, blur, shadow, saturation),
+// all visible; every frame an icon changes its color and a square moves in each layer.
+import ui;
+
+const window = ui::Window(title: "images", width: 1920.0, height: 1080.0, color: ui::color("#f8fafc"));
+const names = ui::icons();
+const ink = ui::color("#334155");
+const marked = ui::color("#dc2626");
+
+const icons : list<ui::Icon> = [];
+for (i in range(0, 2000)) {
+    const icon = ui::Icon(
+        source: names[i % names.length()],
+        x: 8.0 + (i % 80).toReal() * 23.8,
+        y: 8.0 + (i / 80).toReal() * 23.0,
+        width: 20.0,
+        height: 20.0,
+        color: ink
+    );
+    window.content.add(icon);
+    icons.push(icon);
+}
+
+for (i in range(0, 400)) {
+    const x = 8.0 + (i % 40).toReal() * 47.6;
+    const y = 600.0 + (i / 40).toReal() * 24.0;
+    if (i % 2 == 0) {
+        window.content.add(ui::Image(source: "../../examples/images/landscape.jpg", x: x, y: y, width: 40.0, height: 22.0,
+                             fillMode: ui::FillMode::Fill, radius: 6.0));
+    }
+    else {
+        window.content.add(ui::Image(source: "../../examples/images/badge.svg", x: x, y: y, width: 22.0, height: 22.0));
+    }
+}
+
+const squares : list<ui::Rectangle> = [];
+for (i in range(0, 24)) {
+    const layer = ui::Layer(
+        x: 8.0 + (i % 12).toReal() * 158.0,
+        y: 850.0 + (i / 12).toReal() * 110.0,
+        width: 150.0,
+        height: 100.0,
+        radius: 12.0,
+        opacity: 0.85
+    );
+    if (i % 4 == 1) {
+        layer.blur = 3.0;
+    }
+    else if (i % 4 == 2) {
+        layer.shadow = ui::Shadow(color: ui::color("#0f172a40"), y: 4.0, blur: 8.0);
+    }
+    else if (i % 4 == 3) {
+        layer.saturation = 0.2;
+    }
+    layer.add(ui::Rectangle(width: 150.0, height: 100.0, color: ui::hsl((i * 15).toReal(), 0.7, 0.6)));
+    layer.add(ui::Text($"Layer {i}", x: 12.0, y: 10.0, fontSize: 16.0, color: ui::color("white")));
+    const square = ui::Rectangle(x: 20.0, y: 50.0, width: 30.0, height: 30.0, radius: 4.0, color: ui::color("white"));
+    layer.add(square);
+    squares.push(square);
+    window.content.add(layer);
+}
+
+var frame = 0;
+ui::every(0, fun () {
+    icons[frame * 37 % icons.length()].color = ink;
+    frame += 1;
+    icons[frame * 37 % icons.length()].color = marked;
+    for (square in squares) {
+        square.x = 20.0 + (frame % 80).toReal();
+    }
+});

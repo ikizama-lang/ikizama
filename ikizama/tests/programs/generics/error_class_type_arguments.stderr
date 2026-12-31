@@ -1,0 +1,31 @@
+error[E0325]: the class `Box` takes 1 type argument but 0 type arguments were supplied
+  --> generics/error_class_type_arguments.iki:13:16
+   |
+ 4 | class Box<T> {
+   |       --- declared here
+...
+13 | var _missing : Box = Box(1);
+   |                ^^^ expected 1 type argument
+   |
+   = note: the class is declared `Box<T>`
+   = help: write the types after the name of the class: `Box<...>`
+
+error[E0325]: the class `Box` takes 1 type argument but 2 type arguments were supplied
+  --> generics/error_class_type_arguments.iki:14:13
+   |
+ 4 | class Box<T> {
+   |       --- declared here
+...
+14 | var _many : Box<int, int> = Box(1);
+   |             ^^^^^^^^^^^^^ expected 1 type argument
+
+error[E0325]: the class `Point` takes no type arguments
+  --> generics/error_class_type_arguments.iki:15:14
+   |
+11 | class Point {}
+   |       ----- declared here
+...
+15 | var _point : Point<int> = Point();
+   |              ^^^^^^^^^^ not a generic class
+
+error: could not compile `generics/error_class_type_arguments.iki` due to 3 previous errors

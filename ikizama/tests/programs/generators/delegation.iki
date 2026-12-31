@@ -1,0 +1,70 @@
+// expect-output: 0 1 2 a b 10 20 x y 100 \nleaf 1 leaf 2 leaf 3 \ninner closed\nouter closed\n
+// T43: `yield* values;` gives the values of another generator (or the elements of a list, a set, a deque) one by one.
+import io;
+use io::print;
+use io::println;
+
+fun count(n : int) : generator<int> {
+    for (i in range(0, n)) {
+        yield i;
+    }
+}
+
+fun all() : generator<string> {
+    yield* count(3).map((i) => $"{i}");
+    yield* ["a", "b"];
+    yield* {"10", "20"};
+    const letters : deque<string> = ["x", "y"];
+    yield* letters;
+    yield "100";
+}
+for (s in all()) {
+    print($"{s} ");
+}
+println("");
+
+// A tree walked by recursive generators.
+class Tree {
+    public var value : int;
+    public var children : list<Tree>;
+
+    fun init(value : int, children : list<Tree> = []) {
+        this.value = value;
+        this.children = children;
+    }
+
+    fun leaves() : generator<int> {
+        if (this.children.length() == 0) {
+            yield this.value;
+            return;
+        }
+        for (child in this.children) {
+            yield* child.leaves();
+        }
+    }
+}
+const tree = Tree(0, [Tree(0, [Tree(1)]), Tree(2), Tree(0, [Tree(0, [Tree(3)])])]);
+for (leaf in tree.leaves()) {
+    print($"leaf {leaf} ");
+}
+println("");
+
+// Closing the outer generator closes the one it delegates to.
+fun inner() : generator<int> {
+    try {
+        yield 1;
+        yield 2;
+    } finally {
+        println("inner closed");
+    }
+}
+fun outer() : generator<int> {
+    try {
+        yield* inner();
+    } finally {
+        println("outer closed");
+    }
+}
+const g = outer();
+g.next();
+g.close();

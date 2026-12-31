@@ -1,0 +1,9 @@
+error[E0004]: unknown escape sequence `\q`
+ --> syntax/unknown_escape.iki:3:23
+  |
+3 | var s : string = 'a b \q c';
+  |                       ^^
+  |
+  = help: the escapes are `\n`, `\r`, `\t`, `\\`, `\'`, `\"` and `\u{...}`; a raw string (`r"..."`) has none
+
+error: could not compile `syntax/unknown_escape.iki` due to 1 previous error

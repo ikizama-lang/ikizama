@@ -1,0 +1,16 @@
+// expect-error: compile 9:32 E0352 invalid regular expression
+// T44: the patterns whose text is known are checked by the compiler, which points to the mistake inside a literal written as
+// its value. `parse` takes any text.
+import regex;
+
+const OPEN = "[a-z";
+const suffix = ")";
+
+const _raw = regex::Regex(r"a+ (\d+");
+const _escapes = regex::Regex("\t[z-a]");
+const _constant = regex::Regex(OPEN);
+const _folded = regex::Regex(pattern: "a" + ")", ignoreCase: true);
+const _unicode = regex::Regex("花{x}");
+const _atRunTime = regex::Regex("a" + suffix.trim());
+const _parsed = regex::Regex::parse("(");
+const _notText = regex::Regex(3);

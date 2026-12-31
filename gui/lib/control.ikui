@@ -1,0 +1,49 @@
+import ui;
+
+// The ring that shows where the focus of the keyboard is: in a control, `FocusRing { visible: this.visibleFocus; }` goes
+// around it, or around the item it is written in.
+export component FocusRing : ui::Rectangle {
+    // The corners of what it goes around.
+    #[ui::metadata("Shape", minimum = 0.0)]
+    property corner : real = theme.radius;
+
+    anchors.fill: this.parent;
+    anchors.margins: 0.0 - theme.focusGap - theme.focusWidth;
+    radius: corner + theme.focusGap + theme.focusWidth;
+    color: ui::color("transparent");
+    borderWidth: theme.focusWidth;
+    borderColor: theme.focus;
+}
+
+// The base of what is used with a click: it takes the mouse and the keyboard (Space and Return click it), is in the chain
+// of Tab and shows the ring of the focus. A control extends it, gives `implicitWidth` and `implicitHeight` and draws
+// itself with the colors of the theme for its states (`disabled`, `pressed`, `containsMouse`).
+export component Control : ui::MouseArea {
+    // The corners of the control, which the ring of the focus follows.
+    #[ui::metadata("Shape", minimum = 0.0)]
+    property radius : real = theme.radius;
+    // The ring goes around the control; false when the control shows it elsewhere (around the thumb of a slider).
+    #[ui::metadata("Shape")]
+    property ringed : bool = true;
+
+    implicitHeight: theme.controlHeight;
+    // A layout without room never makes it lower than it is.
+    layout.minimumHeight: this.implicitHeight;
+    hoverEnabled: true;
+    focusPolicy: ui::FocusPolicy::Strong;
+    // U28: a button, unless the control says what else it is.
+    accessibleRole: ui::Role::Button;
+
+    onKeyPressed(event) {
+        if (event.key == ui::Key::Space || event.key == ui::Key::Return || event.key == ui::Key::KeypadEnter) {
+            if (!event.repeat) {
+                this.click();
+            }
+        }
+        else {
+            event.ignore();
+        }
+    }
+
+    FocusRing { visible: ringed && this.visibleFocus; corner: radius; }
+}

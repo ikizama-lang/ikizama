@@ -1,0 +1,7 @@
+// expect-value: true
+
+{
+    return true;
+}
+
+return false;

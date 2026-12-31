@@ -1,0 +1,21 @@
+error[E0205]: variable `values` of type `generator<int>` must be initialized
+ --> generators/error_uninitialized.iki:8:5
+  |
+8 | var values : generator<int>;
+  |     ^^^^^^   -------------- generators have no default value
+  |
+  = help: initialize it with the call of a generator function, or declare it `generator<int>?` to start with `none`
+
+warning[W0001]: unused variable `values`
+ --> generators/error_uninitialized.iki:8:5
+  |
+8 | var values : generator<int>;
+  |     ^^^^^^
+  |
+  = help: if this is intentional, prefix it with an underscore: `_values`
+  = fix: prefix it with an underscore (intentionally unused) (to review)
+  |
+8 - var values : generator<int>;
+8 + var _values : generator<int>;
+
+error: could not compile `generators/error_uninitialized.iki` due to 1 previous error; 1 warning emitted

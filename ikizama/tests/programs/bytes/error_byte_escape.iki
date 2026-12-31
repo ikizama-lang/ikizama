@@ -1,0 +1,3 @@
+// expect-error: scan 3:17 E0010 invalid byte escape
+// T65: a byte is written with two hexadecimal digits, `\x04`.
+const short = b"\x4";

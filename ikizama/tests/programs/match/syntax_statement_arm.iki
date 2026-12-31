@@ -1,0 +1,13 @@
+// expect-error: parse 6:14 E0100 expected expression or block after `=>`, found keyword `return`
+// T32a: the arms of a `match` statement are expressions or blocks: a statement goes in a block.
+
+fun f(n : int) : int {
+    match (n) {
+        0 => return 1,
+        1 => {
+            return 2;
+        }
+        _ => {}
+    }
+    return 3;
+}

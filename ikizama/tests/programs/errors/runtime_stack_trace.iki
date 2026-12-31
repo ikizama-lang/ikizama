@@ -1,0 +1,14 @@
+// expect-error: runtime 6 integer division by 0
+// expect-trace: divide:6 average:11 <script>:14
+
+fun divide(a : int, b : int) : int
+{
+    return a / b;
+}
+
+fun average(total : int, count : int) : int
+{
+    return divide(total, count);
+}
+
+average(10, 0);

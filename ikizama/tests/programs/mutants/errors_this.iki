@@ -1,0 +1,20 @@
+// expect-error: compile 9:12 E0218 `this` is only available in the methods of a class
+// T91: `this` in a function that is not of a class, and the arm that takes only a part of a variant.
+enum Shape {
+    Circle(real),
+    Square(real)
+}
+
+fun plain() : int {
+    return this.x;
+}
+
+fun side(shape : Shape) : real {
+    return match (shape) {
+        Shape::Circle(1.0) => 1.0,
+        other => other.0
+    };
+}
+
+side(Shape::Square(1.0));
+plain();

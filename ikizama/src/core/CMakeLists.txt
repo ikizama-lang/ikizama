@@ -1,0 +1,6 @@
+add_subdirectory(common)
+add_subdirectory(stdlib)
+add_subdirectory(compiler)
+add_subdirectory(vm)
+add_subdirectory(driver)
+add_subdirectory(lsp)

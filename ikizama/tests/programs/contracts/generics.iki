@@ -1,0 +1,47 @@
+// expect-output: Money(cents: 300)\nMoney(cents: 100)\nMoney(cents: 250)\nMoney(cents: 100), Money(cents: 300)\nMoney(cents: 300)\n2\n[Money(cents: 100)]\nMoney(cents: 100) | none\n
+// T34c: the instances of a class that declares a constraint go where a type parameter with it is expected: the
+// generic natives (`math::max`, `strings::join`) and the generic functions call their methods.
+import io;
+import math;
+import strings;
+use io::println;
+
+#[derive(ordered, key, printable)]
+class Money {
+    const cents : int;
+    fun init(cents : int) {
+        this.cents = cents;
+    }
+}
+
+fun largest<T : ordered>(items : list<T>) : T {
+    var best = items[0];
+    for (item in items) {
+        if (item > best) {
+            best = item;
+        }
+    }
+    return best;
+}
+
+fun count<K : key>(items : list<K>) : int {
+    const seen : map<K, bool> = {};
+    for (item in items) {
+        seen[item] = true;
+    }
+    return seen.length();
+}
+
+fun show<T : printable>(value : T) : string {
+    return $"[{value}]";
+}
+
+println(math::max(Money(100), Money(300)));
+println(math::min(Money(100), Money(300)));
+println(math::clamp(Money(250), Money(100), Money(300)));
+println(strings::join([Money(100), Money(300)], ", "));
+println(largest([Money(100), Money(300), Money(200)]));
+println(count([Money(1), Money(2), Money(1)]));
+println(show(Money(100)));
+const maybe : Money? = Money(100);
+println($"{maybe} | {none}");

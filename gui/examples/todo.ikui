@@ -1,0 +1,278 @@
+// The things to do (U29): a model of tasks shown by a list with a filter, written in the field at the top, checked,
+// renamed, removed; kept in `tasks.json` in the folder of the application, written at each change and read at the start.
+//
+//     ikizama-gui gui/examples/todo.ikui
+import controls;
+import fs;
+import json;
+import path;
+import ui;
+
+use controls::Button;
+use controls::CheckBox;
+use controls::Label;
+use controls::TabBar;
+use controls::TextField;
+use controls::TextStyle;
+use controls::ToolButton;
+use controls::theme;
+
+// A value: a task changed is another one in its place (the rows follow their elements).
+#[derive(json)]
+export class Task {
+    public const title : string;
+    public const done : bool;
+
+    fun init(title : string, done : bool = false) {
+        this.title = title;
+        this.done = done;
+    }
+}
+
+export enum Show {
+    All,
+    Active,
+    Done,
+}
+
+// The file of the tasks.
+fun fileOf() : string {
+    return path::join(ui::applicationFolder(), "tasks.json");
+}
+
+// The tasks kept, none the first time (or when the file is not one of tasks).
+export fun load() : list<Task> {
+    const text = fs::readFile(fileOf());
+    const tasks : list<Task> = [];
+
+    if (text is string) {
+        const value = json::parse(text);
+
+        if (value is json::Value) {
+            for (item in value.asList() ?? []) {
+                const task = Task::fromJson(item);
+
+                if (task is Task) {
+                    tasks.push(task);
+                }
+            }
+        }
+    }
+
+    return tasks;
+}
+
+fun save(tasks : list<Task>) {
+    const written = fs::writeFile(fileOf(), json::stringify(json::of(tasks), indent: 2) + "\n");
+
+    if (written is error) {
+        ui::MessageDialog(
+            title: "Tasks",
+            text: $"The tasks cannot be kept: {written.message}",
+            level: ui::MessageLevel::Error
+        ).open();
+    }
+}
+
+fun keeps(show : Show, task : Task) : bool {
+    return match (show) {
+        Show::All => true,
+        Show::Active => !task.done,
+        Show::Done => task.done,
+    };
+}
+
+export component Main : controls::Window {
+    public const tasks : ui::ListModel<Task> = ui::ListModel(load());
+    property show : Show = Show::All;
+    property shown : ui::Model<Task> = tasks.filtered((task) => keeps(show, task));
+    property left : int = 0;
+
+    title: "Tasks";
+    width: 420.0;
+    height: 520.0;
+    minimumWidth: 320.0;
+    minimumHeight: 320.0;
+    remember: "main";
+
+    onCompleted { count(); }
+
+    fun add(title : string) {
+        const written = title.trim();
+
+        if (written != "") {
+            tasks.append(Task(written));
+            changed();
+        }
+    }
+
+    fun toggle(task : Task, done : bool) {
+        tasks.set(tasks.indexOf(task), Task(task.title, done));
+        changed();
+    }
+
+    fun rename(task : Task, title : string) {
+        if (title.trim() != "" && title.trim() != task.title) {
+            tasks.set(tasks.indexOf(task), Task(title.trim(), task.done));
+            changed();
+        }
+    }
+
+    fun removeTask(task : Task) {
+        tasks.remove(task);
+        changed();
+    }
+
+    fun clearDone() {
+        tasks.removeWhere((task) => task.done);
+        changed();
+    }
+
+    private fun changed() {
+        count();
+        save(tasks.items);
+    }
+
+    private fun count() {
+        left = tasks.items.filter((task) => !task.done).length();
+    }
+
+    ui::ColumnLayout {
+        anchors.fill: parent;
+        anchors.margins: theme.pagePadding;
+        spacing: theme.spacing;
+
+        Label { text: "Tasks"; style: TextStyle::Title; }
+        ui::RowLayout {
+            layout.fillWidth: true;
+            spacing: theme.spacing;
+            TextField {
+                id: newTask;
+                layout.fillWidth: true;
+                placeholder: "Something to do";
+                accessibleName: "New task";
+                onAccepted { add(self.text); self.text = ""; }
+            }
+            Button {
+                id: addButton;
+                text: "Add";
+                icon: "plus";
+                primary: true;
+                enabled: newTask.text.trim() != "";
+                onClicked { add(newTask.text); newTask.text = ""; }
+            }
+        }
+        TabBar {
+            id: filter;
+            tabs: ["All", "Active", "Done"];
+            onCurrentIndexChanged {
+                show =
+                    if (filter.currentIndex == 1) Show::Active
+                    else if (filter.currentIndex == 2) Show::Done
+                    else Show::All;
+            }
+        }
+        controls::ListView {
+            id: list;
+            layout.fillWidth: true;
+            layout.fillHeight: true;
+            selectionMode: ui::SelectionMode::None;
+            accessibleName: "Tasks";
+            for (task in shown) TaskRow {
+                task: task;
+                onToggled(done) { toggle(task, done); }
+                onRenamed(title) { rename(task, title); }
+                onRemoved { removeTask(task); }
+            }
+            if (shown.count == 0) Label {
+                text: if (tasks.count == 0) "Nothing to do." else "None here.";
+                style: TextStyle::Caption;
+            }
+        }
+        ui::RowLayout {
+            layout.fillWidth: true;
+            Label {
+                id: summary;
+                layout.fillWidth: true;
+                text: if (left == 1) "1 task left" else $"{left} tasks left";
+                style: TextStyle::Caption;
+            }
+            Button {
+                id: clearButton;
+                text: "Clear the done";
+                flat: true;
+                enabled: left < tasks.count;
+                onClicked { clearDone(); }
+            }
+        }
+    }
+}
+
+// A task in the list: checked, renamed (Return keeps the new title, Escape the old one), removed.
+component TaskRow : ui::Item {
+    property task : Task = Task("");
+
+    signal toggled(done : bool);
+    signal renamed(title : string);
+    signal removed();
+
+    implicitHeight: theme.controlHeight + theme.spacingSmall;
+    layout.fillWidth: true;
+    accessibleName: task.title;
+
+    fun startEditing() {
+        // In the text field at once too, so that its binding, later, finds the same text and keeps the selection.
+        edit.text = task.title;
+        edit.editor().text = task.title;
+        edit.visible = true;
+        edit.forceActiveFocus();
+        edit.editor().selectAll();
+    }
+
+    ui::RowLayout {
+        anchors.fill: parent;
+        anchors.leftMargin: theme.spacingSmall;
+        anchors.rightMargin: theme.spacingSmall;
+        spacing: theme.spacing;
+
+        CheckBox {
+            id: check;
+            layout.fillWidth: true;
+            visible: !edit.visible;
+            text: task.title;
+            checked: task.done;
+            onToggled(on) { toggled(on); }
+        }
+        TextField {
+            id: edit;
+            layout.fillWidth: true;
+            visible: false;
+            accessibleName: "Title";
+            onAccepted { self.visible = false; renamed(self.text); }
+            onKeyPressed(event) {
+                if (event.key == ui::Key::Escape) {
+                    self.visible = false;
+                }
+                else {
+                    event.ignore();
+                }
+            }
+        }
+        ToolButton {
+            id: renameButton;
+            text: "";
+            icon: "pencil";
+            accessibleName: $"Rename {task.title}";
+            toolTip: "Rename";
+            onClicked { startEditing(); }
+        }
+        ToolButton {
+            id: removeButton;
+            text: "";
+            icon: "trash-2";
+            accessibleName: $"Remove {task.title}";
+            toolTip: "Remove";
+            onClicked { removed(); }
+        }
+    }
+}

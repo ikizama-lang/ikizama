@@ -1,0 +1,139 @@
+warning[W0001]: unused constant `v`
+ --> enums/conversions.iki:4:7
+  |
+4 | const v : Color = 0;
+  |       ^
+  |
+  = help: if this is intentional, prefix it with an underscore: `_v`
+  = fix: prefix it with an underscore (intentionally unused) (to review)
+  |
+4 - const v : Color = 0;
+4 + const _v : Color = 0;
+
+error[E0300]: mismatched types
+ --> enums/conversions.iki:4:19
+  |
+4 | const v : Color = 0;
+  |           -----   ^ expected `Color`, found `int`
+  |           |
+  |           expected due to this
+  |
+  = help: an int becomes a value of the enum with `Color::fromInt(...)`
+
+warning[W0001]: unused constant `i`
+ --> enums/conversions.iki:5:7
+  |
+5 | const i : int = Color::Red;
+  |       ^
+  |
+  = help: if this is intentional, prefix it with an underscore: `_i`
+  = fix: prefix it with an underscore (intentionally unused) (to review)
+  |
+5 - const i : int = Color::Red;
+5 + const _i : int = Color::Red;
+
+error[E0300]: mismatched types
+ --> enums/conversions.iki:5:17
+  |
+5 | const i : int = Color::Red;
+  |           ---   ^^^^^^^^^^ expected `int`, found `Color`
+  |           |
+  |           expected due to this
+  |
+  = help: the int of a value of the enum is `.toInt()`
+  = fix: convert it with `.toInt()` (to review)
+  |
+5 - const i : int = Color::Red;
+5 + const i : int = Color::Red.toInt();
+
+warning[W0001]: unused constant `s`
+ --> enums/conversions.iki:6:7
+  |
+6 | const s : string = Color::Red;
+  |       ^
+  |
+  = help: if this is intentional, prefix it with an underscore: `_s`
+  = fix: prefix it with an underscore (intentionally unused) (to review)
+  |
+6 - const s : string = Color::Red;
+6 + const _s : string = Color::Red;
+
+error[E0300]: mismatched types
+ --> enums/conversions.iki:6:20
+  |
+6 | const s : string = Color::Red;
+  |           ------   ^^^^^^^^^^ expected `string`, found `Color`
+  |           |
+  |           expected due to this
+  |
+  = help: the text of a value of the enum is `.toString()` (`Color::...`), or `.name()` for the name alone
+  = fix: convert it with `.toString()` (to review)
+  |
+6 - const s : string = Color::Red;
+6 + const s : string = Color::Red.toString();
+
+warning[W0001]: unused constant `x`
+ --> enums/conversions.iki:7:7
+  |
+7 | const x = Color;
+  |       ^
+  |
+  = help: if this is intentional, prefix it with an underscore: `_x`
+  = fix: prefix it with an underscore (intentionally unused) (to review)
+  |
+7 - const x = Color;
+7 + const _x = Color;
+
+error[E0225]: expected a value, found the type `Color`
+ --> enums/conversions.iki:7:11
+  |
+7 | const x = Color;
+  |           ^^^^^ an enum, not a value
+  |
+  = help: use one of its values: `Color::...`
+
+warning[W0001]: unused constant `m`
+ --> enums/conversions.iki:8:7
+  |
+8 | const m = Color::Red.name;
+  |       ^
+  |
+  = help: if this is intentional, prefix it with an underscore: `_m`
+  = fix: prefix it with an underscore (intentionally unused) (to review)
+  |
+8 - const m = Color::Red.name;
+8 + const _m = Color::Red.name;
+
+error[E0313]: the methods of an enum value can only be called
+ --> enums/conversions.iki:8:22
+  |
+8 | const m = Color::Red.name;
+  |                      ^^^^ not called
+  |
+  = help: call it: `name()`
+  = fix: call it
+  |
+8 - const m = Color::Red.name;
+8 + const m = Color::Red.name();
+
+warning[W0001]: unused constant `f`
+ --> enums/conversions.iki:9:7
+  |
+9 | const f = Color::values;
+  |       ^
+  |
+  = help: if this is intentional, prefix it with an underscore: `_f`
+  = fix: prefix it with an underscore (intentionally unused) (to review)
+  |
+9 - const f = Color::values;
+9 + const _f = Color::values;
+
+error[E0313]: the functions of an enum can only be called
+ --> enums/conversions.iki:9:11
+  |
+9 | const f = Color::values;
+  |           ^^^^^^^^^^^^^ not called
+  |
+  = help: call it: `Color::values(...)`, or wrap the call in a function
+
+error: could not compile `enums/conversions.iki` due to 6 previous errors; 6 warnings emitted

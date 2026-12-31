@@ -1,0 +1,27 @@
+export class Counter {
+    const counts : map<string, int> = {};
+
+    fun add(word : string) {
+        this.counts[word] = this.count(word) + 1;
+    }
+
+    fun count(word : string) : int {
+        return this.counts.get(word, 0);
+    }
+
+    fun most() : string? {
+        var best : string? = none;
+
+        for (word, n in this.counts) {
+            if (best == none or n > this.count(best)) {
+                best = word;
+            }
+        }
+
+        return best;
+    }
+
+    fun lines() : list<string> {
+        return this.counts.sortedKeys().map((word) => $"{word}: {this.count(word)}");
+    }
+}

@@ -1,0 +1,29 @@
+// Real arithmetic: the Leibniz series of pi and a damped oscillator (+, -, *, /).
+import io;
+
+fun leibniz(n : int) : real {
+    var sum = 0.0;
+    var sign = 1.0;
+    var denominator = 1.0;
+    for (var i = 0; i < n; i = i + 1) {
+        sum = sum + sign / denominator;
+        sign = -sign;
+        denominator = denominator + 2.0;
+    }
+    return 4.0 * sum;
+}
+
+fun oscillator(n : int) : real {
+    var position = 1.0;
+    var velocity = 0.0;
+    const dt = 0.001;
+    for (var i = 0; i < n; i = i + 1) {
+        const force = -position * 4.0 - velocity * 0.1;
+        velocity = velocity + force * dt;
+        position = position + velocity * dt;
+    }
+    return position;
+}
+
+io::println($"{leibniz(4000000):.9}");
+io::println($"{oscillator(2000000):.9}");

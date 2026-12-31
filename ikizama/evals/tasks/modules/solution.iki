@@ -1,0 +1,11 @@
+import "units.iki";
+
+export fun totalKilometers(lengths : list<string>) : real | error {
+    var meters = 0.0;
+
+    for (text in lengths) {
+        meters += units::parseLength(text)?.meters();
+    }
+
+    return meters / 1000.0;
+}

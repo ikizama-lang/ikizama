@@ -1,0 +1,61 @@
+// Example of a compiled library (see ../README.md): compile it into geometry.ikl, next to main.iki, with
+//   ikizamac --lib geometry --lib-version 1.0.0 -o examples/library/geometry.ikl examples/library/geometry/geometry.iki
+// Only the `export` declarations are seen by the programs that import it.
+
+import math;
+
+// How many shapes the library measured: one variable, shared by the library and every program that imports it.
+export var measured = 0;
+
+export const PI : real = 3.141592653589793;
+
+// A point of the plane, with public fields and methods.
+export class Point {
+    public var x : real;
+    public var y : real;
+
+    fun init(x : real, y : real) {
+        this.x = x;
+        this.y = y;
+    }
+
+    fun distanceTo(other : Point) : real {
+        return math::sqrt(square(other.x - this.x) + square(other.y - this.y));
+    }
+
+    fun toString() : string {
+        return $"({this.x}, {this.y})";
+    }
+}
+
+// Not exported: the programs cannot call it.
+fun square(value : real) : real {
+    return value * value;
+}
+
+// The area of a rectangle; the height left out is the width (a square).
+export fun rectangle(width : real, height : real = -1.0) : real {
+    measured += 1;
+    return width * (if (height < 0.0) width else height);
+}
+
+export namespace circle {
+    fun area(radius : real) : real {
+        measured += 1;
+        return PI * square(radius);
+    }
+
+    fun perimeter(radius : real) : real {
+        return 2.0 * PI * radius;
+    }
+}
+
+// The length of a closed path through the points.
+export fun perimeter(points : list<Point>) : real {
+    measured += 1;
+    var total = 0.0;
+    for (var i = 0; i < points.length(); i += 1) {
+        total += points[i].distanceTo(points[(i + 1) % points.length()]);
+    }
+    return total;
+}

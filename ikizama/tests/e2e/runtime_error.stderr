@@ -1,0 +1,9 @@
+error[E0500]: integer division by 0
+ --> runtime_error.iki:3:12
+  |
+3 |     return a / b;
+  |            ^^^^^
+  |
+  = note: stack trace (innermost call first):
+            at divide (runtime_error.iki:3)
+            at <script> (runtime_error.iki:6)

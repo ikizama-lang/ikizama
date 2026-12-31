@@ -1,0 +1,12 @@
+// T61: the static members of an exported class are reached through the module.
+export class Point {
+    public const x : real;
+    static var hidden = 7;
+    public static var made = 0;
+    static fun origin() : Point { return Point(0.0); }
+    static fun peek() : int { return Point::hidden; }
+    fun init(x : real) {
+        this.x = x;
+        Point::made += 1;
+    }
+}

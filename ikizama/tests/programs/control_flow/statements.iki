@@ -1,0 +1,23 @@
+// expect-output: 42\n43\ntrue\n1\n43\n1\n1\n5\n1\n42\n43\n
+// `if`/`elif`/`else`, `while` and `for` with and without blocks, empty bodies and loops that never run.
+// Each block is one case; its last expression is printed.
+// compile-flags: -A W0007
+import io;
+use io::println;
+
+// IfStmt
+{ var i : int = 0; if (true) i = 42; println(i); }
+{ var i : int = 0; if (false) i = 42; else i = 43; println(i); }
+{ var a : int = 10; var b : int  = 20; var c : bool = false; if (a + b == 30) { c = true; } else { c = false; } println(c); }
+{ var i : int = 0; if (i == 0) {} var y : int = 1; if (y == 0) {} println(y); }
+{ var i : int = 0; if (false) i = 42; elif (true) i = 43; println(i); }
+
+// WhileStmt
+{ var i : int = 0; while (i < 1) i = i + 1; println(i); }
+{ var i : int = 0; while (i < 0) {} var y : int = 1; while (y < 0) {} println(y); }
+
+// ForStmt
+{ var i : int = 0; for (var y : int = 0; y < 5; y = y + 1) i = i + 1; println(i); }
+{ var i : int = 0; for ( ; i < 0; ) {} var y : int = 1; for ( ; y < 0 ; ) {} println(y); }
+{ var y : int = 42; for (var i : int = 0; i < 0; y = y + 1) {} println(y); }
+{ var y : int = 42; for (var i : int = 0; i < 1; y = y + 1) { i = i + 1; } println(y); }

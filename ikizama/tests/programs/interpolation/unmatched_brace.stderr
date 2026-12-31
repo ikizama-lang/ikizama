@@ -1,0 +1,9 @@
+error[E0005]: single `}` in an interpolated string
+ --> interpolation/unmatched_brace.iki:3:18
+  |
+3 | const text = $"a } b";
+  |                  ^
+  |
+  = help: a `}` in the text of an interpolated string is written `}}` (and a `{` is `{{`)
+
+error: could not compile `interpolation/unmatched_brace.iki` due to 1 previous error

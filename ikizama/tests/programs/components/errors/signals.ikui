@@ -1,0 +1,16 @@
+// expect-error: compile 9:9 E0304 the signal `moved` takes 2 arguments
+import ui;
+
+component Shown : ui::Item {
+    signal moved(x : int, y : string);
+    signal empty();
+    fun check() {
+        moved(1, "a");
+        moved(1);
+        moved("a", 1);
+        moved(y: "a", z: 1);
+        empty(1);
+        empty();
+        moved = moved;
+    }
+}

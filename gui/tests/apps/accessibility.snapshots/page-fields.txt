@@ -1,0 +1,56 @@
+window "Gallery" [0,0 940x720]
+  tablist #pages [20,8 680x36] value=Fields
+    tab "Buttons" [20,8 79.38x36]
+    tab "Choices" [99.38,8 82.52x36]
+    tab "Values" [181.9,8 72.84x36]
+    tab "Fields" [254.73,8 67.72x36] focused selected
+    tab "Containers" [322.46,8 101.06x36]
+    tab "Lists" [423.51,8 59.17x36]
+    tab "Texts" [482.68,8 64.2x36]
+    tab "Images" [546.87,8 76.64x36]
+    tab "Motion" [623.51,8 74.4x36]
+    tab "Dialogs" [697.91,8 77.78x36]
+    tab "Menus" [775.69,8 73.38x36] offscreen
+    tab "Drag and drop" [849.08,8 123.48x36] offscreen
+    tab "Desktop" [972.56,8 83.43x36] offscreen
+    button #next "Next tabs" [674,8 26x35]
+  group "TextField" [20,64 680x273.88]
+    label "Name" [36,114.89 38.83x16.94]
+    textbox #edit "Name" [127.29,114.89 520.21x16.94] value="Ada Lovelace"
+    button #clear "Clear" [656,111.36 24x24]
+    label "Email" [36,154.89 35.32x16.94]
+    textbox #edit "Email" [127.29,154.89 546.21x16.94] placeholder=name@example.org
+    label "Birthday" [36,194.89 55x16.94]
+    textbox #edit "Birthday" [127.29,194.89 175x16.94] placeholder=dd/mm/yyyy
+    label "Password" [36,234.89 64.79x16.94]
+    textbox #edit "Password" [127.29,234.89 149x16.94] password value=••••••••••
+    button #reveal "Show the password" [284.79,231.36 24x24]
+    label "Account" [36,274.89 55.18x16.94]
+    textbox #edit "Account" [127.29,274.89 175x16.94] readonly value=ada-1815
+    textbox #edit "Account, disabled" [331.29,274.89 175x16.94] disabled value=Disabled
+    label #greeting "Hello, Ada Lovelace" [36,307.36 112.24x14.52]
+  group "TextArea" [20,353.88 680x202.86]
+    button #undo "Undo" [36,397.24 52.7x32] disabled
+    button #redo "Redo" [92.7,397.24 51.01x32] disabled
+    label #place "Line 1, column 1" [595.22,405.98 88.78x14.52]
+    textbox #edit "A note on more lines" [44,445.24 626x87.5] multiline value="The Analytical Engine has no pretensions whatever to origina…"
+  group "SelectableLabel" [20,572.74 680x76.3]
+    label #address "Select this text and copy it." [36,616.1 178.66x16.94]
+  heading "Appearance" [736,16 118.75x24.2]
+  label "Scheme" [736,56.2 46.15x14.52]
+  radio #light "Light" [736,78.72 58.75x32] checked
+  radio #dark "Dark" [736,110.72 57.14x32]
+  label "Density" [736,158.72 42.89x14.52]
+  radio "Compact" [736,181.24 86.03x32]
+  radio "Normal" [736,213.24 73.95x32] checked
+  radio "Touch" [736,245.24 66.89x32]
+  label "Accent" [736,293.24 40x14.52]
+  button #accent0 "Indigo" [736,315.76 26x26] checked
+  button #accent1 "Blue" [766,315.76 26x26]
+  button #accent2 "Teal" [796,315.76 26x26]
+  button #accent3 "Green" [826,315.76 26x26]
+  button #accent4 "Amber" [856,315.76 26x26]
+  button #accent5 "Rose" [886,315.76 26x26]
+  switch #paper "Paper theme" [736,357.76 124.59x32]
+  switch #contrast "High contrast" [736,397.76 129.34x32]
+  switch #mirror "Right to left" [736,437.76 115.79x32]

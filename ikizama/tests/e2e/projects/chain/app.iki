@@ -1,0 +1,6 @@
+import io;
+import os;
+import text;
+
+io::println(text::show(4));
+io::println(os::args().join(","));

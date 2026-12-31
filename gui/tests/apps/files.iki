@@ -1,0 +1,119 @@
+// U29: what the user gives to an application is the application's: the folder of its data, the files chosen in a dialog
+// of the system or dropped from another application (the permissions of `fs`, without `--allow-read` and
+// `--allow-write`), and the windows that keep their size from one run to the next.
+import fs;
+import os;
+import path;
+import ui;
+
+const main = ui::Window(title: "Files", width: 400.0, height: 300.0);
+main.remember = "main";
+
+const save = ui::FileDialog(mode: ui::FileDialogMode::Save);
+const open = ui::FileDialog();
+var chosen : list<string> = [];
+save.onAccepted(fun (paths) {
+    chosen = paths;
+});
+open.onAccepted(fun (paths) {
+    chosen = paths;
+});
+
+const area = ui::DropArea(keys: ["text/uri-list"], width: 400.0, height: 300.0);
+main.content.add(area);
+var dropped : list<string> = [];
+area.onDropped(fun (e) {
+    dropped = e.data.files;
+});
+
+// A name of a file in the temporary folder of the system that no other test uses: the folder of the data of each test is
+// new, its name is random.
+fun scratch(name : string) : string {
+    const folder = os::tempDirectory();
+    assert(folder is string);
+    return if (folder is string) path::join(folder, path::basename(ui::applicationFolder()) + "-" + name) else "";
+}
+
+fun code(result : none | error) : string {
+    return if (result is error) result.code else "ok";
+}
+
+fun readCode(result : string | error) : string {
+    return if (result is error) result.code else "ok";
+}
+
+#[test]
+fun theFolderOfTheApplication() {
+    const folder = ui::applicationFolder();
+    const empty : list<string> = [];
+    assert(fs::isDirectory(folder) && fs::list(folder) == empty, folder);
+    const notes = path::join(folder, "notes.txt");
+    assert(code(fs::writeFile(notes, "milk")) == "ok");
+    assert(fs::readFile(notes) == "milk");
+    assert(code(fs::createDirectory(path::join(folder, "drafts"))) == "ok");
+    // The same one every time.
+    assert(ui::applicationFolder() == folder);
+    // Outside of it nothing more.
+    assert(code(fs::writeFile(scratch("outside.txt"), "x")) == "E0518");
+}
+
+#[test]
+fun aFileToSave() {
+    const file = scratch("saved.txt");
+    assert(code(fs::writeFile(file, "draft")) == "E0518");
+    save.open();
+    ui::test::answerDialog([file]);
+    assert(chosen == [file]);
+    assert(code(fs::writeFile(file, "draft")) == "ok");
+    assert(fs::readFile(file) == "draft");
+    // That one only.
+    assert(code(fs::writeFile(scratch("other.txt"), "x")) == "E0518");
+    assert(code(fs::remove(file)) == "ok");
+}
+
+#[test]
+fun aFileToOpen() {
+    const file = scratch("opened.txt");
+    open.open();
+    ui::test::answerDialog([file]);
+    // Read, not written: the file is not there (E0521) rather than forbidden (E0518).
+    assert(readCode(fs::readFile(file)) == "E0521");
+    assert(code(fs::writeFile(file, "x")) == "E0518");
+    // The editor that saves what it opened.
+    const other = scratch("edited.txt");
+    open.writable = true;
+    open.open();
+    ui::test::answerDialog([other]);
+    assert(code(fs::writeFile(other, "x")) == "ok");
+    assert(code(fs::remove(other)) == "ok");
+}
+
+#[test]
+fun filesDropped() {
+    const file = scratch("dropped.txt");
+    assert(readCode(fs::readFile(file)) == "E0518");
+    ui::test::drop("DropArea", ui::MimeData(files: [file]));
+    assert(dropped == [file]);
+    assert(readCode(fs::readFile(file)) == "E0521");
+    assert(code(fs::writeFile(file, "x")) == "E0518");
+}
+
+// The size of the window when it closed, for the window opened under the same name.
+#[test]
+fun aRememberedWindow() {
+    ui::test::resize(520.0, 340.0);
+    ui::test::settle();
+    main.close();
+    ui::test::settle();
+    const windows = fs::readFile(path::join(ui::applicationFolder(), "windows.json"));
+    assert(windows is string && windows.contains("\"main\""));
+    const again = ui::Window(title: "Files again");
+    again.remember = "main";
+    ui::test::settle();
+    assert(again.width == 520.0 && again.height == 340.0, $"{again.width}x{again.height}");
+    // Another name: the size given.
+    const other = ui::Window(title: "Other", width: 200.0, height: 100.0);
+    other.remember = "other";
+    ui::test::settle();
+    assert(other.width == 200.0 && other.height == 100.0);
+}

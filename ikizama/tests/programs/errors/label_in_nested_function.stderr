@@ -1,0 +1,9 @@
+error[E0107]: undeclared label `@outer`
+ --> errors/label_in_nested_function.iki:7:19
+  |
+7 |             break @outer;
+  |                   ^^^^^^ not a label of an enclosing loop
+  |
+  = note: the loops around a function declaration are not visible in its body
+
+error: could not compile `errors/label_in_nested_function.iki` due to 1 previous error

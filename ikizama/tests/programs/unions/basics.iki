@@ -1,0 +1,26 @@
+// expect-output: int 2\nstring a!\nnothing\nint\nnone\n[none] [7]\ntrue false true\n
+// T32: `A | B` holds a value of one of the types; `T` is assignable to `T | U`; `is` tells them apart and narrows
+// the type in the branch; typeof gives the type of the value at run time.
+import io;
+
+fun describe(x : int | string | none) : string {
+    if (x is none) {
+        return "nothing";
+    }
+    if (x is int) {
+        return $"int {x + 1}";
+    }
+    return "string " + x + "!";
+}
+
+io::println(describe(1));
+io::println(describe("a"));
+io::println(describe(none));
+
+var v : int? = 5;
+io::println(typeof(v));
+v = none;
+io::println(typeof(v));
+const seven : int | string = 7;
+io::println($"[{v}] [{seven}]");
+io::println($"{v == none} {seven == 8} {seven != "x"}");

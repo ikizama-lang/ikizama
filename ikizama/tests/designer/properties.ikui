@@ -1,0 +1,21 @@
+// U35: the operations of the designer on the values of the objects (properties.ops, each one on this file).
+import ui;
+
+component Card : ui::Item {
+    property title : string = "Card";
+
+    width: 160.0;
+    label: if (panel.visible) title else "";
+
+    ui::Text { text: title; }
+    ui::Item {
+        id: panel;
+        width: 20.0; // narrow
+        visible: true;
+
+        ui::Text { }
+    }
+    ui::Item {
+        ui::Text { text: "a"; }
+    }
+}

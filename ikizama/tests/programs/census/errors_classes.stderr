@@ -1,0 +1,135 @@
+error[E0501]: integer overflow: the value of `Next` does not fit in `int`
+ --> census/errors_classes.iki:4:5
+  |
+4 |     Next
+  |     ^^^^ after 9223372036854775807
+  |
+  = help: write its value: `Next = ...`
+
+error[E0219]: the constant field `id` is not assigned
+  --> census/errors_classes.iki:8:11
+   |
+ 8 |     const id : int;
+   |           ^^ no value
+...
+10 |     fun init(ready : bool) {
+   |         ---- `init` does not assign it
+   |
+   = note: a `const` field gets its value once: in its declaration, or by an assignment at the top level of `init`, before any `return`
+   = help: assign it in `init`: `this.id = ...;`
+
+error[E0206]: cannot assign to the constant field `id`
+  --> census/errors_classes.iki:12:18
+   |
+ 8 |     const id : int;
+   |           -- `id` is declared here
+...
+12 |             this.id = 1;
+   |                  ^^ cannot assign to a constant field
+   |
+   = note: a `const` field gets its value once: in its declaration, or by an assignment at the top level of the `init` of `Plain`
+   = help: to change its value, declare it with `var`
+
+error[E0219]: the constant field `id` is not assigned
+  --> census/errors_classes.iki:18:11
+   |
+18 |     const id : int;
+   |           ^^ no value
+...
+20 |     fun init() {
+   |         ---- `init` does not assign it
+   |
+   = note: a `const` field gets its value once: in its declaration, or by an assignment at the top level of `init`, before any `return`
+   = help: assign it in `init`: `this.id = ...;`
+
+error[E0247]: the method `add` of `Money` does not have the type that `add` needs
+  --> census/errors_classes.iki:26:9
+   |
+24 | #[implements(add, subtract, negate)]
+   |              --- implemented here
+...
+26 |     fun add<T>(_other : T) : Money {
+   |         ^^^^^^^^^^^^^^^^^^^^^^^^^^ of type `<T>(T) -> Money`
+   |
+   = note: the method of an operator is not generic
+
+error[E0247]: the method `subtract` of `Money` does not have the type that `subtract` needs
+  --> census/errors_classes.iki:30:9
+   |
+24 | #[implements(add, subtract, negate)]
+   |                   -------- implemented here
+...
+30 |     fun subtract(_other : Money, _times : int = 1) : Money {
+   |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ of type `(Money, int) -> Money`
+   |
+   = note: the method of an operator takes one parameter, its other operand: `fun subtract(other : ...) : ...`
+
+error[E0247]: the method `negate` of `Money` does not have the type that `negate` needs
+  --> census/errors_classes.iki:34:9
+   |
+24 | #[implements(add, subtract, negate)]
+   |                             ------ implemented here
+...
+34 |     fun negate(_times : int) : Money {
+   |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^ of type `(int) -> Money`
+   |
+   = note: `negate` takes no parameter: `fun negate() : Money`
+
+error[E0325]: the class `Plain` takes no type arguments
+  --> census/errors_classes.iki:47:12
+   |
+ 7 | class Plain {
+   |       ----- declared here
+...
+47 | const _a : Plain<int> = Plain(true);
+   |            ^^^^^^^^^^ not a generic class
+
+error[E0325]: the class `Box` takes 1 type argument but 0 type arguments were supplied
+  --> census/errors_classes.iki:48:12
+   |
+39 | class Box<T : key> {
+   |       --- declared here
+...
+48 | const _b : Box = Box(1);
+   |            ^^^ expected 1 type argument
+   |
+   = note: the class is declared `Box<T>`
+   = help: write the types after the name of the class: `Box<...>`
+
+error[E0325]: the class `Box` takes 1 type argument but 2 type arguments were supplied
+  --> census/errors_classes.iki:49:12
+   |
+39 | class Box<T : key> {
+   |       --- declared here
+...
+49 | const _c : Box<int, int> = Box(1);
+   |            ^^^^^^^^^^^^^ expected 1 type argument
+
+error[E0324]: `real` is not key: it cannot be the type parameter `T` of `Box`
+  --> census/errors_classes.iki:50:12
+   |
+39 | class Box<T : key> {
+   |           - `T : key` declared here
+...
+50 | const _d : Box<real> = Box(1.5);
+   |            ^^^^^^^^^ `T` is `real` here
+
+error[E0324]: `real` is not key: it cannot be the type parameter `T` of `Box`
+  --> census/errors_classes.iki:50:24
+   |
+50 | const _d : Box<real> = Box(1.5);
+   |                        ^^^^^^^^ `T` is `real` here
+   |
+   = note: `Box` declares `T : key`
+   = note: `key` types are the keys of a map: `int`, `string`, `bool` and the enums
+
+error[E0311]: the keys of a map cannot be of type `Plain`
+  --> census/errors_classes.iki:51:12
+   |
+51 | const _m : map<Plain, int> = {};
+   |            ^^^^^^^^^^^^^^^ in `map<Plain, int>`
+   |
+   = note: the keys of a map are `int`, `string`, `bool`, an enum, a tuple of them or a class declared `key`
+   = help: declare the class `#[derive(key)]` (its fields `const`) or `#[implements(key)]`
+
+error: could not compile `census/errors_classes.iki` due to 13 previous errors

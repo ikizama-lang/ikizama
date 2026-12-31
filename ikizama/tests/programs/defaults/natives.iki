@@ -1,0 +1,21 @@
+// expect-output: 2\n4\n-1\nIİ\nII\n-1\n1\nbaz\n3\ntrue\n
+
+// T63: the functions of the libraries have names and default values: given as constants by the compiler.
+import io;
+import math;
+import strings;
+
+io::println(strings::find("a-b-c", "b"));
+io::println(strings::find("a-b-c", "c", from: 3));
+io::println(strings::find(needle: "z", text: "abc"));
+io::println(strings::toUpper("ıi", language: "tr"));
+io::println(strings::toUpper("ıi"));
+io::println(strings::compare("a", "b"));
+io::println(strings::compare(b: "a", a: "b"));
+io::println(strings::replace("bar", old: "r", new: "z"));
+// Overloads: the names choose among them too.
+io::println(math::max(b: 3, a: 2));
+// A class of the host.
+const random = math::Random(seed: 7);
+const roll = random.nextInt(low: 1, high: 6);
+io::println(roll >= 1 && roll <= 6);

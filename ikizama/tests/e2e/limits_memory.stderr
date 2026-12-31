@@ -1,0 +1,8 @@
+error[E0506]: memory limit exceeded: more than 4194304 bytes in use
+ --> hungry.iki:5:5
+  |
+5 |     texts.push("a text of the heap".repeat(100));
+  |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |
+  = note: stack trace (innermost call first):
+            at <script> (hungry.iki:5)

@@ -1,0 +1,6 @@
+import io;
+import os;
+import "geometry.iki" as geometry;
+
+const shapes = [geometry::Rectangle(2.0, 3.0), geometry::Rectangle(1.0, 1.5)];
+io::println($"{os::args()}: {geometry::total(shapes)}");

@@ -1,0 +1,230 @@
+
+== 1. Values and types ==
+4
+3.14159
+Hana
+true
+12.56636
+3
+255 10 493 1000000
+0.5
+count is 4
+
+== 2. Operators ==
+3
+1
+3.5
+14
+9
+16
+true
+30
+
+== 3. Strings and interpolation ==
+Hana has 42 HP
+[   42] [42   ] [00042] [ff] [3.14] [**Hana**]
+3
+a | b | c
+LOUD
+smile: 😀
+C:\games\new
+two lines,
+  the second indented
+10 bytes: 137 b"GIF" true
+日本
+
+== 4. Control flow ==
+fine
+hurt
+012 <- the while ended normally
+135 <- odd numbers
+found 1 x 2 = 2
+
+== 5. Functions ==
+7
+3628800
+7
+200
+4
+Hello, Hana! 
+Hi, Hana! Hi, Hana! 
+3
+
+== 6. Lists and maps ==
+5
+13
+true
+28
+primes[2] = 5
+19
+0
+Hana is 17
+Ren is 19
+Mio is 16
+true
+false
+2
+Hana
+false
+true
+tea, rice, miso, natto
+true
+Mio
+Mio and Ren
+1
+2
+2 3 5
+4 3 6 5
+apple banana kiwi
+fig kiwi apple banana
+{4: ["kiwi"], 3: ["fig"], 6: ["banana"], 5: ["apple"]}
+{"kiwi": 0, "fig": 1, "banana": 2, "apple": 3}
+18
+true banana 28 11
+9 7 3 3
+2
+20
+17 = 5 * 3 + 2
+Hana
+Ren
+(2, 1)
+
+== 7. Namespaces ==
+16
+3.142
+
+== 8. Enums ==
+Rainy
+true
+3
+true
+an umbrella
+Drink::Water: 0 yen
+Drink::Tea("sencha"): 300 yen
+Drink::Coffee { shots: 2, milk: true }: 550 yen
+sencha
+true
+
+== 9. Unions, none, is and typeof ==
+the int 7
+the string ABC
+nothing
+true
+9
+anonymous
+5
+real
+list<int>
+
+== 10. Type aliases ==
+93
+
+== 11. Generic functions ==
+2
+empty
+9
+plum
+count: 3
+name: Hana
+unknown
+3.75
+1 < 2 < 3
+0.25 of 1
+
+== 12. Classes ==
+Hana: 150
+Hana: 151
+true
+Hana: 151
+
+== 13. Inheritance ==
+circle with area 3.14
+rectangle with area 6.00
+a square, rectangle with area 4.00
+a rectangle 2 x 3
+a rectangle 2 x 2
+
+== 14. Classes that compare and print ==
+true
+false
+Cell(row: 0, column: 0)
+2
+30 pts
+best: true
+
+== 15. Classes with operators ==
+Money(cents: 400)
+Money(cents: -400)
+Money(cents: 6)
+
+== 16. Generic classes and enums ==
+42
+#21
+1
+found at 1
+true
+a number, 1
+a text, Ren
+true
+
+== 17. Errors ==
+17
+error: no text (empty)
+5
+caught E0500: integer division by 0
+finally runs every time
+caught the panic: something went wrong
+
+== 18. Generators ==
+0 2 8 34 144
+after 0: 1, 1, 2
+0: open
+1: read
+2: page 0
+3: page 1
+journal closed
+
+== 19. The standard library ==
+5
+sqrt(2) = 1.4142
+8
+5
+["name", "Hana=1"]
+007 report a long…
+255
+1000 4 6 3.14
+true
+E0518
+fast: false
+add ["home", "shop"]
+docs/guide.md
+../guide.md true
+caff%C3%A8%20%26%20t%C3%A8 JFVWS6TBNVQQ====
+640
+perche 7
+["私", "は", "学生", "です"]
+SWtpemFtYQ== af6d854f
+3
+{"name":"Hana","points":43,"played":"1h 30m"}
+[1, 2, 3]
+orders: {"Hana": ["tea", "rice, white"]}
+(TourScore(name: "", points: 0, played: 1h 5m), <function section>)
+true
+2026-03-29T18:55:00+09:00 after 12h 40m
+2026-02-28 sabato 28 marzo
+true
+week 13, 12 hours, 9 months
+c2e6f0c1-685b-5aea-9ed6-c2b010a81847
+true
+tea: 3 g
+water: 200 ml
+3 g of tea, 200 ml of water
+["tea", "water, salt"]
+tea 6 g, water 400 ml
+
+== 20. Tests ==
+assertion `shout("hey") == "HEY"` failed: no exclamation mark
+  left: "HEY!"
+  right: "HEY"
+
+The end of the tour.

@@ -1,0 +1,88 @@
+// expect-output: E0527\nassertion `total([1, 2, 3]) == 10` failed: the sum of 3 items\n  left: 6\n  right: 10\nassertion `name == \"Bob\"` failed\n  left: \"Ann\"\n  right: \"Bob\"\nassertion `color != Color::Red` failed\n  left: Color::Red\n  right: Color::Red\nassertion `found == none` failed\n  left: 2\n  right: none\nassertion `(total(xs) < 0)` failed\n  left: 6\n  right: 0\nassertion `xs.length() > 3 and true` failed: logic\nassertion `xs == [1]` failed\n  left: [1, 2, 3]\n  right: [1]\nassertion `1 > 2` failed\nassertion `made == 1` failed: message made once\n  left: 0\n  right: 1\nthe message is made only when the assertion fails\nassertion `total(xs) == 0` failed: named\n  left: 6\n  right: 0\nassertion `point == Point(1, 3)` failed\n  left: Point(x: 1, y: 2)\n  right: Point(x: 1, y: 3)\nassertion `point === Point(1, 2)` failed\n  left: Point(x: 1, y: 2)\n  right: Point(x: 1, y: 2)\n
+// T44f: `assert(condition, message)` stops with E0527 when the condition is false, which a catch can catch. The message
+// quotes the condition as written (on one line) and, for a comparison of printable values, shows the two values.
+import io;
+import strings;
+use io::println;
+
+enum Color { Red, Green }
+
+#[derive(equatable, printable)]
+class Point {
+    var x : int;
+    var y : int;
+    fun init(x : int, y : int) {
+        this.x = x;
+        this.y = y;
+    }
+}
+
+fun total(xs : list<int>) : int {
+    var t = 0;
+    for (x in xs) {
+        t += x;
+    }
+    return t;
+}
+
+fun find(xs : list<int>, wanted : int) : int? {
+    for (x in xs) {
+        if (x == wanted) {
+            return x;
+        }
+    }
+    return none;
+}
+
+fun check(f : () -> none) {
+    try {
+        f();
+    } catch (e) {
+        println(e.message);
+    }
+}
+
+const xs = [1, 2, 3];
+assert(total(xs) == 6);
+assert(true, "never shown");
+
+try {
+    assert(total([1, 2, 3]) ==
+               10,
+           $"the sum of {xs.length()} items");
+} catch (e) {
+    println(e.code);
+    println(e.message);
+}
+const name = strings::trim(" Ann ");
+check(() => assert(name == "Bob"));
+const color = Color::fromInt(0);
+check(() => assert(color != Color::Red));
+const found = find(xs, 2);
+check(() => assert(found == none));
+check(() => assert((total(xs) < 0)));
+// Not a comparison: the condition only.
+check(() => assert(xs.length() > 3 and true, "logic"));
+// Lists are not printable yet: the condition only.
+check(() => assert(xs == [1]));
+// Folded to a constant.
+check(() => assert(1 > 2));
+
+// The message is computed only when the assertion fails.
+var made = 0;
+fun message() : string {
+    made += 1;
+    return "message made once";
+}
+assert(made == 0, message());
+check(() => assert(made == 1, message()));
+println(if (made == 1) "the message is made only when the assertion fails" else "made too often");
+
+// Named arguments, in any order (the condition is computed first).
+check(() => assert(message: "named", condition: total(xs) == 0));
+// A class that derives `printable`.
+const point = Point(1, 2);
+check(() => assert(point == Point(1, 3)));
+// Identity, the condition on one line.
+check(() => assert(point ===
+                   Point(1, 2)));

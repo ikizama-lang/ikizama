@@ -1,0 +1,6 @@
+tree --properties
+click Card:nth(1)
+source #status
+source Card:nth(2)
+source "two 0"
+source @1

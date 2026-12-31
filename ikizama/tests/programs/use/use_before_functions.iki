@@ -1,0 +1,16 @@
+// expect-output: 5\n
+// The names of `use` are declared before the code runs, like the functions: a function can use them, and the
+// functions they name are hoisted.
+import io;
+use io::println;
+
+show();
+fun show() {
+    println(h::five());
+}
+use h::five;
+namespace h {
+    fun five() : int {
+        return 5;
+    }
+}

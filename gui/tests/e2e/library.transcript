@@ -1,0 +1,146 @@
+# U23: the lists of the example: found while one types, chosen with the keyboard, sorted by the titles of the columns, some
+# rows taken away. The changes of the tree say which rows are given to other elements.
+ok: 1 window
+window "Library" 760x520
+
+> click #search
+ok
+~ @6 textbox #edit "Title or author" +focused
+
+> type "moreau, nobody"
+ok
+- @264 heading "Ada Moreau"
+- @119 listitem "A Quiet Garden 616 pages 1957"
+- @120 listitem "A Quiet Garden 149 pages 1900"
+- @121 listitem "A Quiet Garden 269 pages 1946"
+- @122 listitem "A Quiet Garden 178 pages 1974"
+- @123 listitem "A Quiet Garden 878 pages 2007"
+- @124 listitem "A Quiet Garden 563 pages 1971"
+- @125 listitem "A Quiet Garden 513 pages 1907"
+- @126 listitem "A Quiet Garden 728 pages 1903"
+- @127 listitem "A Quiet Garden 407 pages 1969"
+- @128 listitem "A Quiet Harbour 572 pages 1972"
+- @129 listitem "A Quiet Harbour 193 pages 2007"
+- @130 listitem "A Quiet Harbour 734 pages 1905"
+- @131 listitem "A Quiet Harbour 104 pages 1951"
+- @132 listitem "A Quiet Harbour 265 pages 1902"
+- @133 listitem "A Quiet Letter 467 pages 1991"
+- @134 listitem "A Quiet Letter 463 pages 1952"
+~ @6 textbox #edit "Title or author" +value=moreau, nobody
++ @266 button #clear "Clear" [565.49,20 24x24]
+~ @8 label #count "0 of 5000" (was "5000 of 5000")
++ @270 label "No book has that." [16,100 714x16.94]
+
+> key Shift+Home
+ok
+
+> type "garden"
+ok
+- @270 label "No book has that."
+~ @6 textbox #edit "Title or author" +value=garden -value=moreau, nobody
+~ @8 label #count "509 of 5000" (was "0 of 5000")
++ @272 heading "Ada Moreau" [16,100 714x22.52]
++ @130 listitem "A Quiet Garden 616 pages 1957" [16,122.52 714x39.46] 1/509
++ @129 listitem "A Quiet Garden 149 pages 1900" [16,161.98 714x39.46] 2/509
++ @128 listitem "A Quiet Garden 269 pages 1946" [16,201.44 714x39.46] 3/509
++ @127 listitem "A Quiet Garden 178 pages 1974" [16,240.9 714x39.46] 4/509
++ @126 listitem "A Quiet Garden 878 pages 2007" [16,280.36 714x39.46] 5/509
++ @125 listitem "A Quiet Garden 563 pages 1971" [16,319.81 714x39.46] 6/509
++ @124 listitem "A Quiet Garden 513 pages 1907" [16,359.27 714x39.46] 7/509
++ @123 listitem "A Quiet Garden 728 pages 1903" [16,398.73 714x39.46] 8/509
++ @122 listitem "A Quiet Garden 407 pages 1969" [16,438.19 714x39.46] 9/509
++ @131 listitem "An Early Garden 174 pages 1937" [16,477.65 714x39.46] 10/509
++ @132 listitem "An Early Garden 103 pages 1939" [16,517.11 714x39.46] offscreen 11/509
++ @133 listitem "An Early Garden 892 pages 1973" [16,556.57 714x39.46] offscreen 12/509
+
+> settle
+ok
+
+> click ListRow:nth(2)
+ok
+~ @6 textbox #edit "Title or author" -focused
+~ @129 listitem "A Quiet Garden 149 pages 1900" +focused +selected
+
+> key Down
+ok
+~ @129 listitem "A Quiet Garden 149 pages 1900" -focused -selected
+~ @128 listitem "A Quiet Garden 269 pages 1946" +focused +selected
+
+> find ListRow:current
+ok: 1 item
+@128 ListRow [16,201.44 714x39.46] selected current
+
+> click "Table"
+ok
+- @53 list #authors (and 13 inside)
+~ @13 tablist #views +value=Table -value=Authors
+~ @72 tab "Authors" -selected
+~ @82 tab "Table" +focused +selected
++ @63 table #table [16,100 728x404] multiselectable rows=509 columns=4 (and 20 inside)
+
+> click ColumnTitle "Pages"
+ok
+~ @82 tab "Table" -focused
+~ @63 table #table +focused
+~ @87 columnheader "Title" -ascending
+~ @111 columnheader "Pages" +ascending
+~ @283 row "The Last Garden Bruno Silva 1968 80" (was "A Quiet Garden Chiara Conti 1979 123")
+~ @279 row "A Quiet Garden Goro Ito 1954 80" (was "A Quiet Garden Ada Moreau 1900 149")
+~ @349 row "Beyond the Garden Daniel Okafor 1993 82" (was "A Quiet Garden Daniel Okafor 1990 228")
+~ @286 row "The Last Garden Bruno Silva 1973 83" (was "A Quiet Garden Chiara Conti 2017 312")
+~ @288 row "Beyond the Garden Daniel Okafor 2000 84" (was "A Quiet Garden Chiara Conti 2023 377")
+~ @274 row "Notes on the Garden Daniel Okafor 2021 87" (was "A Quiet Garden Daniel Okafor 1960 409")
+~ @285 row "A Quiet Garden Farah Haddad 1958 88" (was "A Quiet Garden Bruno Silva 1961 411")
+~ @277 row "Beyond the Garden Daniel Okafor 1980 91" (was "A Quiet Garden Elif Demir 1964 417")
+~ @278 row "The Last Garden Bruno Silva 1937 92" (was "A Quiet Garden Daniel Okafor 2005 425")
+~ @280 row "The Other Garden Elif Demir 1929 93" (was "A Quiet Garden Bruno Silva 2020 522")
+~ @284 row "Return to the Garden Goro Ito 1985 93" (was "A Quiet Garden Goro Ito 2024 576")
+~ @275 row "The Blue Garden Elif Demir 1907 93" (was "A Quiet Garden Ada Moreau 1957 616")
+~ @276 row "An Early Garden Elif Demir 1906 94" (was "A Quiet Garden Daniel Okafor 1930 692")
+~ @287 row "Notes on the Garden Chiara Conti 2004 98" (was "A Quiet Garden Bruno Silva 2010 701")
+~ @281 row "Notes on the Garden Bruno Silva 1960 99" (was "A Quiet Garden Chiara Conti 1906 790")
+~ @282 row "Notes on the Garden Farah Haddad 1979 99" (was "A Quiet Garden Elif Demir 1903 832")
+
+> settle
+ok
+
+> find TableRow:nth(1)
+ok: 1 item
+@283 TableRow [16,132 714x28.94]
+
+> click TableRow:nth(1)
+ok
+~ @63 table #table -focused
+~ @283 row "The Last Garden Bruno Silva 1968 80" +focused +selected
+
+> click TableRow:nth(3) --modifiers Shift
+ok
+~ @283 row "The Last Garden Bruno Silva 1968 80" -focused
+~ @279 row "A Quiet Garden Goro Ito 1954 80" +selected
+~ @349 row "Beyond the Garden Daniel Okafor 1993 82" +focused +selected
+
+> key Delete
+ok
+- @283 row "The Last Garden Bruno Silva 1968 80"
+- @279 row "A Quiet Garden Goro Ito 1954 80"
+- @349 row "Beyond the Garden Daniel Okafor 1993 82"
+~ @8 label #count "506 of 4997" (was "509 of 5000")
+~ @286 row "The Last Garden Bruno Silva 1973 83" +focused
++ @354 row "The Other Garden Elif Demir 1954 100" [16,555.18 714x28.94] offscreen 14/506
++ @355 row "An Early Garden Ada Moreau 1972 100" [16,584.12 714x28.94] offscreen 15/506
++ @356 row "The Other Garden Elif Demir 1950 101" [16,613.06 714x28.94] offscreen 16/506
+
+> settle
+ok
+
+> find #count
+ok: 1 item
+@8 Label #count "506 of 4997" [587.57,24.74 69.71x14.52]
+
+> find TableRow:nth(1)
+ok: 1 item
+@286 TableRow [16,132 714x28.94] current
+
+> check
+ok: no problem
+

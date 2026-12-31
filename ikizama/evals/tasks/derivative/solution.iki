@@ -1,0 +1,50 @@
+export enum Expr {
+    Number(int),
+    X,
+    Add(Expr, Expr),
+    Multiply(Expr, Expr),
+}
+
+export fun valueAt(expr : Expr, x : int) : int {
+    return match (expr) {
+        Expr::Number(n) => n,
+        Expr::X => x,
+        Expr::Add(a, b) => valueAt(a, x) + valueAt(b, x),
+        Expr::Multiply(a, b) => valueAt(a, x) * valueAt(b, x),
+    };
+}
+
+export fun simplify(expr : Expr) : Expr {
+    return match (expr) {
+        Expr::Add(a, b) => match ((simplify(a), simplify(b))) {
+            (Expr::Number(m), Expr::Number(n)) => Expr::Number(m + n),
+            (Expr::Number(0), e) | (e, Expr::Number(0)) => e,
+            (left, right) => Expr::Add(left, right),
+        },
+        Expr::Multiply(a, b) => match ((simplify(a), simplify(b))) {
+            (Expr::Number(m), Expr::Number(n)) => Expr::Number(m * n),
+            (Expr::Number(0), _) | (_, Expr::Number(0)) => Expr::Number(0),
+            (Expr::Number(1), e) | (e, Expr::Number(1)) => e,
+            (left, right) => Expr::Multiply(left, right),
+        },
+        _ => expr,
+    };
+}
+
+export fun derivative(expr : Expr) : Expr {
+    return simplify(match (expr) {
+        Expr::Number(_) => Expr::Number(0),
+        Expr::X => Expr::Number(1),
+        Expr::Add(a, b) => Expr::Add(derivative(a), derivative(b)),
+        Expr::Multiply(a, b) => Expr::Add(Expr::Multiply(derivative(a), b), Expr::Multiply(a, derivative(b))),
+    });
+}
+
+export fun show(expr : Expr) : string {
+    return match (expr) {
+        Expr::Number(n) => $"{n}",
+        Expr::X => "x",
+        Expr::Add(a, b) => $"({show(a)} + {show(b)})",
+        Expr::Multiply(a, b) => $"({show(a)} * {show(b)})",
+    };
+}

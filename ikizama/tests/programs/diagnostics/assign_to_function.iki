@@ -1,0 +1,5 @@
+// expect-error: compile 5:1 E0202 cannot assign to function `f`
+// T16d: a function declared with `fun` cannot be reassigned; the help shows the variable that can.
+
+fun f(x : int) : int { return x; }
+f = f;

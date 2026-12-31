@@ -1,0 +1,29 @@
+error[E0300]: mismatched types
+  --> generics/error_class_mismatch.iki:14:32
+   |
+14 | const _strings : Box<string> = ints;
+   |                  -----------   ^^^^ expected `Box<string>`, found `Box<int>`
+   |                  |
+   |                  expected due to this
+
+error[E0300]: mismatched types
+  --> generics/error_class_mismatch.iki:15:6
+   |
+11 | fun take(_box : Box<int?>) {}
+   |          ---- parameter `_box` declared here
+...
+15 | take(ints);
+   |      ^^^^ expected `Box<int?>`, found `Box<int>`
+   |
+   = note: argument 1 of the call
+
+error[E0300]: mismatched types
+  --> generics/error_class_mismatch.iki:16:14
+   |
+ 5 |     public var value : T;
+   |                        - the field `value` is declared here
+...
+16 | ints.value = "a";
+   |              ^^^ expected `int`, found `string`
+
+error: could not compile `generics/error_class_mismatch.iki` due to 3 previous errors

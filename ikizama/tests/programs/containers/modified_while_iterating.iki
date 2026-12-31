@@ -1,0 +1,6 @@
+// expect-error: runtime 4:11 E0511 the list changed during a loop over it
+// expect-trace: <script>:4
+const items = [1, 2];
+for (x in items) {
+    items.push(x);
+}

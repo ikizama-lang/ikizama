@@ -1,0 +1,33 @@
+error[E0134]: a variable is incremented with `x += 1`: there is no `++`
+ --> foreign/operators_help.iki:3:12
+  |
+3 | const a = i++;
+  |            ^^ not an operator of Ikizama
+  |
+  = help: write it as a statement of its own, before or after this one
+
+error[E0134]: a power is `math::pow(a, b)`, after `import math;`
+ --> foreign/operators_help.iki:4:13
+  |
+4 | const b = 2 ** 3;
+  |             ^^ not an operator of Ikizama
+
+error[E0134]: a value that can be `none` is given another one with `x ?? value`, or tested: `if (x is none) { ... }`
+ --> foreign/operators_help.iki:6:12
+  |
+6 | const d = c!;
+  |            ^ not an operator of Ikizama
+
+error[E0100]: expected `;` after the constant declaration, found `!`
+ --> foreign/operators_help.iki:7:12
+  |
+7 | const e = c!! + 1;
+  |            ^ expected `;`
+
+error[E0134]: a value chosen by a condition is `if (c) a else b`, not `a if c else b`
+ --> foreign/operators_help.iki:8:13
+  |
+8 | const f = 1 if i == 0 else 2;
+  |             ^^ the condition comes first
+
+error: could not compile `foreign/operators_help.iki` due to 5 previous errors

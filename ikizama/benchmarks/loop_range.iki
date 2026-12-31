@@ -1,0 +1,12 @@
+// The idiomatic counting loop: `for` over `range`, which counts without making a list, and an addition per iteration.
+import io;
+
+fun sum(n : int) : int {
+    var total = 0;
+    for (i in range(0, n)) {
+        total = total + i;
+    }
+    return total;
+}
+
+io::println(sum(20000000));

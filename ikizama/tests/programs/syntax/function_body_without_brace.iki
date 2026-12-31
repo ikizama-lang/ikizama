@@ -1,0 +1,4 @@
+// expect-error: parse 4:9 E0100 expected `{` before the function body
+// The body of a function is always a block.
+
+fun f() return 1;

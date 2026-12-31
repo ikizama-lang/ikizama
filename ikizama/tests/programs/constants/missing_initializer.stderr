@@ -1,0 +1,9 @@
+error[E0100]: expected `=` after the type of the constant, found `;`
+ --> constants/missing_initializer.iki:4:18
+  |
+4 | const limit : int;
+  |                  ^ expected `=`
+  |
+  = help: a constant must be initialized: `const limit : int = ...;`
+
+error: could not compile `constants/missing_initializer.iki` due to 1 previous error

@@ -1,0 +1,33 @@
+warning[W0006]: this condition is always `true`
+  --> operators/logical_values.iki:25:28
+   |
+25 | { var i : string = ''; if (10 == 10 and 20 == 20) i = 'yes'; else i = 'no'; println(i); }
+   |                            ^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: the operands are constants, so the compiler knows the result
+
+warning[W0006]: this condition is always `false`
+  --> operators/logical_values.iki:26:28
+   |
+26 | { var i : string = ''; if (10 == 10 and 20 == 10) i = 'yes'; else i = 'no'; println(i); }
+   |                            ^^^^^^^^^^^^^^^^^^^^^  ---------- this branch is never executed
+   |
+   = note: the operands are constants, so the compiler knows the result
+
+warning[W0006]: this condition is always `true`
+  --> operators/logical_values.iki:27:28
+   |
+27 | { var i : string = ''; if (10 == 10 or 20 == 10) i = 'yes'; else i = 'no'; println(i); }
+   |                            ^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: the operands are constants, so the compiler knows the result
+
+warning[W0006]: this condition is always `false`
+  --> operators/logical_values.iki:28:28
+   |
+28 | { var i : string = ''; if (10 == 20 or 20 == 10) i = 'yes'; else i = 'no'; println(i); }
+   |                            ^^^^^^^^^^^^^^^^^^^^  ---------- this branch is never executed
+   |
+   = note: the operands are constants, so the compiler knows the result
+
+warning: `operators/logical_values.iki` generated 4 warnings

@@ -1,0 +1,8 @@
+error[E0505]: the step of a range cannot be 0
+ --> collections/range_step_zero.iki:7:11
+  |
+7 | for (i in range(0, 3, step)) {
+  |           ^^^^^^^^^^^^^^^^^
+  |
+  = note: stack trace (innermost call first):
+            at <script> (collections/range_step_zero.iki:7)

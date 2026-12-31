@@ -1,0 +1,238 @@
+// expect-output: fields 200 lists 581 deques 600 heap 190 maps 581 sets 200 upvalue 290 parked 288 generators 680 waiting 970 closing 580\n
+// T47: the write barriers of the incremental collector. Each test keeps an object alive (traced early in a cycle, so
+// black) and writes into it strings made later (white) while garbage is made around them: without the barrier of the
+// write, the collector would free a string still referred to. In the stress mode `_gcstress` a step runs after every
+// allocation and the colors are checked (a black object never refers to a white one). Each test is a function: few
+// objects are alive, so the cycles are short and a loop runs through many of them.
+import io;
+use io::print;
+
+class Box {
+    public var value : string;
+    public var other : Box?;
+
+    fun init(value : string) {
+        this.value = value;
+    }
+}
+
+fun garbage(i : int) {
+    const _junk = ["g" + i, "h" + i];
+}
+
+fun fields() : int {
+    const box = Box("");
+    const second = Box("");
+    var length = 0;
+    for (var i = 0; i < 100; i += 1) {
+        garbage(i);
+        box.value = "f" + i;
+        garbage(i);
+        second.value = "n" + i;
+        garbage(i);
+        // A new instance in the field of an old one.
+        box.other = Box("o" + i);
+        length += box.value.length() - second.value.length() + 2;
+    }
+    return length;
+}
+print($"fields {fields()} ");
+
+// Push, index set, insert.
+fun lists() : int {
+    const list : list<string> = [];
+    for (var i = 0; i < 100; i += 1) {
+        garbage(i);
+        list.push("p" + i);
+        garbage(i);
+        list[0] = "s" + i;
+        garbage(i);
+        list.insert(1, "i" + i);
+    }
+    var length = 0;
+    for (s in list) {
+        length += s.length();
+    }
+    // "s99", "i99".."i0", "p1".."p99".
+    return length;
+}
+print($"lists {lists()} ");
+
+// Push at both ends, index set.
+fun deques() : int {
+    const deque : deque<string> = [];
+    for (var i = 0; i < 100; i += 1) {
+        garbage(i);
+        deque.push("b" + i);
+        garbage(i);
+        deque.pushFront("a" + i);
+        garbage(i);
+        deque[0] = "c" + i;
+    }
+    return deque.length() * 3;
+}
+print($"deques {deques()} ");
+
+// A heap (its order compares the strings).
+fun heaps() : int {
+    const heap : heap<string> = [];
+    for (var i = 0; i < 100; i += 1) {
+        garbage(i);
+        heap.push("x" + i);
+    }
+    var count = 0;
+    while (heap.length() > 0) {
+        count += heap.pop().length() - 1;
+    }
+    return count;
+}
+print($"heap {heaps()} ");
+
+// A new key, a new value of a key.
+fun maps() : int {
+    const map : map<string, string> = {};
+    for (var i = 0; i < 100; i += 1) {
+        garbage(i);
+        map["k" + i] = "v" + i;
+        garbage(i);
+        map["k0"] = "w" + i;
+    }
+    var count = 0;
+    for (key, value in map) {
+        count += key.length() + value.length();
+    }
+    return count;
+}
+print($"maps {maps()} ");
+
+fun sets() : int {
+    const set : set<string> = {};
+    for (var i = 0; i < 100; i += 1) {
+        garbage(i);
+        set.add("e" + i);
+    }
+    return set.length() * 2;
+}
+print($"sets {sets()} ");
+
+// A closed upvalue, assigned after the function that declared it returned.
+fun makeCell() : (string) -> int {
+    var cell = "";
+    return fun (value) {
+        cell = value;
+        return cell.length();
+    };
+}
+
+fun upvalues() : int {
+    const assign = makeCell();
+    var count = 0;
+    for (var i = 0; i < 100; i += 1) {
+        garbage(i);
+        count += assign("u" + i);
+    }
+    return count;
+}
+print($"upvalue {upvalues()} ");
+
+// A variable of a suspended generator, assigned by a closure it gave (the upvalue is parked in the generator).
+fun cells() : generator<(string) -> string> {
+    var local = "start";
+    while (true) {
+        yield fun (value) {
+            const old = local;
+            local = value;
+            return old;
+        };
+    }
+}
+
+fun parked() : int {
+    const generator = cells();
+    const setter = generator.next();
+    var count = 0;
+    setter("q");
+    for (var i = 0; i < 100; i += 1) {
+        garbage(i);
+        count += setter("q" + i).length();
+    }
+    return count;
+}
+print($"parked {parked()} ");
+
+// The values given by generators (`yield`, `map`, `filter`, `take`) and kept in them until they are taken.
+fun words(n : int) : generator<string> {
+    for (var i = 0; i < n; i += 1) {
+        garbage(i);
+        yield "y" + i;
+    }
+}
+
+fun generators() : int {
+    var count = 0;
+    for (w in words(100)) {
+        garbage(0);
+        count += w.length();
+    }
+    for (w in words(200).map((w) => w + "!").filter((w) => w.length() > 2).take(100)) {
+        garbage(0);
+        count += w.length();
+    }
+    return count;
+}
+print($"generators {generators()} ");
+
+// The values that `hasNext()` computes wait in their generator until `next()` takes them.
+fun waiting() : int {
+    var count = 0;
+    const mapped = words(100).map((w) => w + "!");
+    const filtered = words(100).filter((w) => w.length() > 0);
+    const taken = words(200).take(100);
+    for (generator in [mapped, filtered, taken]) {
+        while (generator.hasNext()) {
+            garbage(0);
+            count += generator.next().length();
+        }
+    }
+    return count;
+}
+print($"waiting {waiting()} ");
+
+// The variables captured by a closure, closed when their function returns (made after the closure: the upvalue may be
+// traced already).
+fun makeReader(n : int) : () -> string {
+    var cell = "";
+    const read = () => cell;
+    garbage(n);
+    cell = "r" + n;
+    garbage(n);
+    return read;
+}
+
+// And when a suspended generator is closed (`break`).
+fun suspended(n : int) : generator<() -> string> {
+    var local = "";
+    garbage(n);
+    local = "k" + n;
+    yield () => local;
+    yield () => "";
+}
+
+fun closing() : int {
+    var count = 0;
+    for (var i = 0; i < 100; i += 1) {
+        const read = makeReader(i);
+        garbage(i);
+        count += read().length();
+        var reader : () -> string = () => "";
+        for (r in suspended(i)) {
+            reader = r;
+            garbage(i);
+            break;
+        }
+        garbage(i);
+        count += reader().length();
+    }
+    return count;
+}
+print($"closing {closing()}\n");

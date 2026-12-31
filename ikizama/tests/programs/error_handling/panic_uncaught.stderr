@@ -1,0 +1,9 @@
+error[E0513]: the configuration is missing
+ --> error_handling/panic_uncaught.iki:6:5
+  |
+6 |     panic("the configuration is missing");
+  |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |
+  = note: stack trace (innermost call first):
+            at load (error_handling/panic_uncaught.iki:6)
+            at <script> (error_handling/panic_uncaught.iki:9)

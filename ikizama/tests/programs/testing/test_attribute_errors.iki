@@ -1,0 +1,45 @@
+// expect-error: compile 6:5 E0253 the test `params` has parameters
+// T44f: a test is a function of the file or of one of its namespaces, without parameters or type parameters, that
+// returns `none` or `error?`.
+
+#[test]
+fun params(x : int) {
+    assert(x > 0);
+}
+
+#[test]
+fun returns() : int {
+    return 1;
+}
+
+#[test]
+fun generic<T>() {
+}
+
+fun outer() {
+    #[test]
+    fun inner() {
+    }
+    inner();
+}
+outer();
+
+class C {
+    #[test]
+    static fun s() {
+    }
+}
+
+{
+    #[test]
+    fun inBlock() {
+    }
+    inBlock();
+}
+
+#[test(3)]
+fun wrongName() {
+}
+
+#[test]
+var notAFunction = 1;

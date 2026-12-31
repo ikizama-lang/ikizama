@@ -1,0 +1,115 @@
+error[E0255]: `Shown` has no signal `click`
+ --> components/errors/handlers.ikui:8:5
+  |
+8 |     onClick { }
+  |     ^^^^^^^ a handler of no signal
+  |
+  = note: a handler is named after a signal (`onClicked` for `clicked`), or after a property that changes (`onWidthChanged`)
+
+error[E0258]: the handler `onMoved` takes 3 values, the signal gives 2
+ --> components/errors/handlers.ikui:9:19
+  |
+9 |     onMoved(x, y, z) { }
+  |                   ^ no value for it
+  |
+  = note: the signal gives `(int, string)`
+
+error[E0300]: mismatched types
+  --> components/errors/handlers.ikui:10:13
+   |
+10 |     onMoved(x : string) { }
+   |             ^ expected `int`, found `string`
+   |
+   = note: the signal gives a value of type `int`
+   = help: leave the type out: `x`
+
+error[E0258]: the handler `onEmpty` takes 1 value, the signal gives none
+  --> components/errors/handlers.ikui:11:13
+   |
+11 |     onEmpty(x) { }
+   |             ^ no value for it
+   |
+   = help: write `onEmpty { ... }`
+
+error[E0258]: the handler `onCountChanged` takes 2 values, the signal gives 1
+  --> components/errors/handlers.ikui:12:23
+   |
+12 |     onCountChanged(a, b) { }
+   |                       ^ no value for it
+   |
+   = note: the signal gives `(int)`
+
+error[E0258]: the handler `onCompleted` takes 1 value, the signal gives none
+  --> components/errors/handlers.ikui:13:17
+   |
+13 |     onCompleted(x) { }
+   |                 ^ no value for it
+   |
+   = help: write `onCompleted { ... }`
+
+error[E0255]: `Shown` has no signal `move`
+  --> components/errors/handlers.ikui:14:5
+   |
+14 |     onMove { }
+   |     ^^^^^^ a handler of no signal
+   |
+   = note: a handler is named after a signal (`onClicked` for `clicked`), or after a property that changes (`onWidthChanged`)
+   = help: did you mean `onMoved`?
+   = fix: change to `onMoved`
+   |
+14 -     onMove { }
+14 +     onMoved { }
+
+error[E0255]: `Shown` has no signal `countChange`
+  --> components/errors/handlers.ikui:15:5
+   |
+15 |     onCountChange { }
+   |     ^^^^^^^^^^^^^ a handler of no signal
+   |
+   = note: a handler is named after a signal (`onClicked` for `clicked`), or after a property that changes (`onWidthChanged`)
+   = help: did you mean `onCountChanged`?
+   = fix: change to `onCountChanged`
+   |
+15 -     onCountChange { }
+15 +     onCountChanged { }
+
+warning[W0001]: unused constant `c`
+  --> components/errors/handlers.ikui:17:33
+   |
+17 |         onClicked(a, b) { const c : string = a; count = b; }
+   |                                 ^
+   |
+   = help: if this is intentional, prefix it with an underscore: `_c`
+   = fix: prefix it with an underscore (intentionally unused) (to review)
+   |
+17 -         onClicked(a, b) { const c : string = a; count = b; }
+17 +         onClicked(a, b) { const _c : string = a; count = b; }
+
+error[E0300]: mismatched types
+  --> components/errors/handlers.ikui:17:46
+   |
+17 |         onClicked(a, b) { const c : string = a; count = b; }
+   |                                     ------   ^ expected `string`, found `int`
+   |                                     |
+   |                                     expected due to this
+
+error[E0300]: mismatched types
+  --> components/errors/handlers.ikui:17:57
+   |
+17 |         onClicked(a, b) { const c : string = a; count = b; }
+   |                                                         ^ expected `int`, found `string`
+
+error[E0255]: `ui::Area` has no signal `clickd`
+  --> components/errors/handlers.ikui:18:9
+   |
+18 |         onClickd { }
+   |         ^^^^^^^^ a handler of no signal
+   |
+   = note: a handler is named after a signal (`onClicked` for `clicked`), or after a property that changes (`onWidthChanged`)
+   = help: did you mean `onClicked`?
+   = fix: change to `onClicked`
+   |
+18 -         onClickd { }
+18 +         onClicked { }
+
+error: could not compile `components/errors/handlers.ikui` due to 11 previous errors; 1 warning emitted

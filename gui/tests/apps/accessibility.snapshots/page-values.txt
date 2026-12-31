@@ -1,0 +1,52 @@
+window "Gallery" [0,0 940x720]
+  tablist #pages [20,8 680x36] value=Values
+    tab "Buttons" [20,8 79.38x36]
+    tab "Choices" [99.38,8 82.52x36]
+    tab "Values" [181.9,8 72.84x36] focused selected
+    tab "Fields" [254.73,8 67.72x36]
+    tab "Containers" [322.46,8 101.06x36]
+    tab "Lists" [423.51,8 59.17x36]
+    tab "Texts" [482.68,8 64.2x36]
+    tab "Images" [546.87,8 76.64x36]
+    tab "Motion" [623.51,8 74.4x36]
+    tab "Dialogs" [697.91,8 77.78x36]
+    tab "Menus" [775.69,8 73.38x36] offscreen
+    tab "Drag and drop" [849.08,8 123.48x36] offscreen
+    tab "Desktop" [972.56,8 83.43x36] offscreen
+    button #next "Next tabs" [674,8 26x35]
+  group "Slider" [20,64 680x131.36]
+    slider #volumeSlider "Volume" [36,107.36 600x32] value=40 range=0..100
+    label #volumeText "40" [652,114.89 32x16.94]
+    slider "Balance" [36,147.36 648x32] disabled value=0.3 range=0..1
+  group "RangeSlider" [20,211.36 680x113.88]
+    group #hours "Opening hours" [36,254.72 648x32] value=9-18
+      slider #firstThumb "From" [272.25,261.72 18x18] value=9 range=0..24
+      slider #secondThumb "To" [508.5,261.72 18x18] value=18 range=0..24
+    label #opening "Open from 9 to 18" [36,294.72 101.33x14.52]
+  group "SpinBox" [20,341.24 680x91.36]
+    spinbutton #guests "Guests" [36,384.6 96x32] value=2 range=1..12
+    spinbutton #minutes "Minutes" [148,384.6 118.47x32] value=0 range=0..55
+    spinbutton "Days" [282.47,384.6 97.36x32] disabled value=7 range=0..100
+  group "ProgressBar and BusyIndicator" [20,448.6 680x119.36]
+    progressbar #progress [36,491.96 648x6] value=40% range=0..100
+    progressbar [36,505.96 648x6] value=100% range=0..100
+    switch #busy "Busy" [36,519.96 73.1x32]
+    progressbar #spinner [125.1,519.96 32x32]
+  heading "Appearance" [736,16 118.75x24.2]
+  label "Scheme" [736,56.2 46.15x14.52]
+  radio #light "Light" [736,78.72 58.75x32] checked
+  radio #dark "Dark" [736,110.72 57.14x32]
+  label "Density" [736,158.72 42.89x14.52]
+  radio "Compact" [736,181.24 86.03x32]
+  radio "Normal" [736,213.24 73.95x32] checked
+  radio "Touch" [736,245.24 66.89x32]
+  label "Accent" [736,293.24 40x14.52]
+  button #accent0 "Indigo" [736,315.76 26x26] checked
+  button #accent1 "Blue" [766,315.76 26x26]
+  button #accent2 "Teal" [796,315.76 26x26]
+  button #accent3 "Green" [826,315.76 26x26]
+  button #accent4 "Amber" [856,315.76 26x26]
+  button #accent5 "Rose" [886,315.76 26x26]
+  switch #paper "Paper theme" [736,357.76 124.59x32]
+  switch #contrast "High contrast" [736,397.76 129.34x32]
+  switch #mirror "Right to left" [736,437.76 115.79x32]

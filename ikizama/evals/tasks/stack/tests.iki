@@ -1,0 +1,32 @@
+import "solution.iki";
+
+#[test]
+fun lastInFirstOut() {
+    const stack = solution::Stack<int>();
+    stack.push(1);
+    stack.push(2);
+    assert(stack.peek() == 2);
+    assert(stack.size() == 2);
+    assert(stack.items() == [2, 1]);
+    assert(stack.pop() == 2);
+    assert(stack.pop() == 1);
+    assert(stack.pop() == none);
+    assert(stack.peek() == none);
+}
+
+#[test]
+fun itemsAreACopy() {
+    const stack = solution::Stack<string>();
+    stack.push("a");
+    stack.items().clear();
+    assert(stack.size() == 1);
+}
+
+#[test]
+fun brackets() {
+    assert(solution::isBalanced("f(a[1], {b: (c)})"));
+    assert(solution::isBalanced(""));
+    assert(!solution::isBalanced("(]"));
+    assert(!solution::isBalanced("(()"));
+    assert(!solution::isBalanced(")("));
+}

@@ -1,0 +1,61 @@
+warning[W0001]: unused variable `a`
+ --> foreign/containers_help.iki:2:5
+  |
+2 | var a = set([1, 2]);
+  |     ^
+  |
+  = help: if this is intentional, prefix it with an underscore: `_a`
+  = fix: prefix it with an underscore (intentionally unused) (to review)
+  |
+2 - var a = set([1, 2]);
+2 + var _a = set([1, 2]);
+
+error[E0200]: undefined function `set`
+ --> foreign/containers_help.iki:2:9
+  |
+2 | var a = set([1, 2]);
+  |         ^^^ not found in this scope
+  |
+  = help: a set is written `{1, 2}`, or made from a list with `values.toSet()`; an empty one, `{}`, takes its type from where it goes: `var s : set<int> = {};`
+
+warning[W0001]: unused variable `b`
+ --> foreign/containers_help.iki:3:5
+  |
+3 | var b = list(1, 2);
+  |     ^
+  |
+  = help: if this is intentional, prefix it with an underscore: `_b`
+  = fix: prefix it with an underscore (intentionally unused) (to review)
+  |
+3 - var b = list(1, 2);
+3 + var _b = list(1, 2);
+
+error[E0200]: undefined function `list`
+ --> foreign/containers_help.iki:3:9
+  |
+3 | var b = list(1, 2);
+  |         ^^^^ not found in this scope
+  |
+  = help: a list is written `[1, 2]`; an empty one, `[]`, takes its type from where it goes: `var xs : list<int> = [];`
+
+warning[W0001]: unused variable `c`
+ --> foreign/containers_help.iki:4:5
+  |
+4 | var c = heap<int>();
+  |     ^
+  |
+  = help: if this is intentional, prefix it with an underscore: `_c`
+  = fix: prefix it with an underscore (intentionally unused) (to review)
+  |
+4 - var c = heap<int>();
+4 + var _c = heap<int>();
+
+error[E0200]: undefined function `heap`
+ --> foreign/containers_help.iki:4:9
+  |
+4 | var c = heap<int>();
+  |         ^^^^ not found in this scope
+  |
+  = help: a heap is written as a list, where its type is: `var tasks : heap<int> = [];`
+
+error: could not compile `foreign/containers_help.iki` due to 3 previous errors; 3 warnings emitted

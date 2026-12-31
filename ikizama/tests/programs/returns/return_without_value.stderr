@@ -1,0 +1,22 @@
+warning[W0003]: function `f` is never used
+ --> returns/return_without_value.iki:3:5
+  |
+3 | fun f() : int
+  |     ^
+  |
+  = help: if this is intentional, prefix it with an underscore: `_f`
+  = fix: prefix it with an underscore (intentionally unused) (to review)
+  |
+3 - fun f() : int
+3 + fun _f() : int
+
+error[E0402]: `return` without a value in function `f`, which returns `int`
+ --> returns/return_without_value.iki:5:5
+  |
+3 | fun f() : int
+  |           --- expected `int` because of the return type
+...
+5 |     return;
+  |     ^^^^^^ expected a value of type `int`
+
+error: could not compile `returns/return_without_value.iki` due to 1 previous error; 1 warning emitted

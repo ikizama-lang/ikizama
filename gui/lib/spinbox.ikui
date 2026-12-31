@@ -1,0 +1,215 @@
+import math;
+import ui;
+
+// A button of a spin box: held, it goes on by itself.
+component StepButton : ui::MouseArea {
+    property text : string = "+";
+    signal triggered();
+
+    private var timer : ui::Timer? = none;
+
+    width: theme.controlHeight;
+    hoverEnabled: true;
+
+    onPressed {
+        triggered();
+        timer = ui::after(400, () => repeat());
+    }
+    onReleased { stop(); }
+    onCanceled { stop(); }
+
+    private fun repeat() {
+        timer = ui::every(50, () => triggered());
+    }
+    private fun stop() {
+        timer?.stop();
+        timer = none;
+    }
+
+    ui::Rectangle {
+        anchors.fill: parent;
+        anchors.margins: 3.0;
+        radius: theme.radiusSmall;
+        color:
+            if (this.disabled) theme.control.withAlpha(0.0)
+            else if (this.pressed) theme.controlPressed
+            else if (this.containsMouse) theme.controlHover
+            else theme.control.withAlpha(0.0);
+    }
+    ui::Text {
+        anchors.centerIn: parent;
+        text: text;
+        color: if (this.disabled) theme.textDisabled else theme.text;
+        fontSize: theme.subtitleSize;
+    }
+}
+
+// The whole number written, none for anything else.
+fun wholeNumber(text : string) : int? {
+    try {
+        return text.trim().toInt();
+    }
+    catch (_e) {
+        return none;
+    }
+}
+
+// A whole number typed, or changed by steps with its buttons, the arrows or the wheel while it has the focus:
+// `SpinBox { minimum: 1; maximum: 12; value: month; onModified(v) { month = v; } }`.
+#[ui::palette("Values", icon = "spin-box")]
+export component SpinBox : ui::MouseArea {
+    #[ui::metadata("Value")]
+    property minimum : int = 0;
+    #[ui::metadata("Value")]
+    property maximum : int = 100;
+    #[input]
+    #[ui::metadata("Value")]
+    property value : int = 0;
+    #[ui::metadata("Value", minimum = 1.0)]
+    property step : int = 1;
+    // After the maximum comes the minimum (the hours of a day).
+    #[ui::metadata("Value")]
+    property wrap : bool = false;
+    // Written around the number: `"€ "`, `" min"`.
+    #[ui::metadata("Text")]
+    property prefix : string = "";
+    #[ui::metadata("Text")]
+    property suffix : string = "";
+    // The user changed the value.
+    signal modified(value : int);
+
+    // The text of the number, read again when the user wrote something else.
+    private property turn : int = 0;
+    // What the buttons and the texts around the number leave to it.
+    private property room : real = this.width - 2.0 * theme.controlHeight - before.implicitWidth - after.implicitWidth;
+
+    implicitWidth: 2.0 * theme.controlHeight + math::max(widest.implicitWidth + 2.0, 24.0) + 2.0 * theme.spacingSmall;
+    implicitHeight: theme.controlHeight;
+    // A layout without room never makes it lower than it is.
+    layout.minimumHeight: this.implicitHeight;
+    // The number has the focus, wherever it is pressed.
+    focusScope: true;
+    focusPolicy: ui::FocusPolicy::Click;
+    wheelEnabled: number.focused;
+    accessibleRole: ui::Role::SpinButton;
+    accessibleState: if (number.focused) "focused" else "";
+    accessibleValue: $"{value}";
+    accessibleMinimum: minimum.toReal();
+    accessibleMaximum: maximum.toReal();
+
+    onWheel(event) { move(if (event.deltaY > 0.0) step else 0 - step); }
+
+    // What was typed becomes the value, inside the bounds; what is not a number goes.
+    private fun commit() {
+        const typed = wholeNumber(number.text);
+        if (typed is int && typed != value) {
+            change(math::clamp(typed, minimum, math::max(minimum, maximum)));
+        }
+        turn += 1;
+    }
+
+    private fun move(distance : int) {
+        commit();
+        const to = value + distance;
+        // More than a step stops at the bounds, also when the value goes around.
+        change(
+            if (distance > step) math::min(to, maximum) else if (distance < 0 - step) math::max(to, minimum) else to
+        );
+    }
+
+    private fun goTo(to : int) {
+        commit();
+        change(to);
+    }
+
+    private fun change(to : int) {
+        const next =
+            if (wrap && to > maximum) minimum
+            else if (wrap && to < minimum) maximum
+            else math::clamp(to, minimum, math::max(minimum, maximum));
+        if (next != value) {
+            value = next;
+            modified(next);
+        }
+    }
+
+    private fun shownNumber(number : int, _turn : int) : string {
+        return $"{number}";
+    }
+    private fun written(number : int) : string {
+        return $"{prefix}{number}{suffix}";
+    }
+
+    ui::Rectangle {
+        anchors.fill: parent;
+        radius: theme.radius;
+        color: if (this.disabled) theme.control else theme.surface;
+        borderWidth: theme.borderWidth;
+        borderColor: if (this.disabled) theme.border else theme.borderStrong;
+    }
+    // The longest of the numbers it can show: its width does not follow the value. Not shown.
+    Label {
+        id: widest;
+        visible: false;
+        text: if (written(minimum).length() > written(maximum).length()) written(minimum) else written(maximum);
+    }
+    StepButton {
+        id: less;
+        anchors.left: parent.left;
+        anchors.top: parent.top;
+        anchors.bottom: parent.bottom;
+        text: "−";
+        enabled: wrap || value > minimum;
+        onTriggered { move(0 - step); }
+    }
+    ui::Row {
+        anchors.centerIn: parent;
+        Label { id: before; text: prefix; visible: prefix != ""; }
+        FieldText {
+            id: number;
+            multiline: false;
+            purpose: ui::TextPurpose::Number;
+            // As long as the longest number, no more.
+            maximumLength: math::max($"{minimum}".length(), $"{maximum}".length());
+            // Never so narrow that a press misses it, nor over the buttons: what does not fit scrolls.
+            width: math::clamp(self.implicitWidth, 8.0, math::max(8.0, room));
+            text: shownNumber(value, turn);
+            onAccepted { commit(); }
+            onFocusedChanged { if (!self.focused) { commit(); } }
+            onKeyPressed(event) {
+                if (event.key == ui::Key::Up) {
+                    move(step);
+                }
+                else if (event.key == ui::Key::Down) {
+                    move(0 - step);
+                }
+                else if (event.key == ui::Key::PageUp) {
+                    move(10 * step);
+                }
+                else if (event.key == ui::Key::PageDown) {
+                    move(-10 * step);
+                }
+                else if (event.key == ui::Key::Home) {
+                    goTo(minimum);
+                }
+                else if (event.key == ui::Key::End) {
+                    goTo(maximum);
+                }
+                else {
+                    event.ignore();
+                }
+            }
+        }
+        Label { id: after; text: suffix; visible: suffix != ""; }
+    }
+    StepButton {
+        id: more;
+        anchors.right: parent.right;
+        anchors.top: parent.top;
+        anchors.bottom: parent.bottom;
+        text: "+";
+        enabled: wrap || value < maximum;
+        onTriggered { move(step); }
+    }
+    FocusRing { visible: number.visibleFocus; }
+}

@@ -1,0 +1,8 @@
+error[E0505]: Color::fromInt: 7 is not a value of `Color`
+ --> enums/from_int_invalid.iki:7:13
+  |
+7 | io::println(Color::fromInt(7));
+  |             ^^^^^^^^^^^^^^^^^
+  |
+  = note: stack trace (innermost call first):
+            at <script> (enums/from_int_invalid.iki:7)

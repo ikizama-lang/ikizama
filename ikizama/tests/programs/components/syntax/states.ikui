@@ -1,0 +1,24 @@
+// U16: the syntax of the states and of the transitions, and what is wrong in them.
+// expect-error: parse 9:9 E0263 two states are named `open`
+import ui;
+
+component Panel : ui::Item {
+    states {
+        open when (ready) { opacity: 1.0; }
+        closed { }
+        open { opacity: 0.5; }
+        wrong when ready { opacity: 0.5; }
+        half { onClicked { } opacity = 1.0; width: 3.0; ui::Text { } }
+        : { }
+        last { width: 1.0; }
+    }
+    states { more { } }
+    transitions {
+        * -> open { opacity: ui::Ease(150); }
+        * -> open { width: ui::Ease(150); }
+        open closed { opacity: ui::Ease(150); }
+        closed -> { opacity: ui::Ease(150); }
+    }
+    transitions { }
+    width: 3.0;
+}

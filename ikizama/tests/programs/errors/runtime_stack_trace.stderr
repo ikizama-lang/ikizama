@@ -1,0 +1,10 @@
+error[E0500]: integer division by 0
+ --> errors/runtime_stack_trace.iki:6:12
+  |
+6 |     return a / b;
+  |            ^^^^^
+  |
+  = note: stack trace (innermost call first):
+            at divide (errors/runtime_stack_trace.iki:6)
+            at average (errors/runtime_stack_trace.iki:11)
+            at <script> (errors/runtime_stack_trace.iki:14)

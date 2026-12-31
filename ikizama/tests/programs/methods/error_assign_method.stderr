@@ -1,0 +1,7 @@
+error[E0202]: cannot assign to method `length`
+ --> methods/error_assign_method.iki:4:6
+  |
+4 | text.length = 3;
+  |      ^^^^^^ the members of `string` are methods
+
+error: could not compile `methods/error_assign_method.iki` due to 1 previous error

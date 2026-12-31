@@ -1,0 +1,17 @@
+// expect-error: compile 5:14 E0302 cannot add `bool` to `int`
+// Errors in different functions, also nested ones, are all reported (T16c).
+
+import io; use io::print; fun first() : int {
+    return 1 + true;
+}
+
+fun second() : none {
+    fun inner(x : int) : bool {
+        return x;
+    }
+    inner('one');
+}
+
+fun third() : int {
+    print(first() + second());
+}

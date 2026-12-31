@@ -1,0 +1,15 @@
+// expect-value: 3
+
+// Two closures share the same captured variable.
+fun run() : int
+{
+    var count : int = 0;
+    fun inc() { count = count + 1; }
+    fun get() : int { return count; }
+    inc();
+    inc();
+    inc();
+    return get();
+}
+
+run();

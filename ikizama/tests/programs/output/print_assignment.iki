@@ -1,0 +1,8 @@
+// expect-value: 2
+// expect-output: 2\n7\n
+
+import io; use io::println; var x : int = 0;
+println((x = 2));
+var y : int = 0;
+println((y = x + 5));
+x;

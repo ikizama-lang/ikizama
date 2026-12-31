@@ -1,0 +1,55 @@
+error[E0302]: cannot compare `T` with `T` using `==`
+ --> generics/error_operators.iki:5:14
+  |
+5 |     return a == b;
+  |            - ^^ - T
+  |            |
+  |            T
+  |
+  = note: `T` is a type parameter: its values can be of any type
+  = help: declare it `T : equatable` to compare its values
+
+error[E0302]: cannot compare `T` with `T` using `<`
+ --> generics/error_operators.iki:9:14
+  |
+9 |     return a < b;
+  |            - ^ - T
+  |            |
+  |            T
+  |
+  = note: `T` is a type parameter: its values can be of any type
+  = help: declare it `T : ordered` to compare its values
+
+error[E0302]: cannot add `T` to `T`
+  --> generics/error_operators.iki:13:14
+   |
+13 |     return a + b;
+   |            - ^ - T
+   |            |
+   |            T
+   |
+   = note: `T` is a type parameter: its values can be of any type
+   = help: declare it `T : numeric` (`int` or `real`) for the arithmetic operators
+   = help: or `T : add` for `+` alone, also with the classes that implement it
+
+error[E0302]: cannot compare `T` with `U` using `==`
+  --> generics/error_operators.iki:17:14
+   |
+17 |     return a == b;
+   |            - ^^ - U
+   |            |
+   |            T
+   |
+   = note: `T` and `U` are different type parameters: they can be given different types
+
+error[E0316]: a value of type `T` cannot be interpolated
+  --> generics/error_operators.iki:21:15
+   |
+21 |     return $"{x}";
+   |               ^ of type `T`
+   |
+   = note: the placeholders take a `none`, `bool`, `int`, `real`, `string`, `bytes`, an enum, a tuple, a class declared `printable`, their lists, maps, sets, deques and unions, and a `T : printable`
+   = help: for any value, to look for a mistake: `debug::inspect(value)`
+   = help: a type parameter can be any type: give it the constraint `printable` (`<T : printable>`), or take a function that gives the text, such as `toText : (T) -> string`
+
+error: could not compile `generics/error_operators.iki` due to 5 previous errors

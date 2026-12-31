@@ -1,0 +1,44 @@
+import "solution.iki";
+
+const TEXT = """
+    2026-03-01 WARN disk: almost full
+    2026-03-01 INFO net: up: 10.0.0.1
+
+    2026-03-02 ERROR disk: full
+    2026-03-02 WARN cpu: hot
+    2026-03-03 WARN disk: almost full
+    """;
+
+fun entries() : list<solution::Entry> {
+    const parsed = solution::parseLog(TEXT);
+
+    if (parsed is error) {
+        panic(parsed.message);
+    }
+
+    return parsed;
+}
+
+#[test]
+fun parses() {
+    const all = entries();
+    assert(all.length() == 5);
+    assert(all[1].date == "2026-03-01");
+    assert(all[1].level == solution::Level::Info);
+    assert(all[1].component == "net");
+    assert(all[1].message == "up: 10.0.0.1");
+}
+
+#[test]
+fun components() {
+    assert(solution::componentsWith(entries(), solution::Level::Warn) == ["cpu", "disk"]);
+    assert(solution::componentsWith(entries(), solution::Level::Error) == ["disk"]);
+}
+
+#[test]
+fun wrongLines() {
+    for (line in ["2026-03-01 DEBUG a: b", "2026-03-01", "2026-03-01 INFO no component"]) {
+        const parsed = solution::parseLog($"2026-03-01 INFO a: b\n\n{line}");
+        assert(parsed is error and parsed.message.startsWith("line 3: "), line);
+    }
+}

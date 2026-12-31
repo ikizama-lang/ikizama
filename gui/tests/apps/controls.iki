@@ -1,0 +1,694 @@
+// The controls (U21), each one with the mouse and with the keyboard, on the pages of the gallery; and the images of the
+// pages, light and dark, which gui/docs/controls.md shows.
+import ui;
+import controls;
+import "../../examples/gallery.ikui" as gallery;
+
+use controls::theme;
+use ui::test::click;
+use ui::test::find;
+use ui::test::focus;
+use ui::test::has;
+use ui::test::pressKey;
+use ui::test::text;
+
+gallery::Gallery();
+
+const appearance = ui::appearance();
+
+fun open(page : string) {
+    click($"Tab \"{page}\"");
+}
+
+fun flickable(selector : string) : ui::Flickable {
+    const item = find(selector);
+    if (item is ui::Flickable) {
+        return item;
+    }
+    panic $"{selector} is not a Flickable";
+}
+
+#[test]
+fun buttons() {
+    click("#primary");
+    click("#plain");
+    assert(text("#count") == "Clicked 2 times");
+    focus("#primary");
+    pressKey("Space");
+    pressKey("Return");
+    assert(text("#count") == "Clicked 4 times");
+    ui::test::press("#plain");
+    assert(has("#plain", "pressed"));
+    ui::test::release();
+    ui::test::checkLayout();
+}
+
+#[test]
+fun toolButtons() {
+    assert(has("#bold", "checked") && !has("#italic", "checked"));
+    click("#bold");
+    focus("#italic");
+    pressKey("Space");
+    assert(!has("#bold", "checked") && has("#italic", "checked"));
+    // One that is not checkable stays as it is.
+    click("ToolButton \"New\"");
+    assert(!has("ToolButton \"New\"", "checked"));
+}
+
+#[test]
+fun checkBoxes() {
+    open("Choices");
+    assert(has("#all", "partial") && has("#breadBox", "checked") && !has("#milkBox", "checked"));
+    // Partial: a click makes it on, with all the others.
+    click("#all");
+    assert(has("#all", "checked") && has("#milkBox", "checked"));
+    click("#all");
+    assert(!has("#all", "checked") && !has("#breadBox", "checked"));
+    focus("#milkBox");
+    pressKey("Space");
+    assert(has("#milkBox", "checked") && has("#all", "partial"));
+    // The text is part of it.
+    ui::test::click("#breadBox", at: ui::Point(50.0, 16.0));
+    assert(has("#all", "checked"));
+}
+
+#[test]
+fun radioButtons() {
+    open("Choices");
+    click("RadioButton \"Large\"");
+    assert(has("RadioButton \"Large\"", "checked") && !has("RadioButton \"Medium\"", "checked"));
+    assert(text("#chosen") == "A large one");
+    // The arrows go around, over the disabled one.
+    pressKey("Right");
+    assert(has("RadioButton \"Small\"", "checked") && has("RadioButton \"Small\"", "focused"));
+    pressKey("Left");
+    pressKey("Up");
+    assert(has("RadioButton \"Medium\"", "checked"));
+    // One stop of Tab for the whole group.
+    pressKey("Tab");
+    assert(has("#wifi", "focused"));
+    pressKey("Shift+Tab");
+    assert(has("RadioButton \"Medium\"", "visible-focus"));
+    // Another group is not touched.
+    assert(has("#light", "checked"));
+}
+
+#[test]
+fun switches() {
+    open("Choices");
+    assert(!has("Switch \"Share the connection\"", "disabled"));
+    click("#wifi");
+    assert(!has("#wifi", "checked") && has("Switch \"Share the connection\"", "disabled"));
+    pressKey("Space");
+    assert(has("#wifi", "checked"));
+}
+
+#[test]
+fun slider() {
+    open("Values");
+    assert(has("#volumeSlider", "value=40") && has("#progress", "value=40%"));
+    const width = find("#volumeSlider").width;
+    click("#volumeSlider");
+    assert(has("#volumeSlider", "value=50") && text("#volumeText") == "50");
+    ui::test::drag("#volumeSlider", width, 0.0);
+    assert(has("#volumeSlider", "value=100"));
+    for (key, value in {
+        "Left": 99,
+        "Down": 98,
+        "PageDown": 88,
+        "Home": 0,
+        "Right": 1,
+        "PageUp": 11,
+        "Up": 12,
+        "End": 100
+    }) {
+        pressKey(key);
+        assert(has("#volumeSlider", $"value={value}"), key);
+    }
+}
+
+#[test]
+fun rangeSlider() {
+    open("Values");
+    // The nearest end comes to the pointer, and never goes over the other.
+    ui::test::click("#hours", at: ui::Point(20.0, 16.0));
+    assert(has("#hours", "value=0-18"));
+    ui::test::drag("#hours", 700.0, 0.0, at: ui::Point(20.0, 16.0));
+    assert(has("#hours", "value=18-18"));
+    // Both in the same place: the one on the side of the pointer.
+    ui::test::click("#hours", at: ui::Point(600.0, 16.0));
+    assert(text("#opening") == "Open from 18 to 23");
+    focus("#firstThumb");
+    pressKey("Home");
+    pressKey("Right");
+    pressKey("Tab");
+    pressKey("End");
+    assert(has("#hours", "value=1-24") && has("#secondThumb", "visible-focus"));
+}
+
+#[test]
+fun spinBox() {
+    open("Values");
+    click("#guests >> #more");
+    assert(has("#guests", "value=3") && has("#guests", "focused"));
+    pressKey("Down");
+    pressKey("Down");
+    assert(has("#guests", "value=1") && has("#guests >> #less", "disabled"));
+    pressKey("Down");
+    assert(has("#guests", "value=1"));
+    pressKey("PageUp");
+    assert(has("#guests", "value=11"));
+    pressKey("End");
+    assert(has("#guests", "value=12") && has("#guests >> #more", "disabled"));
+    // Around, with its steps.
+    click("#minutes >> #less");
+    assert(has("#minutes", "value=55"));
+    assert(text("#minutes") == "− 55  min +");
+    ui::test::scroll("#minutes", 0.0, 0.0 - 48.0);
+    assert(has("#minutes", "value=0"));
+}
+
+#[test]
+fun spinBoxTyped() {
+    open("Values");
+    click("#guests >> #number");
+    pressKey("Ctrl+A");
+    ui::test::typeText("9");
+    // The value waits for the end of the number.
+    assert(has("#guests", "value=2"));
+    pressKey("Return");
+    assert(has("#guests", "value=9"));
+    // A step starts from what is written.
+    pressKey("Ctrl+A");
+    ui::test::typeText("5");
+    pressKey("Up");
+    assert(has("#guests", "value=6") && text("#guests >> #number") == "6");
+    // Out of the bounds: the nearest one; not a number: the one before.
+    pressKey("Ctrl+A");
+    ui::test::typeText("400");
+    pressKey("Tab");
+    assert(has("#guests", "value=12") && text("#guests >> #number") == "12");
+    click("#guests >> #number");
+    ui::test::typeText("x");
+    pressKey("Return");
+    assert(has("#guests", "value=12") && text("#guests >> #number") == "12");
+}
+
+// However much is typed, the number stays between its buttons.
+#[test]
+fun spinBoxFull() {
+    open("Values");
+    click("#minutes >> #number");
+    pressKey("Ctrl+A");
+    ui::test::typeText("5558034804385408");
+    assert(text("#minutes >> #number") == "55");
+    const number = find("#minutes >> #number");
+    const less = find("#minutes >> #less");
+    const more = find("#minutes >> #more");
+    const start = number.mapToItem(none, ui::Point(0.0, 0.0)).x;
+    assert(start >= less.mapToItem(none, ui::Point(less.width, 0.0)).x);
+    assert(start + number.width <= more.mapToItem(none, ui::Point(0.0, 0.0)).x);
+    pressKey("Return");
+    assert(has("#minutes", "value=55"));
+    ui::test::checkLayout();
+}
+
+#[test]
+fun smallestWindow() {
+    ui::test::resize(100.0, 50.0);
+    const page = find("Item:nth(1)");
+    assert(page.width == 640.0 && page.height == 320.0);
+}
+
+#[test]
+fun spinBoxHeld() {
+    open("Values");
+    ui::test::press("#minutes >> #more");
+    assert(has("#minutes", "value=5"));
+    ui::test::advance(300);
+    assert(has("#minutes", "value=5"));
+    // After a while it goes on by itself, until the release.
+    ui::test::advance(400);
+    const held = find("#minutes").accessibleValue;
+    assert(held != "5");
+    ui::test::release();
+    const released = find("#minutes").accessibleValue;
+    ui::test::advance(500);
+    assert(find("#minutes").accessibleValue == released);
+}
+
+#[test]
+fun progress() {
+    open("Values");
+    const bar = find("ProgressBar:nth(2)");
+    assert(has(bar, "value=100%") && !has(bar, "busy"));
+    click("#busy");
+    assert(has(bar, "busy") && has("#spinner", "busy"));
+    // They move while they are seen, and stop on another page (U15: the ring of the spinner turns on the render thread,
+    // its rotation read as it is drawn now).
+    const ring = find("#spinner >> Item");
+    const turned = ring.rotation;
+    ui::test::advance(200);
+    assert(ring.rotation != turned);
+    open("Texts");
+    const still = ring.rotation;
+    ui::test::advance(500);
+    assert(ring.rotation == still);
+    open("Values");
+    ui::test::advance(200);
+    assert(ring.rotation != still);
+}
+
+#[test]
+fun textFields() {
+    open("Fields");
+    // A press next to the text gives it the focus too.
+    ui::test::click("#nameField", at: ui::Point(3.0, 16.0));
+    assert(has("#nameField", "focused") && has("#nameField >> #edit", "focused"));
+    pressKey("Ctrl+A");
+    ui::test::typeText("Grace");
+    assert(text("#greeting") == "Hello, Grace" && text("#nameField") == "Grace");
+    pressKey("Ctrl+Z");
+    assert(text("#greeting") == "Hello, Ada Lovelace");
+    // An error is told when the field is left, and goes as soon as the text is right. (The first Tab reaches the button
+    // that clears the name.)
+    pressKey("Tab");
+    assert(has("#nameField >> #clear", "focused"));
+    pressKey("Tab");
+    ui::test::typeText("ada");
+    assert(!has("#emailField", "invalid"));
+    pressKey("Tab");
+    assert(has("#emailField", "invalid") && text("#emailError") == "An address has an @");
+    ui::test::checkLayout();
+    ui::test::typeText("10121815");
+    assert(text("#dayField") == "10/12/1815");
+    pressKey("Shift+Tab");
+    ui::test::typeText("ada@example.org");
+    assert(!has("#emailField", "invalid") && !ui::test::exists("#emailError"));
+    // A password is never shown, nor copied.
+    ui::test::setClipboard("before");
+    click("#secretField");
+    pressKey("Ctrl+A");
+    pressKey("Ctrl+C");
+    assert(text("#secretField") == "••••••••••" && ui::test::clipboard() == "before");
+    // What cannot be changed can be copied.
+    ui::test::doubleClick("#fixedField >> #edit", at: ui::Point(5.0, 8.0));
+    pressKey("Ctrl+C");
+    ui::test::typeText("x");
+    assert(ui::test::clipboard() == "ada" && text("#fixedField") == "ada-1815");
+}
+
+// An error comes when the field is left, every time: not only the first one.
+#[test]
+fun textFieldErrors() {
+    open("Fields");
+    const wrong = () => has("#emailField", "invalid");
+    for (turn in range(0, 2)) {
+        click("#emailField");
+        ui::test::typeText("ada");
+        assert(!wrong(), $"turn {turn}");
+        pressKey("Tab");
+        assert(wrong());
+        // It follows the corrections.
+        click("#emailField");
+        pressKey("End");
+        ui::test::typeText("x");
+        assert(wrong());
+        ui::test::typeText("@");
+        assert(!wrong());
+        // Right once, it is being written again.
+        pressKey("Backspace");
+        assert(!wrong());
+        pressKey("Return");
+        assert(wrong());
+        // Emptied and left, as new.
+        pressKey("Ctrl+A");
+        pressKey("Delete");
+        assert(!wrong());
+        pressKey("Tab");
+        assert(!wrong());
+    }
+}
+
+#[test]
+fun textArea() {
+    open("Fields");
+    ui::test::scroll("FieldsPage", 0.0, 400.0);
+    ui::test::settle();
+    assert(has("#undo", "disabled"));
+    click("#note");
+    pressKey("Ctrl+End");
+    pressKey("Return");
+    ui::test::typeText("by Ada");
+    assert(text("#place") == "Line 4, column 7" && !has("#undo", "disabled"));
+    click("#undo");
+    assert(text("#place") == "Line 4, column 4" && !has("#redo", "disabled"));
+    // The button took the focus: the field keeps its place.
+    click("#redo");
+    ui::test::focus("#note");
+    ui::test::typeText("!");
+    assert(text("#note").endsWith("1843\nby Ada!"));
+    // Return is a new line, Tab the next control.
+    pressKey("Tab");
+    assert(!has("#note", "focused"));
+}
+
+// The selection, an error, what is being composed, as they are seen.
+#[test]
+fun fieldStates() {
+    open("Fields");
+    ui::test::focus("#emailField");
+    ui::test::typeText("ada");
+    ui::test::doubleClick("#nameField >> #edit", at: ui::Point(5.0, 8.0));
+    ui::test::snapshot("fields_selection", "GroupBox:nth(1)");
+    click("#note");
+    pressKey("Ctrl+End");
+    pressKey("Shift+Up");
+    pressKey("Shift+Up");
+    ui::test::snapshot("area_selection", "#note");
+    pressKey("Ctrl+End");
+    ui::test::compose("ni ho n");
+    ui::test::snapshot("area_composition", "#note");
+}
+
+// What an input method composes is shown in its place, and is of the text when it is done.
+#[test]
+fun inputMethod() {
+    open("Fields");
+    click("#nameField");
+    pressKey("Ctrl+A");
+    ui::test::compose("にほん");
+    assert(has("#nameField >> #edit", "composing=にほん") && text("#greeting") == "Hello, whoever you are");
+    // The Return that chooses a candidate is not for the page.
+    pressKey("Return");
+    ui::test::typeText("日本");
+    assert(text("#greeting") == "Hello, 日本" && !has("#nameField >> #edit", "composing=にほん"));
+    // Left in the middle, it stays as it is.
+    ui::test::compose("ご");
+    pressKey("Return");
+    click("#emailField");
+    assert(text("#nameField") == "日本ご");
+}
+
+#[test]
+fun selectableLabel() {
+    open("Fields");
+    ui::test::scroll("FieldsPage", 0.0, 600.0);
+    ui::test::settle();
+    ui::test::click("#address", at: ui::Point(2.0, 8.0));
+    pressKey("Shift+End");
+    pressKey("Ctrl+C");
+    assert(ui::test::clipboard() == "Select this text and copy it.");
+}
+
+#[test]
+fun scrollView() {
+    open("Containers");
+    const view = flickable("#list >> Flickable");
+    ui::test::scroll("#list", 0.0, 96.0);
+    ui::test::settle();
+    assert(view.contentY > 0.0);
+    // The keyboard.
+    focus("#list");
+    for (key in ["Home", "End", "Home", "PageDown", "PageUp"]) {
+        const from = view.contentY;
+        pressKey(key);
+        ui::test::settle();
+        assert(view.contentY != from || key == "PageUp", key);
+    }
+    assert(view.contentY == 0.0);
+    // The bar.
+    ui::test::drag("#list >> #bar", 0.0, 200.0, at: ui::Point(5.0, 10.0));
+    assert(view.contentY == view.contentHeight - view.height);
+}
+
+#[test]
+fun splitView() {
+    open("Containers");
+    const left = find("#split >> Frame:nth(1)");
+    const right = find("#split >> Frame:nth(2)");
+    const whole = find("#split").width;
+    assert(left.width == 190.0 && left.width + right.width + 9.0 == whole);
+    // As much as the mouse moves, from where it was pressed.
+    ui::test::drag("SplitHandle", 60.0, 0.0);
+    assert(left.width >= 250.0 && left.width < 260.0, $"{left.width}");
+    assert(left.width + right.width + 9.0 == whole);
+    const before = left.width;
+    focus("SplitHandle");
+    pressKey("Left");
+    assert(left.width == before - 16.0);
+    // Never smaller than the smallest pane.
+    ui::test::drag("SplitHandle", -600.0, 0.0);
+    assert(left.width == 48.0);
+    ui::test::drag("SplitHandle", 900.0, 0.0);
+    assert(right.width == 48.0);
+}
+
+#[test]
+fun tabBar() {
+    click("Tab \"Values\"");
+    assert(has("#pages", "value=Values") && has("Tab \"Values\"", "selected"));
+    assert(has("#volumeSlider", "visible"));
+    assert(!ui::test::exists("#primary") && ui::test::exists("#primary:hidden"));
+    pressKey("Right");
+    assert(has("#pages", "value=Fields"));
+    pressKey("Home");
+    pressKey("Left");
+    assert(has("#pages", "value=Desktop"));
+    pressKey("Right");
+    assert(has("#pages", "value=Buttons") && has("#primary", "visible"));
+}
+
+// U21b: in a window as narrow as the gallery allows, its tabs scroll; each page is reached with a click all the same, in
+// the six appearances.
+#[test]
+fun narrowWindow() {
+    ui::test::resize(640.0, 720.0);
+    assert(ui::test::exists("#pages >> #next") && has("Tab \"Motion\"", "offscreen"));
+    for (words in ["light", "compact", "dark", "touch", "contrast", "paper"]) {
+        match (words) {
+            "compact" => {
+                appearance.density = ui::Density::Compact;
+            }
+            "dark" => {
+                appearance.density = ui::Density::Normal;
+                appearance.scheme = ui::ColorScheme::Dark;
+            }
+            "touch" => {
+                appearance.density = ui::Density::Touch;
+            }
+            "contrast" => {
+                appearance.highContrast = true;
+            }
+            "paper" => {
+                theme.source = gallery::Paper();
+            }
+            _ => {}
+        }
+        for (page in ["Motion", "Buttons", "Lists", "Containers"]) {
+            open(page);
+            assert(has("#pages", $"value={page}") && has($"Tab \"{page}\"", "visible"));
+            // The rows of a list this narrow say what they leave out with an ellipsis.
+            ui::test::checkLayout(ignore: if (page == "Lists") "elided" else "");
+        }
+    }
+}
+
+// The focus of the keyboard brings what it reaches into view.
+#[test]
+fun focusScrolls() {
+    open("Values");
+    ui::test::resize(940.0, 320.0);
+    const view = flickable("ValuesPage >> Flickable");
+    assert(view.contentY == 0.0 && has("#busy", "offscreen"));
+    focus("#busy");
+    pressKey("Shift+Tab");
+    pressKey("Tab");
+    ui::test::settle();
+    assert(view.contentY > 0.0 && !has("#busy", "offscreen"));
+}
+
+// Right to left: the keys and the pointer follow what is seen.
+#[test]
+fun rightToLeft() {
+    click("#mirror");
+    open("Values");
+    const slider = find("#volumeSlider");
+    ui::test::click(slider, at: ui::Point(slider.width - 10.0, 16.0));
+    assert(has(slider, "value=0"));
+    pressKey("Left");
+    assert(has(slider, "value=1"));
+    const thumb = find("#volumeSlider >> Thumb");
+    assert(thumb.x > slider.width / 2.0);
+    open("Choices");
+    click("RadioButton \"Small\"");
+    pressKey("Left");
+    assert(has("RadioButton \"Medium\"", "checked"));
+    ui::test::checkLayout();
+    ui::test::snapshot("right_to_left");
+}
+
+// U05: the buttons of a field, with their icons: one clears the text, one shows the password.
+#[test]
+fun fieldButtons() {
+    open("Fields");
+    assert(ui::test::exists("#nameField >> Icon \"x\""));
+    click("#nameField >> #clear");
+    assert(text("#nameField >> #edit") == "");
+    assert(text("#greeting") == "Hello, whoever you are");
+    // Without a text, no button.
+    assert(!ui::test::exists("#nameField >> #clear"));
+    assert(has("#nameField", "focused"));
+    assert(text("#secretField >> #edit") == "••••••••••");
+    click("#secretField >> #reveal");
+    assert(text("#secretField >> #edit") == "analytical");
+    assert(ui::test::exists("#secretField >> Icon \"eye-off\""));
+    click("#secretField >> #reveal");
+    assert(text("#secretField >> #edit") == "••••••••••");
+}
+
+// U15: the page of the animations: the dots arrive along their curves, a pulse counts, the motion reduced from the page.
+#[test]
+fun motionPage() {
+    open("Motion");
+    click("Button \"Play\"");
+    ui::test::advance(300);
+    assert(has("Button \"Back\"", "visible"));
+    ui::test::settle();
+    click("Button \"Pulse\"");
+    ui::test::settle();
+    assert(text("Label \"Pulses: 1\"") == "Pulses: 1");
+    click("Switch \"Reduced motion\"");
+    assert(ui::appearance().reducedMotion);
+    const runner = ui::test::find("#runner:nth(1)");
+    assert(runner.x > 88.0);
+    click("Button \"Back\"");
+    // At once: back at the start of its track.
+    assert(runner.x == 88.0);
+    click("Switch \"Reduced motion\"");
+    assert(!ui::appearance().reducedMotion);
+}
+
+// U05: the page of the images: every file and icon is ready, the paths and the layer follow their controls.
+#[test]
+fun imagesPage() {
+    open("Images");
+    assert(!ui::test::exists("Image:error") && !ui::test::exists("Icon:error"));
+    assert(ui::test::exists("Button \"Save\" >> Icon \"save\""));
+    assert(ui::test::exists("Icon \"zoom-out\""));
+    ui::test::scroll("#modes", 0.0, 600.0);
+    click("#dashed");
+    assert(has("#dashed", "checked"));
+    focus("#coloring");
+    pressKey("Home");
+    ui::test::settle();
+    const card = find("#card");
+    assert(card is ui::Layer && card.saturation == 0.0);
+}
+
+// Every page, in every appearance: nothing cut, covered or out of reach.
+#[test]
+fun layouts() {
+    for (words in ["light", "compact", "dark", "touch", "contrast", "paper"]) {
+        match (words) {
+            "compact" => {
+                appearance.density = ui::Density::Compact;
+            }
+            "dark" => {
+                appearance.density = ui::Density::Normal;
+                appearance.scheme = ui::ColorScheme::Dark;
+            }
+            "touch" => {
+                appearance.density = ui::Density::Touch;
+            }
+            "contrast" => {
+                appearance.highContrast = true;
+            }
+            "paper" => {
+                theme.source = gallery::Paper();
+            }
+            _ => {}
+        }
+        for (page in ["Buttons", "Choices", "Values", "Fields", "Containers", "Lists", "Texts", "Images", "Motion", "Dialogs"]) {
+            open(page);
+            ui::test::checkLayout();
+        }
+    }
+}
+
+// U23: the page of the lists: a row added and removed, the sections, the grid with the keyboard, the table sorted by its
+// titles.
+#[test]
+fun listsPage() {
+    open("Lists");
+    click("ListRow ~\"Earth\"");
+    assert(has("ListRow ~\"Earth\"", "selected"));
+    click("#addPlanet");
+    // Under the one selected, coming in.
+    assert(ui::test::exists("ListRow ~\"Planet 1\""));
+    ui::test::settle();
+    assert(find("ListRow ~\"Planet 1\"").y > find("ListRow ~\"Earth\"").y && has("ListRow ~\"Earth\"", "selected"));
+    click("#removePlanet");
+    ui::test::settle();
+    assert(!ui::test::exists("ListRow ~\"Earth\"") && has("ListRow ~\"Planet 1\"", "selected"));
+    focus("#planetList");
+    pressKey("End");
+    ui::test::settle();
+    assert(has("ListRow ~\"Neptune\"", "selected") && has("SectionHeader \"Giants and dwarfs\"", "visible"));
+    // The grid makes only the cells in sight of its 10,000.
+    click("#shades >> GridCell:nth(1)");
+    pressKey("Down");
+    pressKey("Right");
+    const columns = if (find("#shades").width > 250.0) 5 else 4;
+    assert(text("#chosenShade") == $"Shade {columns + 1}", text("#chosenShade"));
+    pressKey("End");
+    assert(text("#chosenShade") == "Shade 99999");
+    // The tree: opened with its arrow, then with the keyboard.
+    click("TreeRow \"Giants\" >> RowArrow");
+    ui::test::settle();
+    assert(has("TreeRow \"Giants\"", "expanded") && ui::test::exists("TreeRow \"Saturn\""));
+    click("TreeRow \"Jupiter\"");
+    pressKey("Right");
+    pressKey("Right");
+    ui::test::settle();
+    assert(has("TreeRow \"Io\"", "current") && has("TreeRow \"Jupiter\"", "expanded"));
+    // The table: another column, then the other way around.
+    click("ColumnTitle \"Moons\"");
+    assert(has("ColumnTitle \"Moons\"", "ascending"));
+    click("ColumnTitle \"Moons\"");
+    ui::test::settle();
+    assert(has("ColumnTitle \"Moons\"", "descending"));
+    assert(text("#planetTable >> TableRow:nth(1)").startsWith("Saturn"));
+    ui::test::checkLayout();
+}
+
+// The texts of every script are there, a button in Japanese as any other.
+#[test]
+fun scripts() {
+    open("Texts");
+    for (part in ["おはようございます", "안녕하세요", "صباح الخير", "Καλημέρα", "👩‍🚀"]) {
+        assert(ui::test::exists($"Label ~\"{part}\""), part);
+    }
+    ui::test::scroll("#styles", 0.0, 300.0);
+    ui::test::settle();
+    click("Button \"保存\"");
+    assert(has("#saveJapanese", "focused"));
+}
+
+#[test]
+fun images() {
+    for (scheme in [ui::ColorScheme::Light, ui::ColorScheme::Dark]) {
+        appearance.scheme = scheme;
+        const suffix = if (theme.dark) "dark" else "light";
+        for (page in ["Buttons", "Choices", "Values", "Fields", "Containers", "Lists", "Texts", "Images", "Motion", "Dialogs"]) {
+            open(page);
+            if (page == "Values" && !has("#busy", "checked")) {
+                click("#busy");
+            }
+            // The pointer away from the tabs.
+            ui::test::hover("#pages", at: ui::Point(600.0, 10.0));
+            // Of the texts only the styles: the other scripts need the fonts of the system, which the tests do not use.
+            ui::test::snapshot($"{page.toLower()}_{suffix}", if (page == "Texts") "#styles" else none);
+        }
+    }
+}

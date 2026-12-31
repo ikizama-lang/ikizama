@@ -1,0 +1,13 @@
+error[E0135]: a file is a module without declaring it: another file imports it with `import "file.iki";`
+ --> foreign/package.iki:1:1
+  |
+1 | package main;
+  | ^^^^^^^ a keyword of another language
+
+error[E0135]: a file is a module without declaring it: another file imports it with `import "file.iki";`
+ --> foreign/package.iki:5:1
+  |
+5 | mod geo;
+  | ^^^ a keyword of another language
+
+error: could not compile `foreign/package.iki` due to 2 previous errors

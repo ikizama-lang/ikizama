@@ -1,0 +1,226 @@
+// A stopwatch (U11, as components with U18): timers, buttons with hover and press, the keyboard, a list of laps that
+// scrolls.
+//
+//     ikizama-gui gui/examples/stopwatch.ikui
+//
+// Space starts and stops, L takes a lap, R resets.
+import ui;
+
+const ink = ui::color("#0f172a");
+// U28: readable on the background (4.5:1), as the white of the button on the green.
+const muted = ui::color("#475569");
+const surface = ui::color("#ffffff");
+const background = ui::color("#f1f5f9");
+const green = ui::color("#15803d");
+const red = ui::color("#dc2626");
+const slate = ui::color("#475569");
+
+fun twoDigits(n : int) : string {
+    return if (n < 10) $"0{n}" else $"{n}";
+}
+
+// Tenths of a second as `01:23.4`.
+fun format(t : int) : string {
+    return $"{twoDigits(t / 600)}:{twoDigits(t / 10 % 60)}.{t % 10}";
+}
+
+// A button: a rounded rectangle with its caption, lighter under the mouse, lighter still while pressed.
+component Button : ui::Rectangle {
+    property caption : string;
+    property idle : ui::Color = slate;
+    signal clicked();
+
+    width: 104.0;
+    height: 44.0;
+    radius: 10.0;
+    color: if (area.pressed) idle.withAlpha(0.75) else if (area.containsMouse) idle.withAlpha(0.88) else idle;
+
+    ui::Text {
+        anchors.centerIn: parent;
+        text: caption;
+        color: ui::color("white");
+        fontSize: 16.0;
+        fontWeight: 600;
+    }
+    ui::MouseArea {
+        id: area;
+        anchors.fill: parent;
+        hoverEnabled: true;
+        cursor: ui::Cursor::PointingHand;
+
+        onClicked { clicked(); }
+    }
+}
+
+// A line of the list: the number of the lap, its time and the total.
+component LapRow : ui::Rectangle {
+    property number : int;
+    property time : int;
+    property previous : int;
+
+    width: 324.0;
+    height: 40.0;
+    radius: 8.0;
+    color: if (number % 2 == 1) surface else background;
+
+    ui::Text { x: 14.0; y: 11.0; text: $"Lap {number}"; color: muted; }
+    ui::Text { x: 120.0; y: 11.0; text: $"+{format(time - previous)}"; color: slate; }
+    ui::Text {
+        y: 11.0;
+        anchors.right: parent.right;
+        anchors.rightMargin: 14.0;
+        text: format(time);
+        color: ink;
+        fontWeight: 600;
+    }
+}
+
+export component Stopwatch : ui::Window {
+    // Tenths of a second, and the laps (their times).
+    property tenths : int = 0;
+    property running : bool = false;
+    property laps : list<int> = [];
+    var ticker : ui::Timer? = none;
+
+    title: "Stopwatch";
+    width: 380.0;
+    height: 520.0;
+    color: background;
+
+    ui::ColumnLayout {
+        id: page;
+        anchors.fill: parent;
+        anchors.margins: 20.0;
+        spacing: 16.0;
+        focusPolicy: ui::FocusPolicy::Strong;
+
+        onKeyPressed(event) {
+            if (event.key == ui::Key::Space) {
+                startStop();
+            }
+            else if (event.key == ui::Key::of("l")) {
+                lap();
+            }
+            else if (event.key == ui::Key::of("r")) {
+                reset();
+            }
+            else {
+                event.ignore();
+            }
+        }
+        onCompleted { self.forceActiveFocus(); }
+
+        // The face.
+        ui::Rectangle {
+            layout.fillWidth: true;
+            height: 150.0;
+            radius: 20.0;
+            color: surface;
+            shadows: [ui::Shadow(color: ui::color("#0f172a14"), y: 6.0, blur: 18.0)];
+
+            ui::Column {
+                anchors.centerIn: parent;
+                spacing: 4.0;
+                alignment: ui::Alignment::Center;
+
+                ui::Text {
+                    id: time;
+                    text: format(tenths);
+                    fontSize: 56.0;
+                    fontWeight: 700;
+                    color: ink;
+                }
+                ui::Text {
+                    id: status;
+                    text: if (running) "Running" else if (tenths > 0) "Stopped" else "Space to start";
+                    fontSize: 13.0;
+                    color: muted;
+                }
+            }
+        }
+
+        ui::Row {
+            layout.horizontalAlignment: ui::Alignment::Center;
+            spacing: 10.0;
+
+            Button {
+                caption: if (running) "Stop" else "Start";
+                idle: if (running) red else green;
+                onClicked { startStop(); }
+            }
+            Button { caption: "Lap"; onClicked { lap(); } }
+            Button { caption: "Reset"; onClicked { reset(); } }
+        }
+
+        // The laps: a list that scrolls, the newest first.
+        ui::Text { text: "Laps"; fontSize: 14.0; fontWeight: 600; color: muted; }
+        ui::Rectangle {
+            id: panel;
+            layout.fillWidth: true;
+            layout.fillHeight: true;
+            radius: 14.0;
+            clip: true;
+            color: surface;
+            borderWidth: 1.0;
+            borderColor: ui::color("#e2e8f0");
+
+            ui::Flickable {
+                id: view;
+                anchors.fill: panel;
+                anchors.margins: 4.0;
+
+                ui::Column {
+                    for (index in range(0, laps.length())) LapRow {
+                        number: laps.length() - index;
+                        time: laps[laps.length() - 1 - index];
+                        previous: if (index < laps.length() - 1) laps[laps.length() - 2 - index] else 0;
+                    }
+                }
+            }
+            if (laps.length() == 0) ui::Text {
+                anchors.centerIn: parent;
+                text: "No laps yet";
+                color: muted;
+                fontSize: 13.0;
+            }
+            ui::ScrollBar {
+                flickable: view;
+                width: 6.0;
+                anchors.right: parent.right;
+                anchors.top: parent.top;
+                anchors.bottom: parent.bottom;
+                anchors.topMargin: 8.0;
+                anchors.bottomMargin: 8.0;
+                anchors.rightMargin: 3.0;
+            }
+        }
+    }
+
+    fun startStop() {
+        running = !running;
+        if (running) {
+            ticker = ui::every(100, fun () {
+                tenths += 1;
+            });
+        }
+        else {
+            ticker?.stop();
+        }
+    }
+
+    fun lap() {
+        const last = if (laps.length() > 0) laps[laps.length() - 1] else 0;
+        if (running && tenths > last) {
+            laps.push(tenths);
+            view.contentY = 0.0;
+        }
+    }
+
+    fun reset() {
+        if (running) {
+            startStop();
+        }
+        tenths = 0;
+        laps.clear();
+    }
+}

@@ -1,0 +1,53 @@
+// U23: a TableView of 100,000 rows and six columns, sorted, scrolled each frame by more than a row.
+import controls;
+import ui;
+
+class Entry {
+    public const name : string;
+    public const size : int;
+
+    fun init(name : string, size : int) {
+        this.name = name;
+        this.size = size;
+    }
+}
+
+export component Table : controls::Window {
+    const entries : ui::ListModel<Entry> = ui::ListModel(
+        range(0, 100000).map((i) => Entry($"File {i}", i * 7919 % 100000))
+    );
+    property sorted : ui::SortedModel<Entry> = entries.sorted((entry) => entry.size);
+    var step : real = 40.0;
+
+    title: "table";
+    width: 1920.0;
+    height: 1080.0;
+
+    controls::TableView {
+        id: view;
+        anchors.fill: parent;
+        ui::TableColumn { title: "Name"; stretch: 2.0; }
+        ui::TableColumn { title: "Size"; sortable: true; }
+        ui::TableColumn { title: "Half"; }
+        ui::TableColumn { title: "Double"; }
+        ui::TableColumn { title: "Last"; }
+        ui::TableColumn { title: "Row"; stretch: 1.0; }
+        for (index, entry in sorted) {
+            controls::Label { text: entry.name; }
+            controls::Label { text: $"{entry.size}"; }
+            controls::Label { text: $"{entry.size / 2}"; }
+            controls::Label { text: $"{entry.size * 2}"; }
+            controls::Label { text: $"{entry.size % 10}"; }
+            controls::Label { text: $"{index}"; }
+        }
+    }
+
+    onCompleted {
+        ui::every(0, fun () {
+            if (view.contentY + step < 0.0 || view.contentY + step > 2000000.0) {
+                step = -step;
+            }
+            view.contentY += step;
+        });
+    }
+}

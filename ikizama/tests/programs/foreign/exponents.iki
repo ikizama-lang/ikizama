@@ -1,0 +1,12 @@
+// T91: the exponents of the numbers of other languages.
+import io;
+const limit = 1e5;
+const step = 1.5e-3;
+const large = 6.022_140_76E+23;
+const small = 25e-1;
+const unit = 1e0;
+io::println(limit + step + large + small + unit);
+io::println(-2.50e1);
+
+// expect-error: parse 3:15 E0016 a number has no exponent: `1e5`
+// expect-fixed: safe

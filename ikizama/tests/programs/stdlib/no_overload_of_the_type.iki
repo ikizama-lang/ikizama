@@ -1,0 +1,3 @@
+// expect-error: compile 3:32 E0308 function `math::max` has several overloads
+import math;
+var m : (bool, bool) -> bool = math::max;

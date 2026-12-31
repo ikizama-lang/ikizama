@@ -1,0 +1,16 @@
+import "solution.iki";
+
+#[test]
+fun countsTheWords() {
+    assert(solution::countWords("story.txt") == 9);
+}
+
+#[test]
+fun onlySpaces() {
+    assert(solution::countWords("blank.txt") == 0);
+}
+
+#[test]
+fun missingFile() {
+    assert(solution::countWords("missing.txt") is error);
+}

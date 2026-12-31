@@ -1,0 +1,8 @@
+// expect-error: compile 5:20 E0300 mismatched types
+// T16d: the value has the primary label; a secondary label shows what imposed the expected type: the
+// annotation of the declaration, the declaration of the assigned variable or parameter.
+
+var ratio : real = 'half';
+var count = 0;
+count = 2.5;
+fun scale(factor : real) : none { factor = 'double'; }

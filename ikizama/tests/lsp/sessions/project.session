@@ -1,0 +1,54 @@
+# T77c: the files of a project (project/): the libraries used from their sources, the project file.
+{"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {"processId": null, "rootUri": "${ROOT}", "capabilities": {}}}
+{"jsonrpc": "2.0", "method": "initialized", "params": {}}
+
+# An executable: no library is compiled in build/lib, the ones of the project are read from their sources.
+open main.iki
+{"jsonrpc": "2.0", "id": 2, "method": "textDocument/hover", "params": {"textDocument": {"uri": "${ROOT}/main.iki"}, "position": {"line": 5, "character": 22}}}
+
+# The definitions are in the sources of the library: a class, a function, a method, the library itself.
+{"jsonrpc": "2.0", "id": 3, "method": "textDocument/definition", "params": {"textDocument": {"uri": "${ROOT}/main.iki"}, "position": {"line": 3, "character": 25}}}
+{"jsonrpc": "2.0", "id": 4, "method": "textDocument/definition", "params": {"textDocument": {"uri": "${ROOT}/main.iki"}, "position": {"line": 5, "character": 22}}}
+{"jsonrpc": "2.0", "id": 5, "method": "textDocument/definition", "params": {"textDocument": {"uri": "${ROOT}/main.iki"}, "position": {"line": 4, "character": 21}}}
+{"jsonrpc": "2.0", "id": 6, "method": "textDocument/definition", "params": {"textDocument": {"uri": "${ROOT}/main.iki"}, "position": {"line": 1, "character": 9}}}
+{"jsonrpc": "2.0", "id": 7, "method": "textDocument/completion", "params": {"textDocument": {"uri": "${ROOT}/main.iki"}, "position": {"line": 5, "character": 20}}}
+
+# The second file of a library: it sees the names of the first one.
+open shapes/square.iki
+{"jsonrpc": "2.0", "id": 8, "method": "textDocument/definition", "params": {"textDocument": {"uri": "${ROOT}/shapes/square.iki"}, "position": {"line": 1, "character": 23}}}
+{"jsonrpc": "2.0", "id": 9, "method": "textDocument/hover", "params": {"textDocument": {"uri": "${ROOT}/shapes/square.iki"}, "position": {"line": 9, "character": 21}}}
+{"jsonrpc": "2.0", "id": 10, "method": "textDocument/definition", "params": {"textDocument": {"uri": "${ROOT}/shapes/square.iki"}, "position": {"line": 9, "character": 21}}}
+{"jsonrpc": "2.0", "id": 11, "method": "textDocument/definition", "params": {"textDocument": {"uri": "${ROOT}/shapes/square.iki"}, "position": {"line": 15, "character": 25}}}
+{"jsonrpc": "2.0", "id": 12, "method": "textDocument/references", "params": {"textDocument": {"uri": "${ROOT}/shapes/square.iki"}, "position": {"line": 1, "character": 13}, "context": {"includeDeclaration": true}}}
+{"jsonrpc": "2.0", "id": 13, "method": "textDocument/documentSymbol", "params": {"textDocument": {"uri": "${ROOT}/shapes/square.iki"}}}
+{"jsonrpc": "2.0", "id": 14, "method": "textDocument/semanticTokens/full", "params": {"textDocument": {"uri": "${ROOT}/shapes/square.iki"}}}
+
+# A change of a library, not saved, is seen at once by its users; so is an error (they go on with what it was).
+{"jsonrpc": "2.0", "method": "textDocument/didChange", "params": {"textDocument": {"uri": "${ROOT}/shapes/square.iki", "version": 2}, "contentChanges": [{"range": {"start": {"line": 14, "character": 11}, "end": {"line": 14, "character": 33}}, "text": "squareArea(side : string"}]}}
+{"jsonrpc": "2.0", "method": "textDocument/didChange", "params": {"textDocument": {"uri": "${ROOT}/shapes/square.iki", "version": 3}, "contentChanges": [{"range": {"start": {"line": 14, "character": 11}, "end": {"line": 14, "character": 35}}, "text": "squareArea(side : real"}]}}
+{"jsonrpc": "2.0", "method": "textDocument/didChange", "params": {"textDocument": {"uri": "${ROOT}/shapes/square.iki", "version": 4}, "contentChanges": [{"range": {"start": {"line": 14, "character": 11}, "end": {"line": 14, "character": 17}}, "text": "area"}]}}
+{"jsonrpc": "2.0", "method": "textDocument/didChange", "params": {"textDocument": {"uri": "${ROOT}/shapes/square.iki", "version": 5}, "contentChanges": [{"range": {"start": {"line": 14, "character": 11}, "end": {"line": 14, "character": 15}}, "text": "square"}]}}
+
+# A file that no target has sees all the libraries; the test.
+open notes.iki
+{"jsonrpc": "2.0", "id": 15, "method": "textDocument/definition", "params": {"textDocument": {"uri": "${ROOT}/notes.iki"}, "position": {"line": 3, "character": 49}}}
+open tests/area.iki
+{"jsonrpc": "2.0", "id": 16, "method": "ikizama/tests", "params": {"textDocument": {"uri": "${ROOT}/tests/area.iki"}}}
+
+# The project of a file.
+{"jsonrpc": "2.0", "id": 17, "method": "ikizama/project", "params": {"textDocument": {"uri": "${ROOT}/main.iki"}}}
+
+# The project file: the module build, then an error of its evaluation, an error of its types, a library that the
+# executable no longer lists.
+open project.iki
+{"jsonrpc": "2.0", "id": 18, "method": "textDocument/hover", "params": {"textDocument": {"uri": "${ROOT}/project.iki"}, "position": {"line": 11, "character": 21}}}
+{"jsonrpc": "2.0", "method": "textDocument/didChange", "params": {"textDocument": {"uri": "${ROOT}/project.iki", "version": 2}, "contentChanges": [{"range": {"start": {"line": 11, "character": 49}, "end": {"line": 11, "character": 59}}, "text": "\"../main.iki\""}]}}
+{"jsonrpc": "2.0", "method": "textDocument/didChange", "params": {"textDocument": {"uri": "${ROOT}/project.iki", "version": 3}, "contentChanges": [{"range": {"start": {"line": 11, "character": 49}, "end": {"line": 11, "character": 62}}, "text": "12"}]}}
+{"jsonrpc": "2.0", "method": "textDocument/didChange", "params": {"textDocument": {"uri": "${ROOT}/project.iki", "version": 4}, "contentChanges": [{"range": {"start": {"line": 11, "character": 49}, "end": {"line": 11, "character": 51}}, "text": "\"main.iki\""}]}}
+{"jsonrpc": "2.0", "method": "textDocument/didChange", "params": {"textDocument": {"uri": "${ROOT}/project.iki", "version": 5}, "contentChanges": [{"range": {"start": {"line": 11, "character": 73}, "end": {"line": 11, "character": 79}}, "text": "colors"}]}}
+{"jsonrpc": "2.0", "method": "textDocument/didChange", "params": {"textDocument": {"uri": "${ROOT}/project.iki", "version": 6}, "contentChanges": [{"range": {"start": {"line": 11, "character": 73}, "end": {"line": 11, "character": 79}}, "text": "shapes"}]}}
+
+# Closed with an error on the disk or not, the files go on.
+{"jsonrpc": "2.0", "method": "textDocument/didClose", "params": {"textDocument": {"uri": "${ROOT}/project.iki"}}}
+{"jsonrpc": "2.0", "id": 19, "method": "shutdown", "params": null}
+{"jsonrpc": "2.0", "method": "exit", "params": null}

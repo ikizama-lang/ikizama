@@ -1,0 +1,76 @@
+warning[W0003]: function `f` is never used
+ --> unions/is_errors.iki:3:5
+  |
+3 | fun f(x : int, y : int | string) {
+  |     ^
+  |
+  = help: if this is intentional, prefix it with an underscore: `_f`
+  = fix: prefix it with an underscore (intentionally unused) (to review)
+  |
+3 - fun f(x : int, y : int | string) {
+3 + fun _f(x : int, y : int | string) {
+
+warning[W0001]: unused constant `a`
+ --> unions/is_errors.iki:4:11
+  |
+4 |     const a = x is int;
+  |           ^
+  |
+  = help: if this is intentional, prefix it with an underscore: `_a`
+  = fix: prefix it with an underscore (intentionally unused) (to review)
+  |
+4 -     const a = x is int;
+4 +     const _a = x is int;
+
+error[E0318]: `is` needs a value of a union type, found `int`
+ --> unions/is_errors.iki:4:15
+  |
+4 |     const a = x is int;
+  |               ^ always of type `int`
+  |
+  = note: `is` tells apart the types of the values of a union, such as `int | string`
+  = help: remove the test; after the tests of the other types, the last case is `else`
+
+warning[W0001]: unused constant `b`
+ --> unions/is_errors.iki:5:11
+  |
+5 |     const b = y is real;
+  |           ^
+  |
+  = help: if this is intentional, prefix it with an underscore: `_b`
+  = fix: prefix it with an underscore (intentionally unused) (to review)
+  |
+5 -     const b = y is real;
+5 +     const _b = y is real;
+
+error[E0319]: `real` is not one of the types of `int | string`
+ --> unions/is_errors.iki:5:20
+  |
+5 |     const b = y is real;
+  |               -    ^^^^ not in `int | string`
+  |               |
+  |               `int | string`
+
+warning[W0001]: unused constant `c`
+ --> unions/is_errors.iki:6:11
+  |
+6 |     const c = y is int | string;
+  |           ^
+  |
+  = help: if this is intentional, prefix it with an underscore: `_c`
+  = fix: prefix it with an underscore (intentionally unused) (to review)
+  |
+6 -     const c = y is int | string;
+6 +     const _c = y is int | string;
+
+error[E0319]: `int | string` is not one of the types of `int | string`
+ --> unions/is_errors.iki:6:20
+  |
+6 |     const c = y is int | string;
+  |               -    ^^^^^^^^^^^^ not in `int | string`
+  |               |
+  |               `int | string`
+  |
+  = note: the value is always of this type
+
+error: could not compile `unions/is_errors.iki` due to 3 previous errors; 4 warnings emitted

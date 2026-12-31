@@ -1,0 +1,88 @@
+$ type main.iki geo::area
+(real, real) -> real
+$ type main.iki p
+Point
+$ type main.iki Point.x
+real
+$ type main.iki util
+error: `util` has no type
+$ type main.iki nope
+error: no `nope` in main.iki
+$ type main.iki list<int>
+list<int>
+$ type main.iki list<
+error: no `list<` in main.iki
+$ definition main.iki geo::area
+geo.iki:4:12: fun area(w : real, h : real) : real
+    // The area of a rectangle.
+$ definition main.iki Point.length
+main.iki:9:9: fun Point::length() : real
+$ definition main.iki Point.nope
+error: no `Point.nope` in main.iki
+$ definition main.iki list<Point>.push
+built in: fun push(value : Point)
+$ definition main.iki println
+library io: fun io::println(value : none)
+library io: fun io::println(value : bool)
+library io: fun io::println(value : int)
+library io: fun io::println(value : real)
+library io: fun io::println(value : string)
+library io: fun io::println()
+$ references main.iki geo::area
+main.iki:21:20: read: const total = geo::area(p.x, 2.0);
+geo.iki:4:12: declaration: export fun area(w : real, h : real) : real {
+$ references main.iki Point.x
+main.iki:7:16: declaration: public var x : real = 0.0;
+main.iki:10:21: read: return this.x * this.x + this.y * this.y;
+main.iki:10:30: read: return this.x * this.x + this.y * this.y;
+main.iki:21:27: read: const total = geo::area(p.x, 2.0);
+$ references main.iki list<int>.push
+error: the uses of `push` are not known: it is not declared in the program
+$ members main.iki Point
+var x : real
+var y : real
+fun length() : real
+$ members main.iki util
+fun util::twice(n : int) : int
+$ members main.iki geo
+class Shape
+fun area(w : real, h : real) : real
+$ members main.iki map<string, int>
+fun length() : int
+fun contains(key : string) : bool
+fun get(key : string, default : int) : int
+fun getOrInsert(key : string, default : int) : int
+fun remove(key : string) : bool
+fun keys() : list<string>
+fun values() : list<int>
+fun clear()
+fun sortedKeys() : list<string>
+fun items() : list<(string, int)>
+fun isEmpty() : bool
+fun copy() : map<string, int>
+fun getOrNone(key : string) : int?
+fun mapValues<U>(transform : (int) -> U) : map<string, U>
+fun filter(predicate : (string, int) -> bool) : map<string, int>
+fun removeIf(predicate : (string, int) -> bool) : int
+fun setAll(other : map<string, int>)
+$ signature main.iki geo::area
+area(w : real, h : real) : real
+$ signature main.iki list<int>.push
+push(value : int)
+$ signature main.iki Point
+Point() : Point
+$ signature main.iki p
+error: `p` is not a function
+$ symbols main.iki
+main.iki:6:7: class Point
+main.iki:7:16:   field x : real
+main.iki:8:16:   field y : real
+main.iki:9:9:   method length : () -> real
+main.iki:14:11: namespace util
+main.iki:15:9:   function twice : (int) -> int
+main.iki:20:5: variable p : Point
+main.iki:21:7: constant total : real
+$ symbols lib/shapes.iki
+lib/shapes.iki:1:12: variable sides : int
+$ symbols missing.iki
+error: cannot read 'missing.iki'

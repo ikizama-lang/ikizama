@@ -1,0 +1,9 @@
+==: E0502
+enum ==: E0502
+compare: E0502
+hash: E0502
+toJson: E0502
+sort: E0502
+measure: E0502
+equals: E0502
+true

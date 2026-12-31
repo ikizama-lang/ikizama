@@ -1,0 +1,13 @@
+error[E0301]: the condition must be of type `bool`, found `int`
+ --> errors/compile_assignment_as_condition.iki:4:5
+  |
+4 | if (a = 2) {
+  |     ^^^^^ expected `bool`, found `int`
+  |
+  = help: this is an assignment; to compare two values use `==`
+  = fix: compare with `==` (to review)
+  |
+4 - if (a = 2) {
+4 + if (a == 2) {
+
+error: could not compile `errors/compile_assignment_as_condition.iki` due to 1 previous error

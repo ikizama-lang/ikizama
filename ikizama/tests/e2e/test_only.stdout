@@ -1,0 +1,16 @@
+testing/shop.iki
+  ok      the price of an apple
+  ERROR   average
+
+  --- average (testing/shop.iki:29)
+  error[E0500]: integer division by 0
+    --> testing/shop.iki:31:17
+     |
+  31 |     io::println(10 / count);
+     |                 ^^^^^^^^^^
+     |
+     = note: stack trace (innermost call first):
+               at average (testing/shop.iki:31)
+               at <host> (native)
+
+FAILED: 2 tests: 1 passed, 0 failed, 1 error

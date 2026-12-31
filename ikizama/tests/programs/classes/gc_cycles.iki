@@ -1,0 +1,21 @@
+// expect-value: 1000
+// Cycles of instances are collected (the program also runs with a collection after every allocation).
+class Node {
+    public var next : Node;
+    public var value : int;
+
+    fun init(value : int) {
+        this.value = value;
+        this.next = this;
+    }
+}
+
+var total = 0;
+for (var i = 0; i < 500; i = i + 1) {
+    const a = Node(1);
+    const b = Node(1);
+    a.next = b;
+    b.next = a;
+    total = total + a.next.value + b.next.value;
+}
+total;

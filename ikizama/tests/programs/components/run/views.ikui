@@ -1,0 +1,60 @@
+// U23: the `for` of a view: its objects are made once and given to other elements, so that the element and the index are
+// followed (a dependency of the bindings, the current ones in a handler); inside it the other repeaters are the ordinary
+// ones. A repeater goes over a model too.
+// expect-output: value(?) text(value) width(value) label(value,text) text(value) width(value) label(value,text) text(value) text(value) text(value)\n
+// expect-output: View #view [Text #row "0:a" "a", Text "ax", Text "ay", Area, Text #row "1:b" "b", Text "bx", Area, Text "end"]\n
+// expect-output: View #view [Text #row "0:c" "c", Text "cz", Area, Text #row "1:a" "a", Text "ax", Text "ay", Area, Text #row "2:b" "b", Text "bx", Area, Text "end"]\n
+// expect-output: Item [Text "c", Text "a", Text "b"]\n
+// expect-output: shown: Item "main"\n
+import io;
+import ui;
+
+class Task {
+    public const title : string;
+    public const tags : list<string>;
+    fun init(title : string, tags : list<string>) {
+        this.title = title;
+        this.tags = tags;
+    }
+}
+
+component Tasks : ui::Item {
+    property tasks : list<Task> = [Task("a", ["x", "y"]), Task("b", ["x"])];
+
+    ui::View {
+        id: view;
+        for (index, task in tasks) {
+            ui::Text { id: row; text: task.title; width: index.toReal(); label: $"{index}:{row.text}"; }
+            for (tag in task.tags) ui::Text { text: task.title + tag; }
+            ui::Area {
+                onClicked(_x, _what) { io::println($"clicked {task.title} {index}"); }
+            }
+        }
+        ui::Text { text: "end"; }
+    }
+
+    fun show() : string {
+        return view.describe();
+    }
+}
+
+component Models : ui::Item {
+    const titles : ui::Items<string> = ui::Items(["c", "a", "b"]);
+
+    for (title in titles) ui::Text { text: title; }
+}
+
+export component Main : ui::Item {
+    label: "main";
+    onCompleted {
+        const models = Models();
+        ui::bindings();
+        const tasks = Tasks();
+        const before = tasks.show();
+        io::println(ui::bindings());
+        io::println(before);
+        tasks.tasks = [Task("c", ["z"]), Task("a", ["x", "y"]), Task("b", ["x"])];
+        io::println(tasks.show());
+        io::println(models.describe());
+    }
+}

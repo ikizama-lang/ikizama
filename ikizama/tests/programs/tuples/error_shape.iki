@@ -1,0 +1,8 @@
+// expect-error: compile 3:7 E0340 a value of type `int` is not a tuple: it cannot take the names `(a, b)`
+// T62: the names of a destructuring take the elements of a tuple, one name per element.
+const (a, b) = 5;
+const (c, d) = (1, 2, 3);
+const (e, (f, g)) = (1, 2);
+var x = 0;
+var y = 0;
+(x, y) = (1, 2, 3);

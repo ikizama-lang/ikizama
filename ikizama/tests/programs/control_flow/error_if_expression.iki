@@ -1,0 +1,7 @@
+// expect-error: compile 5:33 E0328 the values of the `if` have different types: `int` and `string`
+
+// T56: the values of an `if` without a common type, a condition that is not a `bool`.
+
+const _mixed = if (true) 1 else "a";
+const counted = if (1) 2 else 3;
+const _kept : int | string = if (counted > 2) 1 else "b";

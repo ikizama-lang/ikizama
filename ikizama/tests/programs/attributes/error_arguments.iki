@@ -1,0 +1,24 @@
+// expect-error: compile 5:21 E0244 the argument `note` of `#[deprecated]` is a string
+
+// T34b: the arguments of an attribute: their names, their kinds, how many.
+
+#[deprecated(note = 1)]
+fun a() {}
+
+#[deprecated(reason = "old")]
+fun b() {}
+
+#[deprecated("old", "older")]
+fun c() {}
+
+#[deprecated("old", note = "older")]
+fun d() {}
+
+#[deprecated(since = old)]
+fun e() {}
+
+a();
+b();
+c();
+d();
+e();

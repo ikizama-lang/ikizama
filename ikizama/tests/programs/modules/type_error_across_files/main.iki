@@ -1,0 +1,5 @@
+// expect-error: compile 5:11 E0300 mismatched types
+// T26: the labels of a diagnostic are in the file of their code.
+
+import "geo.iki";
+geo::area("two");

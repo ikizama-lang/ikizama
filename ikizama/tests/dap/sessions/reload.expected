@@ -1,0 +1,29 @@
+{"type":"response","request_seq":1,"success":true,"command":"initialize","body":{"supportsConfigurationDoneRequest":true,"supportsConditionalBreakpoints":true,"supportsHitConditionalBreakpoints":true,"supportsLogPoints":true,"supportsEvaluateForHovers":true,"supportsSetVariable":true,"supportsExceptionInfoRequest":true,"supportsTerminateRequest":true,"supportsRestartFrame":true,"exceptionBreakpointFilters":[{"filter":"uncaught","label":"Uncaught errors","description":"Stop at the runtime errors that no `try` catches","default":true},{"filter":"all","label":"All errors","description":"Stop at every runtime error, also the ones a `try` catches","default":false}]},"seq":1}
+{"type":"response","request_seq":2,"success":true,"command":"launch","seq":2}
+{"type":"event","event":"initialized","seq":3}
+{"type":"response","request_seq":3,"success":true,"command":"setBreakpoints","body":{"breakpoints":[{"id":1,"verified":true,"line":5,"source":{"path":"${WORK}/reload.iki"}}]},"seq":4}
+{"type":"response","request_seq":4,"success":true,"command":"configurationDone","seq":5}
+{"type":"event","event":"stopped","body":{"reason":"breakpoint","threadId":1,"allThreadsStopped":true,"hitBreakpointIds":[1]},"seq":6}
+{"type":"response","request_seq":5,"success":true,"command":"continue","body":{"allThreadsContinued":true},"seq":7}
+{"type":"event","event":"output","body":{"category":"stdout","output":"hello ana\n"},"seq":8}
+{"type":"event","event":"stopped","body":{"reason":"breakpoint","threadId":1,"allThreadsStopped":true,"hitBreakpointIds":[1]},"seq":9}
+{"type":"event","event":"output","body":{"category":"stderr","output":"error[E0700]: the signature of `greet` changed\n --> ${WORK}/reload.iki:4:5\n  |\n4 | fun greet(name : string, times : int) : string {\n  |     ^^^^^\n  |\n  = note: the running program keeps values that depend on it\n  = help: restart the program to run it with this change\n\n"},"seq":10}
+{"type":"response","request_seq":6,"success":false,"command":"applyChanges","message":"cannot apply the changes: the signature of `greet` changed","body":{"error":{"id":1,"format":"cannot apply the changes: the signature of `greet` changed","showUser":false}},"seq":11}
+{"type":"event","event":"output","body":{"category":"console","output":"Applied the changes: greet.\n1 frame runs the old code until it returns: restart it (Restart Frame) to run the new code.\n"},"seq":12}
+{"type":"response","request_seq":7,"success":true,"command":"applyChanges","body":{"changed":["greet"],"added":[],"oldFrames":1},"seq":13}
+{"type":"event","event":"invalidated","body":{"areas":["stacks"]},"seq":14}
+{"type":"response","request_seq":8,"success":true,"command":"stackTrace","body":{"stackFrames":[{"id":0,"name":"greet (old code)","canRestart":true,"source":{"name":"reload.iki","path":"${WORK}/reload.iki"},"line":5,"column":5,"endLine":5,"endColumn":28},{"id":1,"name":"<script>","canRestart":false,"source":{"name":"reload.iki","path":"${WORK}/reload.iki"},"line":9,"column":17,"endLine":9,"endColumn":28}],"totalFrames":2},"seq":15}
+{"type":"response","request_seq":9,"success":false,"command":"evaluate","message":"this frame runs the code that its function had before the changes: nothing can be evaluated there (restart the frame to run the new code)","body":{"error":{"id":1,"format":"this frame runs the code that its function had before the changes: nothing can be evaluated there (restart the frame to run the new code)","showUser":false}},"seq":16}
+{"type":"response","request_seq":10,"success":false,"command":"restartFrame","message":"the script cannot be restarted","body":{"error":{"id":1,"format":"the script cannot be restarted","showUser":false}},"seq":17}
+{"type":"response","request_seq":11,"success":true,"command":"restartFrame","seq":18}
+{"type":"event","event":"stopped","body":{"reason":"restart","threadId":1,"allThreadsStopped":true,"hitBreakpointIds":[1]},"seq":19}
+{"type":"response","request_seq":12,"success":true,"command":"stackTrace","body":{"stackFrames":[{"id":0,"name":"greet","canRestart":true,"source":{"name":"reload.iki","path":"${WORK}/reload.iki"},"line":5,"column":5,"endLine":5,"endColumn":33},{"id":1,"name":"<script>","canRestart":false,"source":{"name":"reload.iki","path":"${WORK}/reload.iki"},"line":9,"column":17,"endLine":9,"endColumn":28}],"totalFrames":2},"seq":20}
+{"type":"response","request_seq":13,"success":true,"command":"evaluate","body":{"result":"\"bo\"","type":"string","variablesReference":0},"seq":21}
+{"type":"response","request_seq":14,"success":true,"command":"setBreakpoints","body":{"breakpoints":[]},"seq":22}
+{"type":"response","request_seq":15,"success":true,"command":"continue","body":{"allThreadsContinued":true},"seq":23}
+{"type":"event","event":"output","body":{"category":"stdout","output":"ciao bo!\n"},"seq":24}
+{"type":"event","event":"output","body":{"category":"stdout","output":"ciao cy!\n"},"seq":25}
+{"type":"event","event":"exited","body":{"exitCode":0},"seq":26}
+{"type":"event","event":"terminated","seq":27}
+{"type":"response","request_seq":16,"success":false,"command":"applyChanges","message":"pause the program to apply the changes","body":{"error":{"id":1,"format":"pause the program to apply the changes","showUser":false}},"seq":28}
+{"type":"response","request_seq":17,"success":true,"command":"disconnect","seq":29}

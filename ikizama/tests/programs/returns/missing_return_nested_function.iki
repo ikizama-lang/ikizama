@@ -1,0 +1,10 @@
+// expect-error: compile 8:5 function `inner` must return a value of type `int` on all paths
+
+fun outer() : int
+{
+    fun inner() : int
+    {
+        var a : int = 1;
+    }
+    return 1;
+}

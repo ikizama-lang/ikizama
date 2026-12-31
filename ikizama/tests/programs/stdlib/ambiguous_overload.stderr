@@ -1,0 +1,28 @@
+warning[W0001]: unused variable `p`
+ --> stdlib/ambiguous_overload.iki:4:5
+  |
+4 | var p = io::println;
+  |     ^
+  |
+  = help: if this is intentional, prefix it with an underscore: `_p`
+  = fix: prefix it with an underscore (intentionally unused) (to review)
+  |
+4 - var p = io::println;
+4 + var _p = io::println;
+
+error[E0308]: function `io::println` has several overloads: which one is meant?
+ --> stdlib/ambiguous_overload.iki:4:9
+  |
+4 | var p = io::println;
+  |         ^^^^^^^^^^^ ambiguous
+  |
+  = note: the overloads of `io::println` are:
+            `(none) -> none`
+            `(bool) -> none`
+            `(int) -> none`
+            `(real) -> none`
+            `(string) -> none`
+            `() -> none`
+  = help: declare the type of the value to choose one, for example `var f : (bool) -> none = io::println;`
+
+error: could not compile `stdlib/ambiguous_overload.iki` due to 1 previous error; 1 warning emitted

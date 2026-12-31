@@ -1,0 +1,10 @@
+{"ok":true,"message":"1 window","result":{"windows":[{"title":"Counter","width":360.0,"height":240.0}]}}
+{"id":1,"ok":true,"result":"@7 button \"One less\" [36,139.88 88x44]\n@10 button \"Reset\" [136,139.88 88x44]\n@13 button \"One more\" [236,139.88 88x44]\n"}
+{"id":2,"ok":true,"changes":["~ @3 label \"1\" (was \"0\")"]}
+{"id":"three","ok":true,"result":"1"}
+{"ok":true,"changes":["~ @3 label \"2\" (was \"1\")"]}
+{"id":4,"ok":false,"error":{"code":"U0006","message":"no item matches the selector `#missing`: nothing like it is visible"}}
+{"id":5,"ok":false,"error":{"code":"U0007","message":"unknown command `nonsense` (`help` lists them)"}}
+{"ok":false,"error":{"code":"U0007","message":"not JSON: expected ',' or '}' at offset 8"}}
+{"id":7,"ok":true,"message":"no problem","result":[]}
+{"id":8,"ok":true,"exitCode":0}

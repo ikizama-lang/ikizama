@@ -1,0 +1,91 @@
+warning[W0003]: function `f` is never used
+ --> unions/invalidated.iki:8:5
+  |
+8 | fun f(x : int | string) {
+  |     ^
+  |
+  = help: if this is intentional, prefix it with an underscore: `_f`
+  = fix: prefix it with an underscore (intentionally unused) (to review)
+  |
+8 - fun f(x : int | string) {
+8 + fun _f(x : int | string) {
+
+warning[W0001]: unused constant `y`
+  --> unions/invalidated.iki:11:15
+   |
+11 |         const y = x + 1;
+   |               ^
+   |
+   = help: if this is intentional, prefix it with an underscore: `_y`
+   = fix: prefix it with an underscore (intentionally unused) (to review)
+   |
+11 -         const y = x + 1;
+11 +         const _y = x + 1;
+
+error[E0302]: cannot add `int` to `int | string`
+  --> unions/invalidated.iki:11:21
+   |
+11 |         const y = x + 1;
+   |                   - ^ - int
+   |                   |
+   |                   int | string
+   |
+   = note: a value of `int | string` can be any of its types: narrow it first, `if (x is T) { ... }`
+
+warning[W0003]: function `g` is never used
+  --> unions/invalidated.iki:14:5
+   |
+14 | fun g(x : int | string, again : bool) {
+   |     ^
+   |
+   = help: if this is intentional, prefix it with an underscore: `_g`
+   = fix: prefix it with an underscore (intentionally unused) (to review)
+   |
+14 - fun g(x : int | string, again : bool) {
+14 + fun _g(x : int | string, again : bool) {
+
+warning[W0001]: unused constant `y`
+  --> unions/invalidated.iki:17:19
+   |
+17 |             const y = x + 1;
+   |                   ^
+   |
+   = help: if this is intentional, prefix it with an underscore: `_y`
+   = fix: prefix it with an underscore (intentionally unused) (to review)
+   |
+17 -             const y = x + 1;
+17 +             const _y = x + 1;
+
+error[E0302]: cannot add `int` to `int | string`
+  --> unions/invalidated.iki:17:25
+   |
+17 |             const y = x + 1;
+   |                       - ^ - int
+   |                       |
+   |                       int | string
+   |
+   = note: a value of `int | string` can be any of its types: narrow it first, `if (x is T) { ... }`
+
+warning[W0001]: unused constant `z`
+  --> unions/invalidated.iki:24:11
+   |
+24 |     const z = global + 1;
+   |           ^
+   |
+   = help: if this is intentional, prefix it with an underscore: `_z`
+   = fix: prefix it with an underscore (intentionally unused) (to review)
+   |
+24 -     const z = global + 1;
+24 +     const _z = global + 1;
+
+error[E0302]: cannot add `int` to `int | string`
+  --> unions/invalidated.iki:24:22
+   |
+24 |     const z = global + 1;
+   |               ------ ^ - int
+   |               |
+   |               int | string
+   |
+   = note: a value of `int | string` can be any of its types: narrow it first, `if (x is T) { ... }`
+
+error: could not compile `unions/invalidated.iki` due to 3 previous errors; 5 warnings emitted

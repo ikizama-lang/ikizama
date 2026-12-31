@@ -1,0 +1,14 @@
+warning[W0005]: assignment used as a condition
+ --> warnings/assignment_as_condition.iki:6:5
+  |
+6 | if (ok = true) { print('assigned'); }
+  |     ^^^^^^^^^ this assigns a value, it does not compare
+  |
+  = help: to compare two values use `==`
+  = help: if the assignment is intended, put it in parentheses
+  = fix: compare with `==` (to review)
+  |
+6 - if (ok = true) { print('assigned'); }
+6 + if (ok == true) { print('assigned'); }
+
+warning: `warnings/assignment_as_condition.iki` generated 1 warning

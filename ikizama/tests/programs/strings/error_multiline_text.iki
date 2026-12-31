@@ -1,0 +1,4 @@
+// expect-error: scan 3:16 E0008 text after the opening `"""` of a multi-line string
+// T57.
+const _a = """ text
+    """;

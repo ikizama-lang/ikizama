@@ -1,0 +1,180 @@
+{
+  "ikizama-natives": 1,
+  "modules": [
+    {
+      "name": "ui",
+      "components": {
+        "item": "Item",
+        "property": "Property",
+        "signal": "Signal",
+        "motion": "Motion",
+        "animated": ["Color"],
+        "objects": ["Animation"],
+        "view": "View",
+        "model": "Model",
+        "metadata": "metadata",
+        "palette": "palette"
+      },
+      "classes": [
+        {
+          "name": "Animation",
+          "constructor": {"parameterTypes": []},
+          "properties": [
+            {"name": "running", "type": "bool", "tracking": "followed"},
+            {"name": "target", "type": "ui::Property<real>|none", "tracking": "followed"},
+            {"name": "to", "type": "real", "tracking": "followed"}
+          ]
+        },
+        {
+          "name": "Item",
+          "children": "ui::Item",
+          "constructor": {"parameterTypes": []},
+          "properties": [
+            {"name": "after", "type": "ui::Item|ui::Line|none", "tracking": "followed"},
+            {"name": "box", "type": "ui::Box", "readOnly": true},
+            {
+              "name": "color",
+              "type": "ui::Color|none",
+              "tracking": "followed",
+              "group": "Appearance",
+              "editor": "color"
+            },
+            {"name": "depth", "type": "int", "readOnly": true},
+            {"name": "edge", "type": "ui::Line", "readOnly": true, "tracking": "constant"},
+            {"name": "label", "type": "string", "tracking": "followed"},
+            {"name": "state", "type": "string", "tracking": "followed"},
+            {"name": "visible", "type": "bool", "tracking": "followed"},
+            {
+              "name": "width",
+              "type": "real",
+              "tracking": "followed",
+              "group": "Geometry",
+              "default": 0.0,
+              "minimum": 0.0,
+              "step": 1.0
+            }
+          ],
+          "methods": [{"name": "describe", "type": "()->string"}]
+        },
+        {
+          "name": "Area",
+          "base": "ui::Item",
+          "constructor": {"parameterTypes": []},
+          "methods": [
+            {"name": "click", "type": "(int,string)->none"},
+            {"name": "onClicked", "type": "((int,string)->none)->none"}
+          ]
+        },
+        {"name": "Box", "properties": [{"name": "margin", "type": "real"}]},
+        {
+          "name": "Color",
+          "implements": ["printable"],
+          "constructor": {"parameterTypes": ["string"], "parameters": [{"name": "name"}], "pure": true},
+          "methods": [{"name": "toString", "type": "()->string"}]
+        },
+        {"name": "Motion", "implements": ["printable"], "methods": [{"name": "toString", "type": "()->string"}]},
+        {
+          "name": "Ease",
+          "base": "ui::Motion",
+          "constructor": {"parameterTypes": ["int"], "parameters": [{"name": "duration"}], "pure": true}
+        },
+        {"name": "Fixed", "base": "ui::Item", "constructor": {"parameterTypes": ["int"]}},
+        {
+          "name": "Model",
+          "typeParameters": ["'T"],
+          "properties": [{"name": "items", "type": "list<'T>", "readOnly": true}]
+        },
+        {
+          "name": "Items",
+          "typeParameters": ["'T"],
+          "base": "ui::Model<'T>",
+          "constructor": {"parameterTypes": ["list<'T>"]}
+        },
+        {"name": "Line"},
+        {
+          "name": "Property",
+          "typeParameters": ["'T"],
+          "constructor": {
+            "parameterTypes": ["'T", "string"],
+            "parameters": [{"name": "value"}, {"name": "name", "default": ""}]
+          },
+          "properties": [{"name": "value", "type": "'T", "tracking": "followed"}]
+        },
+        {
+          "name": "Sequence",
+          "base": "ui::Animation",
+          "children": "ui::Animation",
+          "constructor": {"parameterTypes": []}
+        },
+        {
+          "name": "Signal",
+          "typeParameters": ["'T"],
+          "constructor": {"parameterTypes": []},
+          "methods": [{"name": "connect", "type": "(('T)->none)->none"}, {"name": "emit", "type": "('T)->none"}]
+        },
+        {
+          "name": "Text",
+          "base": "ui::Item",
+          "constructor": {"parameterTypes": []},
+          "properties": [{"name": "text", "type": "string", "tracking": "followed"}]
+        },
+        {"name": "View", "base": "ui::Item", "constructor": {"parameterTypes": []}},
+        {
+          "name": "Window",
+          "container": "content",
+          "constructor": {"parameterTypes": []},
+          "properties": [
+            {"name": "content", "type": "ui::Item", "readOnly": true, "tracking": "constant"},
+            {"name": "title", "type": "string", "tracking": "followed"}
+          ]
+        }
+      ],
+      "functions": [
+        {"name": "$add", "type": "<'U,'T>('U,'T)->none"},
+        {"name": "$animate", "type": "<'T,'U>('T,int,'U,string,()->ui::Motion|none)->none"},
+        {"name": "$behavior", "type": "<'T>('T,string,()->ui::Motion|none,list<'T>|none)->none"},
+        {"name": "$bind", "type": "<'T,'V>('T,string,()->'V,list<'T>|none)->none"},
+        {"name": "$change", "type": "<'T,'U,'V>('T,int,'U,string,()->'V,list<'U>|none)->none"},
+        {"name": "$complete", "type": "<'T>(int,'T)->'T"},
+        {"name": "$completed", "type": "(()->none)->none"},
+        {"name": "$input", "type": "<'V>(ui::Property<'V>,'V)->'V"},
+        {"name": "$mark", "type": "()->int"},
+        {"name": "$object", "type": "<'T>('T,string,string)->none"},
+        {"name": "$onChanged", "type": "<'T,'V>('T,string,('V)->none)->none"},
+        {"name": "$repeat", "type": "<'T>(ui::Item,()->list<'T>,(int,'T)->none,bool)->none"},
+        {"name": "$select", "type": "(ui::Item,()->int,list<()->none>)->none"},
+        {"name": "$show", "type": "<'T>('T)->none"},
+        {"name": "$states", "type": "<'T>('T,list<string>,list<(()->bool)|none>)->none"},
+        {"name": "$touched", "type": "<'T>('T)->none"},
+        {"name": "$transitions", "type": "<'T>('T,list<string>)->none"},
+        {"name": "$view", "type": "<'T,'V>(ui::Item,()->'V,(ui::Property<int>,ui::Property<'T>)->none,bool)->none"},
+        {"name": "bindings", "type": "()->string"},
+        {"name": "gray", "type": "(int)->ui::Color", "pure": true},
+        {"name": "settle", "type": "()->none"}
+      ],
+      "attributes": [
+        {
+          "name": "metadata",
+          "targets": ["field"],
+          "parameters": [
+            {"name": "group", "kind": "string", "positional": true},
+            {"name": "editor", "kind": "string"},
+            {"name": "minimum", "kind": "real"},
+            {"name": "maximum", "kind": "real"},
+            {"name": "step", "kind": "real"}
+          ],
+          "documentation": "How the tools show the property."
+        },
+        {
+          "name": "palette",
+          "targets": ["class"],
+          "parameters": [
+            {"name": "category", "kind": "string", "positional": true, "required": true},
+            {"name": "icon", "kind": "string"}
+          ],
+          "documentation": "How the visual editor shows the component."
+        }
+      ]
+    }
+  ]
+}

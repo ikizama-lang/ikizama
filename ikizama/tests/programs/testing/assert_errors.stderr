@@ -1,0 +1,41 @@
+error[E0300]: mismatched types
+ --> testing/assert_errors.iki:5:8
+  |
+5 | assert(1);
+  |        ^ expected `bool`, found `int`
+  |
+  = note: argument 1 of the call
+
+error[E0300]: mismatched types
+ --> testing/assert_errors.iki:6:14
+  |
+6 | assert(true, 2);
+  |              ^ expected `string`, found `int`
+  |
+  = note: argument 2 of the call
+
+error[E0304]: function `assert` takes at least 1 argument but 0 arguments were supplied
+ --> testing/assert_errors.iki:7:1
+  |
+7 | assert();
+  | ^^^^^^^^ expected at least 1 argument
+  |
+  = note: the type of the function is `(bool, string) -> none`
+  = note: 1 parameter has a default value
+
+error[E0304]: function `assert` takes at most 2 arguments but 3 arguments were supplied
+ --> testing/assert_errors.iki:8:1
+  |
+8 | assert(true, "a", "b");
+  | ^^^^^^^^^^^^^^^^^^^^^^ expected at most 2 arguments
+  |
+  = note: the type of the function is `(bool, string) -> none`
+  = note: 1 parameter has a default value
+
+error[E0200]: undefined variable `assert`
+ --> testing/assert_errors.iki:9:12
+  |
+9 | const _f = assert;
+  |            ^^^^^^ not found in this scope
+
+error: could not compile `testing/assert_errors.iki` due to 5 previous errors

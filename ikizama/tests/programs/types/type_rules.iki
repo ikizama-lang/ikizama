@@ -1,0 +1,14 @@
+// expect-output: true\nfalse\ntrue\ntrue\nfalse!\nxnone\n
+// T06 / D2: `none` equals only `none`, `bool` has equality but no ordering; both join a string.
+// Each block is one case; its last expression is printed.
+// compile-flags: -A W0007
+import io;
+use io::println;
+
+// TypeRules
+{ println(none == none); }
+{ println(none != none); }
+{ println(true == true); }
+{ println(true != false); }
+{ println(false + '!'); }
+{ println('x' + none); }

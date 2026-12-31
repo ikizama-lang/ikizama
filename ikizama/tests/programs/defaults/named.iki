@@ -1,0 +1,53 @@
+// expect-output: hey Ken! hey Ken!\nciao Ana!\n2 1\n[a, b, c] [b, a]\n3\nx=1 y=2 z=3\nx=5 y=4 z=3\n
+
+// T63: named arguments, after the positional ones, in any order; evaluated in the order in which they are written.
+import io;
+import strings;
+
+fun greet(name : string, greeting : string = "ciao", times : int = 1) : string {
+    var out = "";
+    for (var i = 0; i < times; i += 1) {
+        out += (if (i > 0) " " else "") + greeting + " " + name + "!";
+    }
+    return out;
+}
+io::println(greet(times: 2, name: "Ken", greeting: "hey"));
+io::println(greet("Ana", times: 1));
+
+var counter = 0;
+fun next() : int {
+    counter += 1;
+    return counter;
+}
+fun pair(a : int, b : int) : string {
+    return $"{a} {b}";
+}
+// `b` first: it gets 1.
+io::println(pair(b: next(), a: next()));
+
+// The order of the side effects, also inside an expression and in a list.
+var log : list<string> = [];
+fun mark(name : string) : string {
+    log.push(name);
+    return name;
+}
+fun three(x : string, y : string, z : string) : list<string> {
+    return [x, y, z];
+}
+const ordered = three(x: mark("a"), y: mark("b"), z: mark("c"));
+log = [];
+const _reordered = three(y: mark("b"), x: mark("a"), z: "c");
+io::println("[" + strings::join(ordered, ", ") + "] [" + strings::join(log, ", ") + "]");
+
+// Nested calls with names, as arguments of another call.
+fun add(a : int, b : int = 1) : int {
+    return a + b;
+}
+io::println(add(b: add(a: 1), a: 1));
+
+fun point(x : int = 1, y : int = 2, z : int = 3) : string {
+    return $"x={x} y={y} z={z}";
+}
+io::println(point());
+const i = 3;
+io::println(point(z: i, y: i + 1, x: i + 2));

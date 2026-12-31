@@ -1,0 +1,9 @@
+error[E0003]: integer literal `0x8000000000000000` does not fit in `int` (maximum 0x7fffffffffffffff)
+ --> syntax/number_minimum_as_bits.iki:3:14
+  |
+3 | const mask = 0x8000000000000000;
+  |              ^^^^^^^^^^^^^^^^^^
+  |
+  = help: a literal is never negative: the int with these 64 bits is `-0x7fffffffffffffff - 1`
+
+error: could not compile `syntax/number_minimum_as_bits.iki` due to 1 previous error

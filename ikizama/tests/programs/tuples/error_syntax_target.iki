@@ -1,0 +1,5 @@
+// expect-error: parse 5:2 E0125 only variables can take the elements of a tuple
+// T62: `(a, b) = value` assigns variables.
+class P { public var x : int = 0; }
+var b = 1;
+(P().x, b) = (1, 2);

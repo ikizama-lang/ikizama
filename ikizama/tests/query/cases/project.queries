@@ -1,0 +1,16 @@
+# The files of a project are compiled as parts of its targets, its libraries from their sources.
+symbols main.iki
+type main.iki square
+definition main.iki shapes::Square
+definition main.iki shapes
+definition main.iki:5:20
+references main.iki square
+references shapes/shape.iki Shape
+members main.iki shapes
+outline shapes
+outline colors
+outline shapes/square.iki
+outline project.iki --all
+definition project.iki build::library
+definition project.iki:14:55
+outline nolibrary

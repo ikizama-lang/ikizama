@@ -1,0 +1,43 @@
+# U16: the states and the transitions of an object: the completion of their members (the properties of the object, the
+# names of the other objects), of the names of the states, of a value; the names of the objects in them (hover, rename).
+{"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {"processId": null, "rootUri": "${ROOT}", "capabilities": {"textDocument": {"completion": {"completionItem": {"snippetSupport": true}}}}}}
+{"jsonrpc": "2.0", "method": "initialized", "params": {}}
+
+# In a state: the properties of the object but the ones it gives, then the other objects.
+{"jsonrpc": "2.0", "method": "textDocument/didOpen", "params": {"textDocument": {"uri": "${ROOT}/a.ikui", "languageId": "ikui", "version": 1, "text": "import ui;\nenum Side { Left, Right }\ncomponent Main : ui::Item {\n    property side : Side = Side::Left;\n    ui::Text { id: caption; text: \"a\"; }\n    states { open when (this.visible) { width: 1.0;  } }\n}\n"}}}
+{"jsonrpc": "2.0", "id": 2, "method": "textDocument/completion", "params": {"textDocument": {"uri": "${ROOT}/a.ikui"}, "position": {"line": 5, "character": 52}}}
+
+# Those of another object.
+{"jsonrpc": "2.0", "method": "textDocument/didOpen", "params": {"textDocument": {"uri": "${ROOT}/b.ikui", "languageId": "ikui", "version": 1, "text": "import ui;\nenum Side { Left, Right }\ncomponent Main : ui::Item {\n    property side : Side = Side::Left;\n    ui::Text { id: caption; text: \"a\"; }\n    states { open { caption.te } }\n}\n"}}}
+{"jsonrpc": "2.0", "id": 3, "method": "textDocument/completion", "params": {"textDocument": {"uri": "${ROOT}/b.ikui"}, "position": {"line": 5, "character": 30}}}
+
+# In a transition only what is animated.
+{"jsonrpc": "2.0", "method": "textDocument/didOpen", "params": {"textDocument": {"uri": "${ROOT}/c.ikui", "languageId": "ikui", "version": 1, "text": "import ui;\nenum Side { Left, Right }\ncomponent Main : ui::Item {\n    property side : Side = Side::Left;\n    ui::Text { id: caption; text: \"a\"; }\n    states { open { width: 1.0; } }\n    transitions { * -> open {  } }\n}\n"}}}
+{"jsonrpc": "2.0", "id": 4, "method": "textDocument/completion", "params": {"textDocument": {"uri": "${ROOT}/c.ikui"}, "position": {"line": 6, "character": 30}}}
+
+# The names of the states.
+{"jsonrpc": "2.0", "method": "textDocument/didOpen", "params": {"textDocument": {"uri": "${ROOT}/d.ikui", "languageId": "ikui", "version": 1, "text": "import ui;\nenum Side { Left, Right }\ncomponent Main : ui::Item {\n    property side : Side = Side::Left;\n    ui::Text { id: caption; text: \"a\"; }\n    states { open { width: 1.0; } wide { width: 2.0; } }\n    transitions { * ->  }\n}\n"}}}
+{"jsonrpc": "2.0", "id": 5, "method": "textDocument/completion", "params": {"textDocument": {"uri": "${ROOT}/d.ikui"}, "position": {"line": 6, "character": 23}}}
+
+# In the value of a state: the values of the enum first.
+{"jsonrpc": "2.0", "method": "textDocument/didOpen", "params": {"textDocument": {"uri": "${ROOT}/e.ikui", "languageId": "ikui", "version": 1, "text": "import ui;\nenum Side { Left, Right }\ncomponent Main : ui::Item {\n    property side : Side = Side::Left;\n    ui::Text { id: caption; text: \"a\"; }\n    states { open { side: ; } }\n}\n"}}}
+{"jsonrpc": "2.0", "id": 6, "method": "textDocument/completion", "params": {"textDocument": {"uri": "${ROOT}/e.ikui"}, "position": {"line": 5, "character": 26}}}
+
+# In the condition: an expression.
+{"jsonrpc": "2.0", "method": "textDocument/didOpen", "params": {"textDocument": {"uri": "${ROOT}/f.ikui", "languageId": "ikui", "version": 1, "text": "import ui;\nenum Side { Left, Right }\ncomponent Main : ui::Item {\n    property side : Side = Side::Left;\n    ui::Text { id: caption; text: \"a\"; }\n    states { open when (sid) { width: 1.0; } }\n}\n"}}}
+{"jsonrpc": "2.0", "id": 7, "method": "textDocument/completion", "params": {"textDocument": {"uri": "${ROOT}/f.ikui"}, "position": {"line": 5, "character": 27}}}
+
+# Where a state is named there is nothing to complete.
+{"jsonrpc": "2.0", "method": "textDocument/didOpen", "params": {"textDocument": {"uri": "${ROOT}/g.ikui", "languageId": "ikui", "version": 1, "text": "import ui;\nenum Side { Left, Right }\ncomponent Main : ui::Item {\n    property side : Side = Side::Left;\n    ui::Text { id: caption; text: \"a\"; }\n    states { op }\n}\n"}}}
+{"jsonrpc": "2.0", "id": 8, "method": "textDocument/completion", "params": {"textDocument": {"uri": "${ROOT}/g.ikui"}, "position": {"line": 5, "character": 15}}}
+
+# A name used in a state and in a transition.
+{"jsonrpc": "2.0", "method": "textDocument/didOpen", "params": {"textDocument": {"uri": "${ROOT}/h.ikui", "languageId": "ikui", "version": 1, "text": "import ui;\nenum Side { Left, Right }\ncomponent Main : ui::Item {\n    property side : Side = Side::Left;\n    ui::Text { id: caption; text: \"a\"; }\n    states { open { caption.width: 1.0; } }\n    transitions { * -> open { caption.width: ui::Ease(80); } }\n}\n"}}}
+{"jsonrpc": "2.0", "id": 9, "method": "textDocument/rename", "params": {"textDocument": {"uri": "${ROOT}/h.ikui"}, "position": {"line": 5, "character": 24}, "newName": "label"}}
+
+# The property of another object.
+{"jsonrpc": "2.0", "method": "textDocument/didOpen", "params": {"textDocument": {"uri": "${ROOT}/i.ikui", "languageId": "ikui", "version": 1, "text": "import ui;\nenum Side { Left, Right }\ncomponent Main : ui::Item {\n    property side : Side = Side::Left;\n    ui::Text { id: caption; text: \"a\"; }\n    states { open { caption.width: 1.0; } }\n}\n"}}}
+{"jsonrpc": "2.0", "id": 10, "method": "textDocument/hover", "params": {"textDocument": {"uri": "${ROOT}/i.ikui"}, "position": {"line": 5, "character": 30}}}
+
+{"jsonrpc": "2.0", "id": 11, "method": "shutdown", "params": null}
+{"jsonrpc": "2.0", "method": "exit", "params": null}

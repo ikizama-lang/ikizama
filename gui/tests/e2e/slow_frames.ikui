@@ -1,0 +1,32 @@
+// U37: a binding that takes long: the frames that evaluate it are slow.
+import ui;
+import controls;
+
+fun busy(times : int) : int {
+    var sum = 0;
+
+    for (i in range(0, times)) {
+        sum = (sum + i * 7) % 1000003;
+    }
+
+    return sum;
+}
+
+export component Main : ui::Window {
+    title: "Slow";
+    property count : int = 0;
+
+    ui::Column {
+        ui::Text {
+            text: $"value {busy(count * 3000000)}";
+        }
+
+        controls::Button {
+            text: "More";
+
+            onClicked { count = count + 1; }
+        }
+    }
+
+    onCompleted { ui::after(100, fun () { count = 1; }); }
+}

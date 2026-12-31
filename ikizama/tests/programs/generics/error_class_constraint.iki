@@ -1,0 +1,14 @@
+// expect-error: compile 13:12 E0324 `list<int>` is not key: it cannot be the type parameter `K` of `Pair`
+// T35: the type arguments of a class satisfy the constraints of its type parameters, written or inferred.
+class Pair<K : key, V> {
+    public var key : K;
+    public var value : V;
+    fun init(key : K, value : V) {
+        this.key = key;
+        this.value = value;
+    }
+}
+
+const _ok = Pair(1, [1]);
+var _bad : Pair<list<int>, int>? = none;
+const _inferred = Pair([1], 2);

@@ -1,0 +1,19 @@
+error[E0324]: `list<int>` is not key: it cannot be the type parameter `K` of `Pair`
+  --> generics/error_class_constraint.iki:13:12
+   |
+ 3 | class Pair<K : key, V> {
+   |            - `K : key` declared here
+...
+13 | var _bad : Pair<list<int>, int>? = none;
+   |            ^^^^^^^^^^^^^^^^^^^^^ `K` is `list<int>` here
+
+error[E0324]: `list<int>` is not key: it cannot be the type parameter `K` of `Pair`
+  --> generics/error_class_constraint.iki:14:24
+   |
+14 | const _inferred = Pair([1], 2);
+   |                        ^^^ `K` is `list<int>` here
+   |
+   = note: `Pair` declares `K : key`
+   = note: `key` types are the keys of a map: `int`, `string`, `bool` and the enums
+
+error: could not compile `generics/error_class_constraint.iki` due to 2 previous errors

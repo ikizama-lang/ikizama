@@ -1,0 +1,39 @@
+// expect-value: 5.0
+// expect-output: 3 4\n7 4\nhello from p\n
+// T34a: fields with a type and an optional value, a constructor `init`, methods, `this`.
+import io;
+import math;
+use io::println;
+
+class Point {
+    public var x : real;
+    public var y : real;
+    public var label : string = "p";
+    public var moves : int;
+
+    fun init(x : real, y : real) {
+        this.x = x;
+        this.y = y;
+    }
+
+    fun length() : real {
+        return math::sqrt(this.x * this.x + this.y * this.y);
+    }
+
+    fun move(dx : real) {
+        this.x = this.x + dx;
+        this.moves = this.moves + 1;
+    }
+
+    fun greet() : string {
+        return "hello from " + this.label;
+    }
+}
+
+const p = Point(3.0, 4.0);
+println(p.x + " " + p.y);
+p.move(4.0);
+println(p.x + " " + p.y);
+println(p.greet());
+p.move(-4.0);
+p.length();

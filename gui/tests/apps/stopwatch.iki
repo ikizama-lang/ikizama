@@ -1,0 +1,52 @@
+// The example of the stopwatch: timers in virtual time, the keyboard, a list that scrolls (U12).
+import ui;
+import "../../examples/stopwatch.ikui";
+
+use ui::test::advance;
+use ui::test::click;
+use ui::test::exists;
+use ui::test::pressKey;
+use ui::test::text;
+
+stopwatch::Stopwatch();
+
+#[test]
+fun runsWhileStarted() {
+    click("Button \"Start\"");
+    assert(text("#status") == "Running");
+    advance(1200);
+    assert(text("#time") == "00:01.2");
+    // The same button, with another caption.
+    click("Button \"Stop\"");
+    advance(1000);
+    assert(text("#time") == "00:01.2");
+}
+
+#[test]
+fun keysTakeLaps() {
+    assert(exists("\"No laps yet\""));
+    pressKey("Space");
+    for (_lap in range(0, 12)) {
+        advance(300);
+        pressKey("l");
+    }
+    pressKey("Space");
+    assert(!exists("\"No laps yet\""));
+    assert(text("#status") == "Stopped");
+    assert(ui::test::findAll("~\"Lap \"").length() == 12);
+    // The newest is the first; the oldest is below, out of the view until the list scrolls.
+    const first = ui::test::find("\"Lap 1\"");
+    assert(ui::test::has(first, "offscreen"));
+    ui::test::scroll("Flickable", 0.0, 400.0);
+    assert(ui::test::has(first, "visible"));
+    ui::test::snapshot("laps");
+}
+
+#[test]
+fun resets() {
+    pressKey("Space");
+    advance(500);
+    pressKey("r");
+    assert(text("#time") == "00:00.0");
+    assert(text("#status") == "Space to start");
+}

@@ -1,0 +1,13 @@
+warning[W0003]: function `geo::twiceArea` is never used
+  --> namespaces/basics.iki:18:9
+   |
+18 |     fun twiceArea(r : real) : real {
+   |         ^^^^^^^^^
+   |
+   = help: if this is intentional, prefix it with an underscore: `geo::_twiceArea`
+   = fix: prefix it with an underscore (intentionally unused) (to review)
+   |
+18 -     fun twiceArea(r : real) : real {
+18 +     fun _twiceArea(r : real) : real {
+
+warning: `namespaces/basics.iki` generated 1 warning

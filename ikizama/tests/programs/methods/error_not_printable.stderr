@@ -1,0 +1,11 @@
+error[E0309]: the type `T` has no members
+ --> methods/error_not_printable.iki:3:18
+  |
+3 |     return value.toString();
+  |            ----- ^^^^^^^^ no member `toString`
+  |            |
+  |            this is of type `T`
+  |
+  = note: the instances of classes have fields and methods; `string`, `int`, `real`, `bool`, lists, maps, enums and errors have their own
+
+error: could not compile `methods/error_not_printable.iki` due to 1 previous error

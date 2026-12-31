@@ -1,0 +1,17 @@
+error[E0127]: a handler is a name and a block
+ --> components/syntax/handler_with_colon.ikui:5:5
+  |
+5 |     onClicked: { count += 1; }
+  |     ^^^^^^^^^ no block after it
+  |
+  = help: write `onClicked { ... }`, or `onClicked(event) { ... }` to use what the signal gives
+
+error[E0127]: a handler is a name and a block
+ --> components/syntax/handler_with_colon.ikui:6:5
+  |
+6 |     onPressed = 1;
+  |     ^^^^^^^^^ no block after it
+  |
+  = help: write `onPressed { ... }`, or `onPressed(event) { ... }` to use what the signal gives
+
+error: could not compile `components/syntax/handler_with_colon.ikui` due to 2 previous errors

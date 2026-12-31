@@ -1,0 +1,41 @@
+warning[W0003]: function `f` is never used
+ --> match/error_guard.iki:4:5
+  |
+4 | fun f(n : int) : int {
+  |     ^
+  |
+  = help: if this is intentional, prefix it with an underscore: `_f`
+  = fix: prefix it with an underscore (intentionally unused) (to review)
+  |
+4 - fun f(n : int) : int {
+4 + fun _f(n : int) : int {
+
+error[E0301]: the guard must be of type `bool`, found `int`
+ --> match/error_guard.iki:6:14
+  |
+6 |         k if k => 1,
+  |              ^ expected `bool`, found `int`
+  |
+  = help: there is no truthiness: compare the value explicitly, for example `n != 0`
+
+warning[W0003]: function `g` is never used
+  --> match/error_guard.iki:11:5
+   |
+11 | fun g(n : int) {
+   |     ^
+   |
+   = help: if this is intentional, prefix it with an underscore: `_g`
+   = fix: prefix it with an underscore (intentionally unused) (to review)
+   |
+11 - fun g(n : int) {
+11 + fun _g(n : int) {
+
+error[E0301]: the guard must be of type `bool`, found `int`
+  --> match/error_guard.iki:13:14
+   |
+13 |         k if k + 1 => {}
+   |              ^^^^^ expected `bool`, found `int`
+   |
+   = help: there is no truthiness: compare the value explicitly, for example `n != 0`
+
+error: could not compile `match/error_guard.iki` due to 2 previous errors; 2 warnings emitted

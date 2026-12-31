@@ -1,0 +1,22 @@
+// The fields of a component are computed in the order they are written, before its properties: each one can use the ones
+// before it, also in a function; a property follows what it reads, wherever it is written.
+// expect-output: 2 2 7\n
+// expect-output: 6 5\n
+// expect-output: shown: Item\n
+import io;
+import ui;
+
+export component Counter : ui::Item {
+    const base : int = 2;
+    const large : list<int> = [1, 2, 3, 4].filter((count) => count > base);
+    var sum : int = large.reduce(0, (total, x) => total + x);
+    property next : int = count + base;
+    property count : int = 1;
+
+    onCompleted {
+        io::println($"{base} {large.length()} {sum}");
+        count = 4;
+        sum = count + 1;
+        io::println($"{next} {sum}");
+    }
+}

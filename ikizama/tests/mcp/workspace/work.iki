@@ -1,0 +1,13 @@
+fun busy(n : int) : list<int> {
+    const kept : list<int> = [];
+
+    for (i in range(0, n)) {
+        kept.push(i % 7);
+    }
+
+    return kept;
+}
+
+for (_ in range(0, 20)) {
+    busy(50000);
+}

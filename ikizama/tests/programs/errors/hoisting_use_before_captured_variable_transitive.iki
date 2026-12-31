@@ -1,0 +1,7 @@
+// expect-error: compile 4:15 function `f` cannot be used before the declaration of variable `x`
+// compile-flags: -A W0007
+
+var a : int = f();
+var x : int = 1;
+fun g() : int { return x; }
+fun f() : int { return g(); }

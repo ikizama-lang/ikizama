@@ -1,0 +1,25 @@
+// expect-error: compile 11:21 E0302 cannot add `int` to `int | string`
+// T32: an assignment ends the narrowing; so does a loop that assigns the variable, and a function that assigns a
+// variable it does not declare makes it never narrowed (a call could change it).
+var global : int | string = 1;
+fun change() {
+    global = "s";
+}
+fun f(x : int | string) {
+    if (x is int) {
+        x = "s";
+        const y = x + 1;
+    }
+}
+fun g(x : int | string, again : bool) {
+    if (x is int) {
+        while (again) {
+            const y = x + 1;
+            x = "s";
+        }
+    }
+}
+if (global is int) {
+    change();
+    const z = global + 1;
+}

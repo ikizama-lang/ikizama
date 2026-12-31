@@ -1,0 +1,2 @@
+// expect-error: compile 2:9 E0218 `this` is only available in the methods of a class
+var x = this;

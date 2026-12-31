@@ -1,0 +1,16 @@
+// expect-value: "hana=3 soa=5 ken=1 | -1 true | 2 | soa ken | 5 1"
+// T35a: maps keep the order of insertion of their keys.
+const scores : map<string, int> = {"hana": 3, "soa": 5};
+scores["ken"] = 1;
+var text = "";
+for (name, score in scores) {
+    text = text + name + "=" + score + " ";
+}
+text = text + "| " + scores.get("x", -1) + " " + scores.contains("soa");
+scores.remove("hana");
+text = text + " | " + scores.length() + " |";
+for (name in scores) {
+    text = text + " " + name;
+}
+const values = scores.values();
+text + " | " + values[0] + " " + values[1];

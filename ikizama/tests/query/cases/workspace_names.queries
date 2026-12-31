@@ -1,0 +1,26 @@
+type main.iki geo::area
+type main.iki p
+type main.iki Point.x
+type main.iki util
+type main.iki nope
+type main.iki list<int>
+type main.iki list<
+definition main.iki geo::area
+definition main.iki Point.length
+definition main.iki Point.nope
+definition main.iki list<Point>.push
+definition main.iki println
+references main.iki geo::area
+references main.iki Point.x
+references main.iki list<int>.push
+members main.iki Point
+members main.iki util
+members main.iki geo
+members main.iki map<string, int>
+signature main.iki geo::area
+signature main.iki list<int>.push
+signature main.iki Point
+signature main.iki p
+symbols main.iki
+symbols lib/shapes.iki
+symbols missing.iki

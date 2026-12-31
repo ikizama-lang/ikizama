@@ -1,0 +1,18 @@
+error[E0212]: `helper` is private to module `tools`
+ --> modules/private_member/main.iki:5:9
+  |
+5 | println(tools::helper());
+  |         ^^^^^^^^^^^^^ not exported
+ ::: tools.iki:1:5
+  |
+1 | fun helper() : int {
+  |     ------ `helper` is declared here
+  |
+  = help: mark the declaration with `export` to use it from other modules
+  = fix: export `helper` from `tools` (to review)
+ ::: tools.iki:1
+  |
+1 - fun helper() : int {
+1 + export fun helper() : int {
+
+error: could not compile `modules/private_member/main.iki` due to 1 previous error

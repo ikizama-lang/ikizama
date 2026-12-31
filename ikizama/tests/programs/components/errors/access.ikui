@@ -1,0 +1,21 @@
+// expect-error: compile 9:20 E0206 cannot assign to the constant field `title`
+import ui;
+
+component Base : ui::Item {
+    private property secret : int = 1;
+    protected property shared : int = 2;
+    private signal hidden();
+    ui::Text { id: title; }
+    fun change() { title = title; hidden(); secret += 1; }
+}
+component Shown : ui::Item {
+    Base {
+        id: base;
+        secret: 3;
+        shared: 4;
+        onHidden { }
+        onSecretChanged { }
+    }
+    fun check() { base.title.text = "a"; base.hidden(); base.secret = 1; }
+}
+component Derived : Base { fun check2() : int { title.text = "a"; return shared + this.shared; } }

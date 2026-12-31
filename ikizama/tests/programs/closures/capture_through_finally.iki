@@ -1,0 +1,26 @@
+// expect-output: finally 0\nfinally 1\nfinally 2\n0 10 20 \n3\n
+// A closure made in an iteration keeps the variable of that iteration, also when the iteration ends through a
+// `finally` block, with `continue` or with `break`.
+import io;
+
+const made : list<() -> int> = [];
+for (var i = 0; i < 5; i += 1) {
+    try {
+        const scaled = i * 10;
+        made.push(() => scaled);
+        if (i == 1) {
+            continue;
+        }
+        if (i == 2) {
+            break;
+        }
+    }
+    finally {
+        io::println($"finally {i}");
+    }
+}
+for (f in made) {
+    io::print($"{f()} ");
+}
+io::println();
+io::println(made.length());

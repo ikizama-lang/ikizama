@@ -1,0 +1,12 @@
+error[E0201]: the name `geo` is defined multiple times
+ --> errors/namespace_redefinition.iki:7:5
+  |
+4 | namespace geo {
+  |           --- previous definition of the namespace `geo`
+...
+7 | var geo = 1;
+  |     ^^^ `geo` redefined here
+  |
+  = note: variables, parameters and functions share one namespace in each scope
+
+error: could not compile `errors/namespace_redefinition.iki` due to 1 previous error

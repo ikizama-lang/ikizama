@@ -1,0 +1,7 @@
+import io;
+
+fun half(n : int) : real {
+    return n / 2.0;
+}
+
+io::printn(half(3));

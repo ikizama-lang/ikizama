@@ -1,0 +1,252 @@
+import math;
+import ui;
+
+// The box of a check box, the circle of a radio button: an edge while it is off, the accent while it is on.
+component Indicator : ui::Rectangle {
+    property on : bool = false;
+    property hot : bool = false;
+    property held : bool = false;
+
+    width: theme.indicatorSize;
+    height: theme.indicatorSize;
+    radius: theme.radiusSmall;
+    color:
+        if (this.disabled) (if (on) theme.textDisabled else theme.control)
+        else if (on) (if (held) theme.accentPressed else if (hot) theme.accentHover else theme.accent)
+        else if (held) theme.controlPressed
+        else if (hot) theme.controlHover
+        else theme.surface;
+    // U15: the hover, the press and the check fade.
+    behavior color: ui::Ease(theme.durationShort, theme.curve);
+    borderWidth: if (on && !theme.highContrast) 0.0 else theme.borderWidth;
+    borderColor: if (this.disabled) theme.textDisabled else theme.borderStrong;
+}
+
+// The base of what is an indicator and its text, side by side: the text is cut with an ellipsis when there is no room.
+component Choice : Control {
+    #[ui::metadata("Text")]
+    property text : string = "Option";
+    // The width of what is before the text.
+    property indicatorWidth : real = theme.indicatorSize;
+
+    implicitWidth: indicatorWidth + (if (text == "") 0.0 else theme.spacing + caption.implicitWidth);
+    radius: theme.radiusSmall;
+
+    Label {
+        id: caption;
+        anchors.left: parent.left;
+        anchors.leftMargin: indicatorWidth + theme.spacing;
+        anchors.verticalCenter: parent.verticalCenter;
+        width: if (this.width < this.implicitWidth) this.width - indicatorWidth - theme.spacing else self.implicitWidth;
+        text: text;
+        elide: ui::TextElide::End;
+    }
+}
+
+// The path of a check mark in a box of the size.
+fun checkMark(size : real) : string {
+    return $"M {0.26 * size} {0.52 * size} L {0.43 * size} {0.69 * size} L {0.75 * size} {0.33 * size}";
+}
+
+// On or off, alone or with others: `CheckBox { text: "Wrap the lines"; checked: wrap; onToggled(on) { wrap = on; } }`.
+#[ui::palette("Choices", icon = "check-box")]
+export component CheckBox : Choice {
+    #[input]
+    #[ui::metadata("State")]
+    property checked : bool = false;
+    // Neither on nor off: it stands for several choices, some on and some off. A click makes it on.
+    #[input]
+    #[ui::metadata("State")]
+    property partial : bool = false;
+    // The user turned it on or off.
+    signal toggled(checked : bool);
+
+    accessibleRole: ui::Role::CheckBox;
+    accessibleState: if (partial) "partial" else if (checked) "checked" else "";
+
+    onClicked {
+        checked = partial || !checked;
+        partial = false;
+        toggled(checked);
+    }
+
+    Indicator {
+        anchors.left: parent.left;
+        anchors.verticalCenter: parent.verticalCenter;
+        on: checked || partial;
+        hot: this.containsMouse;
+        held: this.pressed;
+
+        // The mark, a path at the size of the box (U05).
+        ui::Path {
+            visible: checked && !partial;
+            data: checkMark(theme.indicatorSize);
+            stroke: if (this.disabled) theme.surface else theme.textOnAccent;
+            strokeWidth: math::max(1.8, 0.125 * theme.indicatorSize);
+            capStyle: ui::CapStyle::Round;
+            joinStyle: ui::JoinStyle::Round;
+        }
+        ui::Rectangle {
+            anchors.centerIn: parent;
+            visible: partial;
+            width: 0.5 * theme.indicatorSize;
+            height: 2.0;
+            radius: 1.0;
+            color: if (this.disabled) theme.surface else theme.textOnAccent;
+        }
+    }
+}
+
+// One of several: choosing it leaves the others. The others are the radio buttons next to it, or all those inside its
+// `group`. The arrows go from one to the other, Tab enters the group at the one that is chosen.
+#[ui::palette("Choices", icon = "radio-button")]
+export component RadioButton : Choice {
+    #[input]
+    #[ui::metadata("State")]
+    property checked : bool = false;
+    // The item whose radio buttons are exclusive, however deep they are inside it; none: the one around this button.
+    #[ui::metadata("State")]
+    property group : ui::Item? = none;
+    // The user chose it (true), or chose another one (false).
+    signal toggled(checked : bool);
+
+    accessibleRole: ui::Role::RadioButton;
+    accessibleState: if (checked) "checked" else "";
+    focusPolicy: if (entersGroup()) ui::FocusPolicy::Strong else ui::FocusPolicy::Click;
+
+    onClicked { choose(); }
+    onKeyPressed(event) {
+        const back = event.key == ui::Key::Up || event.key == (if (this.mirrored) ui::Key::Right else ui::Key::Left);
+        const ahead = event.key == ui::Key::Down || event.key == (if (this.mirrored) ui::Key::Left else ui::Key::Right);
+        if (event.key == ui::Key::Space) {
+            choose();
+        }
+        else if (back || ahead) {
+            move(if (back) 0 - 1 else 1);
+        }
+        else {
+            event.ignore();
+        }
+    }
+
+    // Chooses it, as a click does.
+    fun choose() {
+        if (checked) {
+            return;
+        }
+        for (other in members()) {
+            other.leave();
+        }
+        checked = true;
+        toggled(true);
+    }
+
+    private fun leave() {
+        if (checked) {
+            checked = false;
+            toggled(false);
+        }
+    }
+
+    // The radio buttons of its group, in their order.
+    private fun members() : list<RadioButton> {
+        const found : list<RadioButton> = [];
+        const around = group ?? this.parent;
+        if (around is ui::Item) {
+            collect(around, group is none, found);
+        }
+        return found;
+    }
+
+    // With Tab the focus goes to the one chosen, to the first when none is.
+    private fun entersGroup() : bool {
+        if (checked) {
+            return true;
+        }
+        const others = members();
+        return others.length() == 0 || (!others.any((r) => r.checked) && others[0] === this);
+    }
+
+    private fun move(step : int) {
+        const others = members().filter((r) => !r.disabled && r.visible);
+        for (i, r in others) {
+            if (r === this) {
+                const next = others[(i + step + others.length()) % others.length()];
+                next.forceActiveFocus();
+                next.choose();
+                return;
+            }
+        }
+    }
+
+    Indicator {
+        anchors.left: parent.left;
+        anchors.verticalCenter: parent.verticalCenter;
+        radius: self.height / 2.0;
+        on: checked;
+        hot: this.containsMouse;
+        held: this.pressed;
+
+        ui::Rectangle {
+            anchors.centerIn: parent;
+            visible: checked;
+            width: 0.4 * theme.indicatorSize;
+            height: self.width;
+            radius: self.width / 2.0;
+            color: if (this.disabled) theme.surface else theme.textOnAccent;
+        }
+    }
+}
+
+// Adds the radio buttons inside the item: only its children, or however deep.
+fun collect(item : ui::Item, shallow : bool, found : list<RadioButton>) {
+    for (child in item.children) {
+        if (child is RadioButton) {
+            found.push(child);
+        }
+        else if (!shallow) {
+            collect(child, false, found);
+        }
+    }
+}
+
+// On or off at once, as a switch on a wall: a setting that has effect as it is changed.
+#[ui::palette("Choices", icon = "switch")]
+export component Switch : Choice {
+    #[input]
+    #[ui::metadata("State")]
+    property checked : bool = false;
+    // The user turned it on or off.
+    signal toggled(checked : bool);
+
+    indicatorWidth: 1.8 * theme.indicatorSize;
+    accessibleRole: ui::Role::Switch;
+    accessibleState: if (checked) "checked" else "";
+
+    onClicked {
+        checked = !checked;
+        toggled(checked);
+    }
+
+    Indicator {
+        anchors.left: parent.left;
+        anchors.verticalCenter: parent.verticalCenter;
+        width: this.indicatorWidth;
+        radius: self.height / 2.0;
+        on: checked;
+        hot: this.containsMouse;
+        held: this.pressed;
+
+        ui::Rectangle {
+            width: theme.indicatorSize - 6.0;
+            height: self.width;
+            radius: self.width / 2.0;
+            // On is at the end: the right, the left when it is mirrored.
+            x: if (checked != this.mirrored) parent.width - self.width - 3.0 else 3.0;
+            // U15: it slides to its end.
+            behavior x: ui::Ease(theme.duration, theme.curve);
+            y: 3.0;
+            color: if (this.disabled) theme.surface else if (checked) theme.textOnAccent else theme.borderStrong;
+        }
+    }
+}

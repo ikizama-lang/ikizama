@@ -1,0 +1,8 @@
+error[E0500]: integer division by 0
+ --> source/runtime_error_column_after_emoji.iki:4:27
+  |
+4 | print('😀'); var x : int = 10 / zero;
+  |                            ^^^^^^^^^
+  |
+  = note: stack trace (innermost call first):
+            at <script> (source/runtime_error_column_after_emoji.iki:4)

@@ -1,0 +1,116 @@
+# The things to do, as a person uses them: tasks added with Return and with the button, one checked, the filters, one
+# renamed and one removed, the done ones cleared; no problem in the layout before and after.
+ok: 1 window
+window "Tasks" 420x520
+
+> check
+ok: no problem
+
+> click #newTask
+ok
+~ @7 textbox #edit "New task" +focused
+
+> type "Buy milk"
+ok
+~ @7 textbox #edit "New task" +value=Buy milk
+~ @9 button #addButton "Add" -disabled
+
+> key Return
+ok
+- @55 label "Nothing to do."
+~ @7 textbox #edit "New task" -value=Buy milk
+~ @9 button #addButton "Add" +disabled
++ @80 listitem "Buy milk" [20,136.2 366x36] 1/1 (and 3 inside)
+~ @59 label #summary "1 task left" (was "0 tasks left")
+
+> type "Call the bank"
+ok
+~ @7 textbox #edit "New task" +value=Call the bank
+~ @9 button #addButton "Add" -disabled
+
+> key Return
+ok
+~ @7 textbox #edit "New task" -value=Call the bank
+~ @9 button #addButton "Add" +disabled
++ @105 listitem "Call the bank" [20,172.2 366x36] 2/2 (and 3 inside)
+~ @59 label #summary "2 tasks left" (was "1 task left")
+
+> type "Write the report"
+ok
+~ @7 textbox #edit "New task" +value=Write the report
+~ @9 button #addButton "Add" -disabled
+
+> click #addButton
+ok
+~ @7 textbox #edit "New task" -focused -value=Write the report
+~ @9 button #addButton "Add" +disabled
++ @130 listitem "Write the report" [20,208.2 366x36] 3/3 (and 3 inside)
+~ @59 label #summary "3 tasks left" (was "2 tasks left")
+
+> click checkbox "Buy milk"
+ok
+~ @83 checkbox #check "Buy milk" +focused +checked
+~ @59 label #summary "2 tasks left" (was "3 tasks left")
+~ @60 button #clearButton "Clear the done" -disabled
+
+> click tab "Active"
+ok
+- @80 listitem "Buy milk" (and 3 inside)
+~ @13 tablist #filter +value=Active -value=All
+~ @65 tab "All" -selected
+~ @70 tab "Active" +focused +selected
+
+> click tab "Done"
+ok
+- @105 listitem "Call the bank" (and 3 inside)
+- @130 listitem "Write the report" (and 3 inside)
+~ @13 tablist #filter +value=Done -value=Active
+~ @70 tab "Active" -focused -selected
+~ @75 tab "Done" +focused +selected
++ @155 listitem "Buy milk" [20,136.2 366x36] 1/1 (and 3 inside)
+
+> click tab "All"
+ok
+~ @13 tablist #filter +value=All -value=Done
+~ @65 tab "All" +focused +selected
+~ @75 tab "Done" -focused -selected
++ @180 listitem "Call the bank" [20,172.2 366x36] 2/3 (and 3 inside)
++ @181 listitem "Write the report" [20,208.2 366x36] 3/3 (and 3 inside)
+
+> click button "Rename Call the bank"
+ok
+- @184 checkbox #check "Call the bank"
+~ @65 tab "All" -focused
++ @192 textbox #edit "Title" [34.5,181.73 251.4x16.94] focused value="Call the bank"
+
+> type "Call the bank today"
+ok
+~ @192 textbox #edit "Title" +value=Call the bank today -value=Call the bank
+
+> key Return
+ok
+- @192 textbox #edit "Title"
+~ @180 listitem "Call the bank today" (was "Call the bank")
++ @184 checkbox #check "Call the bank today" [24,174.2 272.4x32]
+~ @194 button #renameButton "Rename Call the bank today" (was "Rename Call the bank")
+~ @198 button #removeButton "Remove Call the bank today" (was "Remove Call the bank")
+
+> click button "Remove Write the report"
+ok
+- @181 listitem "Write the report" (and 3 inside)
+~ @59 label #summary "1 task left" (was "2 tasks left")
+
+> advance 500
+ok
+
+> click #clearButton
+ok
+- @155 listitem "Buy milk" (and 3 inside)
+~ @60 button #clearButton "Clear the done" +disabled
+
+> advance 500
+ok
+
+> check
+ok: no problem
+

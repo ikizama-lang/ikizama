@@ -1,0 +1,9 @@
+error[E0505]: strings::parseInt: "12 " is not an integer
+ --> stdlib/strings_parse_int_invalid.iki:4:9
+  |
+4 | var x = strings::parseInt("12 ");
+  |         ^^^^^^^^^^^^^^^^^^^^^^^^
+  |
+  = note: stack trace (innermost call first):
+            at strings::parseInt (native)
+            at <script> (stdlib/strings_parse_int_invalid.iki:4)

@@ -1,0 +1,28 @@
+error[E0327]: cannot infer the type of the parameter `x`
+ --> anonymous/error_infer.iki:7:20
+  |
+7 | const _identity = (x) => x;
+  |                    ^ no type written, and none expected here
+  |
+  = note: the types of the parameters can be left out only where a function type is expected (an argument, a variable with its type)
+  = help: write its type: `x : int`
+
+error[E0327]: cannot infer the type of the parameter `a`
+ --> anonymous/error_infer.iki:8:31
+  |
+8 | const _pair : (int) -> int = (a, _b) => a;
+  |                               ^ no type written, and none expected here
+  |
+  = note: the expected type is `(int) -> int`, with 1 parameter
+  = help: write its type: `a : int`
+
+error[E0327]: cannot infer the type of the parameter `_b`
+ --> anonymous/error_infer.iki:8:34
+  |
+8 | const _pair : (int) -> int = (a, _b) => a;
+  |                                  ^^ no type written, and none expected here
+  |
+  = note: the expected type is `(int) -> int`, with 1 parameter
+  = help: write its type: `_b : int`
+
+error: could not compile `anonymous/error_infer.iki` due to 3 previous errors

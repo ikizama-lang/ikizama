@@ -1,0 +1,110 @@
+// expect-output: [12, 13, -1]\n
+// expect-output: E0500 1\n
+// expect-output: E0500 1!\n
+// expect-output: 3\n
+// expect-output: 4!\n
+// expect-output: E0500 7\n
+// expect-output: E0500 7!\n
+// expect-output: 200\n
+// expect-output: 400\n
+// expect-output: 602\n
+// expect-output: [3010, 3021, 3032]\n
+// expect-output: 10\n
+// T91: pairs of features. Functions that capture the variables of loops, of the arms of a `match`, of `catch`, of
+// destructurings, of methods and of generators, called when all of them have gone.
+import io;
+
+enum Shape {
+    Circle(int),
+    Rect { width : int, height : int },
+    Empty
+}
+
+const areas : list<() -> int> = [];
+
+for (i, shape in [Shape::Circle(2), Shape::Rect(width: 3, height: 4), Shape::Empty]) {
+    match (shape) {
+        Shape::Circle(r) => {
+            areas.push(() => 3 * r * r + i);
+            continue;
+        }
+        Shape::Rect { width, height: h } => {
+            areas.push(() => width * h + i);
+        }
+        Shape::Empty => {
+            break;
+        }
+    }
+
+    areas.push(() => -i);
+}
+
+io::println(areas.map((f) => f()));
+
+const failures : list<() -> string> = [];
+
+for ((a, b) in [(1, 0), (6, 3), (7, 0)]) {
+    try {
+        var quotient = a / b;
+        failures.push(fun () : string {
+            quotient += 1;
+            return $"{quotient}";
+        });
+    } catch (e) {
+        failures.push(() => $"{e.code} {a}");
+    } finally {
+        const last = failures[failures.length() - 1];
+        failures.push(() => last() + "!");
+    }
+}
+
+for (f in failures) {
+    io::println(f());
+}
+
+class Counter {
+    private var count : int = 0;
+    private const step : int;
+
+    fun init(step : int = 1) {
+        this.step = step;
+    }
+
+    fun next() : () -> int {
+        const before = this.count;
+        return fun () : int {
+            this.count += this.step;
+            return this.count * 100 + before;
+        };
+    }
+}
+
+const counter = Counter(step: 2);
+const (one, two) = (counter.next(), counter.next());
+io::println(two());
+const three = counter.next();
+io::println(one());
+io::println(three());
+
+fun makers(n : int) : generator<() -> int> {
+    var shared = 0;
+
+    for (i in range(0, n)) {
+        try {
+            yield fun () : int {
+                shared += 1;
+                return shared * 10 + i;
+            };
+        } finally {
+            shared += 100;
+        }
+    }
+}
+
+const made = makers(3).toList();
+io::println(made.map((f) => f()));
+
+for (f in makers(5)) {
+    io::println(f());
+    break;
+}

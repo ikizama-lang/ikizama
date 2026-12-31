@@ -1,0 +1,9 @@
+error[E0100]: expected value after `=>`, found `{`
+ --> match/syntax_block_in_expression.iki:6:14
+  |
+6 |         0 => { const k = 1; return k; },
+  |              ^ expected value
+  |
+  = help: the arms of a `match` that gives a value are values; arms with statements are written in a `match` statement, which assigns or returns the value
+
+error: could not compile `match/syntax_block_in_expression.iki` due to 1 previous error

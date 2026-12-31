@@ -1,0 +1,8 @@
+query/main.iki:6:7: class Point
+query/main.iki:7:16:   field x : real
+query/main.iki:8:16:   field y : real
+query/main.iki:9:9:   method length : () -> real
+query/main.iki:14:11: namespace util
+query/main.iki:15:9:   function twice : (int) -> int
+query/main.iki:20:5: variable p : Point
+query/main.iki:21:7: constant total : real

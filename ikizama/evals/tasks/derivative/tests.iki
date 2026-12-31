@@ -1,0 +1,28 @@
+import "solution.iki";
+use solution::Expr;
+
+fun number(n : int) : Expr {
+    return Expr::Number(n);
+}
+
+#[test]
+fun values() {
+    const expr = Expr::Add(Expr::Multiply(number(2), Expr::X), number(3));
+    assert(solution::valueAt(expr, 5) == 13);
+    assert(solution::show(expr) == "((2 * x) + 3)");
+}
+
+#[test]
+fun simplifies() {
+    const zero = Expr::Multiply(Expr::X, Expr::Add(number(2), number(-2)));
+    assert(solution::show(solution::simplify(zero)) == "0");
+    assert(solution::show(solution::simplify(Expr::Add(zero, Expr::Multiply(number(1), Expr::X)))) == "x");
+}
+
+#[test]
+fun derivatives() {
+    const square = Expr::Multiply(Expr::X, Expr::X);
+    assert(solution::show(solution::derivative(square)) == "(x + x)");
+    assert(solution::show(solution::derivative(Expr::Add(Expr::Multiply(number(3), Expr::X), number(7)))) == "3");
+    assert(solution::valueAt(solution::derivative(Expr::Multiply(square, Expr::X)), 2) == 12);
+}

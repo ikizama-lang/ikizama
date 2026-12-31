@@ -1,0 +1,48 @@
+warning[W0003]: function `f` is never used
+ --> match/error_values_types.iki:3:5
+  |
+3 | fun f(x : int | string) : int {
+  |     ^
+  |
+  = help: if this is intentional, prefix it with an underscore: `_f`
+  = fix: prefix it with an underscore (intentionally unused) (to review)
+  |
+3 - fun f(x : int | string) : int {
+3 + fun _f(x : int | string) : int {
+
+warning[W0001]: unused constant `n`
+ --> match/error_values_types.iki:4:11
+  |
+4 |     const n = match (x) {
+  |           ^
+  |
+  = help: if this is intentional, prefix it with an underscore: `_n`
+  = fix: prefix it with an underscore (intentionally unused) (to review)
+  |
+4 -     const n = match (x) {
+4 +     const _n = match (x) {
+
+error[E0328]: the values of the `match` have different types: `int` and `string`
+ --> match/error_values_types.iki:6:19
+  |
+5 |         int => 1,
+  |                - this is of type `int`
+6 |         string => "one",
+  |                   ^^^^^ this is of type `string`
+  |
+  = note: the type of a `match` is the type of its values, or the one that contains the others
+  = help: if both are meant, declare the type: `const x : int | string = match (...) { ... };`
+
+warning[W0001]: unused constant `m`
+ --> match/error_values_types.iki:8:11
+  |
+8 |     const m : int | string = match (x) {
+  |           ^
+  |
+  = help: if this is intentional, prefix it with an underscore: `_m`
+  = fix: prefix it with an underscore (intentionally unused) (to review)
+  |
+8 -     const m : int | string = match (x) {
+8 +     const _m : int | string = match (x) {
+
+error: could not compile `match/error_values_types.iki` due to 1 previous error; 3 warnings emitted

@@ -1,0 +1,658 @@
+// Kakeibo (家計簿, the book of the accounts of a house): the showcase of Ikizama and of its GUI library. What each file
+// shows is in README.md; the same core, without a window, is in report.iki.
+//
+//     ikizama-gui gui/examples/kakeibo/kakeibo.ikui
+import fs;
+import path;
+import ui;
+import controls;
+import "store.ikui";
+import "budgets.ikui";
+import "core/csv.iki";
+import "core/dates.iki";
+import "core/ledger.iki";
+import "core/money.iki";
+import "core/reports.iki";
+import "core/sample.iki";
+import "dialogs.ikui";
+import "entries.ikui";
+import "overview.ikui";
+import "trends.ikui";
+
+use controls::Label;
+use controls::Menu;
+use controls::MenuBar;
+use controls::MenuItem;
+use controls::MenuSeparator;
+use controls::TextStyle;
+use controls::ToolButton;
+use controls::theme;
+use dates::Date;
+use dates::Month;
+use ledger::Category;
+use ledger::Change;
+use ledger::Entry;
+use reports::Period;
+use reports::Span;
+use reports::Summary;
+
+const pages = [("Overview", "layout-grid"), ("Trends", "arrow-up-right"), ("Entries", "list"), ("Budgets", "target")];
+const entriesPage = 2;
+
+export component Main : controls::Window {
+    property page : int = 0;
+    property month : Month = sample::lastMonth;
+    // How much time every page shows: the month, its year, the five years that end with it, all.
+    property span : Span = Span::Month;
+    property period : Period = Period(span, month, book.months);
+    property whole : Summary = period.whole(book.months);
+    property parts : list<Summary> = period.parts(book.months);
+    property lived : int = period.lived(book.months);
+
+    // The width of the tools with room for the periods among them.
+    private property roomy : real = 54.0 * theme.fontSize;
+
+    title: if (book.loading) "Kakeibo" else $"{whole.title()} — Kakeibo";
+    width: 1120.0;
+    height: 760.0;
+    minimumWidth: 760.0;
+    minimumHeight: 520.0;
+    remember: "main";
+
+    onCompleted {
+        settings.load();
+        book.load();
+    }
+
+    private fun toLastMonth() {
+        month = book.months.last() ?? Date::today().month;
+    }
+
+    // The entries of a category in the time shown.
+    fun look(category : Category) {
+        find($"category:{category.name().toLower()}");
+    }
+
+    // A part of a chart: a month, or the year that it is in.
+    private fun zoom(chosen : Month) {
+        span = if (period.step == 1) Span::Month else Span::Year;
+        month = chosen;
+    }
+
+    fun find(text : string) {
+        register.find(text);
+        page = entriesPage;
+    }
+
+    // The arrows go by as much as is shown.
+    private fun move(times : int) {
+        month = month.plus(times * period.count);
+    }
+
+    fun search() {
+        page = entriesPage;
+        // Once the page is shown: what is hidden takes no focus.
+        ui::after(0, () => register.focusSearch());
+    }
+
+    fun write() {
+        // The day of the last entry of the month: the entries are often written many at a time, from their receipts.
+        const days = book.months.get(month).map((entry) => entry.date);
+        editor.write(none, if (days.length() == 0) Date(month, 1) else days.max());
+    }
+
+    fun importFile(file : string) {
+        const text = fs::readFile(file);
+        const read = if (text is string) csv::read(text) else text;
+
+        if (read is error) {
+            tell($"{path::basename(file)}: {read.message}");
+        }
+        else {
+            book.add(read);
+        }
+    }
+
+    private fun exportFile(file : string) {
+        const written = fs::writeFile(file, csv::write(register.rows.items));
+        tell(
+            if (written is error) written.message
+            else $"{ledger::counted(register.rows.count)} in {path::basename(file)}"
+        );
+    }
+
+    private fun tell(what : string) {
+        problem.text = what;
+        problem.open();
+    }
+
+    // An expense that takes its category over the budget is told also out of the window.
+    private fun watch(change : Change) {
+        if (change is Change::Add && change.0.length() == 1) {
+            const entry = change.0[0];
+            const budget = book.budgetOf(entry.category);
+            const spent = book.months.summary(entry.date.month).of(entry.category);
+
+            if (entry.category != Category::Income && spent > budget && spent + entry.amount <= budget) {
+                ui::Notification(
+                    title: $"{entry.category.name()} is over its budget",
+                    body: $"{spent} of {budget} in {entry.date.month.title()}"
+                ).show();
+            }
+        }
+    }
+
+    store::Book {
+        id: book;
+        onDone(change) { toast.show(ledger::describe(change)); watch(change); }
+        onFailed(what) { tell(what); }
+        onLoaded { toLastMonth(); }
+    }
+
+    ui::Action {
+        id: newAction;
+        enabled: !book.loading;
+        text: "&New entry...";
+        icon: "plus";
+        shortcut: ui::StandardKey::New;
+        onTriggered { write(); }
+    }
+    ui::Action {
+        id: importAction;
+        enabled: !book.loading;
+        text: "&Import a CSV...";
+        icon: "download";
+        shortcut: ui::StandardKey::Open;
+        onTriggered { opener.open(); }
+    }
+    ui::Action {
+        id: exportAction;
+        enabled: !book.loading;
+        text: "&Export what is shown...";
+        icon: "upload";
+        shortcut: "Ctrl+E";
+        onTriggered { saver.open(); }
+    }
+    ui::Action {
+        id: undoAction;
+        text: "&Undo";
+        icon: "undo";
+        shortcut: ui::StandardKey::Undo;
+        enabled: book.canUndo;
+        onTriggered { book.undo(); toast.close(); }
+    }
+    ui::Action {
+        id: redoAction;
+        text: "&Redo";
+        icon: "redo";
+        shortcut: ui::StandardKey::Redo;
+        enabled: book.canRedo;
+        onTriggered { book.redo(); }
+    }
+    ui::Action {
+        id: findAction;
+        enabled: !book.loading;
+        text: "&Find...";
+        icon: "search";
+        shortcut: ui::StandardKey::Find;
+        onTriggered { search(); }
+    }
+    ui::Action {
+        id: beforeAction;
+        text: if (span == Span::Month) "Month &before" else "Years &before";
+        enabled: span != Span::All;
+        icon: "chevron-left";
+        shortcut: "Alt+Left";
+        onTriggered { move(-1); }
+    }
+    ui::Action {
+        id: afterAction;
+        text: if (span == Span::Month) "Month &after" else "Years &after";
+        enabled: span != Span::All;
+        icon: "chevron-right";
+        shortcut: "Alt+Right";
+        onTriggered { move(1); }
+    }
+    // The menu shows these keys.
+    for (index, choice in Span::values()) ui::Action {
+        text: reports::nameOf(choice);
+        shortcut: $"Ctrl+{index + 1}";
+        onTriggered { span = choice; }
+    }
+    ui::Action {
+        id: settingsAction;
+        text: "&Settings";
+        icon: "settings";
+        shortcut: "Ctrl+,";
+        onTriggered { settings.open(); }
+    }
+
+    ui::FileDialog {
+        id: opener;
+        title: "Import entries";
+        filters: [("CSV", ["csv"]), ("All files", ["*"])];
+        onAccepted(paths) { importFile(paths[0]); }
+    }
+    ui::FileDialog {
+        id: saver;
+        mode: ui::FileDialogMode::Save;
+        title: "Export entries";
+        fileName: "entries.csv";
+        filters: [("CSV", ["csv"])];
+        onAccepted(paths) { exportFile(paths[0]); }
+    }
+
+    // The page is inside the area that takes the files dropped anywhere on the window.
+    ui::DropArea {
+        id: files;
+        anchors.fill: parent;
+        visible: !book.loading;
+        keys: ["text/uri-list"];
+        onDropped(event) {
+            for (file in event.data.files) {
+                importFile(file);
+            }
+        }
+
+        ui::ColumnLayout {
+            anchors.fill: parent;
+            spacing: 0.0;
+
+            MenuBar {
+                layout.fillWidth: true;
+                Menu {
+                    title: "&File";
+                    MenuItem { action: newAction; }
+                    MenuSeparator { }
+                    MenuItem { action: importAction; }
+                    MenuItem { action: exportAction; }
+                    MenuSeparator { }
+                    MenuItem { text: "E&mpty ledger"; onTriggered { replacing.ask(ledger::Ledger([], book.budgets)); } }
+                    MenuItem { text: "&Sample ledger"; onTriggered { replacing.ask(sample::houseLedger()); } }
+                    MenuItem { text: "Sample of &one year"; onTriggered { replacing.ask(sample::ledgerOf()); } }
+                    MenuSeparator { }
+                    MenuItem { text: "&Quit"; onTriggered { this.close(); } }
+                }
+                Menu {
+                    title: "&Edit";
+                    MenuItem { action: undoAction; }
+                    MenuItem { action: redoAction; }
+                    MenuSeparator { }
+                    MenuItem { action: findAction; }
+                }
+                Menu {
+                    title: "&View";
+                    for (index, place in pages) MenuItem {
+                        text: place.0;
+                        checkable: true;
+                        checked: page == index;
+                        onTriggered { page = index; }
+                    }
+                    MenuSeparator { }
+                    for (index, choice in Span::values()) MenuItem {
+                        text: reports::nameOf(choice);
+                        shortcut: $"Ctrl+{index + 1}";
+                        checkable: true;
+                        checked: span == choice;
+                        onTriggered { span = choice; }
+                    }
+                    MenuSeparator { }
+                    MenuItem { action: beforeAction; }
+                    MenuItem { action: afterAction; }
+                    MenuSeparator { }
+                    MenuItem { action: settingsAction; }
+                }
+            }
+            ui::RowLayout {
+                layout.fillWidth: true;
+                layout.fillHeight: true;
+                spacing: 0.0;
+
+                Sidebar {
+                    // 216 with the texts of the normal density.
+                    layout.preferredWidth: 216.0 * theme.fontSize / 14.0;
+                    layout.fillHeight: true;
+                    page: page;
+                    now: whole;
+                    onPageChosen(index) { page = index; }
+                    onCategoryChosen(category) { look(category); }
+                    onEntryDropped(entry, category) { book.moveTo(register.rowsWith(entry), category); }
+                }
+                ui::ColumnLayout {
+                    layout.fillWidth: true;
+                    layout.fillHeight: true;
+                    spacing: 0.0;
+
+                    ui::RowLayout {
+                        id: tools;
+                        layout.fillWidth: true;
+                        layout.leftMargin: theme.pagePadding;
+                        layout.rightMargin: theme.pagePadding;
+                        layout.topMargin: theme.spacingLarge;
+                        spacing: theme.spacing;
+
+                        ToolButton { action: beforeAction; text: ""; }
+                        Label {
+                            name: "month";
+                            layout.preferredWidth: 9.0 * theme.titleSize;
+                            layout.minimumWidth: 9.0 * theme.titleSize;
+                            text: whole.title();
+                            style: TextStyle::Title;
+                            alignment: ui::TextAlign::Center;
+                        }
+                        ToolButton { action: afterAction; text: ""; }
+                        ui::Item { layout.fillWidth: true; }
+                        Periods { visible: tools.width >= roomy; span: span; onChosen(other) { span = other; } }
+                        ui::Item { layout.fillWidth: true; }
+                        ToolButton { action: undoAction; text: ""; }
+                        ToolButton { action: redoAction; text: ""; }
+                        ToolButton { action: settingsAction; text: ""; }
+                        controls::Button {
+                            name: "new";
+                            action: newAction;
+                            text: if (tools.width < 30.0 * theme.fontSize) "" else "New entry";
+                            primary: true;
+                        }
+                    }
+                    Periods {
+                        layout.leftMargin: theme.pagePadding;
+                        layout.topMargin: theme.spacingSmall;
+                        visible: tools.width < roomy;
+                        span: span;
+                        onChosen(other) { span = other; }
+                    }
+                    // Why there is less than what was asked.
+                    Label {
+                        name: "since";
+                        layout.fillWidth: true;
+                        layout.leftMargin: theme.pagePadding;
+                        layout.rightMargin: theme.pagePadding;
+                        layout.topMargin: theme.spacingSmall;
+                        visible: span == Span::FiveYears && lived < period.count || span == Span::All && lived <= 12;
+                        text: $"The ledger starts in {(book.months.first() ?? month).title()}: there is nothing before.";
+                        style: TextStyle::Caption;
+                        wrap: ui::TextWrap::Word;
+                    }
+                    ui::StackLayout {
+                        layout.fillWidth: true;
+                        layout.fillHeight: true;
+                        currentIndex: page;
+
+                        overview::Overview {
+                            book: book;
+                            month: month;
+                            period: period;
+                            now: whole;
+                            parts: parts;
+                            onPartChosen(chosen) { zoom(chosen); }
+                            onCategoryChosen(category) { look(category); }
+                        }
+                        trends::Trends {
+                            book: book;
+                            month: month;
+                            period: period;
+                            whole: whole;
+                            parts: parts;
+                            onPartChosen(chosen) { zoom(chosen); }
+                            onSearched(text) { find(text); }
+                        }
+                        entries::Entries {
+                            id: register;
+                            book: book;
+                            period: period;
+                            onEditing(entry) { editor.write(entry, entry.date); }
+                            onWidened { span = Span::All; }
+                        }
+                        budgets::Budgets {
+                            book: book;
+                            now: whole;
+                            lived: lived;
+                            onCategoryChosen(category) { look(category); }
+                        }
+                    }
+                }
+            }
+        }
+        ui::Rectangle {
+            anchors.fill: parent;
+            anchors.margins: theme.spacing;
+            radius: theme.radiusLarge;
+            color: theme.accent.withAlpha(0.12);
+            borderColor: theme.accent;
+            borderWidth: 2.0;
+            visible: files.containsDrag;
+        }
+    }
+    Loading { anchors.centerIn: parent; visible: book.loading; text: book.doing; progress: book.progress; }
+    Toast {
+        id: toast;
+        anchors.horizontalCenter: parent.horizontalCenter;
+        anchors.bottom: parent.bottom;
+        anchors.bottomMargin: theme.spacingLarge;
+        onUndone { book.undo(); }
+    }
+
+    dialogs::EntryDialog {
+        id: editor;
+        onWritten(entry) {
+            const before = editor.entry;
+
+            if (before is Entry) {
+                book.edit(before, entry);
+            }
+            else {
+                book.add([entry]);
+            }
+
+            month = entry.date.month;
+        }
+    }
+    dialogs::Settings { id: settings; }
+    controls::MessageBox { id: problem; title: "Kakeibo"; }
+    Replacing { id: replacing; onAgreed(ledger) { book.open(ledger); toLastMonth(); } }
+}
+
+// In the place of the pages, while a large ledger is read.
+component Loading : ui::ColumnLayout {
+    property text : string = "";
+    property progress : real = 0.0;
+
+    spacing: theme.spacing;
+
+    Label { name: "loading"; text: $"{text}..."; layout.fillWidth: true; alignment: ui::TextAlign::Center; }
+    controls::ProgressBar {
+        layout.preferredWidth: 20.0 * theme.fontSize;
+        accessibleName: text;
+        value: progress;
+    }
+}
+
+// How much time is shown, for every page.
+component Periods : ui::Item {
+    property span : Span = Span::Month;
+    signal chosen(span : Span);
+
+    implicitWidth: tabs.implicitWidth;
+    implicitHeight: tabs.implicitHeight;
+
+    controls::TabBar {
+        id: tabs;
+        name: "span";
+        anchors.fill: parent;
+        accessibleName: "Time shown";
+        // Not with a click: with the focus it would take the arrows of Alt+Left and Alt+Right too.
+        focusPolicy: ui::FocusPolicy::Tab;
+        tabs: Span::values().map((choice) => reports::nameOf(choice));
+        currentIndex: Span::values().indexOf(span);
+        onActivated(index) { chosen(Span::values()[index]); }
+    }
+}
+
+// Another ledger takes the place of this one: asked first.
+component Replacing : controls::MessageBox {
+    private var next : ledger::Ledger = ledger::Ledger();
+    signal agreed(ledger : ledger::Ledger);
+
+    title: "Replace the ledger?";
+    text: "The entries written until now are lost.";
+    level: ui::MessageLevel::Warning;
+    buttons: [controls::DialogButton::Cancel, controls::DialogButton::Yes];
+    captions: (button) => if (button == controls::DialogButton::Yes) "Replace" else "Cancel";
+    onAccepted { agreed(this.next); }
+
+    fun ask(ledger : ledger::Ledger) {
+        this.next = ledger;
+        this.open();
+    }
+}
+
+// The pages, and the categories with what they took in the month: a click shows their entries, an entry dropped on one
+// goes there.
+component Sidebar : ui::Rectangle {
+    property page : int = 0;
+    property now : Summary = Summary(sample::lastMonth, []);
+    signal pageChosen(index : int);
+    signal categoryChosen(category : Category);
+    signal entryDropped(entry : Entry, category : Category);
+
+    // From a page to the next one.
+    private property pitch : real = 1.15 * theme.controlHeight;
+
+    color: theme.surface;
+
+    controls::ScrollView {
+        anchors.fill: parent;
+        padding: theme.spacing;
+        spacing: theme.spacingSmall;
+        accessibleName: "Places";
+
+        ui::Item {
+            layout.fillWidth: true;
+            layout.preferredHeight: pages.length().toReal() * pitch;
+
+            // The mark of the current page slides from one to the other.
+            ui::Rectangle {
+                width: parent.width;
+                height: pitch - theme.spacingSmall;
+                y: page.toReal() * pitch;
+                radius: theme.radius;
+                color: theme.selection;
+                behavior y: ui::Spring(350, 0.2);
+            }
+            for (index, place in pages) Place {
+                name: $"page{index}";
+                width: parent.width;
+                height: pitch - theme.spacingSmall;
+                y: index.toReal() * pitch;
+                text: place.0;
+                icon: place.1;
+                accessibleState: if (page == index) "selected" else "";
+                onClicked { pageChosen(index); }
+            }
+        }
+        controls::Separator { layout.fillWidth: true; }
+        Label { layout.leftMargin: theme.spacing; text: "Categories"; style: TextStyle::Caption; }
+        for (category in Category::values()) Place {
+            name: $"to{category.name()}";
+            layout.fillWidth: true;
+            text: category.name();
+            icon: store::iconOf(category);
+            iconColor: store::colorOf(category, theme.dark);
+            detail: (if (category == Category::Income) now.income else now.of(category)).short();
+            lit: zone.containsDrag;
+            onClicked { categoryChosen(category); }
+
+            ui::DropArea {
+                id: zone;
+                anchors.fill: parent;
+                keys: [entries::entryFormat];
+                onDropped(event) {
+                    const source = event.source;
+
+                    if (source is entries::Badge) {
+                        entryDropped(source.entry, category);
+                    }
+                }
+            }
+        }
+    }
+}
+
+component Place : controls::Control {
+    property text : string = "";
+    property icon : string = "circle";
+    property iconColor : ui::Color = theme.text;
+    property detail : string = "";
+    property lit : bool = false;
+
+    accessibleName: if (detail == "") text else $"{text}, {detail}";
+
+    ui::Rectangle {
+        anchors.fill: parent;
+        radius: theme.radius;
+        color: theme.text.withAlpha(if (this.pressed) 0.1 else if (this.containsMouse) 0.05 else 0.0);
+        borderWidth: if (lit) 2.0 else 0.0;
+        borderColor: theme.accent;
+    }
+    ui::RowLayout {
+        anchors.fill: parent;
+        anchors.leftMargin: theme.spacing;
+        anchors.rightMargin: theme.spacing;
+        spacing: theme.spacing;
+        ui::Icon { width: theme.indicatorSize; height: theme.indicatorSize; source: icon; color: iconColor; }
+        Label { layout.fillWidth: true; text: text; }
+        Label { text: detail; style: TextStyle::Caption; }
+    }
+}
+
+// What was just done, with the way back: it comes from the bottom, and goes by itself.
+component Toast : ui::Rectangle {
+    property text : string = "";
+    property up : bool = false;
+    private var times : int = 0;
+    signal undone();
+
+    implicitWidth: row.implicitWidth + 2.0 * theme.spacingLarge;
+    implicitHeight: theme.controlHeight + 2.0 * theme.spacing;
+    radius: theme.radiusLarge;
+    color: theme.raised;
+    borderWidth: theme.borderWidth;
+    borderColor: theme.border;
+    shadows: [ui::Shadow(color: theme.shadow, y: 6.0, blur: 24.0)];
+    accessibleRole: ui::Role::Status;
+    enabled: up;
+    visible: this.opacity > 0.0;
+    opacity: 0.0;
+
+    states {
+        up when (up) { opacity: 1.0; }
+    }
+    transitions {
+        * -> * { opacity: ui::Ease(theme.duration); }
+    }
+
+    fun show(what : string) {
+        text = what;
+        up = true;
+        this.times += 1;
+        // Only the last one shown closes it.
+        const mine = this.times;
+        ui::after(4000, fun () {
+            if (this.times == mine) {
+                up = false;
+            }
+        });
+    }
+
+    fun close() {
+        up = false;
+    }
+
+    ui::RowLayout {
+        id: row;
+        anchors.centerIn: parent;
+        spacing: theme.spacingLarge;
+        Label { name: "toast"; text: text; }
+        ToolButton { name: "undo"; text: "Undo"; icon: "undo"; onClicked { up = false; undone(); } }
+    }
+}

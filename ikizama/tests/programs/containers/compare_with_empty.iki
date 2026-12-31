@@ -1,0 +1,15 @@
+// T88: an empty literal compared with a container is of its type.
+// expect-value: true
+fun parse(text : string) : list<list<int>> | error {
+    if (text == "") {
+        return [];
+    }
+
+    return error("wrong");
+}
+
+const scores : map<string, int> = {};
+const seen : set<int> = {1};
+const waiting : deque<string> = [];
+const words = ["a"];
+words != [] and scores == {} and seen != {} and waiting == [] and parse("") == [] and parse("x") != [];

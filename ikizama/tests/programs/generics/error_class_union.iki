@@ -1,0 +1,15 @@
+// expect-error: compile 11:15 E0317 the types `Box<T>` and `Box<int>` of a union cannot be told apart at run time
+// T35: the type arguments of a generic class are not kept at run time; T35b: an instance takes them where it goes into
+// a union with other types of its class, but a type parameter can be any type: `Box<T>` can be a `Box<int>`.
+class Box<T> {
+    public var value : T;
+    fun init(value : T) {
+        this.value = value;
+    }
+}
+
+fun either<T>(b : Box<T> | Box<int>) : bool {
+    return b is Box<int>;
+}
+
+const _either = either(Box("a"));

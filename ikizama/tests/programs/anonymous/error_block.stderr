@@ -1,0 +1,14 @@
+error[E0100]: expected expression after `=>`, found `{`
+ --> anonymous/error_block.iki:5:24
+  |
+5 | const f = (x : int) => { return x; };
+  |                        ^ expected expression
+  |
+  = help: a body of statements is written with `fun`: `fun (x) { ... }`
+  = help: to return a map, put it in parentheses: `(x) => ({"a": x})`
+  = fix: write the value after `=>`
+  |
+5 - const f = (x : int) => { return x; };
+5 + const f = (x : int) => x;
+
+error: could not compile `anonymous/error_block.iki` due to 1 previous error

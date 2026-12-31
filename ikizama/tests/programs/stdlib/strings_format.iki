@@ -1,0 +1,11 @@
+// expect-output: Hana has 12 HP\nHana has 12 HP (Hana)\n[  Soa] [7   ] {x}\nこんにちは、ハナ！\n
+// T44a: strings::format, for the templates of the data (translations): `{0}`, `{}` or `{name}` with the format
+// specifications of the interpolated strings; the values are strings.
+import io;
+import strings;
+
+io::println(strings::format("{} has {} HP", ["Hana", "12"]));
+io::println(strings::format("{0} has {1} HP ({0})", ["Hana", "12"]));
+io::println(strings::format("[{who:>5}] [{n:<4}] {{x}}", {"who": "Soa", "n": "7"}));
+const greetings = {"ja": "こんにちは、{name}！", "en": "Hello, {name}!"};
+io::println(strings::format(greetings["ja"], {"name": "ハナ"}));

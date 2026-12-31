@@ -1,0 +1,23 @@
+error[E0235]: the field `size` of `Derived` has the name of a member of `Base`
+ --> inheritance/error_inherited_name.iki:8:9
+  |
+4 |     public var size : int;
+  |                ---- declared here
+...
+8 |     var size : int;
+  |         ^^^^ inherited from `Base`
+  |
+  = note: the members of a class include the ones of its base classes: a field cannot hide them, a method can only override a method
+
+error[E0235]: the field `area` of `Derived` has the name of a member of `Base`
+ --> inheritance/error_inherited_name.iki:9:9
+  |
+5 |     fun area() : int { return 0; }
+  |         ---- declared here
+...
+9 |     var area : int;
+  |         ^^^^ inherited from `Base`
+  |
+  = note: the members of a class include the ones of its base classes: a field cannot hide them, a method can only override a method
+
+error: could not compile `inheritance/error_inherited_name.iki` due to 2 previous errors

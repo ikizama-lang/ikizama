@@ -1,0 +1,101 @@
+// expect-output: 0 4\n3 3\nshape x 2\nsquare x 2\nsquare y 3\nsquare z 2\ncircle 1\n(2, 2) (5, 0)\nlabel: none\n1 5\n1 2\n1 2 3\n
+
+// T63: default values in `init`, in the methods (an override has the ones of the method it overrides, also through
+// an abstract method) and named arguments.
+import io;
+
+class Point {
+    public var x : int;
+    public var y : int;
+    fun init(x : int = 0, y : int = x) {
+        this.x = x;
+        this.y = y;
+    }
+    fun moved(dx : int = 1, dy : int = dx) : Point {
+        return Point(this.x + dx, y: this.y + dy);
+    }
+    fun text() : string {
+        return $"({this.x}, {this.y})";
+    }
+}
+const p = Point(y: 4);
+io::println($"{p.x} {p.y}");
+const q = Point(3);
+io::println($"{q.x} {q.y}");
+
+class Shape {
+    fun init() {}
+    fun scaled(factor : real = 2.0, label : string = "x") : string {
+        return $"shape {label} {factor}";
+    }
+}
+class Square : Shape {
+    fun init() {
+        super.init();
+    }
+    // Its own names; the default values of `Shape.scaled`.
+    override fun scaled(f : real, label : string) : string {
+        return $"square {label} {f}";
+    }
+}
+io::println(Shape().scaled());
+const s : Shape = Square();
+io::println(s.scaled());
+io::println(s.scaled(3.0, "y"));
+const square = Square();
+io::println(square.scaled(label: "z"));
+
+abstract class Figure {
+    abstract fun draw(scale : int = 1) : string;
+}
+class Circle : Figure {
+    fun init() {}
+    override fun draw(scale : int) : string {
+        return $"circle {scale}";
+    }
+}
+const figure : Figure = Circle();
+io::println(figure.draw());
+
+io::println(Point(1, 1).moved().text() + " " + Point().moved(dx: 5, dy: 0).text());
+
+// A method that returns nothing, with a default value; `super.init` with default values.
+class Base {
+    public var label : string? = none;
+    fun init(label : string? = none) {
+        this.label = label;
+    }
+}
+class Derived : Base {
+    fun init() {
+        super.init();
+    }
+    fun show(prefix : string = "label") {
+        io::println($"{prefix}: {this.label}");
+    }
+}
+Derived().show();
+
+// A subclass without `init` takes the parameters of the one of its base class, with their default values; without
+// arguments `super.init()` is implicit also when every parameter has a default value.
+class Pair {
+    public var a : int;
+    public var b : int;
+    fun init(a : int = 1, b : int = a + 1) {
+        this.a = a;
+        this.b = b;
+    }
+}
+class Inherited : Pair {}
+const i = Inherited(b: 5);
+io::println($"{i.a} {i.b}");
+const j = Inherited();
+io::println($"{j.a} {j.b}");
+class Implicit : Pair {
+    public var c : int = 9;
+    fun init() {
+        this.c = 3;
+    }
+}
+const k = Implicit();
+io::println($"{k.a} {k.b} {k.c}");

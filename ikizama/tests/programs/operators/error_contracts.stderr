@@ -1,0 +1,76 @@
+error[E0247]: the class `Missing` implements `add` but has no method `add` or `addRight`
+ --> operators/error_contracts.iki:6:14
+  |
+6 | #[implements(add)]
+  |              ^^^ needs `add(other : ...) : ...`
+  |
+  = note: `a + b` calls `a.add(b)`; `x + a`, with `x` of a type that has no `+` for `a`, calls `a.addRight(x)`
+
+error[E0247]: the method `subtract` of `Wrong` does not have the type that `subtract` needs
+  --> operators/error_contracts.iki:12:9
+   |
+10 | #[implements(subtract, multiply, divide, negate)]
+   |              -------- implemented here
+...
+12 |     fun subtract(a : int, b : int) : int {
+   |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ of type `(int, int) -> int`
+   |
+   = note: the method of an operator takes one parameter, its other operand: `fun subtract(other : ...) : ...`
+
+error[E0247]: the method `multiply` of `Wrong` does not have the type that `multiply` needs
+  --> operators/error_contracts.iki:15:9
+   |
+10 | #[implements(subtract, multiply, divide, negate)]
+   |                        -------- implemented here
+...
+15 |     fun multiply(k : int) {
+   |         ^^^^^^^^^^^^^^^^^ of type `(int) -> none`
+   |
+   = note: the method of an operator returns a value: its result
+
+error[E0247]: the method `divide` of `Wrong` is not public
+  --> operators/error_contracts.iki:18:17
+   |
+10 | #[implements(subtract, multiply, divide, negate)]
+   |                                  ------ implemented here
+...
+18 |     private fun divide(k : int) : int {
+   |                 ^^^^^^ `divide` needs a public method
+   |
+   = help: remove `private` or `protected`
+
+error[E0247]: the method `negate` of `Wrong` does not have the type that `negate` needs
+  --> operators/error_contracts.iki:21:9
+   |
+10 | #[implements(subtract, multiply, divide, negate)]
+   |                                          ------ implemented here
+...
+21 |     fun negate(k : int) : int {
+   |         ^^^^^^^^^^^^^^^^^^^^^ of type `(int) -> int`
+   |
+   = note: `negate` takes no parameter: `fun negate() : Wrong`
+
+error[E0201]: name `add` is already defined in this scope
+  --> operators/error_contracts.iki:30:9
+   |
+27 |     fun add(k : int) : int {
+   |         --- first defined here
+...
+30 |     fun add(k : real) : real {
+   |         ^^^ redefined here
+   |
+   = note: a method has overloads only when it is the method of an operator that the class implements
+   = help: write `#[implements(add)]` before the class, or rename the method
+
+error[E0201]: name `add` is already defined in this scope
+  --> operators/error_contracts.iki:40:9
+   |
+37 |     fun add(k : int) : int {
+   |         --- first defined here
+...
+40 |     fun add(j : int) : int {
+   |         ^^^ redefined here
+   |
+   = note: the overloads of an operator method take operands of different types
+
+error: could not compile `operators/error_contracts.iki` due to 7 previous errors

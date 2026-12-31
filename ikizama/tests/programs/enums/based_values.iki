@@ -1,0 +1,24 @@
+// expect-output: 4 7 -1 1000\n
+// expect-output: all\n
+// expect-output: small\n
+// expect-output: minus\n
+// expect-output: other\n
+// T89: the values of an enum and the patterns of a `match` in any base.
+import io;
+
+enum Mode { Read = 0b100, All = 0x7, Nothing = -0x1, Many = 1_000 }
+
+fun name(value : int) : string {
+    return match (value) {
+        0x7 => "all",
+        0b1 | 0o2 => "small",
+        -0x10 => "minus",
+        _ => "other"
+    };
+}
+
+io::println($"{Mode::Read.toInt()} {Mode::All.toInt()} {Mode::Nothing.toInt()} {Mode::Many.toInt()}");
+io::println(name(7));
+io::println(name(2));
+io::println(name(-16));
+io::println(name(16));

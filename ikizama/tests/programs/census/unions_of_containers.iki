@@ -1,0 +1,45 @@
+// expect-output: set of 2 ints\n
+// expect-output: set of 0 strings\n
+// expect-output: deque of 1 ints\n
+// expect-output: deque of 0 strings\n
+// expect-output: heap of 3 ints\n
+// expect-output: heap of 0 strings\n
+// expect-output: map of 1 strings\n
+// expect-output: map of 0 ints\n
+// expect-output: 2\n
+// expect-output: [false, false, true, false, false, false, false, false]\n
+// T91, from the census of the coverage: the unions of containers of the same kind and of different ones, tested when the
+// program runs.
+import io;
+
+typename Many = set<int> | set<string> | deque<int> | deque<string> | heap<int> | heap<string> | map<string, int> | map<int, int>;
+
+fun name(value : Many) : string {
+    return match (value) {
+        s : set<int> => $"set of {s.length()} ints",
+        s : set<string> => $"set of {s.length()} strings",
+        d : deque<int> => $"deque of {d.length()} ints",
+        d : deque<string> => $"deque of {d.length()} strings",
+        h : heap<int> => $"heap of {h.length()} ints",
+        h : heap<string> => $"heap of {h.length()} strings",
+        m : map<string, int> => $"map of {m.length()} strings",
+        m : map<int, int> => $"map of {m.length()} ints",
+    };
+}
+
+const s1 : set<int> = {1, 2};
+const s2 : set<string> = {};
+const d1 : deque<int> = [1];
+const d2 : deque<string> = [];
+const h1 : heap<int> = [3, 1, 2];
+const h2 : heap<string> = [];
+const m1 : map<string, int> = {"a": 1};
+const m2 : map<int, int> = {};
+const all : list<Many> = [s1, s2, d1, d2, h1, h2, m1, m2];
+
+for (value in all) {
+    io::println(name(value));
+}
+
+io::println(all.filter((v) => v is set<int> || v is heap<string>).length());
+io::println(all.map((v) => v is deque<int>));

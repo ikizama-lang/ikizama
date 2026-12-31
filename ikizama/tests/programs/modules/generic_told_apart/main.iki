@@ -1,0 +1,21 @@
+// expect-output: int 1\nstring a\nstring n\nsome int 2\nnone string\n
+// T35b: the generic classes and enums of a module told apart at run time, by the module and by its importer.
+import io;
+import "shapes.iki";
+use io::println;
+
+println(shapes::describe(shapes::Box(1)));
+println(shapes::describe(shapes::Box("a")));
+println(shapes::describe(shapes::Named("x", "n")));
+
+fun kind(o : shapes::Option<int> | shapes::Option<string>) : string {
+    return match (o) {
+        shapes::Option<int>::Some(n) => $"some int {n}",
+        shapes::Option<string>::Some(s) => $"some string {s}",
+        shapes::Option<int>::None => "none int",
+        shapes::Option<string>::None => "none string",
+    };
+}
+println(kind(shapes::Option::Some(2)));
+const nothing : shapes::Option<string> = shapes::Option::None;
+println(kind(nothing));

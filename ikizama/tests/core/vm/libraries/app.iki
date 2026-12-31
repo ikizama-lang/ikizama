@@ -1,0 +1,9 @@
+// A program compiled into app.ikb with the library shapes (reference file of the tests, T28).
+import io;
+import shapes;
+
+const circles : list<shapes::Circle> = [shapes::Circle(1.0), shapes::Circle(2.0)];
+for (c in circles) {
+    io::println(shapes::text::describe(c) + ": " + c.area());
+}
+io::println(shapes::created);

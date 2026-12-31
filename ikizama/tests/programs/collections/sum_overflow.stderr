@@ -1,0 +1,8 @@
+error[E0501]: integer overflow: 9223372036854775807 + 1 does not fit in `int`
+ --> collections/sum_overflow.iki:6:13
+  |
+6 | io::println([math::MAX_INT, 1].sum());
+  |             ^^^^^^^^^^^^^^^^^^^^^^^^
+  |
+  = note: stack trace (innermost call first):
+            at <script> (collections/sum_overflow.iki:6)

@@ -1,0 +1,9 @@
+error[E0505]: math::log(0): the argument must be greater than 0
+ --> stdlib/math_log_domain.iki:4:1
+  |
+4 | math::log(0.0);
+  | ^^^^^^^^^^^^^^
+  |
+  = note: stack trace (innermost call first):
+            at math::log (native)
+            at <script> (stdlib/math_log_domain.iki:4)

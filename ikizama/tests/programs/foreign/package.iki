@@ -1,0 +1,9 @@
+package main;
+
+import io;
+
+mod geo;
+
+io::println(1);
+
+// expect-error: parse 1:1 E0135 a file is a module without declaring it

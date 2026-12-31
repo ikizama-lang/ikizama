@@ -1,0 +1,9 @@
+// T57: block comments, nested; anywhere a space can be.
+// expect-value: 6
+/* a comment
+   on more lines /* with a nested one */ still the comment
+*/
+const a = 1 /* inside an expression */ + 2;
+/**/
+const b = /* before */ 3 /* after */;
+a + b;

@@ -1,0 +1,21 @@
+warning[W0001]: variable `a` is assigned to, but never used
+  --> functions/stack_discipline.iki:10:7
+   |
+10 | { var a : int = 1; println((a = 5) + 1); }
+   |       ^
+   |
+   = help: if this is intentional, prefix it with an underscore: `_a`
+
+warning[W0001]: unused variable `a`
+  --> functions/stack_discipline.iki:13:17
+   |
+13 | { fun f() { var a : int = 1; } println(f()); }
+   |                 ^
+   |
+   = help: if this is intentional, prefix it with an underscore: `_a`
+   = fix: prefix it with an underscore (intentionally unused) (to review)
+   |
+13 - { fun f() { var a : int = 1; } println(f()); }
+13 + { fun f() { var _a : int = 1; } println(f()); }
+
+warning: `functions/stack_discipline.iki` generated 2 warnings

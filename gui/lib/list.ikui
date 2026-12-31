@@ -1,0 +1,124 @@
+import math;
+import ui;
+
+// The room that the lists leave to their scroll bar.
+const scrollGutter = 14.0;
+
+// A list in the colors of the theme: `for (task in tasks) ListItem { text: task.title; }` makes only the rows in sight, of a
+// `ui::ListModel`, of one made from it or of a `list<T>`. What the rows show is anything; `ListItem` is the usual one.
+#[ui::palette("Lists", icon = "list")]
+export component ListView : ui::ListView {
+    estimatedRowHeight: theme.controlHeight;
+    rowRadius: theme.radiusSmall;
+    gutter: scrollGutter;
+    selectionColor: theme.selection;
+    hoverColor: theme.text.withAlpha(if (this.selectionMode == ui::SelectionMode::None) 0.0 else 0.05);
+    focusColor: theme.focus;
+    changeMotion: ui::Ease(theme.duration, theme.curve);
+    sectionHeader: (name) => sectionTitle(name);
+
+    ui::ScrollBar { anchors.margins: 2.0; color: theme.text; }
+}
+
+// The rows of a tree (`ui::TreeModel`) in the colors of the theme: `for (file in files) ListItem { text: file.name; }`, with
+// an arrow before those that have others inside.
+#[ui::palette("Lists", icon = "folder")]
+export component TreeView : ui::TreeView {
+    estimatedRowHeight: theme.controlHeight;
+    rowRadius: theme.radiusSmall;
+    gutter: scrollGutter;
+    selectionColor: theme.selection;
+    hoverColor: theme.text.withAlpha(if (this.selectionMode == ui::SelectionMode::None) 0.0 else 0.05);
+    focusColor: theme.focus;
+    arrowColor: theme.textMuted;
+    changeMotion: ui::Ease(theme.duration, theme.curve);
+    sectionHeader: (name) => sectionTitle(name);
+
+    ui::ScrollBar { anchors.margins: 2.0; color: theme.text; }
+}
+
+// A grid of cells of one size in the colors of the theme.
+#[ui::palette("Lists", icon = "grid-3x3")]
+export component GridView : ui::GridView {
+    spacing: theme.spacing;
+    rowRadius: theme.radius;
+    gutter: scrollGutter;
+    selectionColor: theme.selection;
+    hoverColor: theme.text.withAlpha(if (this.selectionMode == ui::SelectionMode::None) 0.0 else 0.05);
+    focusColor: theme.focus;
+    changeMotion: ui::Ease(theme.duration, theme.curve);
+
+    ui::ScrollBar { anchors.margins: 2.0; color: theme.text; }
+}
+
+// The title of a section of a list, over its rows.
+export component SectionTitle : ui::Rectangle {
+    #[ui::metadata("Text")]
+    property text : string = "";
+
+    implicitHeight: label.implicitHeight + 2.0 * theme.spacingSmall;
+    color: theme.background;
+    accessibleRole: ui::Role::Heading;
+
+    Label {
+        id: label;
+        anchors.left: parent.left;
+        anchors.right: parent.right;
+        anchors.leftMargin: theme.spacing;
+        anchors.rightMargin: theme.spacing;
+        anchors.verticalCenter: parent.verticalCenter;
+        style: TextStyle::Caption;
+        fontWeight: theme.titleWeight;
+        text: text;
+        elide: ui::TextElide::End;
+    }
+}
+
+fun sectionTitle(name : string) : ui::Item {
+    const title = SectionTitle();
+    title.text = name;
+    return title;
+}
+
+// What a row usually shows: an icon, a text and a second one under it; the objects written in it go at the end of the row.
+#[ui::palette("Lists", icon = "list")]
+#[container(trailing)]
+export component ListItem : ui::Item {
+    #[ui::metadata("Text")]
+    property text : string = "";
+    // Smaller, under the text.
+    #[ui::metadata("Text")]
+    property detail : string = "";
+    // The name of a built-in icon, or an SVG file.
+    #[ui::metadata("Appearance", editor = "file")]
+    property icon : string = "";
+
+    implicitWidth: row.implicitWidth;
+    implicitHeight: math::max(theme.controlHeight, row.implicitHeight + 2.0 * theme.spacingSmall);
+
+    ui::RowLayout {
+        id: row;
+        anchors.fill: parent;
+        anchors.leftMargin: theme.spacing;
+        anchors.rightMargin: theme.spacing;
+        spacing: theme.spacing;
+
+        if (icon != "") ui::Icon {
+            width: theme.indicatorSize;
+            height: theme.indicatorSize;
+            source: icon;
+            color: theme.textMuted;
+        }
+        ui::Column {
+            layout.fillWidth: true;
+            Label { width: parent.width; text: text; elide: ui::TextElide::End; }
+            if (detail != "") Label {
+                width: parent.width;
+                text: detail;
+                style: TextStyle::Caption;
+                elide: ui::TextElide::End;
+            }
+        }
+        ui::RowLayout { id: trailing; spacing: theme.spacingSmall; }
+    }
+}

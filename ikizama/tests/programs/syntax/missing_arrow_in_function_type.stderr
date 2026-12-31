@@ -1,0 +1,9 @@
+error[E0100]: expected `->` after the parameter types of a function type, found keyword `int`
+ --> syntax/missing_arrow_in_function_type.iki:3:15
+  |
+3 | var f : (int) int;
+  |               ^^^ expected `->`
+  |
+  = help: function types are written `(int, real) -> bool`
+
+error: could not compile `syntax/missing_arrow_in_function_type.iki` due to 1 previous error

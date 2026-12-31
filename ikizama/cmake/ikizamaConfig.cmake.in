@@ -1,0 +1,37 @@
+# The CMake package of Ikizama (T45): find_package(ikizama CONFIG) gives ikizama::embed (and the libraries under it) and
+# the function ikizama_natives() (T80). U30: the component gui (an installation built with the GUI) gives ikizama::gui,
+# the library of the GUI with its controls, and the function ikizama_gui_natives().
+
+@PACKAGE_INIT@
+
+include(CMakeFindDependencyMacro)
+find_dependency(ICU COMPONENTS uc dt in io i18n data)
+find_dependency(magic_enum CONFIG)
+find_dependency(Threads)
+
+include(${CMAKE_CURRENT_LIST_DIR}/ikizamaTargets.cmake)
+# T80: ikizama_natives(<name> FUNCTION <function> ...), the declarations of the native modules of the application.
+include(${CMAKE_CURRENT_LIST_DIR}/IkizamaNatives.cmake)
+
+set(ikizama_gui_FOUND FALSE)
+if (EXISTS ${CMAKE_CURRENT_LIST_DIR}/ikizamaGuiTargets.cmake AND "gui" IN_LIST ikizama_FIND_COMPONENTS)
+    # The libraries of the GUI are static: what they use is linked by the application (with vcpkg, the ports of the
+    # feature gui of this project).
+    find_dependency(SDL3 CONFIG)
+    find_dependency(SDL3_image CONFIG)
+    find_dependency(Freetype)
+    find_dependency(harfbuzz CONFIG)
+    find_dependency(lunasvg CONFIG)
+    find_dependency(plutovg CONFIG)
+    # U28: AccessKit, when the GUI was built with it.
+    if (EXISTS ${CMAKE_CURRENT_LIST_DIR}/ikizamaGuiAccessKit.cmake)
+        include(${CMAKE_CURRENT_LIST_DIR}/ikizamaGuiAccessKit.cmake)
+    endif()
+    include(${CMAKE_CURRENT_LIST_DIR}/ikizamaGuiTargets.cmake)
+    include(${CMAKE_CURRENT_LIST_DIR}/IkizamaGuiNatives.cmake)
+    # The declarations of the module ui for the tools, and the folder of the compiled libraries (the controls).
+    set_and_check(IKIZAMA_GUI_NATIVES_FILE "@PACKAGE_IKIZAMA_INSTALL_DATADIR@/ikizama/natives/ui.json")
+    set_and_check(IKIZAMA_LIBRARY_DIR "@PACKAGE_IKIZAMA_INSTALL_LIBDIR@/ikizama")
+    set(ikizama_gui_FOUND TRUE)
+endif()
+check_required_components(ikizama)

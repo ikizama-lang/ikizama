@@ -1,0 +1,17 @@
+error[E0205]: variable `x` of type `int | string` must be initialized
+ --> unions/uninitialized.iki:3:5
+  |
+3 | var x : int | string;
+  |     ^   ------------ a union without `none` has no default value
+  |
+  = help: initialize it with a value of one of its types
+
+warning[W0001]: variable `x` is assigned to, but never used
+ --> unions/uninitialized.iki:3:5
+  |
+3 | var x : int | string;
+  |     ^
+  |
+  = help: if this is intentional, prefix it with an underscore: `_x`
+
+error: could not compile `unions/uninitialized.iki` due to 1 previous error; 1 warning emitted

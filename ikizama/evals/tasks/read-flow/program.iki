@@ -1,0 +1,70 @@
+import io;
+
+abstract class Shape {
+    static var made = 0;
+    protected const name : string;
+
+    fun init(name : string) {
+        Shape::made += 1;
+        this.name = $"{name}{Shape::made}";
+    }
+
+    abstract fun sides() : int;
+
+    fun text() : string {
+        return $"{this.name}:{this.sides()}";
+    }
+}
+
+class Square : Shape {
+    fun init() {
+        super.init("sq");
+    }
+
+    override fun sides() : int {
+        return 4;
+    }
+
+    override fun text() : string {
+        return "[" + super.text() + "]";
+    }
+}
+
+class Dot : Shape {
+    fun init() {
+        super.init("dot");
+    }
+
+    override fun sides() : int {
+        return 0;
+    }
+}
+
+fun ratio(shape : Shape) : int {
+    try {
+        return 12 / shape.sides();
+    }
+    catch (e) {
+        io::println(e.code);
+        return -1;
+    }
+    finally {
+        io::println(shape.text());
+    }
+}
+
+fun numbers() : generator<int> {
+    var n = 1;
+
+    while (true) {
+        io::print($"<{n}>");
+        yield n;
+        n *= 3;
+    }
+}
+
+const shapes : list<Shape> = [Square(), Dot(), Square()];
+io::println(shapes.map((shape) => ratio(shape)).join(","));
+io::println(numbers().filter((n) => n > 2).take(2).toList());
+const adders = range(0, 3).map((i) => (n : int) => n + i);
+io::println(adders.map((add) => add(10)).join(" "));

@@ -1,0 +1,6 @@
+// End-to-end test (T20): a warning, an error with -W error.
+fun main() : int {
+    var unused = 1;
+    return 0;
+}
+main();

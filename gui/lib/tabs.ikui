@@ -1,0 +1,252 @@
+import math;
+import ui;
+
+// The names of the pages of a window, one chosen: with a `ui::StackLayout` that shows its page,
+// `TabBar { id: tabs; tabs: ["General", "Colors"]; } ui::StackLayout { currentIndex: tabs.currentIndex; ... }`.
+// U21b: tabs that need more room than the bar has scroll (the wheel, a drag, the arrows over its edges, which show on the
+// side where tabs are hidden), and the chosen one is always brought into view.
+#[ui::palette("Containers", icon = "tab-bar")]
+export component TabBar : ui::Item {
+    #[ui::metadata("Text")]
+    property tabs : list<string> = ["First", "Second"];
+    // The tab chosen, from 0.
+    #[input]
+    #[ui::metadata("State", minimum = 0.0)]
+    property currentIndex : int = 0;
+    // The color under the bar, with which its arrows cover the tabs that scroll under them.
+    #[ui::metadata("Appearance")]
+    property background : ui::Color = theme.background;
+    // The user chose a tab.
+    signal activated(index : int);
+
+    // The tabs do not fit: they scroll, under the arrows at the edges.
+    private property scrolls : bool = row.implicitWidth > this.width + 0.5;
+    private property arrowWidth : real = theme.indicatorSize + 8.0;
+    // What an arrow covers: itself and the fade beside it (8 units).
+    private property covered : real = arrowWidth + 8.0;
+    // How much of the tabs is hidden before the start of the view (its right, mirrored) and after its end.
+    private property hiddenBefore : real =
+        if (this.mirrored) view.contentWidth - view.width - view.contentX else view.contentX;
+    private property hiddenAfter : real = view.contentWidth - view.width - hiddenBefore;
+
+    implicitWidth: row.implicitWidth;
+    implicitHeight: theme.controlHeight + theme.spacingSmall;
+    // A layout without room never makes it lower than it is.
+    layout.minimumHeight: this.implicitHeight;
+    layout.fillWidth: true;
+    focusPolicy: ui::FocusPolicy::Strong;
+    accessibleRole: ui::Role::TabList;
+    accessibleValue: if (currentIndex >= 0 && currentIndex < tabs.length()) tabs[currentIndex] else "";
+
+    onKeyPressed(event) {
+        const ahead = if (this.mirrored) ui::Key::Left else ui::Key::Right;
+        const back = if (this.mirrored) ui::Key::Right else ui::Key::Left;
+        const count = tabs.length();
+        if (count == 0) {
+            event.ignore();
+        }
+        else if (event.key == ahead) {
+            choose((currentIndex + 1) % count);
+        }
+        else if (event.key == back) {
+            choose((currentIndex - 1 + count) % count);
+        }
+        else if (event.key == ui::Key::Home) {
+            choose(0);
+        }
+        else if (event.key == ui::Key::End) {
+            choose(count - 1);
+        }
+        else {
+            event.ignore();
+        }
+    }
+
+    private fun choose(index : int) {
+        if (index != currentIndex) {
+            currentIndex = index;
+            activated(index);
+        }
+        else {
+            // Chosen already (Home on the first tab): brought into view all the same.
+            const shown = row.children;
+            if (index >= 0 && index < shown.length()) {
+                shown[index].reveal();
+            }
+        }
+    }
+
+    // A page of the tabs towards the start (-1) or the end (1).
+    private fun page(towards : real) {
+        const distance = math::max(view.width - 2.0 * covered, 0.5 * view.width);
+        view.scrollBy((if (this.mirrored) 0.0 - towards else towards) * distance, 0.0);
+    }
+
+    // The line under the tabs, over which the chosen one draws its own.
+    ui::Rectangle {
+        anchors.left: parent.left;
+        anchors.right: parent.right;
+        anchors.bottom: parent.bottom;
+        height: theme.borderWidth;
+        color: theme.border;
+    }
+    ui::Flickable {
+        id: view;
+        anchors.fill: parent;
+        boundsBehavior: ui::BoundsBehavior::StopAtBounds;
+        // What is brought into view is not left under an arrow.
+        scrollPadding: if (scrolls) covered else 0.0;
+        contentWidth: math::max(view.width, row.implicitWidth);
+        contentHeight: view.height;
+
+        ui::Row {
+            id: row;
+            anchors.left: parent.left;
+
+            for (i, name in tabs) Tab {
+                height: this.height;
+                text: name;
+                current: i == currentIndex;
+                ringed: i == currentIndex && this.visibleFocus;
+                onClicked { choose(i); }
+            }
+        }
+    }
+    TabArrow {
+        id: previous;
+        anchors.left: parent.left;
+        anchors.top: parent.top;
+        anchors.bottom: parent.bottom;
+        anchors.bottomMargin: theme.borderWidth;
+        visible: scrolls && hiddenBefore > 0.5;
+        icon: if (this.mirrored) "chevron-right" else "chevron-left";
+        start: true;
+        color: background;
+        width: arrowWidth;
+        onClicked { page(-1.0); }
+    }
+    TabArrow {
+        id: next;
+        anchors.right: parent.right;
+        anchors.top: parent.top;
+        anchors.bottom: parent.bottom;
+        anchors.bottomMargin: theme.borderWidth;
+        visible: scrolls && hiddenAfter > 0.5;
+        icon: if (this.mirrored) "chevron-left" else "chevron-right";
+        color: background;
+        width: arrowWidth;
+        onClicked { page(1.0); }
+    }
+}
+
+// An arrow over an edge of a bar whose tabs scroll: a page of them towards its side. It covers the tabs under it with
+// the color of the bar, and fades into them. It is not in the chain of Tab (the keys of the bar choose the tabs, and bring
+// the chosen one into view), and a click gives the focus to the bar.
+component TabArrow : ui::MouseArea {
+    property icon : string = "chevron-right";
+    // At the start of the bar (its left, or its right when mirrored): the fade is after it.
+    property start : bool = false;
+    property color : ui::Color = theme.background;
+
+    hoverEnabled: true;
+    accessibleRole: ui::Role::Button;
+    accessibleName: if (start) "Previous tabs" else "Next tabs";
+
+    ui::Rectangle {
+        anchors.fill: parent;
+        color: color;
+    }
+    // 8 units in steps of 2, more transparent away from the arrow.
+    for (step in [0.0, 2.0, 4.0, 6.0]) ui::Rectangle {
+        anchors.top: parent.top;
+        anchors.bottom: parent.bottom;
+        anchors.left: parent.right;
+        anchors.leftMargin: step;
+        visible: start;
+        width: 2.0;
+        color: color.withAlpha(0.8 - 0.1 * step);
+    }
+    for (step in [0.0, 2.0, 4.0, 6.0]) ui::Rectangle {
+        anchors.top: parent.top;
+        anchors.bottom: parent.bottom;
+        anchors.right: parent.left;
+        anchors.rightMargin: step;
+        visible: !start;
+        width: 2.0;
+        color: color.withAlpha(0.8 - 0.1 * step);
+    }
+
+    ui::Rectangle {
+        anchors.fill: parent;
+        anchors.margins: 3.0;
+        radius: theme.radiusSmall;
+        color:
+            if (this.pressed) theme.controlPressed
+            else if (this.containsMouse) theme.controlHover
+            else theme.controlHover.withAlpha(0.0);
+    }
+    ui::Icon {
+        anchors.centerIn: parent;
+        width: theme.indicatorSize;
+        height: theme.indicatorSize;
+        source: icon;
+        color: theme.text;
+    }
+}
+
+// One of them. The bar has the focus, not its tabs.
+component Tab : ui::MouseArea {
+    property text : string = "";
+    property current : bool = false;
+    property ringed : bool = false;
+
+    implicitWidth: caption.implicitWidth + 2.0 * theme.controlPadding;
+    hoverEnabled: true;
+    accessibleRole: ui::Role::Tab;
+    accessibleState: if (current) "selected" else "";
+
+    // U21b: the chosen tab is always seen, and so is the one with the ring of the focus.
+    onCurrentChanged {
+        if (current) {
+            this.reveal();
+        }
+    }
+    onRingedChanged {
+        if (ringed) {
+            this.reveal();
+        }
+    }
+
+    ui::Rectangle {
+        anchors.fill: parent;
+        anchors.margins: 3.0;
+        radius: theme.radiusSmall;
+        color:
+            if (this.disabled || current) theme.controlHover.withAlpha(0.0)
+            else if (this.pressed) theme.controlPressed
+            else if (this.containsMouse) theme.controlHover
+            else theme.controlHover.withAlpha(0.0);
+
+        FocusRing { visible: ringed; corner: theme.radiusSmall; anchors.margins: 0.0; }
+    }
+    ui::Text {
+        id: caption;
+        anchors.centerIn: parent;
+        text: text;
+        color: if (this.disabled) theme.textDisabled else if (current) theme.accentText else theme.text;
+        fontFamily: theme.fontFamily;
+        fontSize: theme.fontSize;
+        fontWeight: theme.labelWeight;
+    }
+    ui::Rectangle {
+        anchors.left: parent.left;
+        anchors.right: parent.right;
+        anchors.bottom: parent.bottom;
+        anchors.leftMargin: theme.spacing;
+        anchors.rightMargin: theme.spacing;
+        visible: current;
+        height: 2.0;
+        radius: 1.0;
+        color: if (this.disabled) theme.textDisabled else theme.accent;
+    }
+}

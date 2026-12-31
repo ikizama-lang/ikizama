@@ -1,0 +1,9 @@
+// T26: the path of an import is relative to the importing file (`..` included); file names that are not ASCII.
+// expect-output: shared via lib\n
+// expect-value: "dati"
+
+import "lib/a.iki";
+import "shared/dati_é.iki" as dati; import io; use io::println;
+
+println(a::message());
+dati::name;

@@ -1,0 +1,31 @@
+// T91: the hidden method that computes the default values is not in the traces.
+import io;
+
+var zero = 0;
+
+class Counter {
+    fun step(n : int, by : int = 0) : int {
+        return n / by;
+    }
+
+    fun broken(n : int, by : int = 1 / zero) : int {
+        return n + by;
+    }
+}
+
+const counter = Counter();
+
+// In a default value: the error of the method.
+try {
+    counter.broken(1);
+}
+catch (e) {
+    zero = 1;
+    io::println(e.trace.contains("$"));
+}
+
+counter.step(3);
+
+// expect-error: runtime 8:16 E0500 integer division by 0
+// expect-trace: step:8 <script>:27
+// expect-output: false\n

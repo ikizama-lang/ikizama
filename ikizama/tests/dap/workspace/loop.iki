@@ -1,0 +1,7 @@
+// A program that runs until it is stopped.
+import io;
+var n = 0;
+io::println("started");
+while (true) {
+    n += 1;
+}

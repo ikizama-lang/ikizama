@@ -1,0 +1,245 @@
+> call check {"file": "main.iki"}
+no errors and no warnings
+
+> call check {"file": "wrong.iki"}
+error[E0302]: cannot divide `int` by `real`
+ --> wrong.iki:4:14
+  |
+4 |     return n / 2.0;
+  |            - ^ --- real
+  |            |
+  |            int
+  |
+  = note: there are no implicit conversions between `int` and `real`
+  = help: convert the int, `x.toReal()`, or the real, `x.round()` or `x.trunc()`
+  = fix: convert it with `.toReal()` (to review)
+  |
+4 -     return n / 2.0;
+4 +     return n.toReal() / 2.0;
+
+error[E0207]: library `io` has no member `printn`
+ --> wrong.iki:7:1
+  |
+7 | io::printn(half(3));
+  | ^^^^^^^^^^ not found in `io`
+  |
+  = help: did you mean `io::print`?
+  = fix: change to `io::print` (to review)
+  |
+7 - io::printn(half(3));
+7 + io::print(half(3));
+
+error: could not compile `wrong.iki` due to 2 previous errors
+
+> call check {"code": "import io;\nio.println(1);"}
+error[E0209]: expected a value, found namespace `io`
+ --> main.iki:2:1
+  |
+2 | io.println(1);
+  | ^^ a namespace, not a value
+  |
+  = help: its members are reached with `::`: `io::println`
+  = fix: change `.` to `::`
+  |
+2 - io.println(1);
+2 + io::println(1);
+
+error: could not compile `main.iki` due to 1 previous error
+
+> call check {"code": "component Main : Missing { }", "components": true}
+error[E0259]: no library of items for the component `Main`
+ --> main.ikui:1:11
+  |
+1 | component Main : Missing { }
+  |           ^^^^ a component is made of the items of a library
+  |
+  = note: the components are compiled with the declarations of the application that runs them: `ikizama-gui` does, the other tools take them with `--natives`
+
+error: could not compile `main.ikui` due to 1 previous error
+
+> call fix {"file": "wrong.iki"}
+error[E0302]: cannot divide `int` by `real`
+ --> wrong.iki:4:14
+  |
+4 |     return n / 2.0;
+  |            - ^ --- real
+  |            |
+  |            int
+  |
+  = note: there are no implicit conversions between `int` and `real`
+  = help: convert the int, `x.toReal()`, or the real, `x.round()` or `x.trunc()`
+  = fix: convert it with `.toReal()` (to review)
+  |
+4 -     return n / 2.0;
+4 +     return n.toReal() / 2.0;
+
+error[E0207]: library `io` has no member `printn`
+ --> wrong.iki:7:1
+  |
+7 | io::printn(half(3));
+  | ^^^^^^^^^^ not found in `io`
+  |
+  = help: did you mean `io::print`?
+  = fix: change to `io::print` (to review)
+  |
+7 - io::printn(half(3));
+7 + io::print(half(3));
+
+error: could not compile `wrong.iki` due to 2 previous errors
+
+> call fix {"file": "wrong.iki", "unsafe": true}
+fixed 2 problems in `wrong.iki`
+
+> show wrong.iki
+import io;
+
+fun half(n : int) : real {
+    return n.toReal() / 2.0;
+}
+
+io::print(half(3));
+
+> call fix {"code": "import io;\nvar x = 1;\nio.println(x)"}
+fixed 3 problems in `main.iki`
+
+[the code now]
+import io;
+const x = 1;
+io::println(x);
+> call fix {"code": "const x = 1;\nconst y : string = x;"}
+warning[W0001]: unused constant `y`
+ --> main.iki:2:7
+  |
+2 | const y : string = x;
+  |       ^
+  |
+  = help: if this is intentional, prefix it with an underscore: `_y`
+  = fix: prefix it with an underscore (intentionally unused) (to review)
+  |
+2 - const y : string = x;
+2 + const _y : string = x;
+
+error[E0300]: mismatched types
+ --> main.iki:2:20
+  |
+2 | const y : string = x;
+  |           ------   ^ expected `string`, found `int`
+  |           |
+  |           expected due to this
+
+error: could not compile `main.iki` due to 1 previous error; 1 warning emitted
+
+[the code has not changed]
+
+> call fix {"code": "1;"}
+nothing to fix: no errors and no warnings
+
+[the code has not changed]
+
+> call format {"file": "untidy.iki"}
+formatted:
+untidy.iki
+
+> show untidy.iki
+import io;
+io::println("a");
+
+> call format {"file": "untidy.iki"}
+already formatted
+
+> call format {"code": "if(true){1;}"}
+if (true) {
+    1;
+}
+
+> call format {"code": "if(true"}
+error[E0100]: expected `)` after the condition, found end of file
+ --> <stdin>:1:8
+  |
+1 | if(true
+  |   -    ^ expected `)`
+  |   |
+  |   unclosed delimiter
+  |
+  = fix: add `)` (to review)
+  |
+1 - if(true
+1 + if(true)
+
+error: could not compile `<stdin>` due to 1 previous error
+
+> call explain {"code": "E0510"}
+### E0510 — key not found
+
+`map[key]` with a key that the map does not have; `contains(key)` and `get(key, default)` check first.
+
+> call explain {"code": "E9999"}
+failed:
+there is no error `E9999`: a code is an E or a W with four digits, `E0300`
+
+> call reference {"topic": "keywords"}
+## Keywords
+
+`abstract and as bool break catch class const continue elif else enum export false finally for fun if import in int is match
+namespace none or override panic private protected public real return static string super this true try typename typeof use var
+while yield`
+
+Reserved, not usable as names: `async await defer impl interface macro module operator struct trait type where`.
+
+
+> call reference {"topic": "hash"}
+## `hash`
+
+Hashes of bytes or of a `string` (its bytes in UTF-8), written in the library.
+
+| Function | Description |
+|---|---|
+| `crc32(data : bytes \| string) -> int` | the CRC-32 of zip, PNG and the `.ikb` files: a check of the data, not a protection |
+| `sha256(data : bytes \| string) -> bytes` | the SHA-256 digest (32 bytes) |
+| `sha512(data : bytes \| string) -> bytes` | the SHA-512 digest (64 bytes) |
+| `sha1`, `md5(data : bytes \| string) -> bytes` | the SHA-1 (20 bytes) and MD5 (16 bytes) digests, **only for what asks for them** (old formats and protocols): it is known how to make two texts with the same digest, so they protect nothing |
+| `hmacSha256(key : bytes \| string, data : bytes \| string) -> bytes` | the signature of a message with a secret key (HMAC, RFC 2104; 32 bytes) |
+| `sameDigest(a : bytes, b : bytes) -> bool` | whether two digests are equal, in a time that does not tell where they differ: to check a signature, instead of `==` |
+
+```
+hash::crc32("123456789");                          // 3421780262
+encoding::hexEncode(hash::sha256("abc"));          // "ba7816bf8f01cfea…15ad"
+hash::sameDigest(hash::hmacSha256(key, message), signature);   // whether who signed it has the key
+```
+
+
+> call reference {"topic": "nothing"}
+failed:
+there is no topic `nothing`; there are:
+- What surprises
+- Keywords
+- Values, operators, strings
+- Control flow
+- Functions
+- Containers
+- None, unions, `is`
+- Errors
+- Enums and `match`
+- Classes
+- Generators, aliases, modules
+- The tools
+- The standard library
+- Methods of the basic types
+- `io`
+- `math`
+- `strings`
+- `bytes`
+- `utf8`
+- `regex`
+- `uuid`
+- `time`
+- `fs`
+- `os`
+- `path`
+- `debug`
+- `encoding`
+- `hash`
+- `json`
+- `args`
+- `test`
+

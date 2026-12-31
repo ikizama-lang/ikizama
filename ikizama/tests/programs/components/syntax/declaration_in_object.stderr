@@ -1,0 +1,17 @@
+error[E0127]: only the component has declarations, not its objects
+ --> components/syntax/declaration_in_object.ikui:6:9
+  |
+6 |         property size : int = 1;
+  |         ^^^^^^^^ a declaration in an object
+  |
+  = help: declare it in the component, before its objects
+
+error[E0127]: only the component has declarations, not its objects
+ --> components/syntax/declaration_in_object.ikui:7:9
+  |
+7 |         fun f() { }
+  |         ^^^ a declaration in an object
+  |
+  = help: declare it in the component, before its objects
+
+error: could not compile `components/syntax/declaration_in_object.ikui` due to 2 previous errors

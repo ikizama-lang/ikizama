@@ -1,0 +1,34 @@
+error[E0249]: cannot derive `equatable` for `Handler`: its field `run` of type `() -> none` is not equatable
+ --> contracts/error_fields.iki:6:9
+  |
+4 | #[derive(equatable)]
+  |          --------- derived here
+...
+6 |     var run : () -> none = fun () { };
+  |         ^^^ of type `() -> none`
+  |
+  = note: the derived `equals` uses every field of the class
+  = help: write the method and `#[implements(equatable)]` instead
+
+error[E0249]: cannot derive `key` for `Counter`: its field `count` is not `const`
+  --> contracts/error_fields.iki:12:9
+   |
+ 9 | #[derive(key)]
+   |          --- derived here
+...
+12 |     var count : int = 0;
+   |         ^^^^^ it can change
+   |
+   = note: a key that changes inside a map is never found again: the fields of a derived key are `const`
+   = help: declare it `const count : ...`, or write `hash` and `#[implements(key)]`
+
+error[E0249]: cannot derive `printable` for `Derived`: its field `items` of type `list<() -> int>` is not printable
+  --> contracts/error_fields.iki:19:10
+   |
+19 | #[derive(printable)]
+   |          ^^^^^^^^^ inherited from `Base`
+   |
+   = note: the derived `toString` uses every field of the class
+   = help: write the method and `#[implements(printable)]` instead
+
+error: could not compile `contracts/error_fields.iki` due to 3 previous errors

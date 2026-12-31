@@ -1,0 +1,8 @@
+error[E0511]: the list changed during a loop over it
+  --> collections/changed_during_map.iki:11:9
+   |
+11 | println(numbers.map(twice).length());
+   |         ^^^^^^^^^^^^^^^^^^
+   |
+   = note: stack trace (innermost call first):
+             at <script> (collections/changed_during_map.iki:11)

@@ -1,0 +1,21 @@
+# Conditional breakpoints, logpoints, the evaluation in a frame (expressions, assignments, errors) and setVariable
+# (T53).
+{"command": "initialize", "arguments": {"clientID": "tests", "adapterID": "ikizama"}}
+{"command": "launch", "arguments": {"program": "${ROOT}/main.iki"}}
+{"command": "setBreakpoints", "arguments": {"source": {"path": "${ROOT}/main.iki"}, "breakpoints": [{"line": 17, "condition": "value == 2"}, {"line": 19, "logMessage": "sum is {sum}"}, {"line": 10, "condition": "this.x +"}]}}
+{"command": "configurationDone"}
+{"command": "evaluate", "arguments": {"expression": "sum", "frameId": 0, "context": "repl"}}
+{"command": "evaluate", "arguments": {"expression": "sum + value * 10", "frameId": 0, "context": "hover"}}
+{"command": "evaluate", "arguments": {"expression": "values", "frameId": 1, "context": "watch"}}
+{"command": "evaluate", "arguments": {"expression": "sum = 100", "frameId": 0, "context": "repl"}}
+{"command": "evaluate", "arguments": {"expression": "nothing + 1", "frameId": 0, "context": "repl"}}
+{"command": "evaluate", "arguments": {"expression": "values[10]", "frameId": 0, "context": "watch"}}
+{"command": "scopes", "arguments": {"frameId": 0}}
+{"command": "setVariable", "arguments": {"variablesReference": 2, "name": "value", "value": "value + 5"}}
+{"command": "variables", "arguments": {"variablesReference": 2}}
+{"command": "continue", "arguments": {"threadId": 1}}
+
+# The condition that does not compile: reported, the program stops there.
+{"command": "stackTrace", "arguments": {"threadId": 1, "levels": 1}}
+{"command": "continue", "arguments": {"threadId": 1}}
+{"command": "disconnect", "arguments": {}}

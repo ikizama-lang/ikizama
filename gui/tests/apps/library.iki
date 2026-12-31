@@ -1,0 +1,135 @@
+// U23: the example of the lists: 5,000 books found while one types, sorted by the titles of the columns, removed and added;
+// the rows that the views make, their images.
+import ui;
+import controls;
+import "../../examples/library.ikui" as app;
+
+use ui::test::click;
+use ui::test::exists;
+use ui::test::find;
+use ui::test::has;
+use ui::test::pressKey;
+use ui::test::settle;
+use ui::test::text;
+
+const page = app::Main();
+
+fun view(selector : string) : ui::ItemView {
+    const found = find(selector);
+    if (!(found is ui::ItemView)) {
+        panic "not a view";
+    }
+    return found;
+}
+
+#[test]
+fun search() {
+    assert(text("#count") == "5000 of 5000");
+    ui::test::focus("#search");
+    ui::test::typeText("moreau");
+    settle();
+    const found = page.found.count;
+    assert(found > 500 && found < 1000 && view("#authors").count == found);
+    assert(has("SectionHeader \"Ada Moreau\"", "visible") && !exists("SectionHeader \"Bruno Silva\""));
+    ui::test::typeText(" xyz");
+    settle();
+    assert(exists("Label \"No book has that.\"") && !exists("ListRow"));
+    // What was written goes, everything is back.
+    click("#clear");
+    settle();
+    assert(view("#authors").count == 5000 && !exists("Label \"No book has that.\""));
+}
+
+#[test]
+fun listWithTheKeyboard() {
+    click("ListRow:nth(3)");
+    const list = view("#authors");
+    assert(list.currentIndex == 2);
+    pressKey("PageDown");
+    settle();
+    assert(list.currentIndex > 8 && has("ListRow:current", "selected"));
+    pressKey("End");
+    settle();
+    assert(list.currentIndex == 4999 && has("SectionHeader \"Goro Ito\"", "visible"));
+    // Only the rows in sight, and a few around them.
+    assert(list.contentItem.children.length() < 60, $"{list.contentItem.children.length()}");
+    pressKey("Home");
+    settle();
+    assert(list.contentY == 0.0);
+    // A row added above the ones in sight does not move them.
+    list.scrollToIndex(2500, ui::RowPosition::Start, animated: false);
+    settle();
+    const shown = text("ListRow:nth(4)");
+    page.books.insert(0, app::Book("A", "Aaron", 2000, 1));
+    settle();
+    assert(text("ListRow:nth(4)") == shown);
+}
+
+#[test]
+fun table() {
+    click("Tab \"Table\"");
+    settle();
+    const first = text("TableRow:nth(1)");
+    click("ColumnTitle \"Year\"");
+    settle();
+    assert(page.rows.get(0).year == 1900 && text("TableRow:nth(1)") != first);
+    click("ColumnTitle \"Year\"");
+    settle();
+    assert(page.rows.get(0).year == 2026 && has("ColumnTitle \"Year\"", "descending"));
+    // Some rows, then without them.
+    click("TableRow:nth(2)");
+    click("TableRow:nth(4)", modifiers: "Shift");
+    click("TableRow:nth(6)", modifiers: "Ctrl");
+    const table = view("#table");
+    assert(table.selectedIndexes.length() == 4);
+    const kept = [text("TableRow:nth(1)"), text("TableRow:nth(5)"), text("TableRow:nth(7)")];
+    ui::test::snapshot("table");
+    pressKey("Delete");
+    settle();
+    assert(page.books.count == 4996);
+    assert(
+        text("TableRow:nth(1)") == kept[0] && text("TableRow:nth(2)") == kept[1] && text("TableRow:nth(3)") == kept[2]
+    );
+    // The edge of a column.
+    const year = find("ColumnTitle \"Year\"");
+    const before = year.width;
+    ui::test::drag("ColumnTitle \"Year\"", 40.0, 0.0, at: ui::Point(before - 3.0, 10.0));
+    assert(year.width == before + 40.0, $"{before} {year.width}");
+    ui::test::checkLayout();
+}
+
+#[test]
+fun images() {
+    ui::test::hover("#count");
+    ui::test::snapshot("authors");
+    ui::test::scroll("#authors", 0.0, 700.0);
+    settle();
+    ui::test::hover("ListRow:nth(5)");
+    ui::appearance().scheme = ui::ColorScheme::Dark;
+    settle();
+    ui::test::snapshot("authors_dark");
+    click("Tab \"Covers\"");
+    ui::test::hover("#count");
+    ui::test::snapshot("covers");
+}
+
+// In a small window, and right to left.
+#[test]
+fun layouts() {
+    for (tab in ["Authors", "Covers", "Table"]) {
+        ui::test::resize(760.0, 520.0);
+        click($"Tab \"{tab}\"");
+        ui::test::checkLayout();
+        ui::test::resize(420.0, 360.0);
+        // The names that do not fit say so with an ellipsis.
+        ui::test::checkLayout(ignore: "elided");
+    }
+    ui::test::resize(760.0, 520.0);
+    page.content.layoutDirection = ui::LayoutDirection::RightToLeft;
+    settle();
+    assert(find("ColumnTitle \"Title\"").x > find("ColumnTitle \"Pages\"").x);
+    // The cells are under their titles, the scroll bar on the left.
+    assert(find("#table >> ScrollBar:nth(1)").x < 5.0);
+    ui::test::checkLayout();
+    ui::test::snapshot("table_right_to_left");
+}

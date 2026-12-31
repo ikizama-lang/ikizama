@@ -1,0 +1,142 @@
+// The theme of the controls (U20): its colors, its texts and its controls, and how the application looks changed while it
+// runs: light or dark, the density, the accent, another theme.
+//
+//     ikizama-gui gui/examples/theme.ikui
+//     ikizama-gui --appearance "dark compact" gui/examples/theme.ikui
+import ui;
+import controls;
+
+use controls::Button;
+use controls::Label;
+use controls::TextStyle;
+use controls::theme;
+
+const appearance = ui::appearance();
+
+fun densityName(density : ui::Density) : string {
+    return match (density) {
+        ui::Density::Compact => "compact",
+        ui::Density::Normal => "normal",
+        ui::Density::Touch => "touch",
+    };
+}
+
+// A theme of the application: it gives what it changes, the rest follows.
+component Paper : controls::Theme {
+    background: ui::color(if (this.dark) "#1d1a16" else "#f7f1e3");
+    surface: ui::color(if (this.dark) "#28241e" else "#fffaf0");
+    control: ui::color(if (this.dark) "#3a342b" else "#ebe1cb");
+    border: ui::color(if (this.dark) "#453e33" else "#dccfb2");
+    accent: ui::color("#a8480f");
+    radius: 2.0;
+    radiusLarge: 3.0;
+}
+
+// A panel with a title.
+component Card : ui::Rectangle {
+    property title : string = "Card";
+
+    color: theme.surface;
+    radius: theme.radiusLarge;
+    borderWidth: theme.borderWidth;
+    borderColor: theme.border;
+    implicitWidth: heading.implicitWidth + 2.0 * theme.spacingLarge;
+
+    Label { id: heading; text: title; style: TextStyle::Subtitle; x: theme.spacingLarge; y: theme.spacing * 1.5; }
+}
+
+// A color of the theme with its name.
+component Sample : ui::Column {
+    property caption : string = "";
+    property shade : ui::Color = theme.accent;
+
+    spacing: theme.spacingSmall;
+
+    ui::Rectangle {
+        width: 64.0;
+        height: 28.0;
+        radius: theme.radiusSmall;
+        color: shade;
+        borderWidth: theme.borderWidth;
+        borderColor: theme.border;
+    }
+    Label { text: caption; style: TextStyle::Caption; }
+}
+
+export component ThemePage : controls::Window {
+    property saved : int = 0;
+
+    title: "Theme";
+    width: 640.0;
+    height: 440.0;
+
+    ui::ColumnLayout {
+        anchors.fill: parent;
+        anchors.margins: theme.pagePadding;
+        spacing: theme.spacingLarge;
+
+        ui::Column {
+            spacing: theme.spacingSmall;
+            Label { text: "Theme"; style: TextStyle::Heading; }
+            Label {
+                id: shown;
+                text: $"{if (theme.dark) "Dark" else "Light"}, {densityName(appearance.density)}";
+                style: TextStyle::Caption;
+            }
+        }
+        ui::Flow {
+            layout.fillWidth: true;
+            spacing: theme.spacing;
+            Button { text: "Light"; onClicked { appearance.scheme = ui::ColorScheme::Light; } }
+            Button { text: "Dark"; onClicked { appearance.scheme = ui::ColorScheme::Dark; } }
+            Button { text: "Compact"; onClicked { appearance.density = ui::Density::Compact; } }
+            Button { text: "Normal"; onClicked { appearance.density = ui::Density::Normal; } }
+            Button { text: "Touch"; onClicked { appearance.density = ui::Density::Touch; } }
+            Button {
+                text: if (theme.source is Paper) "Default theme" else "Paper theme";
+                onClicked { theme.source = if (theme.source is Paper) controls::Theme() else Paper(); }
+            }
+        }
+        Card {
+            title: "Colors";
+            layout.fillWidth: true;
+            implicitHeight: samples.y + samples.height + theme.spacingLarge;
+
+            ui::Flow {
+                id: samples;
+                x: theme.spacingLarge;
+                y: 3.0 * theme.spacingLarge;
+                width: parent.width - 2.0 * theme.spacingLarge;
+                spacing: theme.spacing;
+                Sample { caption: "surface"; shade: theme.surface; }
+                Sample { caption: "control"; shade: theme.control; }
+                Sample { caption: "accent"; shade: theme.accent; }
+                Sample { caption: "selection"; shade: theme.selection; }
+                Sample { caption: "error"; shade: theme.error; }
+                Sample { caption: "warning"; shade: theme.warning; }
+                Sample { caption: "success"; shade: theme.success; }
+            }
+        }
+        Card {
+            title: "Controls";
+            layout.fillWidth: true;
+            implicitHeight: actions.y + actions.height + theme.spacingLarge;
+
+            ui::Column {
+                id: actions;
+                x: theme.spacingLarge;
+                y: 3.0 * theme.spacingLarge;
+                spacing: theme.spacing;
+
+                ui::Row {
+                    spacing: theme.spacing;
+                    Button { id: save; text: "Save"; primary: true; onClicked { saved += 1; } }
+                    Button { text: "Cancel"; onClicked { saved = 0; } }
+                    Button { text: "Nothing to undo"; enabled: false; }
+                }
+                Label { id: status; text: if (saved == 0) "Not saved" else $"Saved {saved} times"; }
+                ui::Text { text: "A link, in the accent as a text"; color: theme.accentText; fontSize: theme.fontSize; }
+            }
+        }
+    }
+}

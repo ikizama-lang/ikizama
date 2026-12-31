@@ -1,0 +1,42 @@
+// expect-output: true\ntrue\ntrue\ntrue\nfalse\nfalse\nfalse\nfalse\ntrue\ntrue\nfalse\nfalse\nyes\nno\nyes\nno\n0\n2\ntrue\ntrue\nfalse\ntrue\nfalse\ntrue\nfalse\ntrue\n5\n1\n
+// `and`/`&&` and `or`/`||`: their values, their precedence and the short circuit.
+// Each block is one case; its last expression is printed.
+// compile-flags: -A W0007
+import io;
+use io::println;
+
+// BinaryOperatorOr
+{ println(true or false); }
+{ println(true || false); }
+{ println(true or true); }
+{ println(true || true); }
+{ println(false or false); }
+{ println(false || false); }
+
+// BinaryOperatorAnd
+{ println(true and false); }
+{ println(true && false); }
+{ println(true and true); }
+{ println(true && true); }
+{ println(false and false); }
+{ println(false && false); }
+
+// LogicalExpr
+{ var i : string = ''; if (10 == 10 and 20 == 20) i = 'yes'; else i = 'no'; println(i); }
+{ var i : string = ''; if (10 == 10 and 20 == 10) i = 'yes'; else i = 'no'; println(i); }
+{ var i : string = ''; if (10 == 10 or 20 == 10) i = 'yes'; else i = 'no'; println(i); }
+{ var i : string = ''; if (10 == 20 or 20 == 10) i = 'yes'; else i = 'no'; println(i); }
+
+// ShortCircuit
+{ var calls : int = 0; fun touch() : bool { calls = calls + 1; return true; } false and touch(); true or touch(); false && touch(); true || touch(); println(calls); }
+{ var calls : int = 0; fun touch() : bool { calls = calls + 1; return true; } true and touch(); false or touch(); println(calls); }
+{ println(true or false and false); }
+{ println(false and false or true); }
+{ println((true or false) and false); }
+{ println((true and (false or true)) and !(false or false)); }
+{ var t : bool = true; var f : bool = false; println(t and f); }
+{ var t : bool = true; var f : bool = false; println(f or t); }
+{ var t : bool = true; var f : bool = false; println(f and t); }
+{ var t : bool = true; var f : bool = false; println(t or f); }
+{ var i : int = 0; var limit : int = 10; while (i < limit and i != 5) i = i + 1; println(i); }
+{ fun safeDiv(a : int, b : int) : int { if (b != 0 and a / b > 1) return 1; return 0; } println(safeDiv(10, 0) + safeDiv(10, 2)); }

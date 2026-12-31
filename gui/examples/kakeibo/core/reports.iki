@@ -1,0 +1,404 @@
+// What the entries say: the sums of a month, its categories, what is unusual in it, what comes back every month.
+import math;
+import "dates.iki";
+import "ledger.iki";
+import "money.iki";
+
+use dates::Month;
+use ledger::Category;
+use ledger::Entry;
+use money::Money;
+use money::sum;
+use money::zero;
+
+// The sums of a month, or of some months in a row.
+export class Summary {
+    // The first month, and how many they are.
+    public const month : Month;
+    public const count : int;
+    public const income : Money;
+    // What was spent, positive; and in each category, and to each payee, those without anything left out.
+    public const spent : Money;
+    public const categories : map<Category, Money>;
+    public const payees : map<string, Money>;
+    // The largest expense, but for the home.
+    public const largest : Entry?;
+
+    // Of the entries, and of the summaries of shorter times.
+    fun init(month : Month, entries : list<Entry>, parts : list<Summary> = [], count : int = 1) {
+        const categories : map<Category, Money> = {};
+        const payees : map<string, Money> = {};
+        var income = zero;
+        var most : Entry? = none;
+
+        fun compare(entry : Entry) {
+            const other = most;
+
+            if (entry.category != Category::Home && (other is none || entry.amount < other.amount)) {
+                most = entry;
+            }
+        }
+
+        for (entry in entries) {
+            if (entry.category == Category::Income) {
+                income += entry.amount;
+            }
+            else {
+                categories[entry.category] = categories.get(entry.category, zero) - entry.amount;
+                payees[entry.payee] = payees.get(entry.payee, zero) - entry.amount;
+                compare(entry);
+            }
+        }
+
+        for (part in parts) {
+            income += part.income;
+            const largest = part.largest;
+
+            if (largest is Entry) {
+                compare(largest);
+            }
+
+            for (category, amount in part.categories) {
+                categories[category] = categories.get(category, zero) + amount;
+            }
+
+            for (payee, amount in part.payees) {
+                payees[payee] = payees.get(payee, zero) + amount;
+            }
+        }
+
+        this.month = month;
+        this.count = count;
+        this.income = income;
+        this.categories = categories;
+        this.payees = payees;
+        this.largest = most;
+        this.spent = sum(categories.values(), zero, (amount) => amount);
+    }
+
+    fun contains(month : Month) : bool {
+        const from = month.index() - this.month.index();
+        return from >= 0 && from < this.count;
+    }
+
+    // `March 2026`, `Q1 2026`, `2026`, `2022–2026`.
+    fun title() : string {
+        const last = this.month.plus(this.count - 1).year;
+        return match (this.count) {
+            1 => this.month.title(),
+            3 => $"Q{this.month.number / 3 + 1} {last}",
+            12 => $"{last}",
+            _ => $"{this.month.year}–{last}",
+        };
+    }
+
+    // Under a column of a chart: of the quarters only the first one of a year has it.
+    fun caption() : string {
+        return match (this.count) {
+            1 => this.month.shortName(),
+            3 => if (this.month.number == 1) $"{this.month.year}" else "",
+            _ => $"’{this.month.year % 100:02}",
+        };
+    }
+
+    // Those paid the most, the first one first.
+    fun largestPayees(most : int) : list<(string, Money)> {
+        const all = this.payees.items().sorted((a, b) => b.1.compare(a.1));
+        return all.slice(0, math::min(most, all.length()));
+    }
+
+    fun balance() : Money {
+        return this.income - this.spent;
+    }
+
+    // The part of the income that was not spent.
+    fun saved() : real {
+        return this.balance().of(this.income);
+    }
+
+    fun of(category : Category) : Money {
+        return this.categories.get(category, zero);
+    }
+}
+
+export fun groupBy<T, K : key>(items : list<T>, keyOf : (T) -> K) : map<K, list<T>> {
+    const groups : map<K, list<T>> = {};
+
+    for (item in items) {
+        groups.getOrInsert(keyOf(item), []).push(item);
+    }
+
+    return groups;
+}
+
+// The entries by month, a value: a change gives another index, made again only in the months that it touches.
+export class Months {
+    const groups : map<Month, list<Entry>>;
+    // The summaries already made.
+    const summaries : map<Month, Summary>;
+
+    fun init(groups : map<Month, list<Entry>>, summaries : map<Month, Summary> = {}) {
+        this.groups = groups;
+        this.summaries = summaries;
+    }
+
+    static fun of(entries : list<Entry>) : Months {
+        return Months(groupBy(entries, (entry) => entry.date.month));
+    }
+
+    fun get(month : Month) : list<Entry> {
+        return this.groups.get(month, []);
+    }
+
+    private fun used() : list<Month> {
+        return this.groups.keys().filter((month) => this.get(month).length() > 0);
+    }
+
+    // The first and the last month with an entry.
+    fun first() : Month? {
+        const used = this.used();
+        return if (used.length() == 0) none else used.min();
+    }
+
+    fun last() : Month? {
+        const used = this.used();
+        return if (used.length() == 0) none else used.max();
+    }
+
+    // The sums of `count` months.
+    fun summary(first : Month, count : int = 1) : Summary {
+        if (count != 1) {
+            return Summary(first, [], parts: range(0, count).map((n) => this.summary(first.plus(n))), count: count);
+        }
+
+        if (!this.summaries.contains(first)) {
+            this.summaries[first] = Summary(first, this.get(first));
+        }
+
+        return this.summaries[first];
+    }
+
+    // Without some entries (found by their ids), and with others.
+    fun with(removed : list<Entry>, added : list<Entry>) : Months {
+        const groups : map<Month, list<Entry>> = {};
+
+        for (month, entries in this.groups) {
+            groups[month] = entries;
+        }
+
+        for (month, gone in groupBy(removed, (entry) => entry.date.month)) {
+            const ids = gone.map((entry) => entry.id).counts();
+            groups[month] = this.get(month).filter((entry) => !ids.contains(entry.id));
+        }
+
+        for (month, come in groupBy(added, (entry) => entry.date.month)) {
+            const all = groups.get(month, []).slice(0);
+
+            for (entry in come) {
+                all.push(entry);
+            }
+
+            groups[month] = all;
+        }
+
+        const summaries : map<Month, Summary> = {};
+
+        // Those of the months that did not change.
+        for (month, summary in this.summaries) {
+            if (this.get(month) === groups.get(month, [])) {
+                summaries[month] = summary;
+            }
+        }
+
+        return Months(groups, summaries);
+    }
+}
+
+// How much time is looked at together.
+export enum Span {
+    Month,
+    Year,
+    FiveYears,
+    All,
+}
+
+export fun nameOf(span : Span) : string {
+    return match (span) {
+        Span::Month => "Month",
+        Span::Year => "Year",
+        Span::FiveYears => "5 years",
+        Span::All => "All",
+    };
+}
+
+// The time shown: a month, or whole years; and the parts that a chart shows of it: the months of a year, the quarters of
+// five, the years of more. A month is shown among those of its year.
+export class Period {
+    public const span : Span;
+    public const first : Month;
+    public const count : int;
+    public const step : int;
+
+    // The one that ends with a month, or with its year.
+    fun init(span : Span, month : Month, months : Months) {
+        const last = months.last() ?? month;
+        const first = months.first() ?? month;
+        const count = match (span) {
+            Span::Month => 1,
+            Span::Year => 12,
+            Span::FiveYears => 60,
+            Span::All => (last.year - first.year + 1) * 12,
+        };
+        const end = match (span) {
+            Span::Month => month.plus(1),
+            Span::All => Month(last.year + 1, 1),
+            _ => Month(month.year + 1, 1),
+        };
+        this.span = span;
+        this.first = end.plus(-count);
+        this.count = count;
+        // Parts long enough to be few, short enough to be more than one: a ledger of a year is shown by months.
+        this.step = if (count <= 12) 1 else if (count <= 60) 3 else 12;
+    }
+
+    fun last() : Month {
+        return this.first.plus(this.count - 1);
+    }
+
+    fun contains(month : Month) : bool {
+        return month.index() >= this.first.index() && month.index() <= this.last().index();
+    }
+
+    fun whole(months : Months) : Summary {
+        return months.summary(this.first, this.count);
+    }
+
+    // The same time before it, empty when the ledger does not have all of it: nothing to compare with.
+    fun before(months : Months) : Summary {
+        const first = this.first.plus(-this.count);
+        const there = this.span != Span::All && (months.first() ?? this.first).index() <= first.index();
+        return if (there) months.summary(first, this.count) else Summary(first, []);
+    }
+
+    fun parts(months : Months) : list<Summary> {
+        const first = Month(this.first.year, 1);
+        const count = math::max(this.count, 12) / this.step;
+        return range(0, count).map((n) => months.summary(first.plus(n * this.step), this.step));
+    }
+
+    // How it went: its parts, or the six months that end with a month.
+    fun history(months : Months) : list<Summary> {
+        return if (this.count == 1) range(-5, 1).map((n) => months.summary(this.first.plus(n))) else this.parts(months);
+    }
+
+    // Its months between the first and the last one of the ledger, one at least: what an average is made of.
+    fun lived(months : Months) : int {
+        const from = math::max(this.first.index(), (months.first() ?? this.first).index());
+        const to = math::min(this.last().index(), (months.last() ?? this.first).index());
+        return math::max(to - from + 1, 1);
+    }
+}
+
+// A payment that comes back every month: a subscription, the rent.
+export class Recurring {
+    public const payee : string;
+    public const amount : Money;
+
+    fun init(payee : string, amount : Money) {
+        this.payee = payee;
+        this.amount = amount;
+    }
+}
+
+// The payees paid once (for each note: in a shared house, each one pays their own) in each of the three months that end
+// with `last`, about the same amount (within a tenth); the largest first.
+export fun recurring(months : Months, last : Month) : list<Recurring> {
+    const found : list<Recurring> = [];
+    const recent : list<Entry> = [];
+
+    for (n in range(-2, 1)) {
+        for (entry in months.get(last.plus(n))) {
+            if (entry.amount < zero) {
+                recent.push(entry);
+            }
+        }
+    }
+
+    for (who, paid in groupBy(recent, (entry) => (entry.payee, entry.note))) {
+        const sizes = paid.map((entry) => entry.amount.size());
+        const times = groupBy(paid, (entry) => entry.date.month).length();
+
+        if (paid.length() == 3 && times == 3 && sizes.min() >= sizes.max().times(0.9)) {
+            found.push(Recurring(who.0, paid.sortedBy((entry) => entry.date)[2].amount.size()));
+        }
+    }
+
+    return found.sorted((a, b) => b.amount.compare(a.amount));
+}
+
+export enum Insight {
+    OverBudget { category : Category, by : Money },
+    // More (or less) than in another time: 0.4 is 40% more.
+    Unusual { category : Category, change : real, than : string },
+    Repeated { count : int, total : Money },
+    Spent { payee : string, amount : Money },
+}
+
+// What is worth knowing of a period, the most important first.
+export fun insights(months : Months, period : Period, budgets : map<Category, Money>) : generator<Insight> {
+    const now = period.whole(months);
+    const lived = period.lived(months).toReal();
+
+    for (category in ledger::spending) {
+        const over = now.of(category) - budgets.get(category, zero).times(lived);
+
+        if (budgets.contains(category) && over > zero) {
+            yield Insight::OverBudget(category: category, by: over);
+        }
+    }
+
+    // A month is compared with the average of the three before, which differ more; the years with as many before.
+    const single = period.count == 1;
+    const before =
+        if (single) range(-3, 0).map((n) => months.summary(period.first.plus(n))) else [period.before(months)];
+    const much = if (single) 0.25 else 0.1;
+
+    for (category in ledger::spending) {
+        const usual = sum(before, zero, (summary) => summary.of(category)).times(1.0 / before.length().toReal());
+        const change = (now.of(category) - usual).of(usual);
+
+        // Of a category that matters (a tenth of what is spent), and is there every month (a trip is not).
+        if ((change > much || change < -much) &&
+            usual > now.spent.times(0.1) &&
+            before.all((summary) => summary.of(category) > zero)) {
+            const than = if (single) "the last three months" else before[0].title();
+            yield Insight::Unusual(category: category, change: change, than: than);
+        }
+    }
+
+    if (single) {
+        const payments = recurring(months, period.first);
+
+        if (payments.length() > 0) {
+            const total = sum(payments, zero, (payment) => payment.amount);
+            yield Insight::Repeated(count: payments.length(), total: total);
+        }
+    }
+
+    const largest = now.largest;
+
+    if (largest is Entry) {
+        yield Insight::Spent(payee: largest.payee, amount: largest.amount.size());
+    }
+}
+
+export fun tell(insight : Insight) : string {
+    return match (insight) {
+        Insight::OverBudget { category, by } => $"{category.name()} is {by} over its budget",
+        Insight::Unusual { category, change, than } if change >
+            0.0 => $"{category.name()}: {change * 100.0:.0}% more than in {than}",
+        Insight::Unusual { category, change, than } => $"{category.name()}: {-change * 100.0:.0}% less than in {than}",
+        Insight::Repeated { count, total } => $"{count} payments come back every month: {total}",
+        Insight::Spent { payee, amount } => $"The largest expense: {payee}, {amount}",
+    };
+}

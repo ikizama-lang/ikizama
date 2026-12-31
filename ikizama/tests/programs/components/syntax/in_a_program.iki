@@ -1,0 +1,4 @@
+// expect-error: parse 4:11 E0100 expected `;` after the expression, found identifier `Panel`
+import io;
+
+component Panel : io::Item { width: 10.0; }

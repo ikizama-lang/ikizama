@@ -1,0 +1,13 @@
+// expect-error: runtime 6:12 E0500 integer division by 0
+// expect-trace: divide:6 <script>:10
+// T42: `panic(e)` raises a caught error again, with its code and the stack trace of the place where it happened.
+
+fun divide(a : int, b : int) : int {
+    return a / b;
+}
+
+try {
+    divide(1, 0);
+} catch (e) {
+    panic(e);
+}

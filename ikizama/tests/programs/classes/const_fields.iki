@@ -1,0 +1,24 @@
+// T61: a `const` field gets its value once: in its declaration, or by `init`; it is read like the other fields.
+// expect-output: 7 user ann\n1 admin root\n
+import io;
+
+class User {
+    public const id : int;
+    public const role : string = "user";
+    public var name : string;
+    fun init(id : int, name : string) {
+        this.name = name;
+        this.id = id;
+    }
+    fun describe() : string { return $"{this.id} {this.role} {this.name}"; }
+}
+
+class Admin : User {
+    fun init() { super.init(1, "root"); }
+    override fun describe() : string { return $"{this.id} admin {this.name}"; }
+}
+
+const users : list<User> = [User(7, "ann"), Admin()];
+for (u in users) {
+    io::println(u.describe());
+}

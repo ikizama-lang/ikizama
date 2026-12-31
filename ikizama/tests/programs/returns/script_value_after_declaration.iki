@@ -1,0 +1,5 @@
+// expect-value: none
+// D1: a script that does not end with an expression statement has no value, whatever came before.
+
+1;
+var a : int = 2;

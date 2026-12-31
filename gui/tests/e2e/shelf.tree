@@ -1,0 +1,9 @@
+@1 Item [0,0 200x160]
+  @2 Column [0,0 120x96.94]
+    @3 Card [0,0 120x40] color=#ffffff bound=color
+      @4 Text #caption "one 0" [0,0 37.6x16.94] bound=text
+      @5 MouseArea [0,0 120x40] anchors=fill:@3
+    @6 Card [0,40 120x40] color=#ffffff bound=color
+      @7 Text #caption "two 0" [0,40 37.15x16.94] bound=text
+      @8 MouseArea [0,40 120x40] anchors=fill:@6
+    @9 Text #status "nothing" [0,80 49.77x16.94] bound=text

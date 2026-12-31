@@ -1,0 +1,281 @@
+// The page of the entries: a table of any length over a model filtered by the search and sorted by its columns.
+import ui;
+import controls;
+import "store.ikui";
+import "core/dates.iki";
+import "core/ledger.iki";
+import "core/reports.iki";
+import "core/money.iki";
+import "core/query.iki";
+
+use controls::Button;
+use controls::Label;
+use controls::Menu;
+use controls::MenuItem;
+use controls::MenuSeparator;
+use controls::TextField;
+use controls::TextStyle;
+use controls::theme;
+use ledger::Category;
+use ledger::Entry;
+use money::Money;
+use query::Filter;
+use reports::Period;
+use reports::Span;
+
+// The format of the entries dragged onto a category.
+export const entryFormat = "application/x-kakeibo-entry";
+
+export component Entries : ui::Item {
+    property book : store::Book = store::Book();
+    // The time whose entries are shown.
+    property period : Period = Period(Span::All, dates::Month(2000, 1), book.months);
+    // The search written, the filter it means (the last one that did, while it is being written), what is wrong in it.
+    property search : string = "";
+    property filter : Filter = Filter::Everything;
+    property problem : string = "";
+    // Sorted once, then filtered: a search only leaves some out.
+    property ordered : ui::SortedModel<Entry> = book.entries.sorted((entry) => entry.date.index(), true);
+    property rows : ui::FilteredModel<Entry> = ordered.filtered(
+        (entry) => period.contains(entry.date.month) && query::matches(filter, entry)
+    );
+    property selected : list<Entry> = table.selectedIndexes.map((index) => rows.get(index));
+    signal editing(entry : Entry);
+    // The same search, in all the years.
+    signal widened();
+    // The rows that the menu is about.
+    private property about : list<Entry> = [];
+    // How many times the search changed: only the last one counts.
+    private var letters : int = 0;
+
+    // The entries of a search, at once.
+    fun find(text : string) {
+        search = text;
+        this.letters += 1;
+        const meant = understand(text);
+
+        if (meant is Filter) {
+            filter = meant;
+        }
+    }
+
+    // While it is being written the entries follow at the first pause: 100,000 of them are not read for each letter.
+    private fun write(text : string) {
+        search = text;
+        this.letters += 1;
+        const mine = this.letters;
+        const meant = understand(text);
+
+        if (meant is Filter) {
+            const next : Filter = meant;
+            ui::after(120, fun () {
+                if (this.letters == mine) {
+                    filter = next;
+                }
+            });
+        }
+    }
+
+    // What a search means; when it does not mean anything, `problem` says why.
+    private fun understand(text : string) : Filter? {
+        const parsed = query::parse(text);
+
+        if (parsed is error) {
+            problem = parsed.message;
+            return none;
+        }
+
+        problem = "";
+        return parsed;
+    }
+
+    fun focusSearch() {
+        field.forceActiveFocus();
+        field.editor().selectAll();
+    }
+
+    // The rows that a command is about: those selected, or the entry when it is not one of them.
+    fun rowsWith(entry : Entry) : list<Entry> {
+        return if (selected.any((other) => other.id == entry.id)) selected else [entry];
+    }
+
+    // The menu of an entry, at a point of the table.
+    private fun choose(entry : Entry, x : real, y : real) {
+        about = rowsWith(entry);
+        menu.openAt(x, y);
+    }
+
+    // The width of a column with room for so many times the size of the texts, which follows the density.
+    private fun wide(times : real) : real {
+        return times * theme.fontSize + 2.0 * theme.spacing;
+    }
+
+    private fun sort(column : int, descending : bool) {
+        match (column) {
+            0 => ordered.sortBy((entry) => entry.date.index(), descending),
+            1 => ordered.sortBy((entry) => entry.payee.toLower(), descending),
+            2 => ordered.sortBy((entry) => entry.category, descending),
+            _ => ordered.sortBy((entry) => entry.amount.cents, descending),
+        }
+    }
+
+    ui::ColumnLayout {
+        anchors.fill: parent;
+        anchors.margins: theme.pagePadding;
+        spacing: theme.spacing;
+
+        TextField {
+            id: field;
+            name: "search";
+            layout.fillWidth: true;
+            placeholder: "category:food amount>30 (market or bakery) -lina month:2026-11";
+            accessibleName: "Search";
+            accessibleDescription: problem;
+            clearButton: true;
+            text: search;
+            onEdited(t) { write(t); }
+        }
+        ui::RowLayout {
+            layout.fillWidth: true;
+            Label {
+                name: "found";
+                layout.fillWidth: true;
+                text:
+                    if (problem != "") problem
+                    else $"{ledger::counted(rows.count)}, {money::sum(rows.items, money::zero, (e) => e.amount)}";
+                color: if (problem != "") theme.error else theme.textMuted;
+                style: TextStyle::Caption;
+            }
+            Label {
+                name: "selection";
+                visible: selected.length() > 1;
+                text: $"{money::grouped(selected.length())} selected, {money::sum(selected, money::zero, (e) => e.amount)}";
+                style: TextStyle::Caption;
+            }
+        }
+        controls::TableView {
+            id: table;
+            name: "table";
+            accessibleName: "Entries";
+            layout.fillWidth: true;
+            layout.fillHeight: true;
+            selectionMode: ui::SelectionMode::Multiple;
+            sortColumn: 0;
+            sortDescending: true;
+
+            ui::TableColumn { title: "Date"; width: wide(5.8) + 12.0; sortable: true; }
+            ui::TableColumn { title: "Payee"; stretch: 1.0; minimumWidth: 140.0; sortable: true; resizable: true; }
+            ui::TableColumn { title: "Category"; width: wide(6.2) + 34.0; sortable: true; }
+            ui::TableColumn { title: "Amount"; width: wide(7.2); alignment: ui::Alignment::End; sortable: true; }
+
+            for (entry in rows) {
+                Label { text: entry.date.toString(); color: theme.textMuted; }
+                ui::Column {
+                    Label { width: parent.width; text: entry.payee; elide: ui::TextElide::End; }
+                    if (entry.note != "") Label {
+                        width: parent.width;
+                        text: entry.note;
+                        style: TextStyle::Caption;
+                        elide: ui::TextElide::End;
+                    }
+                }
+                Badge {
+                    entry: entry;
+                    onClicked {
+                        const corner = self.mapToItem(table, ui::Point(0.0, self.height));
+                        choose(entry, corner.x, corner.y);
+                    }
+                }
+                Label {
+                    text: entry.amount.toString();
+                    color: if (entry.amount > money::zero) theme.success else theme.text;
+                }
+            }
+            if (rows.count == 0) ui::Column {
+                spacing: theme.spacing;
+                Label { text: "No entry is like this."; style: TextStyle::Caption; }
+                if (period.span != Span::All) controls::Button {
+                    name: "widen";
+                    text: "Look in all the years";
+                    onClicked { widened(); }
+                }
+            }
+
+            onSorted(column, descending) { sort(column, descending); }
+            onActivated(index) { editing(rows.get(index)); }
+            onKeyPressed(event) {
+                if (event.key == ui::Key::Delete) {
+                    book.remove(selected);
+                }
+                else {
+                    event.ignore();
+                }
+            }
+            onContextMenu(event) {
+                const index = self.indexAt(event.x, event.y);
+
+                if (index >= 0) {
+                    choose(rows.get(index), event.x, event.y);
+                }
+                else {
+                    event.ignore();
+                }
+            }
+
+            Menu {
+                id: menu;
+                MenuItem {
+                    text: "&Edit...";
+                    enabled: about.length() == 1;
+                    onTriggered { editing(about[0]); }
+                }
+                MenuItem {
+                    text: "&Remove";
+                    shortcut: "Delete";
+                    onTriggered { book.remove(about); }
+                }
+                MenuSeparator { }
+                for (category in Category::values()) MenuItem {
+                    text: category.name();
+                    checkable: true;
+                    checked: about.all((entry) => entry.category == category);
+                    onTriggered { book.moveTo(about, category); }
+                }
+            }
+        }
+    }
+}
+
+// The category of an entry: a click changes it, a drag takes the entry to another category.
+export component Badge : controls::Control {
+    property entry : Entry = Entry(0, dates::Date(dates::Month(2000, 1), 1), "", Category::Food, money::zero);
+
+    implicitWidth: label.implicitWidth + 34.0;
+    implicitHeight: 24.0;
+    radius: 12.0;
+    accessibleDescription: "The category: a click changes it, a drag takes the entry to another one";
+    cursor: ui::Cursor::OpenHand;
+
+    ui::Rectangle {
+        anchors.fill: parent;
+        radius: 12.0;
+        color: store::colorOf(entry.category, theme.dark).withAlpha(if (this.containsMouse) 0.28 else 0.16);
+    }
+    ui::Icon {
+        x: 8.0;
+        anchors.verticalCenter: parent.verticalCenter;
+        width: 14.0;
+        height: 14.0;
+        source: store::iconOf(entry.category);
+        color: theme.text;
+    }
+    Label {
+        id: label;
+        x: 26.0;
+        anchors.verticalCenter: parent.verticalCenter;
+        text: entry.category.name();
+        style: TextStyle::Caption;
+        color: theme.text;
+    }
+    ui::Drag { data: ui::MimeData().withText(entryFormat, $"{entry.id}"); }
+}

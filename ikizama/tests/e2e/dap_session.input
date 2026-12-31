@@ -1,0 +1,9 @@
+Content-Length: 102
+
+{"seq":1,"type":"request","command":"initialize","arguments":{"clientID":"e2e","adapterID":"ikizama"}}Content-Length: 89
+
+{"seq":2,"type":"request","command":"launch","arguments":{"program":"compile_error.iki"}}Content-Length: 46
+
+{"seq":3,"type":"request","command":"threads"}Content-Length: 64
+
+{"seq":4,"type":"request","command":"disconnect","arguments":{}}

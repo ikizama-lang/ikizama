@@ -1,0 +1,5 @@
+built build/lib/core.ikl
+built build/lib/text.ikl
+built build/bin/app.ikb
+built build/bin/fails.ikb
+chain: 4 built, 0 up to date

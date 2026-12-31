@@ -1,0 +1,105 @@
+warning[W0001]: unused variable `a`
+ --> foreign/type_names_help.iki:2:5
+  |
+2 | var a : any = 1;
+  |     ^
+  |
+  = help: if this is intentional, prefix it with an underscore: `_a`
+  = fix: prefix it with an underscore (intentionally unused) (to review)
+  |
+2 - var a : any = 1;
+2 + var _a : any = 1;
+
+error[E0200]: undefined type `any`
+ --> foreign/type_names_help.iki:2:9
+  |
+2 | var a : any = 1;
+  |         ^^^ not found in this scope
+  |
+  = help: there is no type for any value: write a union such as `int | string`, or a type parameter (`fun f<T>(x : T)`)
+
+warning[W0001]: unused variable `b`
+ --> foreign/type_names_help.iki:3:5
+  |
+3 | var b : Optional<int> = none;
+  |     ^
+  |
+  = help: if this is intentional, prefix it with an underscore: `_b`
+  = fix: prefix it with an underscore (intentionally unused) (to review)
+  |
+3 - var b : Optional<int> = none;
+3 + var _b : Optional<int> = none;
+
+error[E0200]: undefined type `Optional`
+ --> foreign/type_names_help.iki:3:9
+  |
+3 | var b : Optional<int> = none;
+  |         ^^^^^^^^^^^^^ not found in this scope
+  |
+  = help: a value that may be missing has the type `T?`, for example `int?`
+
+warning[W0001]: unused variable `c`
+ --> foreign/type_names_help.iki:4:5
+  |
+4 | var c : Result<int> = 1;
+  |     ^
+  |
+  = help: if this is intentional, prefix it with an underscore: `_c`
+  = fix: prefix it with an underscore (intentionally unused) (to review)
+  |
+4 - var c : Result<int> = 1;
+4 + var _c : Result<int> = 1;
+
+error[E0200]: undefined type `Result`
+ --> foreign/type_names_help.iki:4:9
+  |
+4 | var c : Result<int> = 1;
+  |         ^^^^^^^^^^^ not found in this scope
+  |
+  = help: a function that can fail returns `T | error`, for example `int | error`
+
+warning[W0001]: unused variable `d`
+ --> foreign/type_names_help.iki:5:5
+  |
+5 | var d : Function = none;
+  |     ^
+  |
+  = help: if this is intentional, prefix it with an underscore: `_d`
+  = fix: prefix it with an underscore (intentionally unused) (to review)
+  |
+5 - var d : Function = none;
+5 + var _d : Function = none;
+
+error[E0200]: undefined type `Function`
+ --> foreign/type_names_help.iki:5:9
+  |
+5 | var d : Function = none;
+  |         ^^^^^^^^ not found in this scope
+  |
+  = help: the type of a function has its parameters and its result: `(int, string) -> bool`
+
+warning[W0001]: unused variable `e`
+ --> foreign/type_names_help.iki:6:5
+  |
+6 | var e : number = 1;
+  |     ^
+  |
+  = help: if this is intentional, prefix it with an underscore: `_e`
+  = fix: prefix it with an underscore (intentionally unused) (to review)
+  |
+6 - var e : number = 1;
+6 + var _e : number = 1;
+
+error[E0200]: undefined type `number`
+ --> foreign/type_names_help.iki:6:9
+  |
+6 | var e : number = 1;
+  |         ^^^^^^ not found in this scope
+  |
+  = help: a number is an `int` or a `real`
+  = fix: change to `real` (to review)
+  |
+6 - var e : number = 1;
+6 + var e : real = 1;
+
+error: could not compile `foreign/type_names_help.iki` due to 5 previous errors; 5 warnings emitted

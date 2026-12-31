@@ -1,0 +1,13 @@
+warning[W0003]: function `outer::ownName` is never used
+  --> namespaces/scopes_and_shadowing.iki:17:9
+   |
+17 |     fun ownName() : string {
+   |         ^^^^^^^
+   |
+   = help: if this is intentional, prefix it with an underscore: `outer::_ownName`
+   = fix: prefix it with an underscore (intentionally unused) (to review)
+   |
+17 -     fun ownName() : string {
+17 +     fun _ownName() : string {
+
+warning: `namespaces/scopes_and_shadowing.iki` generated 1 warning

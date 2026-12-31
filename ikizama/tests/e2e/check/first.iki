@@ -1,0 +1,4 @@
+// T85: `ikizamac --check` of several programs that share a module with a warning.
+import "shared.iki";
+
+const wrong : int = "text";

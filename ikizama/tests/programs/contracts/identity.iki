@@ -1,0 +1,32 @@
+// expect-output: true\nfalse\ntrue\nfalse\ntrue\ntrue\nfalse\n2\ntrue\n
+// T34c: `===` and `!==` tell whether two values are the same object (instances, lists, maps), also for a class whose
+// `==` compares the values; `x === none` narrows like `x == none`.
+import io;
+use io::println;
+
+#[derive(equatable)]
+class Cell {
+    public var value : int;
+    fun init(value : int) {
+        this.value = value;
+    }
+}
+
+const a = Cell(1);
+const b = Cell(1);
+println(a == b);
+println(a === b);
+println(a !== b);
+const alias : Cell = a;
+println(alias !== a);
+const items = [1, 2];
+println(items === items);
+const lookup : map<string, int> = {};
+println(lookup === lookup);
+println([1] === [1]);
+const maybe : Cell? = Cell(2);
+if (maybe !== none) {
+    println(maybe.value);
+}
+const nothing : Cell? = none;
+println(nothing === none);

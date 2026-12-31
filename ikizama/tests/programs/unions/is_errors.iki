@@ -1,0 +1,7 @@
+// expect-error: compile 4:15 E0318 `is` needs a value of a union type, found `int`
+// T32: `is` tells apart the types of a union: the value must be of a union, the type one of its types.
+fun f(x : int, y : int | string) {
+    const a = x is int;
+    const b = y is real;
+    const c = y is int | string;
+}

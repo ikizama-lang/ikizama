@@ -1,0 +1,13 @@
+warning[W0003]: function `h` is never used
+  --> functions/name_resolution.iki:18:5
+   |
+18 | fun h() : int { return 1; }
+   |     ^
+   |
+   = help: if this is intentional, prefix it with an underscore: `_h`
+   = fix: prefix it with an underscore (intentionally unused) (to review)
+   |
+18 - fun h() : int { return 1; }
+18 + fun _h() : int { return 1; }
+
+warning: `functions/name_resolution.iki` generated 1 warning

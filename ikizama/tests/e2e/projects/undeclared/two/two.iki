@@ -1,0 +1,3 @@
+import one;
+
+export const TWO = one::ONE + 1;

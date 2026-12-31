@@ -1,0 +1,23 @@
+error[E0335]: missing arguments for function `f`
+ --> defaults/error_missing.iki:7:12
+  |
+3 | fun f(a : int, b : int, c : int = 3) : int {
+  |     -------------------------------------- `f` is declared here
+...
+7 | const _x = f(c: 1);
+  |            ^^^^^^^ no arguments for `a` and `b`
+  |
+  = help: give them by name: `a: ...`
+
+error[E0335]: missing argument for function `f`
+ --> defaults/error_missing.iki:8:12
+  |
+3 | fun f(a : int, b : int, c : int = 3) : int {
+  |     -------------------------------------- `f` is declared here
+...
+8 | const _y = f(1, c: 1);
+  |            ^^^^^^^^^^ no argument for the parameter `b`
+  |
+  = help: give it by name: `b: ...`
+
+error: could not compile `defaults/error_missing.iki` due to 2 previous errors

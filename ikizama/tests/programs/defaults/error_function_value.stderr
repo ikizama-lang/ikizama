@@ -1,0 +1,18 @@
+error[E0336]: named arguments need a function declared with its parameters
+ --> defaults/error_function_value.iki:8:17
+  |
+8 | const _x = g(1, b: 2);
+  |                 ^ a named argument
+  |
+  = note: function `g` is a value of type `(int, int) -> int`, which has no parameter names
+  = help: pass the arguments in order, without their names
+
+error[E0304]: function `g` takes 2 arguments but 1 argument was supplied
+ --> defaults/error_function_value.iki:9:12
+  |
+9 | const _y = g(1);
+  |            ^^^^ expected 2 arguments
+  |
+  = note: the type of the function is `(int, int) -> int`
+
+error: could not compile `defaults/error_function_value.iki` due to 2 previous errors

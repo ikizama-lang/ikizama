@@ -1,0 +1,19 @@
+error[E0326]: the type `T` cannot be tested at run time
+ --> generics/error_runtime_type.iki:5:17
+  |
+5 |     return x is T;
+  |                 ^ contains a type parameter
+  |
+  = note: a type parameter can be any type, and the program does not keep which one
+  = help: test the other types of `T?` instead: the value is of the type parameter when it is none of them
+
+error[E0326]: the type of a value of `T?` cannot be known at run time
+ --> generics/error_runtime_type.iki:9:19
+  |
+9 |     return typeof(x);
+  |                   ^ of type `T?`
+  |
+  = note: a type parameter can be any type, and the program does not keep which one
+  = help: test the other types with `is`
+
+error: could not compile `generics/error_runtime_type.iki` due to 2 previous errors

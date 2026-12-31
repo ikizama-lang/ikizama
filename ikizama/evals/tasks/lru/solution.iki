@@ -1,0 +1,50 @@
+/// The map keeps the order of insertion: a key that is used is taken away and put back at the end.
+export class LruCache<K : key, V> {
+    const capacity : int;
+    const values : map<K, V> = {};
+
+    fun init(capacity : int) {
+        this.capacity = capacity;
+    }
+
+    fun get(key : K) : V? {
+        if (!this.values.contains(key)) {
+            return none;
+        }
+
+        const value = this.values[key];
+        this.values.remove(key);
+        this.values[key] = value;
+        return value;
+    }
+
+    fun put(key : K, value : V) {
+        this.values.remove(key);
+        this.values[key] = value;
+
+        if (this.values.length() > this.capacity) {
+            this.removeFirst();
+        }
+    }
+
+    fun removeFirst() {
+        var oldest : K | none = none;
+
+        for (key, _ in this.values) {
+            oldest = key;
+            break;
+        }
+
+        if (oldest != none) {
+            this.values.remove(oldest);
+        }
+    }
+
+    fun contains(key : K) : bool {
+        return this.values.contains(key);
+    }
+
+    fun length() : int {
+        return this.values.length();
+    }
+}

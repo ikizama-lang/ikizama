@@ -1,0 +1,5 @@
+// A program that uses the compiled library geo (lib/geo.iki): the debugger stops in its source.
+import io;
+import geo;
+
+io::println(geo::area(2.0, 3.0));

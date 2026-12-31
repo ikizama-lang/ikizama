@@ -1,0 +1,9 @@
+// T84: the strings of JavaScript.
+import io;
+const name = "Ada";
+io::println(`hello`);
+io::println(`hello ${name}, ${name.length()}`);
+io::println(`two
+lines`);
+
+// expect-error: parse 4:13 E0015 a string is written between quotes

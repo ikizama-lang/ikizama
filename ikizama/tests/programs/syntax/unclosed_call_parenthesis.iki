@@ -1,0 +1,4 @@
+// expect-error: parse 4:17 E0100 expected `)` to close the argument list, found `;`
+
+fun add(a : int, b : int) : int { return a + b; }
+var x = add(1, 2;

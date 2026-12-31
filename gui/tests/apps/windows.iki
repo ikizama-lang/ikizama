@@ -1,0 +1,327 @@
+// The popups, the dialogs and the windows (U24) on the "Dialogs" page of the gallery, with the mouse and with the keyboard:
+// the combo boxes, the tooltips, a popup that goes out of the window, the dialogs, the drawer, a modal window, a dialog of
+// the system; their images, light and dark, which gui/docs/controls.md and windows.md show.
+import ui;
+import controls;
+import "../../examples/gallery.ikui" as gallery;
+
+use controls::theme;
+use ui::test::click;
+use ui::test::exists;
+use ui::test::find;
+use ui::test::focus;
+use ui::test::has;
+use ui::test::pressKey;
+use ui::test::settle;
+use ui::test::text;
+
+const main = gallery::Gallery();
+
+const appearance = ui::appearance();
+
+fun open() {
+    click("Tab \"Dialogs\"");
+    settle();
+}
+
+// The list of a combo box that is open.
+fun row(option : string) : string {
+    return $"Popup >> ListRow \"{option}\"";
+}
+
+#[test]
+fun comboBoxWithTheMouse() {
+    open();
+    assert(has("#cities", "collapsed") && has("#cities", "value=Bologna"));
+    click("#cities");
+    assert(has("#cities", "expanded") && has(row("Bologna"), "selected"));
+    ui::test::checkLayout();
+    // The keyboard stays on the combo box.
+    assert(has("#cities", "focused"));
+    click(row("Dublin"));
+    assert(text("#cityTold") == "To Dublin" && has("#cities", "collapsed") && !exists("Popup"));
+    // Another click on it closes the list, as a press outside does, which is also a click there.
+    click("#cities");
+    click("#cities");
+    assert(!exists("Popup"));
+    click("#cities");
+    click("Tab \"Dialogs\"");
+    assert(!exists("Popup") && has("#cities", "collapsed"));
+}
+
+#[test]
+fun comboBoxWithTheKeyboard() {
+    open();
+    focus("#cities");
+    // Closed, the keys change it at once.
+    pressKey("Down");
+    assert(has("#cities", "value=Copenhagen"));
+    pressKey("L");
+    assert(has("#cities", "value=Lisbon"));
+    pressKey("Home");
+    assert(has("#cities", "value=Amsterdam"));
+    // Open, they move the row chosen, which Return takes and Escape leaves.
+    pressKey("Alt+Down");
+    pressKey("End");
+    settle();
+    assert(has(row("Madrid"), "current") && has("#cities", "value=Amsterdam"));
+    pressKey("Escape");
+    assert(!exists("Popup") && has("#cities", "value=Amsterdam"));
+    pressKey("Space");
+    pressKey("I");
+    pressKey("Return");
+    assert(has("#cities", "value=Istanbul") && !exists("Popup"));
+    // Tab closes it and goes on.
+    pressKey("F4");
+    pressKey("Tab");
+    assert(!exists("Popup") && has("#fruit", "focused") || has("#fruit >> TextField", "focused"));
+}
+
+#[test]
+fun editableComboBox() {
+    open();
+    click("#fruit");
+    assert(!exists("Popup"));
+    ui::test::typeText("pe");
+    assert(has("#fruit", "value=pe"));
+    // The option that starts so is the one proposed.
+    pressKey("Alt+Down");
+    assert(has(row("Peach"), "current"));
+    pressKey("Return");
+    assert(has("#fruit", "value=Peach") && text("#fruit >> #edit") == "Peach");
+    // A text that is not among them stays.
+    pressKey("Ctrl+A");
+    ui::test::typeText("Papaya");
+    assert(has("#fruit", "value=Papaya"));
+    // Its arrow opens the list too.
+    ui::test::click("#fruit", at: ui::Point(find("#fruit").width - 10.0, 16.0));
+    click(row("Apple"));
+    assert(text("#fruit >> #edit") == "Apple");
+}
+
+#[test]
+fun toolTips() {
+    open();
+    ui::test::hover("#saver");
+    ui::test::advance(400);
+    assert(!exists("ToolTip"));
+    ui::test::advance(300);
+    assert(text("ToolTip") == "Save the file");
+    ui::test::checkLayout();
+    // A press, or the pointer that leaves, takes it away.
+    click("#saver");
+    assert(!exists("ToolTip"));
+    ui::test::advance(1000);
+    assert(!exists("ToolTip"));
+    ui::test::hover("#cityTold");
+    ui::test::hover("#saver");
+    ui::test::advance(700);
+    assert(exists("ToolTip"));
+    ui::test::hover("#cityTold");
+    assert(!exists("ToolTip"));
+    // Reached with the keyboard, it says what it does as well.
+    focus("#more");
+    pressKey("Shift+Tab");
+    ui::test::advance(700);
+    assert(text("ToolTip") == "Print it");
+    pressKey("Escape");
+    assert(!exists("ToolTip"));
+}
+
+#[test]
+fun popupWithTheKeyboard() {
+    open();
+    click("#more");
+    // The keys are for what is in it.
+    assert(has("Popup#panel >> Switch", "focused"));
+    pressKey("Space");
+    assert(!has("Popup >> Switch", "checked"));
+    pressKey("Tab");
+    assert(has("Popup >> Switch", "focused"));
+    pressKey("Escape");
+    assert(!exists("Popup") && has("#more", "focused"));
+}
+
+#[test]
+fun popupOutOfTheWindow() {
+    open();
+    ui::test::resize(640.0, 320.0);
+    settle();
+    click("#cities");
+    // A window of its own, of the gallery for who looks for what is in it.
+    assert(ui::test::tree().contains("popup of window \"Gallery\" at "));
+    assert(find("Popup").height > 250.0);
+    assert(exists($"window \"Gallery\" >> {row("Bologna")}"));
+    pressKey("Down");
+    assert(has(row("Copenhagen"), "current"));
+    ui::test::checkLayout("Popup");
+    click(row("Edinburgh"));
+    assert(has("#cities", "value=Edinburgh") && !exists("Popup"));
+    // It goes with the window.
+    click("#cities");
+    main.close();
+    assert(ui::test::quitCode() == 0);
+}
+
+#[test]
+fun dialogWithAField() {
+    open();
+    click("#renamer");
+    settle();
+    ui::test::checkLayout();
+    assert(has("#newName >> #edit", "focused") && text("#newName >> #edit") == "notes.txt");
+    pressKey("Ctrl+A");
+    pressKey("Delete");
+    // Nothing written: Return does nothing.
+    assert(has("Dialog >> Button \"OK\"", "disabled"));
+    pressKey("Return");
+    assert(exists("Dialog"));
+    ui::test::typeText("list.txt");
+    pressKey("Return");
+    settle();
+    assert(!exists("Dialog") && text("#answer") == "It is list.txt now");
+    assert(has("#renamer", "focused"));
+    // Escape, and a button that does not accept.
+    click("#renamer");
+    pressKey("Escape");
+    settle();
+    assert(text("#answer") == "The name stays");
+    click("#renamer");
+    settle();
+    // A press on the page under it does nothing.
+    ui::test::click("Dialog", at: ui::Point(5.0, 5.0));
+    assert(exists("Dialog"));
+    // Tab goes around in it.
+    for (_ in range(0, 6)) {
+        pressKey("Tab");
+        assert(!has("#cities", "focused"));
+    }
+    click("Dialog >> Button \"Cancel\"");
+    settle();
+    assert(!exists("Dialog"));
+}
+
+#[test]
+fun messageBox() {
+    open();
+    click("#deleter");
+    settle();
+    ui::test::checkLayout();
+    // The main button has the focus.
+    assert(has("MessageBox >> Button \"Yes\"", "focused"));
+    pressKey("Return");
+    settle();
+    assert(text("#answer") == "Deleted");
+    click("#deleter");
+    settle();
+    click("MessageBox >> Button \"No\"");
+    assert(text("#answer") == "Kept");
+}
+
+#[test]
+fun drawer() {
+    open();
+    click("#drawerButton");
+    settle();
+    ui::test::checkLayout();
+    assert(find("Drawer >> #panel").x == 0.0);
+    click("Drawer >> Button \"Work\"");
+    settle();
+    assert(text("#answer") == "Work" && !exists("Drawer"));
+    // A press outside closes it.
+    click("#drawerButton");
+    settle();
+    ui::test::click("Drawer", at: ui::Point(700.0, 300.0));
+    settle();
+    assert(!exists("Drawer"));
+}
+
+#[test]
+fun modalWindow() {
+    open();
+    click("#aboutButton");
+    const about = "window \"About the gallery\"";
+    assert(exists(about));
+    ui::test::checkLayout();
+    // The keyboard is of the window that is modal.
+    pressKey("Tab");
+    assert(has($"{about} >> Button", "focused"));
+    pressKey("Return");
+    assert(!exists(about));
+    // The user closes it with its button too, and the one it belongs to goes on.
+    click("#aboutButton");
+    ui::test::closeWindow("About the gallery");
+    assert(!exists(about) && main.open);
+    click("#aboutButton");
+    main.close();
+    assert(ui::test::quitCode() == 0);
+}
+
+#[test]
+fun fileDialog() {
+    open();
+    click("#opener");
+    const asked = ui::test::dialogs();
+    assert(asked.length() == 1 && asked[0] == "open file \"Open a file\" (Texts: txt md; All files: *)", asked[0]);
+    ui::test::answerDialog(["/home/ada/notes.md"]);
+    assert(text("#answer") == "/home/ada/notes.md");
+    // The answer given before it is asked.
+    ui::test::answerDialog([]);
+    click("#opener");
+    settle();
+    assert(text("#answer") == "No file chosen" && ui::test::dialogs().length() == 0);
+}
+
+// Every control of the page in the other looks, without problems.
+#[test]
+fun looks() {
+    open();
+    for (look in [0, 1, 2]) {
+        appearance.scheme = if (look == 1) ui::ColorScheme::Dark else ui::ColorScheme::Light;
+        appearance.density = if (look == 2) ui::Density::Touch else ui::Density::Compact;
+        appearance.highContrast = look == 2;
+        if (look == 1) {
+            click("Switch \"Right to left\"");
+        }
+        for (control in ["#cities", "#more", "#renamer", "#deleter", "#drawerButton"]) {
+            click(control);
+            settle();
+            ui::test::checkLayout();
+            pressKey("Escape");
+            settle();
+        }
+    }
+}
+
+#[test]
+fun images() {
+    open();
+    for (scheme in [ui::ColorScheme::Light, ui::ColorScheme::Dark]) {
+        appearance.scheme = scheme;
+        const suffix = if (theme.dark) "dark" else "light";
+        click("#cities");
+        ui::test::hover(row("Dublin"));
+        ui::test::snapshot($"combobox_{suffix}");
+        pressKey("Escape");
+        ui::test::hover("#saver");
+        ui::test::advance(700);
+        ui::test::snapshot($"tooltip_{suffix}");
+        click("#renamer");
+        ui::test::snapshot($"dialog_{suffix}");
+        pressKey("Escape");
+        settle();
+        click("#deleter");
+        ui::test::snapshot($"messagebox_{suffix}");
+        pressKey("Escape");
+        settle();
+        click("#drawerButton");
+        ui::test::snapshot($"drawer_{suffix}");
+        pressKey("Escape");
+        settle();
+    }
+    // Out of the window: the image is as large as the two.
+    ui::test::resize(640.0, 320.0);
+    settle();
+    click("#cities");
+    ui::test::snapshot("out_of_the_window");
+}

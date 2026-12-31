@@ -1,0 +1,13 @@
+// T85: a program that never ends, for the limits of the command line.
+import io;
+
+fun spin(start : int) : int {
+    var n = start;
+
+    while (true) {
+        n = (n + 1) % 1000;
+    }
+}
+
+io::println("started");
+io::println(spin(0));

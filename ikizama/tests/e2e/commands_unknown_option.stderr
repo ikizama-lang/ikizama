@@ -1,0 +1,3 @@
+notes add: unknown option `--nope`
+Usage: notes add [options] <title>
+Run `notes add --help` for the options.

@@ -1,0 +1,67 @@
+warning[W0001]: unused constant `b`
+ --> enums/different_enums.iki:5:7
+  |
+5 | const b = Color::Red == Size::Big;
+  |       ^
+  |
+  = help: if this is intentional, prefix it with an underscore: `_b`
+  = fix: prefix it with an underscore (intentionally unused) (to review)
+  |
+5 - const b = Color::Red == Size::Big;
+5 + const _b = Color::Red == Size::Big;
+
+error[E0302]: cannot compare `Color` with `Size` using `==`
+ --> enums/different_enums.iki:5:22
+  |
+5 | const b = Color::Red == Size::Big;
+  |           ---------- ^^ --------- Size
+  |           |
+  |           Color
+  |
+  = note: the values of different enums cannot be compared
+
+warning[W0001]: unused constant `i`
+ --> enums/different_enums.iki:6:7
+  |
+6 | const i = Color::Red == 0;
+  |       ^
+  |
+  = help: if this is intentional, prefix it with an underscore: `_i`
+  = fix: prefix it with an underscore (intentionally unused) (to review)
+  |
+6 - const i = Color::Red == 0;
+6 + const _i = Color::Red == 0;
+
+error[E0302]: cannot compare `Color` with `int` using `==`
+ --> enums/different_enums.iki:6:22
+  |
+6 | const i = Color::Red == 0;
+  |           ---------- ^^ - int
+  |           |
+  |           Color
+  |
+  = note: the values of an enum are compared with the values of the same enum (`==`, `!=`, `<`, `<=`, `>`, `>=`); `toInt()` gives the int, `$"{x}"` the name
+
+warning[W0001]: unused constant `n`
+ --> enums/different_enums.iki:7:7
+  |
+7 | const n = Color::Red + 1;
+  |       ^
+  |
+  = help: if this is intentional, prefix it with an underscore: `_n`
+  = fix: prefix it with an underscore (intentionally unused) (to review)
+  |
+7 - const n = Color::Red + 1;
+7 + const _n = Color::Red + 1;
+
+error[E0302]: cannot add `int` to `Color`
+ --> enums/different_enums.iki:7:22
+  |
+7 | const n = Color::Red + 1;
+  |           ---------- ^ - int
+  |           |
+  |           Color
+  |
+  = note: the values of an enum are compared with the values of the same enum (`==`, `!=`, `<`, `<=`, `>`, `>=`); `toInt()` gives the int, `$"{x}"` the name
+
+error: could not compile `enums/different_enums.iki` due to 3 previous errors; 3 warnings emitted

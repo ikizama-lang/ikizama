@@ -1,0 +1,10 @@
+// The program of the session reload (T53b): its function greet changes while it runs.
+import io;
+
+fun greet(name : string, times : int) : string {
+    return "hello " + name;
+}
+
+for (name in ["ana", "bo", "cy"]) {
+    io::println(greet(name, 2));
+}

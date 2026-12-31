@@ -1,0 +1,49 @@
+// T44h: the containers of printable values are printed, with the strings inside them as literals; a string alone is not.
+// expect-output: [1, 2]\n["a, b", "c\\"\\n"]\n{"x": 1, "y": 2}\n{1, 2}\n["first", "second"]\n(1, "a", b"\\x00")\n
+// expect-output: [Color::Red, 1, "1", none]\n[Shape::Unit, Shape::Circle(1.5), Shape::Rect { name: "a", tags: ["b"] }]\n
+// expect-output: []\n{}\n[[], [1]]\n[Person(name: "Ada", tags: ["x"])]\n
+// expect-output: a [1] {"k": [2]}|     [1]|\n["a"]-[]\na-b\n[3] [3]\n
+import io;
+import strings;
+use io::println;
+
+enum Color { Red, Green }
+enum Shape { Unit, Circle(real), Rect { name : string, tags : list<string> } }
+
+#[derive(printable)]
+class Person {
+    var name : string;
+    var tags : list<string>;
+
+    fun init(name : string, tags : list<string>) {
+        this.name = name;
+        this.tags = tags;
+    }
+}
+
+fun show<T : printable>(value : T) : string {
+    return $"{value}";
+}
+
+println([1, 2]);
+println(["a, b", "c\"\n"]);
+println({"x": 1, "y": 2});
+println({1, 2});
+const line : deque<string> = ["first", "second"];
+println(line);
+println((1, "a", b"\x00"));
+const mixed : list<Color | int | string | none> = [Color::Red, 1, "1", none];
+println(mixed);
+println([Shape::Unit, Shape::Circle(1.5), Shape::Rect("a", ["b"])]);
+const empty : list<int> = [];
+println(empty);
+const nothing : map<string, int> = {};
+println(nothing);
+const nested : list<list<int>> = [[], [1]];
+println(nested);
+println([Person("Ada", ["x"])]);
+println($"a {[1]} {({"k": [2]})}|{[1]:>8}|");
+const rows : list<list<string>> = [["a"], []];
+println(rows.join("-"));
+println(["a", "b"].join("-"));
+println(show([3]) + " " + strings::toString([3]));

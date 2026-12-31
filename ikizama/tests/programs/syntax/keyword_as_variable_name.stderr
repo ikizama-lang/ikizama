@@ -1,0 +1,9 @@
+error[E0100]: expected variable name, found keyword `if`
+ --> syntax/keyword_as_variable_name.iki:3:5
+  |
+3 | var if : int = 1;
+  |     ^^ expected variable name
+  |
+  = help: `if` is a keyword and cannot be used as a name
+
+error: could not compile `syntax/keyword_as_variable_name.iki` due to 1 previous error

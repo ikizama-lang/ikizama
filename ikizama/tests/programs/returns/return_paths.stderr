@@ -1,0 +1,33 @@
+warning[W0004]: unreachable statement
+  --> returns/return_paths.iki:11:46
+   |
+11 | { fun f() : int { while (true) { return 1; } return 2; } println(f()); }
+   |                   -------------------------- ^^^^^^^^^ unreachable statement
+   |                   |
+   |                   any code following this statement is unreachable
+
+warning[W0001]: unused variable `a`
+  --> returns/return_paths.iki:14:17
+   |
+14 | { fun f() { var a : int = 1; var b : int = 2; } println(f()); }
+   |                 ^
+   |
+   = help: if this is intentional, prefix it with an underscore: `_a`
+   = fix: prefix it with an underscore (intentionally unused) (to review)
+   |
+14 - { fun f() { var a : int = 1; var b : int = 2; } println(f()); }
+14 + { fun f() { var _a : int = 1; var b : int = 2; } println(f()); }
+
+warning[W0001]: unused variable `b`
+  --> returns/return_paths.iki:14:34
+   |
+14 | { fun f() { var a : int = 1; var b : int = 2; } println(f()); }
+   |                                  ^
+   |
+   = help: if this is intentional, prefix it with an underscore: `_b`
+   = fix: prefix it with an underscore (intentionally unused) (to review)
+   |
+14 - { fun f() { var a : int = 1; var b : int = 2; } println(f()); }
+14 + { fun f() { var a : int = 1; var _b : int = 2; } println(f()); }
+
+warning: `returns/return_paths.iki` generated 3 warnings

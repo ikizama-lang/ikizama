@@ -1,0 +1,5 @@
+// expect-error: compile 5:9 E0212 `helper` is private to module `tools`
+// T26: a declaration without `export` is private to its module.
+
+import "tools.iki"; import io; use io::println;
+println(tools::helper());

@@ -1,0 +1,38 @@
+error: no input file
+
+Usage: ikizamac [options] <file.iki>
+       ikizamac --check [options] <file.iki>...
+       ikizamac --explain <code>
+
+Compiles an Ikizama program into a .ikb file, run by `ikizama`, or a library into a .ikl file.
+
+Options:
+  -o <file>             write the program to <file> (default: the source file with the .ikb extension)
+  --lib <name>          compile a library named <name>, imported with `import <name>;` (default output:
+                        <name>.ikl next to the source file); several files are one module of the library:
+                        `ikizamac --lib <name> <a.iki> <b.iki>`
+  --lib-version <ver>   the version of the library (default 0.0.0), shown when a program is linked to it
+  --lib-path <dir>      look for the compiled libraries that the source imports in <dir> (repeatable), before
+                        IKIZAMA_PATH and lib/ikizama of the installation (after the directory of the program)
+  --natives <path>      the declarations of native modules of an application (a .json file written by it, or a
+                        directory of them; repeatable), before IKIZAMA_NATIVES and share/ikizama/natives of the
+                        installation: the program can import them (see docs/embedding.md)
+  --check               only look for errors and warnings, without writing anything; several files are several programs
+                        (with --lib one library)
+  --disassemble         also print the bytecode of every function on stdout
+  --no-debug-info       leave out lines and source positions (runtime errors without position)
+  --color <when>        colors of the diagnostics: auto (default), always, never
+  --diagnostics-format <format>
+                        text (default: rendered on stderr) or json (on stdout, for the tools; see docs/tools.md)
+  --fix                 apply the safe fixes of the diagnostics to the files of the program (and of the modules it
+                        imports), then compile what they are now
+  --fix-unsafe          also the fixes to review: look at the changes
+  -W error              treat warnings as errors
+  -W <code>             enable the warning <code> (e.g. -W W0007)
+  -A <code>             allow (disable) the warning <code>
+  --explain <code>      print the explanation of an error or warning code (e.g. E0300) and exit
+  -h, --help            print this help and exit
+  --version             print the version and exit
+
+Exit codes: 0 compiled (or, with --check, no errors), 1 compilation errors, 64 wrong command line, 66 source or
+declarations not readable, 73 output (or a fixed file) not writable, 101 internal compiler error.

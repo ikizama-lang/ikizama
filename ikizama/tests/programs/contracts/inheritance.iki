@@ -1,0 +1,51 @@
+// expect-output: true\nfalse\nfalse\nDog(name: "rex")\nCat(name: "tom")\ntrue\nfalse\nPuppy(name: "rex", age: 1)\ntrue\ntrue\ntrue\n
+// T34c: the derived methods are generated in the class that declares the constraint, on its fields, and inherited:
+// `equals` is true only for instances of the same class at run time (a Dog is never equal to a Cat with the same
+// name), the text has the name of the class of the instance. A subclass repeats `#[derive(...)]` to use its own
+// fields too, or overrides the method (and can call the one of its base class with `super`).
+import io;
+use io::println;
+
+#[derive(equatable, printable)]
+abstract class Animal {
+    public const name : string;
+    fun init(name : string) {
+        this.name = name;
+    }
+}
+
+class Dog : Animal {
+}
+
+class Cat : Animal {
+}
+
+#[derive(equatable, printable)]
+class Puppy : Dog {
+    public const age : int;
+    fun init(name : string, age : int) {
+        super.init(name);
+        this.age = age;
+    }
+}
+
+// Equal names whatever the case, through `super.equals` for the class.
+class Loud : Dog {
+    override fun equals(other : Animal) : bool {
+        return super.equals(other) or this.name.toUpper() == other.name.toUpper();
+    }
+}
+
+const dog : Animal = Dog("rex");
+const cat : Animal = Cat("rex");
+println(dog == Dog("rex"));
+println(dog == cat);
+println(cat == dog);
+println(Dog("rex"));
+println(Cat("tom"));
+println(dog == Dog("rex"));
+println(Puppy("rex", 1) == Puppy("rex", 2));
+println(Puppy("rex", 1));
+println(Puppy("rex", 1) == Puppy("rex", 1));
+println(Loud("rex") == Loud("REX"));
+println(Loud("rex") == Dog("rex"));

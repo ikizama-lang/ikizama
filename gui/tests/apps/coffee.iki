@@ -1,0 +1,106 @@
+// The form of the example (U21): the values chosen with the mouse and with the keyboard, the total that follows them, an
+// order from its start to its end.
+import ui;
+import controls;
+import "../../examples/coffee.ikui" as app;
+
+use ui::test::click;
+use ui::test::has;
+use ui::test::pressKey;
+use ui::test::text;
+
+const page = app::Coffee();
+
+#[test]
+fun withTheMouse() {
+    assert(text("#price") == "€2.40");
+    click("#personField");
+    ui::test::typeText("Ada");
+    click("RadioButton \"Large\"");
+    assert(has("RadioButton \"Large\"", "checked") && !has("RadioButton \"Medium\"", "checked"));
+    assert(has("#oatBox", "disabled"));
+    click("#milkBox");
+    click("#oatBox");
+    click("#cupsBox >> #more");
+    click("#awaySwitch");
+    assert(text("#summary") == "2 × large, to go");
+    assert(text("#price") == "€7.40");
+    ui::test::drag("#strengthSlider", 200.0, 0.0);
+    assert(page.strength == 10 && text("#strengthText") == "Strength: strong");
+    ui::test::checkLayout();
+    ui::test::snapshot("filled");
+    // The page still decides the values that the user changed.
+    click("#clearButton");
+    assert(has("RadioButton \"Medium\"", "checked") && !has("#milkBox", "checked") && !has("#awaySwitch", "checked"));
+    assert(has("#cupsBox", "value=1") && has("#strengthSlider", "value=5"));
+    assert(page.person == "" && text("#personField") == "");
+    assert(text("#price") == "€2.40");
+}
+
+#[test]
+fun withTheKeyboard() {
+    pressKey("Tab");
+    ui::test::typeText("Ada, who loves coffee more than tea");
+    assert(page.person == "Ada, who loves coffe");
+    // The group of the sizes is entered at the one chosen.
+    pressKey("Tab");
+    assert(has("RadioButton \"Medium\"", "visible-focus"));
+    pressKey("Left");
+    assert(page.size == app::Size::Small && has("RadioButton \"Small\"", "visible-focus"));
+    pressKey("Tab");
+    pressKey("Up");
+    pressKey("Up");
+    assert(page.cups == 3);
+    pressKey("Tab");
+    pressKey("Home");
+    assert(page.strength == 0);
+    pressKey("Right");
+    assert(page.strength == 1);
+    // The box of the oat milk is not in the chain while it is disabled.
+    pressKey("Tab");
+    pressKey("Space");
+    assert(page.milk);
+    pressKey("Tab");
+    assert(has("#oatBox", "visible-focus"));
+    pressKey("Space");
+    pressKey("Tab");
+    pressKey("Return");
+    assert(page.takeAway);
+    pressKey("Tab");
+    pressKey("Tab");
+    assert(has("#orderButton", "visible-focus"));
+    pressKey("Return");
+    assert(page.orders == 1 && page.preparing);
+}
+
+#[test]
+fun anOrder() {
+    click("#orderButton");
+    assert(text("#status") == "Order 1 is being prepared");
+    assert(has("#milkBox", "disabled") && has("#orderButton", "disabled"));
+    ui::test::checkLayout();
+    ui::test::advance(450);
+    ui::test::snapshot("preparing");
+    ui::test::waitFor("#status \"Order 1 is ready\"");
+    assert(!has("#orderButton", "disabled"));
+    assert(ui::test::find("#orderButton").height == controls::theme.controlHeight);
+}
+
+#[test]
+fun withAName() {
+    ui::test::focus("#personField");
+    // Return orders, for someone.
+    pressKey("Return");
+    assert(page.orders == 0);
+    ui::test::typeText("Ada");
+    pressKey("Return");
+    assert(text("#status") == "Ada, your coffee is being prepared" && has("#personField", "disabled"));
+}
+
+#[test]
+fun dark() {
+    ui::appearance().scheme = ui::ColorScheme::Dark;
+    click("#milkBox");
+    ui::test::checkLayout();
+    ui::test::snapshot("dark");
+}

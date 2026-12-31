@@ -1,0 +1,10 @@
+error[E0500]: integer division by 0
+ --> anonymous/runtime_trace.iki:6:24
+  |
+6 | const f = (x : int) => 10 / x;
+  |                        ^^^^^^
+  |
+  = note: stack trace (innermost call first):
+            at <lambda> (anonymous/runtime_trace.iki:6)
+            at divide (anonymous/runtime_trace.iki:8)
+            at <script> (anonymous/runtime_trace.iki:10)

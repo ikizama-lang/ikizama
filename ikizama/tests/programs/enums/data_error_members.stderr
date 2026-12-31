@@ -1,0 +1,79 @@
+error[E0216]: the enum `Shape` has no member `width`
+ --> enums/data_error_members.iki:9:19
+  |
+9 |     io::println(s.width);
+  |                   ^^^^^ not a member of `Shape`
+  |
+  = note: only `Shape::Rect` has it
+  = help: test the variant first: `if (x is Shape::Rect) { ... }`
+
+error[E0216]: the variant `Shape::Rect` has no field 0
+  --> enums/data_error_members.iki:11:23
+   |
+11 |         io::println(s.0);
+   |                       ^ not a member of `Shape::Rect`
+   |
+   = note: its fields are `width`, `height`
+
+error[E0216]: the variant `Shape::Rect` has no member `widht`
+  --> enums/data_error_members.iki:12:23
+   |
+12 |         io::println(s.widht);
+   |                       ^^^^^ not a member of `Shape::Rect`
+   |
+   = note: its fields are `width`, `height`
+   = help: did you mean `width`?
+   = fix: change to `width`
+   |
+12 -         io::println(s.widht);
+12 +         io::println(s.width);
+
+error[E0202]: cannot assign to a field of an enum value
+  --> enums/data_error_members.iki:13:11
+   |
+13 |         s.width = 2.0;
+   |           ^^^^^ the value of an enum cannot be changed
+   |
+   = help: make another value of the variant
+
+error[E0216]: the variant `Shape::Circle` has no field 1
+  --> enums/data_error_members.iki:16:23
+   |
+16 |         io::println(s.1);
+   |                       ^ not a member of `Shape::Circle`
+   |
+   = note: its field is written by position: `.0`
+
+error[E0216]: the variant `Shape::Circle` has no member `radius`
+  --> enums/data_error_members.iki:17:23
+   |
+17 |         io::println(s.radius);
+   |                       ^^^^^^ not a member of `Shape::Circle`
+   |
+   = note: its field is written by position: `.0`
+
+error[E0216]: the variant `Shape::Empty` has no field 0
+  --> enums/data_error_members.iki:20:23
+   |
+20 |         io::println(s.0);
+   |                       ^ not a member of `Shape::Empty`
+   |
+   = note: `Shape::Empty` has no data
+
+error[E0313]: the methods of an enum value can only be called
+  --> enums/data_error_members.iki:22:21
+   |
+22 |     const _name = s.name;
+   |                     ^^^^ not called
+   |
+   = help: call it: `name()`
+
+error[E0313]: the variant `Shape::Circle` has data: it can only be called
+  --> enums/data_error_members.iki:23:19
+   |
+23 |     const _make = Shape::Circle;
+   |                   ^^^^^^^^^^^^^ not called
+   |
+   = help: give it its fields: `Shape::Circle(...)`
+
+error: could not compile `enums/data_error_members.iki` due to 9 previous errors

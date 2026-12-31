@@ -1,0 +1,9 @@
+error[E0100]: expected `.` after `super`, found `;`
+ --> census/errors_super_alone.iki:2:16
+  |
+2 | const g = super;
+  |                ^ expected `.`
+  |
+  = help: `super` calls a method of the base class: `super.name(...)`
+
+error: could not compile `census/errors_super_alone.iki` due to 1 previous error

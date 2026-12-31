@@ -1,0 +1,4 @@
+export fun twice(n : int) : int {
+    var unused = 1;
+    return n * 2;
+}

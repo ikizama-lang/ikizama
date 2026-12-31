@@ -1,0 +1,9 @@
+error[E0014]: leading zeros in the integer literal `0089`
+ --> syntax/number_leading_zeros_decimal.iki:3:14
+  |
+3 | const code = 0089;
+  |              ^^^^
+  |
+  = help: write `89`
+
+error: could not compile `syntax/number_leading_zeros_decimal.iki` due to 1 previous error

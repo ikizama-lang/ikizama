@@ -1,0 +1,8 @@
+error[E0500]: integer division by 0
+ --> source/crlf_runtime_error.iki:5:15
+  |
+5 | var x : int = 10 / zero;
+  |               ^^^^^^^^^
+  |
+  = note: stack trace (innermost call first):
+            at <script> (source/crlf_runtime_error.iki:5)

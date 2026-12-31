@@ -1,0 +1,150 @@
+// U29: the list of things to do: tasks added with the mouse and with the keyboard, checked, filtered, renamed and removed;
+// kept in the folder of the application and read again by the next window; its look, light and dark.
+import fs;
+import json;
+import path;
+import ui;
+import controls;
+import "../../examples/todo.ikui" as app;
+
+use ui::test::click;
+use ui::test::exists;
+use ui::test::has;
+use ui::test::pressKey;
+use ui::test::settle;
+use ui::test::text;
+use ui::test::typeText;
+
+const page = app::Main();
+
+fun titles() : string {
+    var written = "";
+
+    for (task in page.tasks.items) {
+        written += (if (written == "") "" else ", ") + task.title + (if (task.done) " (done)" else "");
+    }
+
+    return written;
+}
+
+fun add(title : string) {
+    click("#newTask");
+    typeText(title);
+    pressKey("Return");
+}
+
+#[test]
+fun withTheMouse() {
+    assert(text("label \"Nothing to do.\"") == "Nothing to do.");
+    assert(has("#addButton", "disabled"));
+    add("Buy milk");
+    click("#newTask");
+    typeText("Call the bank");
+    click("#addButton");
+    add("Write the report");
+    assert(titles() == "Buy milk, Call the bank, Write the report", titles());
+    assert(text("#summary") == "3 tasks left" && has("#clearButton", "disabled"));
+    click("checkbox \"Buy milk\"");
+    assert(titles() == "Buy milk (done), Call the bank, Write the report", titles());
+    assert(text("#summary") == "2 tasks left" && !has("#clearButton", "disabled"));
+    // The filters.
+    click("tab \"Active\"");
+    settle();
+    assert(!exists("checkbox \"Buy milk\"") && exists("checkbox \"Call the bank\""));
+    click("tab \"Done\"");
+    settle();
+    assert(exists("checkbox \"Buy milk\"") && !exists("checkbox \"Call the bank\""));
+    click("tab \"All\"");
+    settle();
+    ui::test::checkLayout();
+    ui::test::snapshotTree("three");
+    ui::test::snapshot("three");
+    click("button \"Remove Write the report\"");
+    click("#clearButton");
+    settle();
+    assert(titles() == "Call the bank", titles());
+    assert(text("#summary") == "1 task left");
+    ui::test::checkLayout();
+}
+
+#[test]
+fun withTheKeyboard() {
+    // The field has the focus first: Tab is the way to the rest.
+    pressKey("Tab");
+    typeText("Water the plants");
+    pressKey("Return");
+    typeText("Pay the rent");
+    pressKey("Return");
+    assert(titles() == "Water the plants, Pay the rent", titles());
+    // Add (disabled: skipped), the tabs, the list (its arrows scroll), then the controls of its rows.
+    pressKey("Tab");
+    assert(has("#filter", "focused"));
+    pressKey("Tab");
+    assert(has("#list", "focused"));
+    pressKey("Tab");
+    assert(has("checkbox \"Water the plants\"", "visible-focus"));
+    pressKey("Space");
+    assert(titles() == "Water the plants (done), Pay the rent", titles());
+    pressKey("Tab");
+    pressKey("Return");
+    assert(has("textbox \"Title\"", "focused"));
+    typeText("Water the garden");
+    pressKey("Return");
+    assert(titles() == "Water the garden (done), Pay the rent", titles());
+    ui::test::checkLayout();
+}
+
+#[test]
+fun renaming() {
+    add("Call the bank");
+    click("button \"Rename Call the bank\"");
+    // What was there is selected: writing replaces it.
+    typeText("Call the bank today");
+    pressKey("Return");
+    assert(titles() == "Call the bank today", titles());
+    click("button \"Rename Call the bank today\"");
+    typeText("Something else");
+    pressKey("Escape");
+    assert(titles() == "Call the bank today", titles());
+    // An empty title is not one.
+    click("button \"Rename Call the bank today\"");
+    pressKey("Backspace");
+    pressKey("Return");
+    assert(titles() == "Call the bank today", titles());
+}
+
+// Written at each change in the folder of the application; the next window reads them.
+#[test]
+fun keptInTheFolderOfTheApplication() {
+    add("Buy milk");
+    add("Call the bank");
+    click("checkbox \"Call the bank\"");
+    const written = fs::readFile(path::join(ui::applicationFolder(), "tasks.json"));
+    const value = if (written is string) json::parse(written) else json::null();
+    assert(value is json::Value &&
+           json::stringify(value) ==
+               "[{\"title\":\"Buy milk\",\"done\":false},{\"title\":\"Call the bank\",\"done\":true}]");
+    const next = app::Main();
+    settle();
+    assert(next.tasks.count == 2 && next.tasks.get(1).done && next.left == 1);
+    next.close();
+    // A file that is not one of tasks is read as none.
+    assert(fs::writeFile(path::join(ui::applicationFolder(), "tasks.json"), "{ not json") is none);
+    assert(app::load().length() == 0);
+}
+
+#[test]
+fun looks() {
+    add("Buy milk");
+    add("Call the bank");
+    click("checkbox \"Buy milk\"");
+    const appearance = ui::appearance();
+    appearance.scheme = ui::ColorScheme::Dark;
+    settle();
+    ui::test::checkLayout();
+    ui::test::snapshot("dark");
+    appearance.scheme = ui::ColorScheme::Light;
+    appearance.highContrast = true;
+    settle();
+    ui::test::checkLayout();
+}

@@ -1,0 +1,49 @@
+warning[W0003]: function `outer` is never used
+ --> returns/missing_return_nested_function.iki:3:5
+  |
+3 | fun outer() : int
+  |     ^^^^^
+  |
+  = help: if this is intentional, prefix it with an underscore: `_outer`
+  = fix: prefix it with an underscore (intentionally unused) (to review)
+  |
+3 - fun outer() : int
+3 + fun _outer() : int
+
+warning[W0003]: function `inner` is never used
+ --> returns/missing_return_nested_function.iki:5:9
+  |
+5 |     fun inner() : int
+  |         ^^^^^
+  |
+  = help: if this is intentional, prefix it with an underscore: `_inner`
+  = fix: prefix it with an underscore (intentionally unused) (to review)
+  |
+5 -     fun inner() : int
+5 +     fun _inner() : int
+
+warning[W0001]: unused variable `a`
+ --> returns/missing_return_nested_function.iki:7:13
+  |
+7 |         var a : int = 1;
+  |             ^
+  |
+  = help: if this is intentional, prefix it with an underscore: `_a`
+  = fix: prefix it with an underscore (intentionally unused) (to review)
+  |
+7 -         var a : int = 1;
+7 +         var _a : int = 1;
+
+error[E0400]: function `inner` must return a value of type `int` on all paths
+ --> returns/missing_return_nested_function.iki:8:5
+  |
+5 |     fun inner() : int
+  |                   --- expected `int` because of the return type
+...
+8 |     }
+  |     ^ the end of the function can be reached without a `return`
+  |
+  = note: the check is conservative: an `if` counts only with an `else`, a loop only when its condition is always `true` and it has no `break`
+  = help: add a `return` at the end of the function
+
+error: could not compile `returns/missing_return_nested_function.iki` due to 1 previous error; 3 warnings emitted

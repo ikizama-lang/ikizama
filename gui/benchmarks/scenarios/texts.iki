@@ -1,0 +1,24 @@
+// U06: 10,000 short texts, all visible; every frame one of them changes.
+import ui;
+
+const window = ui::Window(title: "texts", width: 1920.0, height: 1080.0, color: ui::color("#ffffff"));
+const ink = ui::color("#0f172a");
+
+const texts : list<ui::Text> = [];
+for (i in range(0, 10000)) {
+    const text = ui::Text(
+        $"{i % 1000}",
+        x: 4.0 + (i % 80).toReal() * 23.9,
+        y: 2.0 + (i / 80).toReal() * 8.6,
+        fontSize: 7.0,
+        color: ink
+    );
+    window.content.add(text);
+    texts.push(text);
+}
+
+var frame = 0;
+ui::every(0, fun () {
+    frame += 1;
+    texts[frame * 37 % texts.length()].text = $"{frame % 1000}";
+});

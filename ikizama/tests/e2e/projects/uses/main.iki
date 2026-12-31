@@ -1,0 +1,17 @@
+import fs;
+import io;
+import os;
+import text;
+
+io::println(text::show(8));
+io::println(os::args().join(","));
+
+const word = fs::readFile("data/word.txt");
+
+if (word is error) {
+    io::println(word.code);
+    os::exit(3);
+}
+else {
+    io::println(word.trim());
+}

@@ -1,0 +1,8 @@
+// expect-error: compile 8:9 E0304 the constructor of `Point` takes 2 arguments but 1 argument was supplied
+class Point {
+    public var x : int;
+    public var y : int;
+    fun init(x : int, y : int) {
+    }
+}
+var p = Point(1);

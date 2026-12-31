@@ -1,0 +1,31 @@
+error[E0201]: the name `Red` is defined multiple times
+ --> enums/duplicates.iki:3:19
+  |
+3 | enum Color { Red, Red }
+  |              ---  ^^^ `Red` redefined here
+  |              |
+  |              previous definition of the constant `Red`
+  |
+  = note: variables, parameters and functions share one namespace in each scope
+
+error[E0227]: the values `Small` and `Huge` of the enum `Size` are both 1
+ --> enums/duplicates.iki:4:33
+  |
+4 | enum Size { Small = 1, Big = 0, Huge }
+  |             -----               ^^^^ the same value
+  |             |
+  |             `Small` is 1
+  |
+  = note: a value without `=` is the previous one plus 1
+
+error[E0201]: the name `values` is defined multiple times
+ --> enums/duplicates.iki:5:17
+  |
+5 | enum Mode { On, values }
+  |      ----       ^^^^^^ `values` redefined here
+  |      |
+  |      previous definition of the function `values`
+  |
+  = note: variables, parameters and functions share one namespace in each scope
+
+error: could not compile `enums/duplicates.iki` due to 3 previous errors

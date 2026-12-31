@@ -1,0 +1,22 @@
+// U36: the file of the tests of the visual editor (with the module ui of ikizama-gui).
+import ui;
+
+export component Main : ui::Window {
+    title: "Designer";
+    width: 300.0;
+    height: 200.0;
+
+    ui::Column {
+        spacing: 4.0;
+
+        ui::Text { text: "First"; }
+        ui::Text { text: "Second"; }
+    }
+    ui::Rectangle {
+        x: 150.0;
+        y: 20.0;
+        width: 40.0;
+        height: 40.0;
+        color: ui::color("#2563eb");
+    }
+}

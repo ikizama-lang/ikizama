@@ -1,0 +1,6 @@
+// expect-value: "Hana: 3"
+// T30: `export typename` makes an alias visible to the modules that import it, as `module::Name`.
+import "hero.iki";
+
+const party : hero::Party = [hero::make("Hana", 3)];
+hero::describe(party[0]);

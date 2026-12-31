@@ -1,0 +1,53 @@
+error[E0302]: cannot apply `|` to `bool` and `bool`
+ --> errors/compile_bitwise_operator_types.iki:3:15
+  |
+3 | var _a = true | false;
+  |          ---- ^ ----- bool
+  |          |
+  |          bool
+  |
+  = note: the bitwise operators and the shifts take `int` operands
+  = help: for booleans use `or`
+
+error[E0302]: cannot apply `&` to `real` and `real`
+ --> errors/compile_bitwise_operator_types.iki:4:14
+  |
+4 | var _b = 1.5 & 2.5;
+  |          --- ^ --- real
+  |          |
+  |          real
+  |
+  = note: the bitwise operators and the shifts take `int` operands
+
+error[E0302]: cannot shift `int` by `real`
+ --> errors/compile_bitwise_operator_types.iki:5:12
+  |
+5 | var _c = 1 << 2.0;
+  |          - ^^ --- real
+  |          |
+  |          int
+  |
+  = note: the bitwise operators and the shifts take `int` operands
+
+error[E0302]: cannot apply unary operator `~` to type `real`
+ --> errors/compile_bitwise_operator_types.iki:6:10
+  |
+6 | var _d = ~1.0;
+  |          ^--- real
+
+error[E0302]: cannot compute the remainder of `int` divided by `real`
+ --> errors/compile_bitwise_operator_types.iki:7:12
+  |
+7 | var _e = 1 % 2.0;
+  |          - ^ --- real
+  |          |
+  |          int
+  |
+  = note: there are no implicit conversions between `int` and `real`
+  = help: write the literal as a real: `1.0`
+  = fix: write `1.0`
+  |
+7 - var _e = 1 % 2.0;
+7 + var _e = 1.0 % 2.0;
+
+error: could not compile `errors/compile_bitwise_operator_types.iki` due to 5 previous errors

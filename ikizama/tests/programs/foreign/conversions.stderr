@@ -1,0 +1,67 @@
+error[E0134]: a conversion is a method of the value: `x.toReal()`
+ --> foreign/conversions.iki:4:13
+  |
+4 | const a = x as real;
+  |             ^^^^^^^ a conversion of another language
+  |
+  = fix: convert it with `.toReal()`
+  |
+4 - const a = x as real;
+4 + const a = x.toReal();
+
+error[E0134]: a conversion is a method of the value: `x.toString()`
+ --> foreign/conversions.iki:5:11
+  |
+5 | const b = (string) x;
+  |           ^^^^^^^^^^ a conversion of another language
+  |
+  = fix: convert it with `.toString()`
+  |
+5 - const b = (string) x;
+5 + const b = x.toString();
+
+error[E0134]: a conversion is a method of the value: `x.toString()`
+ --> foreign/conversions.iki:6:11
+  |
+6 | const c = string(x + 1);
+  |           ^^^^^^^^^^^^^ a conversion of another language
+  |
+  = fix: convert it with `.toString()`
+  |
+6 - const c = string(x + 1);
+6 + const c = ((x + 1).toString());
+
+error[E0134]: a conversion is a method of the value: `x.toReal()`
+ --> foreign/conversions.iki:7:11
+  |
+7 | const d = real(s);
+  |           ^^^^^^^ a conversion of another language
+  |
+  = fix: convert it with `.toReal()`
+  |
+7 - const d = real(s);
+7 + const d = s.toReal();
+
+error[E0134]: a conversion is a method of the value: `x.toString()`
+ --> foreign/conversions.iki:8:11
+  |
+8 | const e = string(x).length();
+  |           ^^^^^^^^^ a conversion of another language
+  |
+  = fix: convert it with `.toString()`
+  |
+8 - const e = string(x).length();
+8 + const e = x.toString().length();
+
+error[E0134]: a conversion is a method of the value: `x.toReal()`
+ --> foreign/conversions.iki:9:19
+  |
+9 | const f = (x + 1) as real;
+  |                   ^^^^^^^ a conversion of another language
+  |
+  = fix: convert it with `.toReal()`
+  |
+9 - const f = (x + 1) as real;
+9 + const f = (x + 1).toReal();
+
+error: could not compile `foreign/conversions.iki` due to 6 previous errors

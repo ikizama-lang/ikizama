@@ -1,0 +1,41 @@
+error[E0244]: the argument `note` of `#[deprecated]` is a string
+ --> attributes/error_arguments.iki:5:21
+  |
+5 | #[deprecated(note = 1)]
+  |                     ^ expected a string
+  |
+  = note: the arguments of `#[deprecated]` (all optional): `note = "...", since = "..."`
+
+error[E0244]: `#[deprecated]` has no argument `reason`
+ --> attributes/error_arguments.iki:8:14
+  |
+8 | #[deprecated(reason = "old")]
+  |              ^^^^^^ unknown argument
+  |
+  = note: the arguments of `#[deprecated]` (all optional): `note = "...", since = "..."`
+
+error[E0244]: too many arguments for `#[deprecated]`
+  --> attributes/error_arguments.iki:11:21
+   |
+11 | #[deprecated("old", "older")]
+   |                     ^^^^^^^ write it with its name
+   |
+   = note: the arguments of `#[deprecated]` (all optional): `note = "...", since = "..."`
+
+error[E0244]: the argument `note` of `#[deprecated]` is given twice
+  --> attributes/error_arguments.iki:14:28
+   |
+14 | #[deprecated("old", note = "older")]
+   |                            ^^^^^^^ again
+   |
+   = note: the arguments of `#[deprecated]` (all optional): `note = "...", since = "..."`
+
+error[E0244]: the argument `since` of `#[deprecated]` is a string
+  --> attributes/error_arguments.iki:17:22
+   |
+17 | #[deprecated(since = old)]
+   |                      ^^^ expected a string
+   |
+   = note: the arguments of `#[deprecated]` (all optional): `note = "...", since = "..."`
+
+error: could not compile `attributes/error_arguments.iki` due to 5 previous errors

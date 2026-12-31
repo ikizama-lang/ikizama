@@ -1,0 +1,406 @@
+{
+  "$schema": "https://raw.githubusercontent.com/martinring/tmlanguage/master/tmlanguage.json",
+  "name": "Ikizama",
+  "scopeName": "source.ikizama",
+  "fileTypes": ["iki"],
+  "patterns": [
+    { "include": "#comments" },
+    { "include": "#strings" },
+    { "include": "#labels" },
+    { "include": "#attributes" },
+    { "include": "#declarations" },
+    { "include": "#keywords" },
+    { "include": "#builtinTypes" },
+    { "include": "#numbers" },
+    { "include": "#qualifiers" },
+    { "include": "#calls" },
+    { "include": "#operators" },
+    { "include": "#punctuation" }
+  ],
+  "repository": {
+    "comments": {
+      "patterns": [
+        {
+          "name": "comment.line.double-slash.ikizama",
+          "begin": "//",
+          "beginCaptures": { "0": { "name": "punctuation.definition.comment.ikizama" } },
+          "end": "$"
+        },
+        { "include": "#blockComment" }
+      ]
+    },
+    "blockComment": {
+      "patterns": [
+        {
+          "comment": "T57: a block comment, nested.",
+          "name": "comment.block.ikizama",
+          "begin": "/\\*",
+          "beginCaptures": { "0": { "name": "punctuation.definition.comment.begin.ikizama" } },
+          "end": "\\*/",
+          "endCaptures": { "0": { "name": "punctuation.definition.comment.end.ikizama" } },
+          "patterns": [{ "include": "#blockComment" }]
+        }
+      ]
+    },
+    "strings": {
+      "patterns": [
+        {
+          "comment": "T57: the raw and multi-line strings, before the others (`r` and `$r`: no escapes).",
+          "name": "string.interpolated.raw.ikizama",
+          "begin": "\\$r\"\"\"",
+          "beginCaptures": { "0": { "name": "punctuation.definition.string.begin.ikizama" } },
+          "end": "^\\s*\"\"\"",
+          "endCaptures": { "0": { "name": "punctuation.definition.string.end.ikizama" } },
+          "patterns": [{ "include": "#interpolation" }]
+        },
+        {
+          "name": "string.interpolated.raw.ikizama",
+          "begin": "\\$r'''",
+          "beginCaptures": { "0": { "name": "punctuation.definition.string.begin.ikizama" } },
+          "end": "^\\s*'''",
+          "endCaptures": { "0": { "name": "punctuation.definition.string.end.ikizama" } },
+          "patterns": [{ "include": "#interpolation" }]
+        },
+        {
+          "name": "string.interpolated.triple.ikizama",
+          "begin": "\\$\"\"\"",
+          "beginCaptures": { "0": { "name": "punctuation.definition.string.begin.ikizama" } },
+          "end": "^\\s*\"\"\"",
+          "endCaptures": { "0": { "name": "punctuation.definition.string.end.ikizama" } },
+          "patterns": [{ "include": "#escapes" }, { "include": "#interpolation" }]
+        },
+        {
+          "name": "string.interpolated.triple.ikizama",
+          "begin": "\\$'''",
+          "beginCaptures": { "0": { "name": "punctuation.definition.string.begin.ikizama" } },
+          "end": "^\\s*'''",
+          "endCaptures": { "0": { "name": "punctuation.definition.string.end.ikizama" } },
+          "patterns": [{ "include": "#escapes" }, { "include": "#interpolation" }]
+        },
+        {
+          "name": "string.interpolated.raw.ikizama",
+          "begin": "\\$r\"",
+          "beginCaptures": { "0": { "name": "punctuation.definition.string.begin.ikizama" } },
+          "end": "\"",
+          "endCaptures": { "0": { "name": "punctuation.definition.string.end.ikizama" } },
+          "patterns": [{ "include": "#interpolation" }]
+        },
+        {
+          "name": "string.interpolated.raw.ikizama",
+          "begin": "\\$r'",
+          "beginCaptures": { "0": { "name": "punctuation.definition.string.begin.ikizama" } },
+          "end": "'",
+          "endCaptures": { "0": { "name": "punctuation.definition.string.end.ikizama" } },
+          "patterns": [{ "include": "#interpolation" }]
+        },
+        {
+          "name": "string.quoted.raw.ikizama",
+          "begin": "\\br\"\"\"",
+          "beginCaptures": { "0": { "name": "punctuation.definition.string.begin.ikizama" } },
+          "end": "^\\s*\"\"\"",
+          "endCaptures": { "0": { "name": "punctuation.definition.string.end.ikizama" } },
+          "patterns": []
+        },
+        {
+          "name": "string.quoted.raw.ikizama",
+          "begin": "\\br'''",
+          "beginCaptures": { "0": { "name": "punctuation.definition.string.begin.ikizama" } },
+          "end": "^\\s*'''",
+          "endCaptures": { "0": { "name": "punctuation.definition.string.end.ikizama" } },
+          "patterns": []
+        },
+        {
+          "comment": "T65: the bytes literals, before the other strings (`b`: `\\\\xNN` escapes, ASCII only).",
+          "name": "string.quoted.triple.bytes.ikizama",
+          "begin": "\\bb\"\"\"",
+          "beginCaptures": { "0": { "name": "punctuation.definition.string.begin.ikizama" } },
+          "end": "^\\s*\"\"\"",
+          "endCaptures": { "0": { "name": "punctuation.definition.string.end.ikizama" } },
+          "patterns": [{ "include": "#byteEscapes" }]
+        },
+        {
+          "name": "string.quoted.triple.bytes.ikizama",
+          "begin": "\\bb'''",
+          "beginCaptures": { "0": { "name": "punctuation.definition.string.begin.ikizama" } },
+          "end": "^\\s*'''",
+          "endCaptures": { "0": { "name": "punctuation.definition.string.end.ikizama" } },
+          "patterns": [{ "include": "#byteEscapes" }]
+        },
+        {
+          "name": "string.quoted.double.bytes.ikizama",
+          "begin": "\\bb\"",
+          "beginCaptures": { "0": { "name": "punctuation.definition.string.begin.ikizama" } },
+          "end": "\"",
+          "endCaptures": { "0": { "name": "punctuation.definition.string.end.ikizama" } },
+          "patterns": [{ "include": "#byteEscapes" }]
+        },
+        {
+          "name": "string.quoted.single.bytes.ikizama",
+          "begin": "\\bb'",
+          "beginCaptures": { "0": { "name": "punctuation.definition.string.begin.ikizama" } },
+          "end": "'",
+          "endCaptures": { "0": { "name": "punctuation.definition.string.end.ikizama" } },
+          "patterns": [{ "include": "#byteEscapes" }]
+        },
+        {
+          "name": "string.quoted.triple.ikizama",
+          "begin": "\"\"\"",
+          "beginCaptures": { "0": { "name": "punctuation.definition.string.begin.ikizama" } },
+          "end": "^\\s*\"\"\"",
+          "endCaptures": { "0": { "name": "punctuation.definition.string.end.ikizama" } },
+          "patterns": [{ "include": "#escapes" }]
+        },
+        {
+          "name": "string.quoted.triple.ikizama",
+          "begin": "'''",
+          "beginCaptures": { "0": { "name": "punctuation.definition.string.begin.ikizama" } },
+          "end": "^\\s*'''",
+          "endCaptures": { "0": { "name": "punctuation.definition.string.end.ikizama" } },
+          "patterns": [{ "include": "#escapes" }]
+        },
+        {
+          "name": "string.quoted.raw.ikizama",
+          "begin": "\\br\"",
+          "beginCaptures": { "0": { "name": "punctuation.definition.string.begin.ikizama" } },
+          "end": "\"",
+          "endCaptures": { "0": { "name": "punctuation.definition.string.end.ikizama" } },
+          "patterns": []
+        },
+        {
+          "name": "string.quoted.raw.ikizama",
+          "begin": "\\br'",
+          "beginCaptures": { "0": { "name": "punctuation.definition.string.begin.ikizama" } },
+          "end": "'",
+          "endCaptures": { "0": { "name": "punctuation.definition.string.end.ikizama" } },
+          "patterns": []
+        },
+        {
+          "comment": "T44a: an interpolated string, `$\"x = {x:.2}\"`.",
+          "name": "string.interpolated.double.ikizama",
+          "begin": "\\$\"",
+          "beginCaptures": { "0": { "name": "punctuation.definition.string.begin.ikizama" } },
+          "end": "\"",
+          "endCaptures": { "0": { "name": "punctuation.definition.string.end.ikizama" } },
+          "patterns": [{ "include": "#escapes" }, { "include": "#interpolation" }]
+        },
+        {
+          "name": "string.interpolated.single.ikizama",
+          "begin": "\\$'",
+          "beginCaptures": { "0": { "name": "punctuation.definition.string.begin.ikizama" } },
+          "end": "'",
+          "endCaptures": { "0": { "name": "punctuation.definition.string.end.ikizama" } },
+          "patterns": [{ "include": "#escapes" }, { "include": "#interpolation" }]
+        },
+        {
+          "name": "string.quoted.double.ikizama",
+          "begin": "\"",
+          "beginCaptures": { "0": { "name": "punctuation.definition.string.begin.ikizama" } },
+          "end": "\"",
+          "endCaptures": { "0": { "name": "punctuation.definition.string.end.ikizama" } },
+          "patterns": [{ "include": "#escapes" }]
+        },
+        {
+          "name": "string.quoted.single.ikizama",
+          "begin": "'",
+          "beginCaptures": { "0": { "name": "punctuation.definition.string.begin.ikizama" } },
+          "end": "'",
+          "endCaptures": { "0": { "name": "punctuation.definition.string.end.ikizama" } },
+          "patterns": [{ "include": "#escapes" }]
+        }
+      ]
+    },
+    "byteEscapes": {
+      "comment": "T65: the escapes of a bytes literal; a character that is not ASCII is not a byte.",
+      "patterns": [
+        { "name": "constant.character.escape.ikizama", "match": "\\\\[nrt\\\\'\"]" },
+        { "name": "constant.character.escape.byte.ikizama", "match": "\\\\x[0-9A-Fa-f]{2}" },
+        { "name": "invalid.illegal.escape.ikizama", "match": "\\\\." },
+        { "name": "invalid.illegal.character.ikizama", "match": "[^\\x{00}-\\x{7F}]" }
+      ]
+    },
+    "escapes": {
+      "patterns": [
+        { "name": "constant.character.escape.ikizama", "match": "\\\\[nrt\\\\'\"]" },
+        { "comment": "T57.", "name": "constant.character.escape.unicode.ikizama", "match": "\\\\u\\{[0-9A-Fa-f]{1,6}\\}" },
+        { "name": "invalid.illegal.escape.ikizama", "match": "\\\\." }
+      ]
+    },
+    "interpolation": {
+      "patterns": [
+        { "name": "constant.character.escape.brace.ikizama", "match": "\\{\\{|\\}\\}" },
+        {
+          "comment": "A placeholder: an expression and an optional format specification after `:`.",
+          "name": "meta.interpolation.ikizama",
+          "begin": "\\{",
+          "beginCaptures": { "0": { "name": "punctuation.section.interpolation.begin.ikizama" } },
+          "end": "\\}",
+          "endCaptures": { "0": { "name": "punctuation.section.interpolation.end.ikizama" } },
+          "patterns": [
+            { "name": "storage.modifier.format.ikizama", "match": "(?<!:):(?!:)[^}:\"']*(?=\\})" },
+            {
+              "comment": "Braces inside the expression (a map literal).",
+              "begin": "\\{",
+              "end": "\\}",
+              "patterns": [{ "include": "$self" }]
+            },
+            { "include": "$self" }
+          ]
+        }
+      ]
+    },
+    "labels": {
+      "patterns": [
+        { "name": "entity.name.label.ikizama", "match": "@[A-Za-z_][A-Za-z0-9_]*" }
+      ]
+    },
+    "attributes": {
+      "comment": "T34b: `#[name(arguments)]` before a declaration; the arguments are highlighted as code.",
+      "patterns": [
+        {
+          "name": "meta.attribute.ikizama",
+          "begin": "(#\\[)\\s*([A-Za-z_][A-Za-z0-9_]*)",
+          "beginCaptures": {
+            "1": { "name": "punctuation.definition.attribute.ikizama" },
+            "2": { "name": "entity.name.function.attribute.ikizama" }
+          },
+          "end": "\\]",
+          "endCaptures": { "0": { "name": "punctuation.definition.attribute.ikizama" } },
+          "patterns": [
+            { "include": "#strings" },
+            { "include": "#numbers" },
+            { "include": "#keywords" },
+            { "include": "#operators" },
+            { "include": "#punctuation" }
+          ]
+        }
+      ]
+    },
+    "declarations": {
+      "patterns": [
+        {
+          "match": "\\b(fun)\\s+([A-Za-z_][A-Za-z0-9_]*)",
+          "captures": {
+            "1": { "name": "storage.type.function.ikizama" },
+            "2": { "name": "entity.name.function.ikizama" }
+          }
+        },
+        {
+          "match": "\\b(class)\\s+([A-Za-z_][A-Za-z0-9_]*)",
+          "captures": {
+            "1": { "name": "storage.type.class.ikizama" },
+            "2": { "name": "entity.name.type.class.ikizama" }
+          }
+        },
+        {
+          "match": "\\b(enum)\\s+([A-Za-z_][A-Za-z0-9_]*)",
+          "captures": {
+            "1": { "name": "storage.type.enum.ikizama" },
+            "2": { "name": "entity.name.type.enum.ikizama" }
+          }
+        },
+        {
+          "match": "\\b(typename)\\s+([A-Za-z_][A-Za-z0-9_]*)",
+          "captures": {
+            "1": { "name": "storage.type.typename.ikizama" },
+            "2": { "name": "entity.name.type.alias.ikizama" }
+          }
+        },
+        {
+          "match": "\\b(namespace)\\s+([A-Za-z_][A-Za-z0-9_]*)",
+          "captures": {
+            "1": { "name": "storage.type.namespace.ikizama" },
+            "2": { "name": "entity.name.namespace.ikizama" }
+          }
+        },
+        {
+          "match": "\\b(const)\\s+([A-Za-z_][A-Za-z0-9_]*)",
+          "captures": {
+            "1": { "name": "storage.type.ikizama" },
+            "2": { "name": "variable.other.constant.ikizama" }
+          }
+        },
+        {
+          "match": "\\b(var)\\s+([A-Za-z_][A-Za-z0-9_]*)",
+          "captures": {
+            "1": { "name": "storage.type.ikizama" },
+            "2": { "name": "variable.other.declaration.ikizama" }
+          }
+        }
+      ]
+    },
+    "keywords": {
+      "patterns": [
+        { "name": "keyword.control.ikizama", "match": "\\b(if|elif|else|match|while|for|in|break|continue|return|yield)\\b" },
+        { "name": "keyword.control.exception.ikizama", "match": "\\b(try|catch|finally|panic)\\b" },
+        { "name": "keyword.control.import.ikizama", "match": "\\b(import|export|as|use)\\b" },
+        { "name": "storage.type.ikizama", "match": "\\b(fun|var|const|namespace|class|typename|enum)\\b" },
+        { "name": "keyword.operator.typeof.ikizama", "match": "\\b(typeof|is)\\b" },
+        { "name": "keyword.operator.logical.ikizama", "match": "\\b(and|or)\\b" },
+        { "name": "constant.language.ikizama", "match": "\\b(true|false|none)\\b" },
+        { "name": "support.type.primitive.ikizama", "match": "\\b(bool|int|real|string)\\b" },
+        { "name": "variable.language.this.ikizama", "match": "\\b(this)\\b" },
+        { "comment": "T34: the base class in the methods of a subclass.", "name": "variable.language.super.ikizama", "match": "\\b(super)\\b" },
+        { "comment": "T34: the modifiers of the classes and of their members (T61: `static`).", "name": "storage.modifier.ikizama", "match": "\\b(abstract|override|public|private|protected|static)\\b" },
+        { "comment": "T55: words reserved for a future version of the language: they cannot be names.", "name": "keyword.other.reserved.ikizama", "match": "\\b(async|await|interface|trait|impl|defer|operator|macro|type|module|where|struct)\\b" }
+      ]
+    },
+    "builtinTypes": {
+      "comment": "T42: `error` (T65: `bytes`), a built-in type that is not a keyword (a declaration of the program may shadow its constructor).",
+      "patterns": [
+        { "name": "support.type.builtin.ikizama", "match": "\\b(error|bytes)\\b" },
+        { "comment": "T44e: `range(start, end, step)`, T44f: `assert(condition, message)`, built-in functions (not keywords either).", "name": "support.function.builtin.ikizama", "match": "\\b(range|assert)(?=\\s*\\()" }
+      ]
+    },
+    "numbers": {
+      "patterns": [
+        { "comment": "T89: the other bases, `_` between two digits.", "name": "constant.numeric.hex.ikizama", "match": "\\b0[xX][0-9a-fA-F]+(_[0-9a-fA-F]+)*\\b" },
+        { "name": "constant.numeric.binary.ikizama", "match": "\\b0[bB][01]+(_[01]+)*\\b" },
+        { "name": "constant.numeric.octal.ikizama", "match": "\\b0[oO][0-7]+(_[0-7]+)*\\b" },
+        { "name": "constant.numeric.real.ikizama", "match": "\\b\\d+(_\\d+)*\\.\\d+(_\\d+)*\\b" },
+        { "name": "constant.numeric.integer.ikizama", "match": "\\b\\d+(_\\d+)*\\b" }
+      ]
+    },
+    "qualifiers": {
+      "patterns": [
+        {
+          "match": "\\b([A-Za-z_][A-Za-z0-9_]*)\\s*(::)",
+          "captures": {
+            "1": { "name": "entity.name.namespace.ikizama" },
+            "2": { "name": "punctuation.separator.namespace.ikizama" }
+          }
+        }
+      ]
+    },
+    "calls": {
+      "patterns": [
+        {
+          "match": "\\b([A-Za-z_][A-Za-z0-9_]*)\\s*(?=\\(|<[A-Za-z0-9_:,?| ()<>-]*>\\s*\\()",
+          "captures": { "1": { "name": "entity.name.function.call.ikizama" } }
+        }
+      ]
+    },
+    "operators": {
+      "patterns": [
+        { "comment": "T57: `a ?? b` and `x?.m`.", "name": "keyword.operator.coalesce.ikizama", "match": "\\?\\?" },
+        { "name": "keyword.operator.optional-chain.ikizama", "match": "\\?(?=\\.)" },
+        { "name": "keyword.operator.arrow.ikizama", "match": "->" },
+        { "comment": "T56: the body of a short anonymous function, `(x) => x * 2`.", "name": "storage.type.function.arrow.ikizama", "match": "=>" },
+        { "name": "keyword.operator.assignment.compound.ikizama", "match": "<<=|>>=|[-+*/%&|^]=" },
+        { "name": "keyword.operator.bitwise.shift.ikizama", "match": "<<|>>" },
+        { "comment": "T34c: `===` and `!==`, the identity.", "name": "keyword.operator.comparison.ikizama", "match": "===|!==|==|!=|<=|>=|<|>" },
+        { "name": "keyword.operator.logical.ikizama", "match": "&&|\\|\\||!" },
+        { "name": "keyword.operator.assignment.ikizama", "match": "=" },
+        { "name": "keyword.operator.bitwise.ikizama", "match": "[&|^~]" },
+        { "name": "keyword.operator.arithmetic.ikizama", "match": "[-+*/%]" },
+        { "comment": "T42: `f()?` (and the optional types `T?`).", "name": "keyword.operator.propagate.ikizama", "match": "\\?" }
+      ]
+    },
+    "punctuation": {
+      "patterns": [
+        { "name": "punctuation.terminator.statement.ikizama", "match": ";" },
+        { "name": "punctuation.separator.comma.ikizama", "match": "," },
+        { "name": "punctuation.separator.type.ikizama", "match": ":" }
+      ]
+    }
+  }
+}

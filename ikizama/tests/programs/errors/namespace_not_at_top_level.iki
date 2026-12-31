@@ -1,0 +1,11 @@
+// expect-error: parse 5:5 E0109 a namespace can be declared only at the top level or inside a namespace
+// T25: namespaces live as long as the script: not in functions or blocks; only declarations inside.
+
+import io; use io::println; fun f() {
+    namespace inner {
+    }
+}
+
+namespace geo {
+    println("code");
+}

@@ -1,0 +1,10 @@
+// expect-error: parse 6:14 E0100 expected value after `=>`, found `{`
+// T32a: the arms of a `match` expression are values; arms with statements belong in a `match` statement. The arm with
+// the error is skipped up to its comma, the next arms are read.
+fun f(n : int) : int {
+    return match (n) {
+        0 => { const k = 1; return k; },
+        (a, b) => 2,
+        _ => 3,
+    };
+}

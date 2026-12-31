@@ -1,0 +1,9 @@
+import io;
+// T84: a function known to one library.
+import math;
+const a = math::sqrt(4.0);
+const b = math::pow(2.0, 3.0);
+io::println(a + b);
+
+// expect-error: compile 3:11 E0200 undefined function `sqrt`
+// expect-fixed: review

@@ -1,0 +1,6 @@
+// expect-error: compile 2:20 E0216 the type `string` has no method `lenght`
+const _a = "hello".lenght();
+const _b = 5.trim();
+const _c = 1.5.toReal();
+const _d = 2.round();
+const _e = true.length();

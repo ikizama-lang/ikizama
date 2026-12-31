@@ -1,0 +1,408 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+  # A release runs all of it on its tag and takes its packages (release.yml).
+  workflow_call:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  # vcpkg binary cache (ICU is slow to build): restored/saved with actions/cache below.
+  VCPKG_BINARY_SOURCES: clear;files,${{ github.workspace }}/.vcpkg-cache,readwrite
+
+jobs:
+  build:
+    name: ${{ matrix.name }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # Pinned to the image that ships Visual Studio 2022 (preset generator "Visual Studio 17 2022").
+          - { name: Windows MSVC Debug,        os: windows-2022, configure: windows-msvc,        preset: windows-msvc-debug,   cache: windows-msvc }
+          - { name: Windows MSVC Release,      os: windows-2022, configure: windows-msvc,        preset: windows-msvc-release, cache: windows-msvc }
+          - { name: Ubuntu GCC Debug,          os: ubuntu-24.04, configure: linux-gcc-debug,     preset: linux-gcc-debug,      cache: linux }
+          - { name: Ubuntu GCC Release,        os: ubuntu-24.04, configure: linux-gcc-release,   preset: linux-gcc-release,    cache: linux }
+          - { name: Ubuntu Clang ASan+UBSan,   os: ubuntu-24.04, configure: linux-clang-asan,    preset: linux-clang-asan,     cache: linux }
+          - { name: Ubuntu Clang Coverage,     os: ubuntu-24.04, configure: linux-clang-coverage, preset: linux-clang-coverage, cache: linux }
+          - { name: macOS Apple Clang Debug,   os: macos-15,     configure: macos-clang-debug,   preset: macos-clang-debug,    cache: macos }
+          - { name: macOS Apple Clang Release, os: macos-15,     configure: macos-clang-release, preset: macos-clang-release,  cache: macos }
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install build tools (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ninja-build autoconf autoconf-archive automake libtool pkg-config
+
+      - name: Install build tools (macOS)
+        if: runner.os == 'macOS'
+        run: brew install ninja autoconf autoconf-archive automake libtool pkg-config
+
+      - name: Prepare vcpkg cache directory
+        shell: bash
+        run: mkdir -p "${{ github.workspace }}/.vcpkg-cache"
+
+      - name: Restore vcpkg binary cache
+        uses: actions/cache@v4
+        with:
+          path: .vcpkg-cache
+          key: vcpkg-${{ matrix.cache }}-${{ hashFiles('vcpkg.json', 'vcpkg-configuration.json', 'ikizama/cmake/dependencies/vcpkg.cmake') }}
+          restore-keys: vcpkg-${{ matrix.cache }}-
+
+      - name: Configure
+        run: cmake --preset ${{ matrix.configure }}
+
+      - name: Build
+        run: cmake --build --preset ${{ matrix.preset }} --parallel
+
+      - name: Test
+        run: ctest --preset ${{ matrix.preset }}
+
+      # GC stress mode (a collection after every allocation) under ASan: a missing GC root becomes a
+      # use-after-free reported by the sanitizer. Not programstests: every program already runs in GC stress mode
+      # there (the variant `_gcstress`, whatever the environment).
+      - name: Test (GC stress mode)
+        if: matrix.preset == 'linux-clang-asan'
+        env:
+          IKIZAMA_GC_STRESS: "1"
+        run: ctest --preset ${{ matrix.preset }} -E '^programstests$'
+
+      # T54a: the VS Code extension with the tools just built (on Linux under xvfb; T54: also on Windows and macOS):
+      # completion, hover, definition, diagnostics, the debugger, formatting, the Test panel, the bundled tool
+      # (editors/vscode/test).
+      - name: Set up Node.js (VS Code extension)
+        if: matrix.preset == 'linux-gcc-release' || matrix.preset == 'windows-msvc-release' || matrix.preset == 'macos-clang-release'
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: ikizama/editors/vscode/package-lock.json
+
+      - name: Test the VS Code extension
+        if: matrix.preset == 'linux-gcc-release' || matrix.preset == 'windows-msvc-release' || matrix.preset == 'macos-clang-release'
+        working-directory: ikizama/editors/vscode
+        shell: bash
+        run: |
+          apps="${{ github.workspace }}/out/build/${{ matrix.configure }}/ikizama/src/apps"
+          if [ "$RUNNER_OS" = "Windows" ]; then
+            export IKIZAMA_LSP="$apps/ikizama-lsp/Release/ikizama-lsp.exe"
+            export IKIZAMA_DAP="$apps/ikizama-dap/Release/ikizama-dap.exe"
+            export IKIZAMA_DEV="$apps/ikizama-dev/Release/ikizama-dev.exe"
+          else
+            export IKIZAMA_LSP="$apps/ikizama-lsp/ikizama-lsp"
+          fi
+          npm ci
+          if [ "$RUNNER_OS" = "Linux" ]; then
+            sudo apt-get install -y xvfb
+            xvfb-run -a npm test
+          else
+            npm test
+          fi
+
+      # The code coverage of the language by its tests (ikizama/cmake/coverage.cmake): the totals in the summary of
+      # the job, the report as an artifact.
+      - name: Coverage report
+        if: matrix.preset == 'linux-clang-coverage'
+        run: |
+          cmake -P ikizama/cmake/coverage.cmake
+          {
+            echo '### Code coverage of the language'
+            echo '```'
+            head -n 2 out/build/linux-clang-coverage/coverage/summary.txt
+            grep '^TOTAL' out/build/linux-clang-coverage/coverage/summary.txt
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload the coverage report
+        if: matrix.preset == 'linux-clang-coverage'
+        uses: actions/upload-artifact@v4
+        with:
+          name: coverage
+          path: |
+            out/build/linux-clang-coverage/coverage/summary.txt
+            out/build/linux-clang-coverage/coverage/html
+
+      # T18: the portability of the .ikb format is checked by the reference files in ikizama/tests/programs/bytecode
+      # (written once, checked in): on every platform of the matrix the compiler must produce exactly those
+      # bytes and the VM must run them (programstests, ReferenceBytecodeTests).
+
+  # The packages, one per platform, as artifacts. T59: the archive of the tools (ikizama/cmake/package-tools.cmake), tried
+  # after it is made. T54: the VS Code extension with its tools (a stripped Release ikizama-dev, which is also the language
+  # server, the debugger and the compiler; on Windows the ICU DLLs next to it). release.yml puts them in the draft
+  # of a release; the Marketplace and Open VSX only on request of the owner (T59).
+  packages:
+    name: Packages ${{ matrix.platform }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { platform: win32-x64,    os: windows-2022,     configure: windows-msvc,        preset: windows-msvc-release, triplet: x64-windows, cache: windows-msvc }
+          - { platform: linux-x64,    os: ubuntu-24.04,     configure: linux-gcc-release,   preset: linux-gcc-release,    triplet: x64-linux,   cache: linux }
+          - { platform: linux-arm64,  os: ubuntu-24.04-arm, configure: linux-gcc-release,   preset: linux-gcc-release,    triplet: arm64-linux, cache: linux-arm64 }
+          - { platform: darwin-arm64, os: macos-15,         configure: macos-clang-release, preset: macos-clang-release,  triplet: arm64-osx,   cache: macos }
+          - { platform: darwin-x64,   os: macos-15-intel,   configure: macos-clang-release, preset: macos-clang-release,  triplet: x64-osx,     cache: macos-x64 }
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install build tools (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ninja-build autoconf autoconf-archive automake libtool pkg-config
+
+      - name: Install build tools (macOS)
+        if: runner.os == 'macOS'
+        run: brew install ninja autoconf autoconf-archive automake libtool pkg-config
+
+      - name: Prepare vcpkg cache directory
+        shell: bash
+        run: mkdir -p "${{ github.workspace }}/.vcpkg-cache"
+
+      - name: Restore vcpkg binary cache
+        uses: actions/cache@v4
+        with:
+          path: .vcpkg-cache
+          key: vcpkg-${{ matrix.cache }}-${{ hashFiles('vcpkg.json', 'vcpkg-configuration.json', 'ikizama/cmake/dependencies/vcpkg.cmake') }}
+          restore-keys: vcpkg-${{ matrix.cache }}-
+
+      - name: Configure
+        run: cmake --preset ${{ matrix.configure }} -DIKIZAMA_BUILD_TESTS=OFF
+
+      - name: Build
+        run: cmake --build --preset ${{ matrix.preset }} --parallel
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Pack the tools
+        shell: bash
+        run: |
+          build="out/build/${{ matrix.configure }}"
+          share="$build/vcpkg_installed/${{ matrix.triplet }}/share"
+          libraries=""
+          if [ "$RUNNER_OS" = "Windows" ]; then
+            libraries="$(ls "$build"/ikizama/src/apps/ikizama-dev/Release/*.dll | tr '\n' ';')"
+          fi
+          cmake -DBUILD="$build" -DPLATFORM=${{ matrix.platform }} -DLIBRARIES="$libraries" \
+                -DLICENSES="$share/icu/copyright;$share/magic-enum/copyright" \
+                -DOUTPUT="$PWD/out/packages" -P ikizama/cmake/package-tools.cmake
+
+      - name: Try the tools of the archive
+        shell: bash
+        run: |
+          mkdir -p out/try
+          cd out/try
+          cmake -E tar xf ../packages/ikizama-*
+          bin="$(ls -d "$PWD"/ikizama-*/bin)"
+
+          for tool in ikizama ikizamac ikizama-dev ikizama-build ikizama-lsp ikizama-dap ikizama-mcp; do
+            "$bin/$tool" --version
+          done
+
+          "$bin/ikizama-dev" run ../../ikizama/examples/basics.iki
+          "$bin/ikizama-build" init hello
+          cd hello
+          "$bin/ikizama-build" test
+          "$bin/ikizama-build" package
+
+      - name: Upload the archive of the tools
+        uses: actions/upload-artifact@v4
+        with:
+          name: tools-${{ matrix.platform }}
+          path: out/packages/ikizama-*
+
+      - name: Pack the extension of VS Code
+        shell: bash
+        run: |
+          build="out/build/${{ matrix.configure }}"
+          share="$build/vcpkg_installed/${{ matrix.triplet }}/share"
+          if [ "$RUNNER_OS" = "Windows" ]; then
+            dir="$build/ikizama/src/apps/ikizama-dev/Release"
+            tool="$dir/ikizama-dev.exe"
+            libraries="$(ls "$dir"/*.dll | tr '\n' ';')"
+          else
+            tool="out/package/ikizama-dev"
+            mkdir -p out/package
+            cp "$build/ikizama/src/apps/ikizama-dev/ikizama-dev" "$tool"
+            strip "$tool"
+            libraries=""
+          fi
+          cmake -DPLATFORM=${{ matrix.platform }} -DTOOL="$tool" -DLIBRARIES="$libraries" \
+                -DLICENSES="$share/icu/copyright;$share/magic-enum/copyright" \
+                -DOUTPUT="$PWD/out/ikizama-${{ matrix.platform }}.vsix" -P ikizama/editors/vscode/make-vsix.cmake
+
+      - name: Upload the extension of VS Code
+        uses: actions/upload-artifact@v4
+        with:
+          name: vscode-${{ matrix.platform }}
+          path: out/ikizama-${{ matrix.platform }}.vsix
+
+  # The fuzzers of tests/fuzz (libFuzzer with ASan/UBSan, preset linux-clang-fuzz): the seeds, then a few minutes each.
+  fuzz:
+    name: Ubuntu Clang Fuzzers
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install build tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ninja-build autoconf autoconf-archive automake libtool pkg-config
+
+      - name: Prepare vcpkg cache directory
+        run: mkdir -p "${{ github.workspace }}/.vcpkg-cache"
+
+      - name: Restore vcpkg binary cache
+        uses: actions/cache@v4
+        with:
+          path: .vcpkg-cache
+          key: vcpkg-linux-${{ hashFiles('vcpkg.json', 'vcpkg-configuration.json', 'ikizama/cmake/dependencies/vcpkg.cmake') }}
+          restore-keys: vcpkg-linux-
+
+      - name: Configure
+        run: cmake --preset linux-clang-fuzz
+
+      - name: Build
+        run: cmake --build --preset linux-clang-fuzz --parallel --target ikizama-fuzzers ikizamac
+
+      - name: Seeds
+        run: ctest --preset linux-clang-fuzz -R fuzz_
+
+      - name: Fuzz
+        working-directory: out/build/linux-clang-fuzz/ikizama/tests/fuzz
+        env:
+          ASAN_OPTIONS: detect_leaks=1:abort_on_error=1
+          UBSAN_OPTIONS: print_stacktrace=1:halt_on_error=1
+        run: |
+          mkdir -p found/{compiler,bytecode,library,project,messages} crashes
+          ./compilerfuzzer -dict=${{ github.workspace }}/ikizama/tests/fuzz/ikizama.dict -max_total_time=240 -timeout=10 \
+            -artifact_prefix=crashes/compiler- found/compiler corpus/compiler
+          ./bytecodefuzzer -max_total_time=120 -timeout=10 -artifact_prefix=crashes/bytecode- found/bytecode corpus/bytecode
+
+          for target in library project messages; do
+            ./${target}fuzzer -max_total_time=60 -timeout=20 -artifact_prefix=crashes/$target- found/$target corpus/$target
+          done
+
+      - name: Upload the failing inputs
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: fuzz-crashes
+          path: out/build/linux-clang-fuzz/ikizama/tests/fuzz/crashes
+
+  # U01: the widget GUI library (gui/), separate from the matrix of the language: the library on the three
+  # platforms and under ASan/UBSan, its tests (ctest -L gui). On Linux the GPU tests draw with lavapipe (the same pixels
+  # as the reference images); elsewhere they run on the GPU of the runner if it has one, else they are skipped. U03: the
+  # GCC job also builds SDL_shadercross and checks that the compiled shaders in the repository match their HLSL sources.
+  gui:
+    name: GUI ${{ matrix.name }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: Windows MSVC Debug,      os: windows-2022, configure: windows-msvc,      preset: windows-msvc-debug, cache: windows-msvc }
+          - { name: Ubuntu GCC Debug,        os: ubuntu-24.04, configure: linux-gcc-debug,   preset: linux-gcc-debug,    cache: linux, shaders: true }
+          - { name: Ubuntu Clang ASan+UBSan, os: ubuntu-24.04, configure: linux-clang-asan,  preset: linux-clang-asan,   cache: linux }
+          - { name: macOS Apple Clang Debug, os: macos-15,     configure: macos-clang-debug, preset: macos-clang-debug,  cache: macos }
+    steps:
+      - uses: actions/checkout@v4
+
+      # U04: the fonts (the embedded Inter, the fonts of the tests) are in Git LFS; its objects
+      # are kept in the cache of the actions (the free bandwidth of LFS is small): downloaded only when they change.
+      - name: List the LFS objects
+        shell: bash
+        run: git lfs ls-files --long | cut -d ' ' -f1 | sort > .lfs-objects
+
+      - name: Restore the LFS objects
+        uses: actions/cache@v4
+        with:
+          path: .git/lfs
+          key: lfs-${{ hashFiles('.lfs-objects') }}
+          restore-keys: lfs-
+
+      - name: Check out the LFS files
+        shell: bash
+        run: git lfs pull
+
+      # SDL3 needs the headers of X11, Wayland and the IME on Linux (it loads the libraries at run time).
+      - name: Install build tools (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ninja-build autoconf autoconf-archive automake libtool pkg-config \
+            libx11-dev libxext-dev libxrandr-dev libxcursor-dev libxfixes-dev libxi-dev libxss-dev libxtst-dev \
+            libxkbcommon-dev libdrm-dev libgbm-dev libegl-dev libgles-dev libwayland-dev wayland-protocols \
+            libdecor-0-dev libibus-1.0-dev libdbus-1-dev libudev-dev mesa-vulkan-drivers
+          echo "VK_DRIVER_FILES=$(ls /usr/share/vulkan/icd.d/lvp_icd*.json | head -n 1)" >> "$GITHUB_ENV"
+
+      - name: Install build tools (macOS)
+        if: runner.os == 'macOS'
+        run: brew install ninja autoconf autoconf-archive automake libtool pkg-config
+
+      - name: Prepare vcpkg cache directory
+        shell: bash
+        run: mkdir -p "${{ github.workspace }}/.vcpkg-cache"
+
+      - name: Restore vcpkg binary cache
+        uses: actions/cache@v4
+        with:
+          path: .vcpkg-cache
+          key: vcpkg-gui-${{ matrix.shaders && 'shaders-' || '' }}${{ matrix.cache }}-${{ hashFiles('vcpkg.json', 'vcpkg-configuration.json', 'ikizama/cmake/dependencies/vcpkg.cmake') }}
+          restore-keys: |
+            vcpkg-gui-${{ matrix.shaders && 'shaders-' || '' }}${{ matrix.cache }}-
+            vcpkg-gui-${{ matrix.cache }}-
+            vcpkg-${{ matrix.cache }}-
+
+      - name: Configure
+        run: cmake --preset ${{ matrix.configure }} -DIKIZAMA_BUILD_GUI=ON -DIKIZAMA_GUI_SHADER_TOOLS=${{ matrix.shaders && 'ON' || 'OFF' }}
+
+      - name: Build
+        run: cmake --build --preset ${{ matrix.preset }} --parallel
+
+      - name: Test
+        run: ctest --preset ${{ matrix.preset }} -L gui
+
+      - name: Check the compiled shaders
+        if: matrix.shaders
+        run: |
+          cmake --build --preset ${{ matrix.preset }} --target ikizama-gui-shaders
+          git diff --exit-code -- gui/shaders/compiled
+          test -z "$(git status --porcelain -- gui/shaders/compiled)"
+
+  format:
+    name: clang-format
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install clang-format (pinned to the version used locally)
+        run: pipx install clang-format==19.1.5
+
+      - name: Check formatting
+        run: git ls-files 'ikizama/src/*.cpp' 'ikizama/src/*.h' 'ikizama/tests/*.cpp' 'ikizama/tests/*.h' 'gui/*.cpp' 'gui/*.h' | xargs clang-format --dry-run --Werror
+
+      - name: Check the blank lines around the blocks
+        run: python3 tools/blanklines.py --check
+
+      - name: Check the length of the source files
+        run: python3 tools/filelengths.py --check
+
+      - name: Try the script of the release notes
+        run: python3 -c "import sys; sys.path.insert(0, 'tools'); import releasenotes; assert releasenotes.source_version() and releasenotes.sections()"

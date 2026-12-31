@@ -1,0 +1,8 @@
+// expect-error: compile 4:5 E0406 `yield` in a function that does not return a generator
+// T43: `yield` only in a function whose return type is `generator<T>`.
+fun _numbers() : list<int> {
+    yield 1;
+    return [];
+}
+
+yield 2;

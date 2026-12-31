@@ -1,0 +1,115 @@
+> call check {"file": "../../CMakeLists.txt"}
+failed:
+error: `../../CMakeLists.txt` is outside of the folders of this server (`${ROOT}`): they are chosen by who configures it, with `--folder`
+
+> call check {"file": "/etc/passwd"}
+failed:
+error: `/etc/passwd` is outside of the folders of this server (`${ROOT}`): they are chosen by who configures it, with `--folder`
+
+> call check {"file": "outside.iki"}
+error[E0210]: cannot find the module `../../../CMakeCache.txt`
+ --> outside.iki:1:8
+  |
+1 | import "../../../CMakeCache.txt" as secret;
+  |        ^^^^^^^^^^^^^^^^^^^^^^^^^ file not found
+  |
+  = note: the path is relative to the importing file: looked for `../../../CMakeCache.txt`
+  = note: only the files of some folders are read here (IKIZAMA_SOURCE_FOLDERS)
+
+error: could not compile `outside.iki` due to 1 previous error
+
+> call run {"file": "outside.iki"}
+[stderr]
+error[E0210]: cannot find the module `../../../CMakeCache.txt`
+ --> outside.iki:1:8
+  |
+1 | import "../../../CMakeCache.txt" as secret;
+  |        ^^^^^^^^^^^^^^^^^^^^^^^^^ file not found
+  |
+  = note: the path is relative to the importing file: looked for `../../../CMakeCache.txt`
+  = note: only the files of some folders are read here (IKIZAMA_SOURCE_FOLDERS)
+
+error: could not compile `outside.iki` due to 1 previous error
+
+[exit code 1]
+
+> call query {"question": "symbols", "file": "outside.iki"}
+error: outside.iki declares nothing
+note: the program has 1 error: the answer can be incomplete
+
+> call check {"code": "import \"/etc/passwd\" as secret;"}
+error[E0210]: cannot find the module `/etc/passwd`
+ --> main.iki:1:8
+  |
+1 | import "/etc/passwd" as secret;
+  |        ^^^^^^^^^^^^^ file not found
+  |
+  = note: the path is relative to the importing file: looked for `../../etc/passwd`
+  = note: only the files of some folders are read here (IKIZAMA_SOURCE_FOLDERS)
+
+error: could not compile `main.iki` due to 1 previous error
+
+> call outline {"target": "../missing.iki"}
+failed:
+error: `../missing.iki` is outside of the folders of this server (`${ROOT}`): they are chosen by who configures it, with `--folder`
+
+> call check {"file": "missing.iki"}
+failed:
+error: cannot read 'missing.iki': no such file
+
+> call check {"file": "tests"}
+failed:
+error: `tests` is a folder: give a file
+
+> call check {"file": ""}
+failed:
+error: an empty path
+
+> call check {}
+failed:
+error: give the program either as `file` or as `code`
+
+> call check {"file": "main.iki", "code": "1;"}
+failed:
+error: give the program either as `file` or as `code`
+
+> call check {"file": "main.iki", "components": true}
+failed:
+error: `components` is about `code`: a file says it with its extension
+
+> call check {"path": "main.iki"}
+failed:
+error: `check` has no argument `path`: they are `file`, `code`, `components`
+
+> call check {"file": 3}
+failed:
+error: `file` is of type string
+
+> call run {"file": "main.iki", "arguments": "a"}
+failed:
+error: `arguments` is an array of strings
+
+> call run {"file": "main.iki", "arguments": [1]}
+failed:
+error: `arguments` is an array of strings
+
+> call query {"question": "type", "file": "main.iki", "line": 1.5, "column": 1}
+failed:
+error: `line` is of type integer
+
+> call explain {}
+failed:
+error: `explain` needs `code`
+
+> call run {"file": "notes.iki"}
+cannot read: read access to "data/notes.txt" is not allowed: grant it with --allow-read=${ROOT}/data/notes.txt
+
+[exit code 0]
+[the permissions are given by the user, with these options in the configuration of this server: no tool can grant them]
+
+> call run {"file": "notes.iki", "arguments": ["--allow-read"]}
+cannot read: read access to "data/notes.txt" is not allowed: grant it with --allow-read=${ROOT}/data/notes.txt
+
+[exit code 0]
+[the permissions are given by the user, with these options in the configuration of this server: no tool can grant them]
+

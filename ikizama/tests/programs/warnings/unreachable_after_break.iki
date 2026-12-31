@@ -1,0 +1,9 @@
+// T23: the code after `break` or `continue` never runs (W0004).
+// expect-value: none
+
+import io; use io::println; var i = 0;
+while (i < 3) {
+    i = i + 1;
+    continue;
+    println("never");
+}

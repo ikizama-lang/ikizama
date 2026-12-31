@@ -1,0 +1,42 @@
+error[E0308]: method `format` has several overloads: it can only be called
+ --> methods/error_overloaded_value.iki:3:23
+  |
+3 | const _format = "{0}".format;
+  |                       ^^^^^^ not called
+  |
+  = note: the overloads of `format` are:
+            `(list<string>) -> string`
+            `(map<string, string>) -> string`
+            `<T : printable>(list<T>) -> string`
+            `<T : printable>(map<string, T>) -> string`
+  = help: call it inside an anonymous function: `(x) => value.format(x)`
+
+error[E0307]: no overload of method `format` takes the arguments `(int)`
+ --> methods/error_overloaded_value.iki:4:15
+  |
+4 | const _text = "{0}".format(3);
+  |               ^^^^^^^^^^^^^^^ no matching overload
+  |
+  = note: the overloads of `format` are:
+            `(list<string>) -> string`
+            `(map<string, string>) -> string`
+            `<T : printable>(list<T>) -> string`
+            `<T : printable>(map<string, T>) -> string`
+
+error[E0300]: mismatched types
+ --> methods/error_overloaded_value.iki:5:27
+  |
+5 | const _wrong = "a".repeat("b");
+  |                           ^^^ expected `int`, found `string`
+  |
+  = note: argument 1 of the call
+
+error[E0333]: method `find` has no parameter `start`
+ --> methods/error_overloaded_value.iki:6:32
+  |
+6 | const _named = "abc".find("b", start: 1);
+  |                                ^^^^^ unknown parameter
+  |
+  = note: its parameters are `needle`, `from`
+
+error: could not compile `methods/error_overloaded_value.iki` due to 4 previous errors

@@ -1,0 +1,9 @@
+error[E0216]: the type `int` has no method `abs`
+ --> classes/members_of_int.iki:3:3
+  |
+3 | n.abs();
+  |   ^^^ not a method of `int`
+  |
+  = help: it is a function of a library: `math::abs(x)`, after `import math;`
+
+error: could not compile `classes/members_of_int.iki` due to 1 previous error

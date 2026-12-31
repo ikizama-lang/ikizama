@@ -1,0 +1,17 @@
+{"type":"response","request_seq":1,"success":true,"command":"initialize","body":{"supportsConfigurationDoneRequest":true,"supportsConditionalBreakpoints":true,"supportsHitConditionalBreakpoints":true,"supportsLogPoints":true,"supportsEvaluateForHovers":true,"supportsSetVariable":true,"supportsExceptionInfoRequest":true,"supportsTerminateRequest":true,"supportsRestartFrame":true,"exceptionBreakpointFilters":[{"filter":"uncaught","label":"Uncaught errors","description":"Stop at the runtime errors that no `try` catches","default":true},{"filter":"all","label":"All errors","description":"Stop at every runtime error, also the ones a `try` catches","default":false}]},"seq":1}
+{"type":"response","request_seq":2,"success":false,"command":"launch","message":"launch: invalid value 'today' for --now: an instant such as 2026-01-01T09:30:00Z or 2026-01-01T09:30:00+01:00, or a day","body":{"error":{"id":1,"format":"launch: invalid value 'today' for --now: an instant such as 2026-01-01T09:30:00Z or 2026-01-01T09:30:00+01:00, or a day","showUser":false}},"seq":2}
+{"type":"response","request_seq":3,"success":false,"command":"launch","message":"launch: invalid value '-1' for --seed: an integer from 0 to 18446744073709551615","body":{"error":{"id":1,"format":"launch: invalid value '-1' for --seed: an integer from 0 to 18446744073709551615","showUser":false}},"seq":3}
+{"type":"response","request_seq":4,"success":true,"command":"launch","seq":4}
+{"type":"event","event":"initialized","seq":5}
+{"type":"response","request_seq":5,"success":true,"command":"setBreakpoints","body":{"breakpoints":[{"id":1,"verified":true,"line":8,"source":{"path":"${ROOT}/deterministic.iki"}}]},"seq":6}
+{"type":"response","request_seq":6,"success":true,"command":"configurationDone","seq":7}
+{"type":"event","event":"output","body":{"category":"stdout","output":"b358faf7-4ef9-465a-875c-3d964f482cd2 1893456000000 4e-06\n"},"seq":8}
+{"type":"event","event":"stopped","body":{"reason":"breakpoint","threadId":1,"allThreadsStopped":true,"hitBreakpointIds":[1]},"seq":9}
+{"type":"response","request_seq":7,"success":true,"command":"evaluate","body":{"result":"\"d6f1d349-952c-4996-bb29-38731e807240\"","type":"string","variablesReference":0},"seq":10}
+{"type":"response","request_seq":8,"success":true,"command":"evaluate","body":{"result":"\"d6f1d349-952c-4996-bb29-38731e807240\"","type":"string","variablesReference":0},"seq":11}
+{"type":"response","request_seq":9,"success":true,"command":"evaluate","body":{"result":"7e-06","type":"real","variablesReference":0},"seq":12}
+{"type":"response","request_seq":10,"success":true,"command":"continue","body":{"allThreadsContinued":true},"seq":13}
+{"type":"event","event":"output","body":{"category":"stdout","output":"d6f1d349-952c-4996-bb29-38731e807240 8e-06\n"},"seq":14}
+{"type":"event","event":"exited","body":{"exitCode":0},"seq":15}
+{"type":"event","event":"terminated","seq":16}
+{"type":"response","request_seq":11,"success":true,"command":"disconnect","seq":17}

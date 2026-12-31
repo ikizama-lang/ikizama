@@ -1,0 +1,75 @@
+# U26: the example of drag and drop driven from outside: a row dragged over the other list and where it would go, the
+# drop, files of another application, a task copied and pasted.
+ok: 1 window
+window "Tasks" 680x420
+
+> press TaskRow "Call the bank"
+ok
+~ @7 list #todo +focused
+
+> hover TaskRow "Water the plants" --at 40,28
+ok
+
+> get #done
+ok
+@15 TaskList #done [256.24,59.36 174.08x288.64] clip=true focusPolicy=strong contentX=0 contentY=0 contentWidth=174.08 contentHeight=32 count=1 rows=0-0 dropAt=1 layout.fillWidth=true layout.fillHeight=true bound=changeMotion,estimatedRowHeight,focusColor,hoverColor,rowRadius,selectionColor source=dragdrop.ikui:96:17
+
+> release
+ok
+- @48 listitem "Call the bank"
++ @82 listitem "Call the bank" [256.24,91.36 160.08x32] 2/2
+
+> find #done >> TaskRow
+ok: 2 items
+@76 TaskRow [256.24,59.36 160.08x32]
+@83 TaskRow [256.24,91.36 160.08x32]
+
+> drop #files --file /home/me/notes.txt --file "/home/me/a photo.png"
+ok: dropped: copy
+- @25 label "Drop files here"
++ @89 label "notes.txt" [486.32,67.36 180x16.94]
++ @90 label "a photo.png" [486.32,88.3 180x16.94]
+
+> find #files >> Label
+ok: 3 items
+@22 Label "Files" [478.32,32 36.3x19.36]
+@89 Label "notes.txt" [486.32,67.36 180x16.94]
+@90 Label "a photo.png" [486.32,88.3 180x16.94]
+
+> drop #todo --text "Read the mail"
+ok: dropped: copy
++ @48 listitem "Read the mail" [32,155.36 162.24x32] 4/4
+
+> click TaskRow "Buy coffee"
+ok
+~ @7 list #todo -focused
+~ @49 listitem "Buy coffee" +focused +selected
+~ @36 button "Copy" -disabled
+
+> click Button "Copy"
+ok
+~ @49 listitem "Buy coffee" -focused
+~ @36 button "Copy" +focused
+~ @40 button "Paste" -disabled
+
+> clipboard
+ok: "Buy coffee"
+
+> click Button "Paste"
+ok
++ @91 listitem "Buy coffee" [32,187.36 162.24x32] 5/5
+~ @36 button "Copy" -focused
+~ @40 button "Paste" +focused
+
+> find #todo >> TaskRow
+ok: 5 items
+@51 TaskRow [32,59.38 162.24x32]
+@63 TaskRow [32,91.39 162.24x32]
+@69 TaskRow [32,123.4 162.24x32]
+@57 TaskRow [32,155.36 162.24x32]
+@92 TaskRow [32,187.36 162.24x32]
+
+> check
+ok: 1 problem
+contrast @95 Label "Buy coffee" [66,194.89 112.24x16.94]: the text #c5c5c6 on #ffffff has a contrast of 1.72:1, less than 4.5:1: hard to read
+

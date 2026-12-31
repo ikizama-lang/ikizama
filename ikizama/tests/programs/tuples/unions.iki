@@ -1,0 +1,29 @@
+// expect-output: pair 1 a\ntriple 3\nnumber 4\n(int, string)\nints\nstrings\n
+// T62: tuples in unions, told apart by their number of elements and by their elements.
+import io;
+use io::println;
+
+fun describe(value : (int, string) | (int, int, int) | int) : string {
+    if (value is (int, string)) {
+        return $"pair {value.0} {value.1}";
+    }
+    elif (value is (int, int, int)) {
+        return $"triple {value.2}";
+    }
+    return $"number {value}";
+}
+
+fun kind(value : (int, list<int>) | (int, list<string>)) : string {
+    if (value is (int, list<int>)) {
+        return "ints";
+    }
+    return "strings";
+}
+
+println(describe((1, "a")));
+println(describe((1, 2, 3)));
+println(describe(4));
+const either : (int, string) | (string, int) = (1, "x");
+println(typeof(either));
+println(kind((1, [1])));
+println(kind((1, ["s"])));

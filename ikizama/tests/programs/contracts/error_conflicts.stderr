@@ -1,0 +1,44 @@
+error[E0248]: the constraint `printable` of `Twice` is both derived and implemented
+ --> contracts/error_conflicts.iki:5:14
+  |
+4 | #[derive(printable)]
+  |          --------- and here
+5 | #[implements(printable)]
+  |              ^^^^^^^^^ here
+  |
+  = help: keep one: `#[derive(printable)]` generates its method, `#[implements(printable)]` uses the one the class writes
+
+error[E0248]: the method `equals` of `Written` is both written and derived
+  --> contracts/error_conflicts.iki:14:9
+   |
+12 | #[derive(equatable)]
+   |          --------- derived by `equatable`
+...
+14 |     fun equals(_other : Written) : bool {
+   |         ^^^^^^ written here
+   |
+   = help: remove the method, or write `#[implements(equatable)]` to use it
+
+error[E0248]: the derived `ordered` of `Mixed` needs a derived `equatable`
+  --> contracts/error_conflicts.iki:19:10
+   |
+19 | #[derive(ordered, key)]
+   |          ^^^^^^^ derived from the fields
+20 | #[implements(equatable)]
+   |              --------- `equals` written by the class
+   |
+   = note: the derived `compare` uses every field: it would not agree with an `equals` written by hand
+   = help: derive `equatable` too, or implement `ordered`
+
+error[E0248]: the derived `key` of `Mixed` needs a derived `equatable`
+  --> contracts/error_conflicts.iki:19:19
+   |
+19 | #[derive(ordered, key)]
+   |                   ^^^ derived from the fields
+20 | #[implements(equatable)]
+   |              --------- `equals` written by the class
+   |
+   = note: the derived `hash` uses every field: it would not agree with an `equals` written by hand
+   = help: derive `equatable` too, or implement `key`
+
+error: could not compile `contracts/error_conflicts.iki` due to 4 previous errors

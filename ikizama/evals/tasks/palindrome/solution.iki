@@ -1,0 +1,4 @@
+export fun isPalindrome(text : string) : bool {
+    const kept = text.toLower().characters().filter((c) => (c >= "a" and c <= "z") or (c >= "0" and c <= "9"));
+    return kept == kept.reversed();
+}

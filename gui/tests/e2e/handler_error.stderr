@@ -1,0 +1,9 @@
+error[E0513]: the second tick
+  --> handler_error.iki:10:9
+   |
+10 |         panic("the second tick");
+   |         ^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: stack trace (innermost call first):
+             at <lambda> (handler_error.iki:10)
+             at <host> (native)

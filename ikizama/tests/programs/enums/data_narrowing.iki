@@ -1,0 +1,75 @@
+// expect-output: 7\ncircle 2\nshape Dot\nint 3\nnothing\ntrue\nfalse\n3\n4\nShape::Square Shape::Square(1)\ndot\ntrue\n
+// T64: the narrowing of the values of an enum with data: `is` with a variant, the variants left in the `else`,
+// conditions with `and` and `!`, unions with other types, loops over a list made of variants.
+import io;
+use io::println;
+
+enum Light { Off, On(int) }
+enum List { Nil, Cons(int, List) }
+enum Shape { Dot, Circle(real), Square(real) }
+
+fun brightness(l : Light) : int {
+    if (l is Light::Off) {
+        return 0;
+    }
+    else {
+        // The only variant left.
+        return l.0;
+    }
+}
+
+fun describe(x : Shape | int | none) : string {
+    if (x is Shape::Circle) {
+        return $"circle {x.0}";
+    }
+    if (x is Shape) {
+        return $"shape {x.name()}";
+    }
+    if (x == none) {
+        return "nothing";
+    }
+    return $"int {x}";
+}
+
+fun big(s : Shape) : bool {
+    return s is Shape::Square and s.0 > 10.0;
+}
+
+fun length(list : List) : int {
+    var count = 0;
+    var rest = list;
+    while (rest is List::Cons) {
+        count += 1;
+        rest = rest.1;
+    }
+    return count;
+}
+
+fun side(s : Shape) : real {
+    if (!(s is Shape::Square)) {
+        return 0.0;
+    }
+    return s.0;
+}
+
+fun rest(s : Shape) : string {
+    if (s is Shape::Dot) {
+        return "dot";
+    }
+    // `Shape::Circle | Shape::Square`.
+    return typeof(s) + " " + $"{s}";
+}
+
+println(brightness(Light::On(7)) + brightness(Light::Off));
+println(describe(Shape::Circle(2.0)));
+println(describe(Shape::Dot));
+println(describe(3));
+println(describe(none));
+println(big(Shape::Square(11.0)));
+println(big(Shape::Circle(11.0)));
+println(length(List::Cons(1, List::Cons(2, List::Cons(3, List::Nil)))));
+println(side(Shape::Square(4.0)) + side(Shape::Dot));
+println(rest(Shape::Square(1.0)));
+println(rest(Shape::Dot));
+const maybe : Shape? = Shape::Circle(1.0);
+println(maybe == Shape::Circle(1.0));

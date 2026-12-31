@@ -1,0 +1,41 @@
+error[E0216]: the class `Main` has no member `titel`
+ --> component_error.ikui:5:5
+  |
+5 |     titel: "Wrong";
+  |     ^^^^^ not a field or a method of `Main`
+  |
+  = help: did you mean `title`?
+  = fix: change to `title`
+  |
+5 -     titel: "Wrong";
+5 +     title: "Wrong";
+
+error[E0300]: mismatched types
+ --> component_error.ikui:7:15
+  |
+7 |         text: count;
+  |               ^^^^^ expected `string`, found `int`
+  |
+  = note: the property `text` of `ui::Text` is of type `string`
+
+error[E0216]: the class `ui::Text` has no member `widht`
+ --> component_error.ikui:8:9
+  |
+8 |         widht: 10.0;
+  |         ^^^^^ not a field or a method of `ui::Text`
+  |
+  = help: did you mean `width`?
+  = fix: change to `width`
+  |
+8 -         widht: 10.0;
+8 +         width: 10.0;
+
+error[E0255]: `ui::Text` has no signal `clicked`
+ --> component_error.ikui:9:9
+  |
+9 |         onClicked { count += 1; }
+  |         ^^^^^^^^^ a handler of no signal
+  |
+  = note: a handler is named after a signal (`onClicked` for `clicked`), or after a property that changes (`onWidthChanged`)
+
+error: could not compile `component_error.ikui` due to 4 previous errors

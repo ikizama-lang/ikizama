@@ -1,0 +1,45 @@
+# T66: runs a command that fixes the files of fixes/ on a fresh copy of them, twice: the second time there is nothing more
+# to fix. Variables:
+#   TOOL, ARGUMENTS   the executable and its arguments, separated by "|" (`main.iki` is the program)
+#   EXIT              expected exit code of both runs
+#   SOURCE            the directory with the programs and the expected files `<EXPECTED>.stderr`, `<EXPECTED>.<program>`
+#   WORK              the directory of the copy
+#   EXPECTED          the prefix of the expected files (rewritten when IKIZAMA_BLESS=1)
+cmake_minimum_required(VERSION 3.20)
+set(ENV{NO_COLOR} 1)
+set(bless "$ENV{IKIZAMA_BLESS}")
+unset(ENV{IKIZAMA_BLESS})
+string(REPLACE "|" ";" arguments "${ARGUMENTS}")
+file(REMOVE_RECURSE "${WORK}")
+file(MAKE_DIRECTORY "${WORK}")
+file(COPY "${SOURCE}/main.iki" "${SOURCE}/shapes.iki" DESTINATION "${WORK}")
+
+function(compare FILE ACTUAL)
+    string(REPLACE "\r\n" "\n" actual "${ACTUAL}")
+    if ("${bless}" STREQUAL "1")
+        file(WRITE "${SOURCE}/${FILE}" "${actual}")
+        return()
+    endif()
+    file(READ "${SOURCE}/${FILE}" expected)
+    string(REPLACE "\r\n" "\n" expected "${expected}")
+    if (NOT "${actual}" STREQUAL "${expected}")
+        message(SEND_ERROR "${FILE} differs:\n--- expected\n${expected}\n--- actual\n${actual}")
+    endif()
+endfunction()
+
+foreach (round first second)
+    execute_process(COMMAND "${TOOL}" ${arguments} WORKING_DIRECTORY "${WORK}"
+        RESULT_VARIABLE code OUTPUT_VARIABLE out ERROR_VARIABLE err)
+    if (NOT "${code}" STREQUAL "${EXIT}")
+        message(FATAL_ERROR "exit code ${code}, expected ${EXIT}\n${out}\n${err}")
+    endif()
+    if (round STREQUAL "first")
+        compare("${EXPECTED}.stderr" "${err}")
+    elseif ("${err}" MATCHES "^fixed ")
+        message(SEND_ERROR "the second run fixes again:\n${err}")
+    endif()
+    foreach (program main shapes)
+        file(READ "${WORK}/${program}.iki" text)
+        compare("${EXPECTED}.${program}" "${text}")
+    endforeach()
+endforeach()

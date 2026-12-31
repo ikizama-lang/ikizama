@@ -1,0 +1,12 @@
+// T66: a panic with an error: its message and its code are members.
+class Account {
+    var balance : int = 1;
+
+    fun take(amount : int) {
+        if (amount > this.balance) {
+            panic error("only " + this.balance.toString() + " \"left\"", "funds");
+        }
+    }
+}
+
+Account().take(5);

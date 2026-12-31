@@ -1,0 +1,33 @@
+# The structured fixes: in the data of the diagnostics, as quick fixes, all together (`source.fixAll.ikizama`,
+# `ikizama/fixAll`) (T66).
+{"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {"processId": null, "rootUri": "${ROOT}", "capabilities": {}}}
+{"jsonrpc": "2.0", "method": "initialized", "params": {}}
+open errors.iki
+
+# The actions of the two diagnostics of errors.iki (as the client sends them back): a safe one, preferred, and one to
+# review. None for a diagnostic of another text, nor of another kind.
+{"jsonrpc": "2.0", "id": 2, "method": "textDocument/codeAction", "params": {"textDocument": {"uri": "${ROOT}/errors.iki"}, "range": {"start": {"line": 5, "character": 8}, "end": {"line": 5, "character": 13}}, "context": {"diagnostics": [{"range": {"start": {"line": 5, "character": 8}, "end": {"line": 5, "character": 13}}, "severity": 1, "code": "E0200", "message": "undefined variable `cuont`: not found in this scope\nhelp: did you mean `count`?"}, {"range": {"start": {"line": 4, "character": 4}, "end": {"line": 4, "character": 10}}, "severity": 2, "code": "W0001", "message": "unused variable `unused`\nhelp: if this is intentional, prefix it with an underscore: `_unused`"}]}}}
+{"jsonrpc": "2.0", "id": 3, "method": "textDocument/codeAction", "params": {"textDocument": {"uri": "${ROOT}/errors.iki"}, "range": {"start": {"line": 4, "character": 4}, "end": {"line": 4, "character": 10}}, "context": {"diagnostics": [{"range": {"start": {"line": 4, "character": 4}, "end": {"line": 4, "character": 10}}, "severity": 1, "code": "E0200", "message": "undefined variable `cuont`: not found in this scope\nhelp: did you mean `count`?"}]}}}
+{"jsonrpc": "2.0", "id": 4, "method": "textDocument/codeAction", "params": {"textDocument": {"uri": "${ROOT}/errors.iki"}, "range": {"start": {"line": 5, "character": 8}, "end": {"line": 5, "character": 13}}, "context": {"diagnostics": [{"range": {"start": {"line": 5, "character": 8}, "end": {"line": 5, "character": 13}}, "severity": 1, "code": "E0200", "message": "undefined variable `cuont`: not found in this scope\nhelp: did you mean `count`?"}], "only": ["refactor"]}}}
+
+# All the safe fixes of the file, only when they are asked for; what they show is fixed too (`x.toReal()`).
+{"jsonrpc": "2.0", "method": "textDocument/didOpen", "params": {"textDocument": {"uri": "${ROOT}/several.iki", "languageId": "ikizama", "version": 1, "text": "fun half(n : real) : real { return n / 2.0; }\nfun main(width : int) {\n    const size : real = widht\n    const text = $\"{half(size)}\";\n}\nmain(1);\n"}}}
+{"jsonrpc": "2.0", "id": 5, "method": "textDocument/codeAction", "params": {"textDocument": {"uri": "${ROOT}/several.iki"}, "range": {"start": {"line": 0, "character": 0}, "end": {"line": 0, "character": 0}}, "context": {"diagnostics": [], "only": ["source.fixAll"]}}}
+{"jsonrpc": "2.0", "id": 6, "method": "textDocument/codeAction", "params": {"textDocument": {"uri": "${ROOT}/several.iki"}, "range": {"start": {"line": 0, "character": 0}, "end": {"line": 0, "character": 0}}, "context": {"diagnostics": [], "only": ["source.fixAll.ikizama"]}}}
+{"jsonrpc": "2.0", "id": 7, "method": "textDocument/codeAction", "params": {"textDocument": {"uri": "${ROOT}/several.iki"}, "range": {"start": {"line": 0, "character": 0}, "end": {"line": 0, "character": 0}}, "context": {"diagnostics": [], "only": ["source.organizeImports"]}}}
+
+# Nothing to fix: no action.
+{"jsonrpc": "2.0", "method": "textDocument/didOpen", "params": {"textDocument": {"uri": "${ROOT}/right.iki", "languageId": "ikizama", "version": 1, "text": "import io;\nio::println(1);\n"}}}
+{"jsonrpc": "2.0", "id": 8, "method": "textDocument/codeAction", "params": {"textDocument": {"uri": "${ROOT}/right.iki"}, "range": {"start": {"line": 0, "character": 0}, "end": {"line": 0, "character": 0}}, "context": {"diagnostics": [], "only": ["source.fixAll.ikizama"]}}}
+
+# A fix in another file: `export` in the module.
+{"jsonrpc": "2.0", "method": "textDocument/didOpen", "params": {"textDocument": {"uri": "${ROOT}/shape.iki", "languageId": "ikizama", "version": 1, "text": "/// Its side.\nfun side() : int {\n    return 2;\n}\n"}}}
+{"jsonrpc": "2.0", "method": "textDocument/didOpen", "params": {"textDocument": {"uri": "${ROOT}/user.iki", "languageId": "ikizama", "version": 1, "text": "import io;\nimport \"shape.iki\";\nio::println(shape::side());\n"}}}
+{"jsonrpc": "2.0", "id": 9, "method": "textDocument/codeAction", "params": {"textDocument": {"uri": "${ROOT}/user.iki"}, "range": {"start": {"line": 2, "character": 12}, "end": {"line": 2, "character": 23}}, "context": {"diagnostics": [{"range": {"start": {"line": 2, "character": 12}, "end": {"line": 2, "character": 23}}, "severity": 1, "code": "E0212", "message": "`side` is private to module `shape`: not exported\nhelp: mark the declaration with `export` to use it from other modules"}]}}}
+
+# The commands of the editor: a file, a text not saved, the whole workspace (also the files that are not open).
+{"jsonrpc": "2.0", "id": 10, "method": "ikizama/fixAll", "params": {"textDocument": {"uri": "${ROOT}/several.iki"}}}
+{"jsonrpc": "2.0", "id": 11, "method": "ikizama/fixAll", "params": {"textDocument": {"uri": "${ROOT}/right.iki"}}}
+{"jsonrpc": "2.0", "id": 12, "method": "ikizama/fixAll", "params": {}}
+{"jsonrpc": "2.0", "id": 13, "method": "shutdown", "params": null}
+{"jsonrpc": "2.0", "method": "exit", "params": null}

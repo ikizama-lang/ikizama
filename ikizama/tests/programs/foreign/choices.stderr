@@ -1,0 +1,158 @@
+error[E0133]: the choice among values is `match (x) { 1 => a, _ => b }`
+ --> foreign/choices.iki:3:11
+  |
+3 | const a = when (x) { 1 -> "one", else -> "many" };
+  |           ^^^^ a keyword of another language
+  |
+  = fix: change to `match`
+  |
+3 - const a = when (x) { 1 -> "one", else -> "many" };
+3 + const a = match (x) { 1 -> "one", else -> "many" };
+
+error[E0133]: the value of an arm is written after `=>`, not after `->`
+ --> foreign/choices.iki:3:24
+  |
+3 | const a = when (x) { 1 -> "one", else -> "many" };
+  |                        ^^ write `=>`
+  |
+  = fix: change to `=>`
+  |
+3 - const a = when (x) { 1 -> "one", else -> "many" };
+3 + const a = when (x) { 1 => "one", else -> "many" };
+
+error[E0133]: the arm of all the other values is `_ => ...`
+ --> foreign/choices.iki:3:34
+  |
+3 | const a = when (x) { 1 -> "one", else -> "many" };
+  |                                  ^^^^ a keyword of another language
+  |
+  = fix: change to `_`
+  |
+3 - const a = when (x) { 1 -> "one", else -> "many" };
+3 + const a = when (x) { 1 -> "one", _ -> "many" };
+
+error[E0133]: the value of an arm is written after `=>`, not after `->`
+ --> foreign/choices.iki:3:39
+  |
+3 | const a = when (x) { 1 -> "one", else -> "many" };
+  |                                       ^^ write `=>`
+  |
+  = fix: change to `=>`
+  |
+3 - const a = when (x) { 1 -> "one", else -> "many" };
+3 + const a = when (x) { 1 -> "one", else => "many" };
+
+error[E0133]: the value of `match` is written in parentheses
+ --> foreign/choices.iki:4:17
+  |
+4 | const b = match x { 1 => "one", _ => "many" };
+  |                 ^ without parentheses
+  |
+  = fix: add the parentheses
+  |
+4 - const b = match x { 1 => "one", _ => "many" };
+4 + const b = match (x) { 1 => "one", _ => "many" };
+
+error[E0133]: an arm starts with its pattern, without `case`: `1 => ...,`
+ --> foreign/choices.iki:5:23
+  |
+5 | const c = match (x) { case 1 => "one", else => "many" };
+  |                       ^^^^ a keyword of another language
+  |
+  = fix: remove `case`
+  |
+5 - const c = match (x) { case 1 => "one", else => "many" };
+5 + const c = match (x) { 1 => "one", else => "many" };
+
+error[E0133]: the arm of all the other values is `_ => ...`
+ --> foreign/choices.iki:5:40
+  |
+5 | const c = match (x) { case 1 => "one", else => "many" };
+  |                                        ^^^^ a keyword of another language
+  |
+  = fix: change to `_`
+  |
+5 - const c = match (x) { case 1 => "one", else => "many" };
+5 + const c = match (x) { case 1 => "one", _ => "many" };
+
+error[E0133]: the choice among values is `match (x) { 1 => a, _ => b }`
+ --> foreign/choices.iki:7:1
+  |
+7 | when (x) {
+  | ^^^^ a keyword of another language
+  |
+  = fix: change to `match`
+  |
+7 - when (x) {
+7 + match (x) {
+
+error[E0133]: the value of an arm is written after `=>`, not after `->`
+ --> foreign/choices.iki:8:7
+  |
+8 |     1 -> n += 1
+  |       ^^ write `=>`
+  |
+  = fix: change to `=>`
+  |
+8 -     1 -> n += 1
+8 +     1 => n += 1
+
+error[E0100]: expected `,` after the arm, found number `2`
+ --> foreign/choices.iki:8:16
+  |
+8 |     1 -> n += 1
+  |                ^ expected `,`
+9 |     2 -> { n += 2; }
+  |     - unexpected number `2`
+  |
+  = help: the arms of a `match` are separated by commas
+  = fix: add `,`
+  |
+8 -     1 -> n += 1
+8 +     1 -> n += 1,
+
+error[E0133]: the value of an arm is written after `=>`, not after `->`
+ --> foreign/choices.iki:9:7
+  |
+9 |     2 -> { n += 2; }
+  |       ^^ write `=>`
+  |
+  = fix: change to `=>`
+  |
+9 -     2 -> { n += 2; }
+9 +     2 => { n += 2; }
+
+error[E0133]: the arm of all the other values is `_ => ...`
+  --> foreign/choices.iki:10:5
+   |
+10 |     else -> n++
+   |     ^^^^ a keyword of another language
+   |
+   = fix: change to `_`
+   |
+10 -     else -> n++
+10 +     _ -> n++
+
+error[E0133]: the value of an arm is written after `=>`, not after `->`
+  --> foreign/choices.iki:10:10
+   |
+10 |     else -> n++
+   |          ^^ write `=>`
+   |
+   = fix: change to `=>`
+   |
+10 -     else -> n++
+10 +     else => n++
+
+error[E0134]: a variable is incremented with `x += 1`: there is no `++`
+  --> foreign/choices.iki:10:14
+   |
+10 |     else -> n++
+   |              ^^ not an operator of Ikizama
+   |
+   = fix: write `+= 1`
+   |
+10 -     else -> n++
+10 +     else -> n += 1
+
+error: could not compile `foreign/choices.iki` due to 14 previous errors

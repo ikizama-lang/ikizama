@@ -1,0 +1,25 @@
+warning[W0003]: function `f` is never used
+ --> returns/missing_return_in_elif.iki:3:31
+  |
+3 | import io; use io::print; fun f(x : int) : string
+  |                               ^
+  |
+  = help: if this is intentional, prefix it with an underscore: `_f`
+  = fix: prefix it with an underscore (intentionally unused) (to review)
+  |
+3 - import io; use io::print; fun f(x : int) : string
+3 + import io; use io::print; fun _f(x : int) : string
+
+error[E0400]: function `f` must return a value of type `string` on all paths
+  --> returns/missing_return_in_elif.iki:14:1
+   |
+ 3 | import io; use io::print; fun f(x : int) : string
+   |                                            ------ expected `string` because of the return type
+...
+14 | }
+   | ^ the end of the function can be reached without a `return`
+   |
+   = note: the check is conservative: an `if` counts only with an `else`, a loop only when its condition is always `true` and it has no `break`
+   = help: add a `return` at the end of the function
+
+error: could not compile `returns/missing_return_in_elif.iki` due to 1 previous error; 1 warning emitted

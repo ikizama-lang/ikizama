@@ -1,0 +1,6 @@
+// `component` is a word only where a declaration can be.
+// expect-error: parse 5:15 E0100 expected `;` after the expression
+fun f() {
+    const component = 1;
+    component Panel { }
+}

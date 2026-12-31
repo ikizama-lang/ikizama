@@ -1,0 +1,49 @@
+// expect-output: readFile: E0518\n
+// expect-output: openRead: E0518\n
+// expect-output: openWrite: E0518\n
+// expect-output: writeFile: E0518\n
+// expect-output: remove: E0518\n
+// expect-output: copy: E0518\n
+// expect-output: list: E0518\n
+// expect-output: env: E0518\n
+// expect-output: currentDirectory: E0518\n
+// expect-output: toAbsolute: E0518\n
+// expect-output: exists: E0518\n
+// The functions of `fs` and `os` that touch the disk or the environment need their permissions (T44b, T69): the
+// programs of the tests are given none, so each returns the `error` E0518 before doing anything (the message names the
+// option with the absolute path, not printed here); a function that cannot return an error (`fs::exists`) stops with the
+// runtime error E0518, which a `catch` handles. The console needs none.
+import fs;
+import io;
+import os;
+import path;
+
+fun show(name : string, failed : bool, code : string) {
+    io::println($"{name}: {if (failed) code else "allowed"}");
+}
+
+const read = fs::readFile("data.txt");
+show("readFile", read is error, if (read is error) read.code else "");
+const opened = fs::openRead("data.txt");
+show("openRead", opened is error, if (opened is error) opened.code else "");
+const created = fs::openWrite("out.txt");
+show("openWrite", created is error, if (created is error) created.code else "");
+const written = fs::writeFile("out.txt", "text");
+show("writeFile", written is error, if (written is error) written.code else "");
+const removed = fs::remove("out.txt");
+show("remove", removed is error, if (removed is error) removed.code else "");
+const copied = fs::copy("data.txt", "copy.txt");
+show("copy", copied is error, if (copied is error) copied.code else "");
+const listed = fs::list(".");
+show("list", listed is error, if (listed is error) listed.code else "");
+const variable = os::env("HOME");
+show("env", variable is error, if (variable is error) variable.code else "");
+const current = os::currentDirectory();
+show("currentDirectory", current is error, if (current is error) current.code else "");
+const absolute = path::toAbsolute("data.txt");
+show("toAbsolute", absolute is error, if (absolute is error) absolute.code else "");
+try {
+    io::println(fs::exists("data.txt"));
+} catch (e) {
+    io::println($"exists: {e.code}");
+}

@@ -1,0 +1,42 @@
+// expect-output: 1\nb\n2.5\n[3, 4]\n0\n9\n1.5\n
+// T33: a generic function has type parameters (`fun first<T>`), given by the types of the arguments of each call or
+// written after its name (`first<string>(...)`). One function, whatever the types: the checks are done by the compiler.
+import io;
+use io::println;
+
+fun first<T>(a : T, _b : T) : T {
+    return a;
+}
+
+fun second<A, B>(_a : A, b : B) : B {
+    return b;
+}
+
+fun pair<T>(a : T, b : T) : list<T> {
+    return [a, b];
+}
+
+fun empty<T>() : list<T> {
+    return [];
+}
+
+fun id<T>(x : T) : T {
+    return x;
+}
+
+// Inferred from the arguments.
+println($"{first(1, 2)}");
+println(second(1, "b"));
+println($"{second("a", 2.5)}");
+const p = pair(3, 4);
+println($"[{p[0]}, {p[1]}]");
+
+// From the expected type of the call, when no argument gives the type.
+const nothing : list<int> = empty();
+println($"{nothing.length()}");
+
+// A generic function as a value: with its type arguments, or where a function type is expected.
+const f : (int) -> int = id;
+println($"{f(9)}");
+const g = id<real>;
+println($"{g(1.5)}");

@@ -1,0 +1,6 @@
+// os::exit gives the exit code of the runner.
+import ui;
+import os;
+
+const _window = ui::Window(title: "Exit", width: 100.0, height: 100.0);
+os::exit(5);

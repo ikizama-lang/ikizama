@@ -1,0 +1,57 @@
+// expect-output: 43\n42test\n43.2\n42.1test\ntruetest\ntest1\ntest1.1\ntesttrue\ntesttest\ntestnone\nnonetest\n41\n41\n84\n46.31\n21\n1\n21.1\n366\nab\nab\nab\nab\na\na\na5\na5.5\na5.55\n5.55a\n6a\na51\n42\n43\natrue\ntrue\nfalse\n43\n43\n1\n
+// The arithmetic operators on the basic types, and `+` that joins a string with any basic value.
+// Each block is one case; its last expression is printed.
+// compile-flags: -A W0007
+import io;
+use io::println;
+
+// BinaryOperatorPlus
+{ println(42 + 1); }
+{ println(42 + 'test'); }
+{ println(42.1 + 1.1); }
+{ println(42.1 + 'test'); }
+{ println(true + 'test'); }
+{ println('test' + 1); }
+{ println('test' + 1.1); }
+{ println('test' + true); }
+{ println('test' + 'test'); }
+{ println('test' + none); }
+{ println(none + 'test'); }
+
+// BinaryOperatorMinus
+{ println(42 - 1); }
+{ println(42.1 - 1.1); }
+
+// BinaryOperatorStar
+{ println(42 * 2); }
+{ println(42.1 * 1.1); }
+
+// BinaryOperatorSlash
+{ println(42 / 2); }
+{ println(42.1 / 42.1); }
+{ println(42.2 / 2.0); }
+
+// BaseTypes
+{ println(42 + 54 * 6 + 45 / 959); }
+{ println('a' + 'b'); }
+{ println("a" + 'b'); }
+{ println('a' + "b"); }
+{ println("a" + "b"); }
+{ println('a'); }
+{ println("a"); }
+{ println('a' + 5); }
+{ println('a' + 5.5); }
+{ println('a' + 5.55); }
+{ println(5.55 + 'a'); }
+{ println(5 + 1 + 'a'); }
+{ println('a' + 5 + 1); }
+{ var test : int = 42; println(test); }
+{ var test42 : int = 43; println(test42); }
+{ println('a' + true); }
+{ println(true); }
+{ println(false); }
+
+// General
+{ println((42) + 1); }
+{ var i : int = 42; println((i) + 1); }
+{ println(((100 * 100) / (100 * 100))); }

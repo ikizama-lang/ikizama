@@ -1,0 +1,30 @@
+// Containers: a map with int keys written and read, a list filled, indexed and sorted.
+import io;
+
+fun maps(n : int) : int {
+    const squares : map<int, int> = {};
+    for (var i = 0; i < n; i = i + 1) {
+        squares[i] = i * i % 1000;
+    }
+    var total = 0;
+    for (var i = 0; i < n; i = i + 1) {
+        total = total + squares[i * 7 % n];
+    }
+    return total;
+}
+
+fun lists(n : int) : int {
+    const values : list<int> = [];
+    for (var i = 0; i < n; i = i + 1) {
+        values.push(i * 7919 % n);
+    }
+    var total = 0;
+    for (var i = 0; i < n; i = i + 1) {
+        total = (total + values[i] * i) % 1000003;
+    }
+    values.sort();
+    return total + values[n / 2];
+}
+
+io::println(maps(500000));
+io::println(lists(1000000));

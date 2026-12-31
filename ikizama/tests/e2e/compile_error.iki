@@ -1,0 +1,3 @@
+// End-to-end test (T20): ikizamac reports the errors and writes no .ikb file.
+import io; use io::println; var a : int = "text";
+println(b);

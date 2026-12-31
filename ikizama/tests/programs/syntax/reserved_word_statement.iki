@@ -1,0 +1,15 @@
+// expect-error: parse 7:13 E0100 expected expression, found reserved word `await`
+
+// T55: a reserved word where an expression or a statement starts. A statement that starts with one is skipped whole,
+// so that a construct of a future version is reported once.
+
+var p = 1;
+var x = 1 + await;
+impl Point {
+    fun area() { x = 2; }
+}
+fun close() {
+    defer close();
+    var ok = 1;
+}
+var q = p.operator;

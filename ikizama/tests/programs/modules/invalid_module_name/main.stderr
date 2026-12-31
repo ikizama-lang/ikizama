@@ -1,0 +1,9 @@
+error[E0213]: the file name `my-module` is not a valid module name
+ --> modules/invalid_module_name/main.iki:4:8
+  |
+4 | import "my-module.iki";
+  |        ^^^^^^^^^^^^^^^ cannot be used as a name
+  |
+  = help: give the module a name: `import "my-module.iki" as name;`
+
+error: could not compile `modules/invalid_module_name/main.iki` due to 1 previous error

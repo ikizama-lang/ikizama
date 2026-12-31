@@ -1,0 +1,8 @@
+// T71: a deterministic run in the debugger; an evaluation does not change what the program sees.
+import io;
+import time;
+import uuid;
+
+const first = uuid::v4();
+io::println($"{first} {time::now()} {time::clock()}");
+io::println($"{uuid::v4()} {time::clock()}");

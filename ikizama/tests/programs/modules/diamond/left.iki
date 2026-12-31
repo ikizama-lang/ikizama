@@ -1,0 +1,5 @@
+import "counter.iki"; import io; use io::println;
+println("left");
+export fun touch() {
+    counter::value = counter::value + 1;
+}

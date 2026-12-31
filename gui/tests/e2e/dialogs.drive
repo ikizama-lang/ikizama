@@ -1,0 +1,28 @@
+# U24: a popup that goes out of a small window, a dialog, a modal window and a dialog of the system, driven from outside.
+resize 640 320
+click Tab "Dialogs"
+click #cities
+windows
+tree Popup >> ListRow:nth(3)
+key Down Down Return
+click #more
+key Space Escape
+click #renamer
+settle
+click #more
+key Escape
+settle
+click #aboutButton
+windows
+click #more
+close-window "About the gallery"
+click #opener
+dialogs
+settle
+answer-dialog "/home/ada/a note.md"
+get #answer text
+answer-dialog cancel
+click #opener
+settle
+get #answer text
+close-window

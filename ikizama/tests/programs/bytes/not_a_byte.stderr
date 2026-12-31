@@ -1,0 +1,9 @@
+error[E0505]: bytes::fromList: the value 256 at position 1 is not a byte (0 to 255)
+ --> bytes/not_a_byte.iki:4:1
+  |
+4 | bytes::fromList([1, 256]);
+  | ^^^^^^^^^^^^^^^^^^^^^^^^^
+  |
+  = note: stack trace (innermost call first):
+            at bytes::fromList (native)
+            at <script> (bytes/not_a_byte.iki:4)

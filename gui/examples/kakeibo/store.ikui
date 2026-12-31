@@ -1,0 +1,321 @@
+// The book: the ledger that the application shows. Every change goes through `apply()`, so that it can be undone, is
+// kept in the folder of the application and reaches the pages, which follow its model.
+import fs;
+import path;
+import time;
+import ui;
+import controls;
+import "core/files.iki";
+import "core/history.iki";
+import "core/ledger.iki";
+import "core/money.iki";
+import "core/reports.iki";
+import "core/sample.iki";
+
+use controls::theme;
+use ledger::Category;
+use ledger::Change;
+use ledger::Entry;
+use ledger::Ledger;
+use money::Money;
+use money::zero;
+
+// The longest that the window waits for a part of a ledger, in seconds: between two parts it draws, and answers.
+const longestPart = 0.03;
+// A smaller file, in bytes, is read before the window is shown.
+const smallFile = 500000;
+const making = "Making a sample ledger";
+
+export component Book {
+    public const entries : ui::ListModel<Entry> = ui::ListModel<Entry>();
+    const changes : history::History<Change> = history::History<Change>();
+    var nextId : int = 1;
+    // Whether the ledger is in its file: the sample one is written with its first change.
+    var written : bool = false;
+
+    // The same entries by month, for the pages that sum them.
+    property months : reports::Months = reports::Months::of([]);
+    property budgets : map<Category, Money> = {};
+    // While the ledger is being read: nothing is changed then. How much of it is done, and what is done.
+    property loading : bool = false;
+    property progress : real = 0.0;
+    property doing : string = "";
+    property canUndo : bool = false;
+    property canRedo : bool = false;
+    // The last thing done, for the bar that offers to undo it.
+    signal done(change : Change);
+    signal failed(what : string);
+    signal loaded();
+
+    // The ledger of the last time; the first time (or when it cannot be read), the one made up to try the application. A
+    // large one is read a part at a time, while the window shows how much is left.
+    fun load() {
+        const size = fs::size(fileOf());
+
+        if (size is int && size < smallFile) {
+            const kept = files::read(fileOf());
+
+            if (kept is Ledger) {
+                this.written = true;
+                show(kept);
+                loaded();
+                return;
+            }
+        }
+
+        loading = true;
+
+        // The window is drawn first.
+        if (fs::exists(fileOf())) {
+            doing = "Reading the ledger";
+            this.written = true;
+            ui::after(50, () => advance(files::reading(fileOf())));
+        }
+        else {
+            doing = making;
+            ui::after(50, () => makeSample());
+        }
+    }
+
+    private fun makeSample() {
+        doing = making;
+        this.written = false;
+        advance(sample::makingHouse());
+    }
+
+    // A part of the steps, then the rest after a frame: some time, and a hundredth of the whole at least.
+    private fun advance(steps : generator<ledger::Step>) {
+        const start = time::clock();
+        const from = progress;
+        var done = from;
+
+        while (time::clock() - start < longestPart || done - from < 0.01) {
+            const step = steps.next();
+
+            if (step is real) {
+                done = step;
+            }
+            else {
+                finish(step);
+                return;
+            }
+        }
+
+        progress = done;
+        ui::after(0, () => advance(steps));
+    }
+
+    private fun finish(result : Ledger | error) {
+        progress = 0.0;
+
+        if (result is error) {
+            // A file that is there and is not a ledger is not written over: it is put aside.
+            fs::rename(fileOf(), fileOf() + ".broken");
+            failed($"The ledger could not be read, and was put aside: {result.message}");
+            makeSample();
+            return;
+        }
+
+        loading = false;
+        show(result);
+        loaded();
+    }
+
+    // Another ledger in the place of this one: nothing to undo any more.
+    fun open(ledger : Ledger) {
+        if (loading) {
+            return;
+        }
+
+        show(ledger);
+        writeAll();
+    }
+
+    private fun show(ledger : Ledger) {
+        this.nextId = 1;
+        // The changes in the file speak of the entries by their ids: these stay, when each has its own.
+        const highest = ledger.entries.reduce(0, (most, entry) => if (entry.id > most) entry.id else most);
+        const own = ledger.entries.map((entry) => entry.id).counts().length() == ledger.entries.length();
+        const all = if (own) ledger.entries else numbered(ledger.entries);
+        this.nextId = highest + 1;
+        entries.clear();
+        entries.appendAll(all);
+        months = reports::Months::of(all);
+        budgets = ledger.budgets;
+        this.changes.clear();
+        told();
+    }
+
+    // The entries with ids of this ledger.
+    private fun numbered(added : list<Entry>) : list<Entry> {
+        const first = this.nextId;
+        this.nextId += added.length();
+        const result : list<Entry> = [];
+
+        for (index, entry in added) {
+            result.push(entry.withId(first + index));
+        }
+
+        return result;
+    }
+
+    fun add(added : list<Entry>) {
+        if (added.length() > 0) {
+            change(Change::Add(numbered(added)));
+        }
+    }
+
+    fun remove(removed : list<Entry>) {
+        if (removed.length() > 0) {
+            change(Change::Remove(removed));
+        }
+    }
+
+    fun edit(before : Entry, after : Entry) {
+        change(Change::Edit(before: [before], after: [after]));
+    }
+
+    fun moveTo(moved : list<Entry>, category : Category) {
+        const before = moved.filter((entry) => entry.category != category);
+
+        if (before.length() > 0) {
+            change(Change::Edit(before: before, after: before.map((entry) => entry.inCategory(category))));
+        }
+    }
+
+    fun setBudget(category : Category, budget : Money) {
+        const before = budgetOf(category);
+
+        if (before != budget) {
+            change(Change::Budget(category: category, before: before, after: budget));
+        }
+    }
+
+    fun budgetOf(category : Category) : Money {
+        return budgets.get(category, zero);
+    }
+
+    fun undo() {
+        const change = this.changes.undo();
+
+        if (change is Change) {
+            apply(ledger::inverse(change));
+        }
+    }
+
+    fun redo() {
+        const change = this.changes.redo();
+
+        if (change is Change) {
+            apply(change);
+        }
+    }
+
+    private fun change(change : Change) {
+        if (loading) {
+            return;
+        }
+
+        this.changes.record(change);
+        apply(change);
+        done(change);
+    }
+
+    private fun apply(change : Change) {
+        match (change) {
+            Change::Add(added) => {
+                entries.appendAll(added);
+                months = months.with([], added);
+            }
+            Change::Remove(removed) => {
+                const ids = removed.map((entry) => entry.id).counts();
+                entries.removeWhere((entry) => ids.contains(entry.id));
+                months = months.with(removed, []);
+            }
+            Change::Edit { before, after } => {
+                const changed : map<int, Entry> = {};
+
+                for (entry in after) {
+                    changed[entry.id] = entry;
+                }
+
+                for (index, entry in entries.items) {
+                    if (changed.contains(entry.id)) {
+                        entries.set(index, changed[entry.id]);
+                    }
+                }
+
+                months = months.with(before, after);
+            }
+            Change::Budget { category, after } => {
+                const changed : map<Category, Money> = {category: after};
+
+                for (other, budget in budgets) {
+                    changed.getOrInsert(other, budget);
+                }
+
+                budgets = changed;
+            }
+        }
+
+        told();
+
+        if (this.written) {
+            check(files::append(fileOf(), change));
+        }
+        else {
+            writeAll();
+        }
+    }
+
+    private fun told() {
+        canUndo = this.changes.canUndo();
+        canRedo = this.changes.canRedo();
+    }
+
+    private fun fileOf() : string {
+        return path::join(ui::applicationFolder(), "ledger.json");
+    }
+
+    private fun writeAll() {
+        this.written = check(files::write(fileOf(), Ledger(entries.items, budgets)));
+    }
+
+    // Whether it was kept.
+    private fun check(result : error?) : bool {
+        if (result is error) {
+            failed($"The ledger cannot be kept: {result.message}");
+        }
+
+        return result is none;
+    }
+}
+
+// The look of the categories: in one place, for every page.
+export fun iconOf(category : Category) : string {
+    return match (category) {
+        Category::Food => "shopping-cart",
+        Category::Home => "house",
+        Category::Transport => "truck",
+        Category::Health => "heart",
+        Category::Leisure => "music",
+        Category::Shopping => "gift",
+        Category::Travel => "globe",
+        Category::Income => "wallet",
+    };
+}
+
+// Of the same lightness and strength (OKLCH), around the wheel of the hues; lighter on a dark background.
+export fun colorOf(category : Category, dark : bool) : ui::Color {
+    const hue = match (category) {
+        Category::Food => 55.0,
+        Category::Home => 265.0,
+        Category::Transport => 215.0,
+        Category::Health => 15.0,
+        Category::Leisure => 310.0,
+        Category::Shopping => 95.0,
+        Category::Travel => 180.0,
+        Category::Income => 150.0,
+    };
+    return ui::oklch(if (dark) 0.76 else 0.6, 0.13, hue);
+}

@@ -1,0 +1,45 @@
+error[E0134]: an instance is made by calling its class, without `new`: `Point(...)`
+ --> foreign/instances.iki:8:11
+  |
+8 | const a = new Point(1);
+  |           ^^^ a keyword of another language
+  |
+  = fix: remove `new`
+  |
+8 - const a = new Point(1);
+8 + const a = Point(1);
+
+error[E0134]: an instance is made by calling its class, without `new`: `Point(...)`
+ --> foreign/instances.iki:9:11
+  |
+9 | const b = new Point(2).get();
+  |           ^^^ a keyword of another language
+  |
+  = fix: remove `new`
+  |
+9 - const b = new Point(2).get();
+9 + const b = Point(2).get();
+
+error[E0134]: an instance is made by calling its class: `Point(x: ...)`
+  --> foreign/instances.iki:10:11
+   |
+10 | const c = Point { x: 3 };
+   |           ^^^^^^^ the fields are given to its `init`
+   |
+   = fix: write `Point(x: ...)` (to review)
+   |
+10 - const c = Point { x: 3 };
+10 + const c = Point(x: 3);
+
+error[E0134]: an instance is made by calling its class: `Point(x: ...)`
+  --> foreign/instances.iki:11:11
+   |
+11 | const d = Point { x: 4, }.get();
+   |           ^^^^^^^ the fields are given to its `init`
+   |
+   = fix: write `Point(x: ...)` (to review)
+   |
+11 - const d = Point { x: 4, }.get();
+11 + const d = Point(x: 4).get();
+
+error: could not compile `foreign/instances.iki` due to 4 previous errors

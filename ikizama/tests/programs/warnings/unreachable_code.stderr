@@ -1,0 +1,17 @@
+warning[W0004]: unreachable statement
+ --> warnings/unreachable_code.iki:7:5
+  |
+6 |     if (x < 0) { return -1; } else { return 1; }
+  |     -------------------------------------------- any code following this statement is unreachable
+7 |     print('never');
+  |     ^^^^^^^^^^^^^^^ unreachable statement
+
+warning[W0004]: unreachable statement
+  --> warnings/unreachable_code.iki:13:5
+   |
+12 |     while (true) { }
+   |     ---------------- any code following this statement is unreachable
+13 |     print('after an infinite loop');
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ unreachable statement
+
+warning: `warnings/unreachable_code.iki` generated 2 warnings

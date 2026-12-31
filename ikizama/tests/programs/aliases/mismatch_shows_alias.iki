@@ -1,0 +1,6 @@
+// expect-error: compile 5:22 E0300 mismatched types
+// T30: the messages show the alias used in the source, as written.
+typename Callback = (int) -> none;
+typename Ids = list<int>;
+const c : Callback = 3;
+const ids : Ids = ["a"];

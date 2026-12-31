@@ -1,0 +1,12 @@
+error[E0134]: an interpolated string is written `$"...{x}..."`
+ --> foreign/fstrings.iki:3:11
+  |
+3 | const a = f"x = {x}";
+  |           ^ write `$`
+  |
+  = fix: change to `$`
+  |
+3 - const a = f"x = {x}";
+3 + const a = $"x = {x}";
+
+error: could not compile `foreign/fstrings.iki` due to 1 previous error

@@ -1,0 +1,25 @@
+error[E0304]: function `f` takes at least 1 argument but 0 arguments were supplied
+ --> defaults/error_argument_count.iki:9:12
+  |
+5 | fun f(a : int, b : int = 2, c : int = 3) : int {
+  |     ------------------------------------------ `f` is declared here
+...
+9 | const _x = f();
+  |            ^^^ expected at least 1 argument
+  |
+  = note: the type of the function is `(int, int, int) -> int`
+  = note: 2 parameters have a default value
+
+error[E0304]: function `f` takes at most 3 arguments but 4 arguments were supplied
+  --> defaults/error_argument_count.iki:10:12
+   |
+ 5 | fun f(a : int, b : int = 2, c : int = 3) : int {
+   |     ------------------------------------------ `f` is declared here
+...
+10 | const _y = f(1, 2, 3, 4);
+   |            ^^^^^^^^^^^^^ expected at most 3 arguments
+   |
+   = note: the type of the function is `(int, int, int) -> int`
+   = note: 2 parameters have a default value
+
+error: could not compile `defaults/error_argument_count.iki` due to 2 previous errors

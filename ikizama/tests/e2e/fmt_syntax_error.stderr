@@ -1,0 +1,7 @@
+error[E0100]: expected parameter name, found `{`
+ --> formatting_errors/broken.iki:1:8
+  |
+1 | fun f( {
+  |        ^ expected parameter name
+
+error: could not compile `formatting_errors/broken.iki` due to 1 previous error

@@ -1,0 +1,75 @@
+export abstract class Account {
+    static var made = 0;
+    const holder : string;
+    var cents : int = 0;
+
+    fun init(owner : string) {
+        this.holder = owner;
+        Account::made += 1;
+    }
+
+    static fun opened() : int {
+        return Account::made;
+    }
+
+    abstract fun available() : int;
+
+    fun owner() : string {
+        return this.holder;
+    }
+
+    fun balance() : int {
+        return this.cents;
+    }
+
+    fun deposit(amount : int) {
+        this.cents += amount;
+    }
+
+    fun withdraw(amount : int) : error? {
+        if (amount > this.available()) {
+            return error($"only {this.available()} available");
+        }
+
+        this.cents -= amount;
+        return none;
+    }
+}
+
+export class Checking : Account {
+    const overdraft : int;
+
+    fun init(owner : string, overdraft : int) {
+        super.init(owner);
+        this.overdraft = overdraft;
+    }
+
+    override fun available() : int {
+        return this.balance() + this.overdraft;
+    }
+}
+
+export class Savings : Account {
+    fun init(owner : string) {
+        super.init(owner);
+    }
+
+    override fun available() : int {
+        return this.balance();
+    }
+
+    fun addInterest(percent : int) {
+        this.deposit(this.balance() * percent / 100);
+    }
+}
+
+export fun transfer(from : Account, to : Account, amount : int) : error? {
+    const problem = from.withdraw(amount);
+
+    if (problem != none) {
+        return problem;
+    }
+
+    to.deposit(amount);
+    return none;
+}

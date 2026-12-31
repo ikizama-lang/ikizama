@@ -1,0 +1,238 @@
+error[E0216]: the type `list<int>` has no method `append`
+ --> foreign/methods.iki:3:4
+  |
+3 | xs.append(2);
+  |    ^^^^^^ not a method of `list<int>`
+  |
+  = help: in Ikizama it is `push`
+  = fix: change to `push`
+  |
+3 - xs.append(2);
+3 + xs.push(2);
+
+error[E0216]: the type `list<int>` has no method `push_back`
+ --> foreign/methods.iki:4:4
+  |
+4 | xs.push_back(3);
+  |    ^^^^^^^^^ not a method of `list<int>`
+  |
+  = help: in Ikizama it is `push`
+  = fix: change to `push`
+  |
+4 - xs.push_back(3);
+4 + xs.push(3);
+
+error[E0216]: the type `list<int>` has no method `add`
+ --> foreign/methods.iki:5:4
+  |
+5 | xs.add(4);
+  |    ^^^ not a method of `list<int>`
+  |
+  = help: in Ikizama it is `push`
+  = fix: change to `push`
+  |
+5 - xs.add(4);
+5 + xs.push(4);
+
+warning[W0001]: unused constant `all`
+ --> foreign/methods.iki:8:7
+  |
+8 | const all = [xs.size(), xs.len(), xs.length, s.length, s.len()];
+  |       ^^^
+  |
+  = help: if this is intentional, prefix it with an underscore: `_all`
+  = fix: prefix it with an underscore (intentionally unused) (to review)
+  |
+8 - const all = [xs.size(), xs.len(), xs.length, s.length, s.len()];
+8 + const _all = [xs.size(), xs.len(), xs.length, s.length, s.len()];
+
+error[E0216]: the type `list<int>` has no method `size`
+ --> foreign/methods.iki:8:17
+  |
+8 | const all = [xs.size(), xs.len(), xs.length, s.length, s.len()];
+  |                 ^^^^ not a method of `list<int>`
+  |
+  = help: in Ikizama it is `length`
+  = fix: change to `length`
+  |
+8 - const all = [xs.size(), xs.len(), xs.length, s.length, s.len()];
+8 + const all = [xs.length(), xs.len(), xs.length, s.length, s.len()];
+
+error[E0216]: the type `list<int>` has no method `len`
+ --> foreign/methods.iki:8:28
+  |
+8 | const all = [xs.size(), xs.len(), xs.length, s.length, s.len()];
+  |                            ^^^ not a method of `list<int>`
+  |
+  = help: in Ikizama it is `length`
+  = fix: change to `length`
+  |
+8 - const all = [xs.size(), xs.len(), xs.length, s.length, s.len()];
+8 + const all = [xs.size(), xs.length(), xs.length, s.length, s.len()];
+
+error[E0313]: the methods of lists and maps can only be called
+ --> foreign/methods.iki:8:38
+  |
+8 | const all = [xs.size(), xs.len(), xs.length, s.length, s.len()];
+  |                                      ^^^^^^ not called
+  |
+  = help: call it: `length(...)`, or wrap the call in a function
+  = fix: call it
+  |
+8 - const all = [xs.size(), xs.len(), xs.length, s.length, s.len()];
+8 + const all = [xs.size(), xs.len(), xs.length(), s.length, s.len()];
+
+error[E0216]: the type `string` has no method `len`
+ --> foreign/methods.iki:8:58
+  |
+8 | const all = [xs.size(), xs.len(), xs.length, s.length, s.len()];
+  |                                                          ^^^ not a method of `string`
+  |
+  = help: in Ikizama it is `length`
+  = fix: change to `length`
+  |
+8 - const all = [xs.size(), xs.len(), xs.length, s.length, s.len()];
+8 + const all = [xs.size(), xs.len(), xs.length, s.length, s.length()];
+
+warning[W0001]: unused constant `texts`
+ --> foreign/methods.iki:9:7
+  |
+9 | const texts = [s.strip(), s.toUpperCase(), s.lower(), s.trimStart(), 1.to_string()];
+  |       ^^^^^
+  |
+  = help: if this is intentional, prefix it with an underscore: `_texts`
+  = fix: prefix it with an underscore (intentionally unused) (to review)
+  |
+9 - const texts = [s.strip(), s.toUpperCase(), s.lower(), s.trimStart(), 1.to_string()];
+9 + const _texts = [s.strip(), s.toUpperCase(), s.lower(), s.trimStart(), 1.to_string()];
+
+error[E0216]: the type `string` has no method `strip`
+ --> foreign/methods.iki:9:18
+  |
+9 | const texts = [s.strip(), s.toUpperCase(), s.lower(), s.trimStart(), 1.to_string()];
+  |                  ^^^^^ not a method of `string`
+  |
+  = help: in Ikizama it is `trim`
+  = fix: change to `trim`
+  |
+9 - const texts = [s.strip(), s.toUpperCase(), s.lower(), s.trimStart(), 1.to_string()];
+9 + const texts = [s.trim(), s.toUpperCase(), s.lower(), s.trimStart(), 1.to_string()];
+
+error[E0216]: the type `string` has no method `toUpperCase`
+ --> foreign/methods.iki:9:29
+  |
+9 | const texts = [s.strip(), s.toUpperCase(), s.lower(), s.trimStart(), 1.to_string()];
+  |                             ^^^^^^^^^^^ not a method of `string`
+  |
+  = help: in Ikizama it is `toUpper`
+  = fix: change to `toUpper`
+  |
+9 - const texts = [s.strip(), s.toUpperCase(), s.lower(), s.trimStart(), 1.to_string()];
+9 + const texts = [s.strip(), s.toUpper(), s.lower(), s.trimStart(), 1.to_string()];
+
+error[E0216]: the type `string` has no method `lower`
+ --> foreign/methods.iki:9:46
+  |
+9 | const texts = [s.strip(), s.toUpperCase(), s.lower(), s.trimStart(), 1.to_string()];
+  |                                              ^^^^^ not a method of `string`
+  |
+  = help: in Ikizama it is `toLower`
+  = fix: change to `toLower`
+  |
+9 - const texts = [s.strip(), s.toUpperCase(), s.lower(), s.trimStart(), 1.to_string()];
+9 + const texts = [s.strip(), s.toUpperCase(), s.toLower(), s.trimStart(), 1.to_string()];
+
+error[E0216]: the type `int` has no method `to_string`
+ --> foreign/methods.iki:9:72
+  |
+9 | const texts = [s.strip(), s.toUpperCase(), s.lower(), s.trimStart(), 1.to_string()];
+  |                                                                        ^^^^^^^^^ not a method of `int`
+  |
+  = help: in Ikizama it is `toString`
+  = fix: change to `toString`
+  |
+9 - const texts = [s.strip(), s.toUpperCase(), s.lower(), s.trimStart(), 1.to_string()];
+9 + const texts = [s.strip(), s.toUpperCase(), s.lower(), s.trimStart(), 1.toString()];
+
+warning[W0001]: unused constant `tests`
+  --> foreign/methods.iki:10:7
+   |
+10 | const tests = [xs.includes(1), m.has("a"), m.containsKey("a"), s.includes("d"), xs.some((x) => x > 1)];
+   |       ^^^^^
+   |
+   = help: if this is intentional, prefix it with an underscore: `_tests`
+   = fix: prefix it with an underscore (intentionally unused) (to review)
+   |
+10 - const tests = [xs.includes(1), m.has("a"), m.containsKey("a"), s.includes("d"), xs.some((x) => x > 1)];
+10 + const _tests = [xs.includes(1), m.has("a"), m.containsKey("a"), s.includes("d"), xs.some((x) => x > 1)];
+
+error[E0216]: the type `list<int>` has no method `includes`
+  --> foreign/methods.iki:10:19
+   |
+10 | const tests = [xs.includes(1), m.has("a"), m.containsKey("a"), s.includes("d"), xs.some((x) => x > 1)];
+   |                   ^^^^^^^^ not a method of `list<int>`
+   |
+   = help: in Ikizama it is `contains`
+   = fix: change to `contains`
+   |
+10 - const tests = [xs.includes(1), m.has("a"), m.containsKey("a"), s.includes("d"), xs.some((x) => x > 1)];
+10 + const tests = [xs.contains(1), m.has("a"), m.containsKey("a"), s.includes("d"), xs.some((x) => x > 1)];
+
+error[E0216]: the type `map<string, int>` has no method `has`
+  --> foreign/methods.iki:10:34
+   |
+10 | const tests = [xs.includes(1), m.has("a"), m.containsKey("a"), s.includes("d"), xs.some((x) => x > 1)];
+   |                                  ^^^ not a method of `map<string, int>`
+   |
+   = help: in Ikizama it is `contains`
+   = fix: change to `contains`
+   |
+10 - const tests = [xs.includes(1), m.has("a"), m.containsKey("a"), s.includes("d"), xs.some((x) => x > 1)];
+10 + const tests = [xs.includes(1), m.contains("a"), m.containsKey("a"), s.includes("d"), xs.some((x) => x > 1)];
+
+error[E0216]: the type `map<string, int>` has no method `containsKey`
+  --> foreign/methods.iki:10:46
+   |
+10 | const tests = [xs.includes(1), m.has("a"), m.containsKey("a"), s.includes("d"), xs.some((x) => x > 1)];
+   |                                              ^^^^^^^^^^^ not a method of `map<string, int>`
+   |
+   = help: in Ikizama it is `contains`
+   = fix: change to `contains`
+   |
+10 - const tests = [xs.includes(1), m.has("a"), m.containsKey("a"), s.includes("d"), xs.some((x) => x > 1)];
+10 + const tests = [xs.includes(1), m.has("a"), m.contains("a"), s.includes("d"), xs.some((x) => x > 1)];
+
+error[E0216]: the type `string` has no method `includes`
+  --> foreign/methods.iki:10:66
+   |
+10 | const tests = [xs.includes(1), m.has("a"), m.containsKey("a"), s.includes("d"), xs.some((x) => x > 1)];
+   |                                                                  ^^^^^^^^ not a method of `string`
+   |
+   = help: in Ikizama it is `contains`
+   = fix: change to `contains`
+   |
+10 - const tests = [xs.includes(1), m.has("a"), m.containsKey("a"), s.includes("d"), xs.some((x) => x > 1)];
+10 + const tests = [xs.includes(1), m.has("a"), m.containsKey("a"), s.contains("d"), xs.some((x) => x > 1)];
+
+error[E0216]: the type `list<int>` has no method `some`
+  --> foreign/methods.iki:10:84
+   |
+10 | const tests = [xs.includes(1), m.has("a"), m.containsKey("a"), s.includes("d"), xs.some((x) => x > 1)];
+   |                                                                                    ^^^^ not a method of `list<int>`
+   |
+   = help: in Ikizama it is `any`
+   = fix: change to `any`
+   |
+10 - const tests = [xs.includes(1), m.has("a"), m.containsKey("a"), s.includes("d"), xs.some((x) => x > 1)];
+10 + const tests = [xs.includes(1), m.has("a"), m.containsKey("a"), s.includes("d"), xs.any((x) => x > 1)];
+
+error[E0327]: cannot infer the type of the parameter `x`
+  --> foreign/methods.iki:10:90
+   |
+10 | const tests = [xs.includes(1), m.has("a"), m.containsKey("a"), s.includes("d"), xs.some((x) => x > 1)];
+   |                                                                                          ^ no type written, and none expected here
+   |
+   = note: the types of the parameters can be left out only where a function type is expected (an argument, a variable with its type)
+   = help: write its type: `x : int`
+
+error: could not compile `foreign/methods.iki` due to 17 previous errors; 3 warnings emitted

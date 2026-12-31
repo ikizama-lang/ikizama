@@ -1,0 +1,15 @@
+// T23: a loop without `break` whose `else` returns never ends normally: no final `return` is needed.
+// expect-value: 3
+
+fun countdown(n : int) : int {
+    var steps = 0;
+    while (n > 0) {
+        n = n - 1;
+        steps = steps + 1;
+    }
+    else {
+        return steps;
+    }
+}
+
+countdown(3);

@@ -1,0 +1,8 @@
+// A later version of geo whose `area` has another type: programs compiled with the first one cannot use it.
+export fun area(w : real, _h : int) : real {
+    return w;
+}
+
+export fun ratio(a : int, b : int) : int {
+    return a / b;
+}

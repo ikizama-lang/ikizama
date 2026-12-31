@@ -1,0 +1,171 @@
+error[E0324]: `min` needs elements that are `ordered`: `Point` is not
+  --> collections/error_constraints.iki:15:16
+   |
+15 | println(points.min().x);
+   |                ^^^ of `list<Point>`
+   |
+   = note: `ordered` types are compared with `<`, `<=`, `>` and `>=`: `int`, `real`, `string` and the enums
+   = help: declare the class `#[derive(ordered)]` or `#[implements(ordered)]`
+
+error[E0324]: `sort` needs elements that are `ordered`: `Point` is not
+  --> collections/error_constraints.iki:16:8
+   |
+16 | points.sort();
+   |        ^^^^ of `list<Point>`
+   |
+   = note: `ordered` types are compared with `<`, `<=`, `>` and `>=`: `int`, `real`, `string` and the enums
+   = help: give the order: `sort((a, b) => ...)`, a negative number when `a` goes first, or `sortBy((x) => key)`
+   = help: declare the class `#[derive(ordered)]` or `#[implements(ordered)]`
+
+error[E0324]: `sorted` needs elements that are `ordered`: `Point` is not
+  --> collections/error_constraints.iki:17:16
+   |
+17 | println(points.sorted().length());
+   |                ^^^^^^ of `list<Point>`
+   |
+   = note: `ordered` types are compared with `<`, `<=`, `>` and `>=`: `int`, `real`, `string` and the enums
+   = help: give the order: `sorted((a, b) => ...)`, a negative number when `a` goes first, or `sortedBy((x) => key)`
+   = help: declare the class `#[derive(ordered)]` or `#[implements(ordered)]`
+
+error[E0324]: `join` needs elements that are `printable`: `Point` is not
+  --> collections/error_constraints.iki:18:16
+   |
+18 | println(points.join(", "));
+   |                ^^^^ of `list<Point>`
+   |
+   = note: `printable` types are printed and interpolated: `none`, `bool`, `int`, `real`, `string`, their lists, maps, sets, deques and unions
+   = help: declare the class `#[derive(printable)]` or `#[implements(printable)]`
+
+error[E0324]: `counts` needs elements that are `key`: `(int) -> int` is not
+  --> collections/error_constraints.iki:20:19
+   |
+20 | println(functions.counts().length());
+   |                   ^^^^^^ of `list<(int) -> int>`
+   |
+   = note: `key` types are the keys of a map: `int`, `string`, `bool` and the enums
+
+error[E0324]: `sum` adds numbers: the elements of `list<string>` are of type `string`
+  --> collections/error_constraints.iki:21:20
+   |
+21 | println(["a", "b"].sum());
+   |                    ^^^ needs elements of type `int` or `real`
+   |
+   = help: add other values with `reduce`: `values.reduce(initial, (total, x) => ...)`
+
+error[E0324]: `Point` is not ordered: it cannot be the type parameter `K` of `sortedBy`
+  --> collections/error_constraints.iki:22:25
+   |
+22 | println(points.sortedBy((p) => p).length());
+   |                         ^^^^^^^^ `K` is `Point` here
+   |
+   = note: `sortedBy` declares `K : ordered`
+   = note: `ordered` types are compared with `<`, `<=`, `>` and `>=`: `int`, `real`, `string` and the enums
+
+error[E0401]: mismatched types
+  --> collections/error_constraints.iki:23:46
+   |
+23 | println(points.map((p) => p.x).filter((x) => x).length());
+   |                                              ^ expected `bool`, found `int`
+   |
+   = note: the expected type of the function returns `bool`
+
+error[E0304]: method `slice` takes at least 1 argument but 0 arguments were supplied
+  --> collections/error_constraints.iki:24:9
+   |
+24 | println([1, 2].slice().length());
+   |         ^^^^^^^^^^^^^^ expected at least 1 argument
+   |
+   = note: the type of the function is `(int, int) -> list<int>`
+   = note: 1 parameter has a default value
+
+error[E0216]: the type `set<int>` has no method `findIndex`
+  --> collections/error_constraints.iki:25:16
+   |
+25 | println({1, 2}.findIndex((x) => x == 1));
+   |                ^^^^^^^^^ not a method of `set<int>`
+   |
+   = help: there is `find`
+
+error[E0327]: cannot infer the type of the parameter `x`
+  --> collections/error_constraints.iki:25:27
+   |
+25 | println({1, 2}.findIndex((x) => x == 1));
+   |                           ^ no type written, and none expected here
+   |
+   = note: the types of the parameters can be left out only where a function type is expected (an argument, a variable with its type)
+   = help: write its type: `x : int`
+
+error[E0216]: the type `heap<int>` has no method `map`
+  --> collections/error_constraints.iki:27:17
+   |
+27 | println(numbers.map((x) => x).length());
+   |                 ^^^ not a method of `heap<int>`
+
+error[E0327]: cannot infer the type of the parameter `x`
+  --> collections/error_constraints.iki:27:22
+   |
+27 | println(numbers.map((x) => x).length());
+   |                      ^ no type written, and none expected here
+   |
+   = note: the types of the parameters can be left out only where a function type is expected (an argument, a variable with its type)
+   = help: write its type: `x : int`
+
+error[E0300]: mismatched types
+  --> collections/error_constraints.iki:28:18
+   |
+28 | println(range(0, "10").length());
+   |                  ^^^^ expected `int`, found `string`
+   |
+   = note: argument 2 of the call
+
+error[E0304]: method `sortedKeys` takes 0 arguments but 1 argument was supplied
+  --> collections/error_constraints.iki:29:9
+   |
+29 | println({"a": 1}.sortedKeys((a, b) => 0).length());
+   |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ expected 0 arguments
+   |
+   = note: the type of the function is `() -> list<string>`
+
+error[E0327]: cannot infer the type of the parameter `a`
+  --> collections/error_constraints.iki:29:30
+   |
+29 | println({"a": 1}.sortedKeys((a, b) => 0).length());
+   |                              ^ no type written, and none expected here
+   |
+   = note: the types of the parameters can be left out only where a function type is expected (an argument, a variable with its type)
+   = help: write its type: `a : int`
+
+warning[W0002]: unused parameter `a`
+  --> collections/error_constraints.iki:29:30
+   |
+29 | println({"a": 1}.sortedKeys((a, b) => 0).length());
+   |                              ^
+   |
+   = help: if this is intentional, prefix it with an underscore: `_a`
+   = fix: prefix it with an underscore (intentionally unused) (to review)
+   |
+29 - println({"a": 1}.sortedKeys((a, b) => 0).length());
+29 + println({"a": 1}.sortedKeys((_a, b) => 0).length());
+
+error[E0327]: cannot infer the type of the parameter `b`
+  --> collections/error_constraints.iki:29:33
+   |
+29 | println({"a": 1}.sortedKeys((a, b) => 0).length());
+   |                                 ^ no type written, and none expected here
+   |
+   = note: the types of the parameters can be left out only where a function type is expected (an argument, a variable with its type)
+   = help: write its type: `b : int`
+
+warning[W0002]: unused parameter `b`
+  --> collections/error_constraints.iki:29:33
+   |
+29 | println({"a": 1}.sortedKeys((a, b) => 0).length());
+   |                                 ^
+   |
+   = help: if this is intentional, prefix it with an underscore: `_b`
+   = fix: prefix it with an underscore (intentionally unused) (to review)
+   |
+29 - println({"a": 1}.sortedKeys((a, b) => 0).length());
+29 + println({"a": 1}.sortedKeys((a, _b) => 0).length());
+
+error: could not compile `collections/error_constraints.iki` due to 17 previous errors; 2 warnings emitted

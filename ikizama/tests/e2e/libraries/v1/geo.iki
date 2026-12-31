@@ -1,0 +1,8 @@
+// A library (T28): compiled with `ikizamac --lib geo`, imported with `import geo;`.
+export fun area(w : real, h : real) : real {
+    return w * h;
+}
+
+export fun ratio(a : int, b : int) : int {
+    return a / b;
+}

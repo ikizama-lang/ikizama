@@ -1,0 +1,43 @@
+error[E0134]: a conversion is a method of the value: `x.trunc()` or `x.round()` of a real, `s.toInt()` of a string
+ --> foreign/conversions_review.iki:4:13
+  |
+4 | const a = x as int;
+  |             ^^^^^^ a conversion of another language
+  |
+  = fix: convert it with `.trunc()` (to review)
+  |
+4 - const a = x as int;
+4 + const a = x.trunc();
+  = fix: convert it with `.toInt()` (to review)
+  |
+4 - const a = x as int;
+4 + const a = x.toInt();
+
+error[E0134]: a conversion is a method of the value: `x.trunc()` or `x.round()` of a real, `s.toInt()` of a string
+ --> foreign/conversions_review.iki:5:11
+  |
+5 | const b = int(x * 2.0);
+  |           ^^^^^^^^^^^^ a conversion of another language
+  |
+  = fix: convert it with `.trunc()` (to review)
+  |
+5 - const b = int(x * 2.0);
+5 + const b = ((x * 2.0).trunc());
+  = fix: convert it with `.toInt()` (to review)
+  |
+5 - const b = int(x * 2.0);
+5 + const b = ((x * 2.0).toInt());
+
+error[E0134]: the type of a value is tested with `is`, and is that one where the test holds: `if (x is T) { ... }`
+ --> foreign/conversions_review.iki:6:20
+  |
+6 | const c = Animal() as Animal;
+  |                    ^^^^^^^^^ there is no `as` between types
+
+error[E0134]: a value becomes a `bool` with a comparison: `n != 0`, `s != ""`
+ --> foreign/conversions_review.iki:7:11
+  |
+7 | const d = bool(1);
+  |           ^^^^^^^ a conversion of another language
+
+error: could not compile `foreign/conversions_review.iki` due to 4 previous errors

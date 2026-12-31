@@ -1,0 +1,21 @@
+error[E0334]: the parameter `a` is given more than one argument
+ --> defaults/error_twice.iki:7:17
+  |
+7 | const _x = f(1, a: 2);
+  |              -  ^ given again here
+  |              |
+  |              given here, as argument 1
+  |
+  = help: remove one of them
+
+error[E0334]: the parameter `b` is given more than one argument
+ --> defaults/error_twice.iki:8:20
+  |
+8 | const _y = f(b: 1, b: 2, a: 3);
+  |                 -  ^ given again here
+  |                 |
+  |                 given here
+  |
+  = help: remove one of them
+
+error: could not compile `defaults/error_twice.iki` due to 2 previous errors

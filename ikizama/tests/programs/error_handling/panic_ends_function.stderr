@@ -1,0 +1,9 @@
+warning[W0004]: unreachable statement
+  --> error_handling/panic_ends_function.iki:10:5
+   |
+ 9 |     panic("not positive");
+   |     ---------------------- any code following this statement is unreachable
+10 |     io::println("never");
+   |     ^^^^^^^^^^^^^^^^^^^^^ unreachable statement
+
+warning: `error_handling/panic_ends_function.iki` generated 1 warning

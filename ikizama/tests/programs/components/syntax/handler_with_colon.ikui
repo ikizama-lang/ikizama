@@ -1,0 +1,7 @@
+// expect-error: parse 5:5 E0127 a handler is a name and a block
+import io;
+
+component Button : io::Item {
+    onClicked: { count += 1; }
+    onPressed = 1;
+}

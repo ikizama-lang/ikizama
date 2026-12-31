@@ -1,0 +1,49 @@
+error[E0314]: cannot repeat an object over a value of type `int`
+ --> components/errors/repeaters.ikui:5:15
+  |
+5 |     for (x in 3) ui::Text { }
+  |               ^ not a list
+  |
+  = note: the repeaters of a component go over a `list<T>` (`range(0, n)` is one) or a `ui::Model<T>`
+
+error[E0314]: cannot repeat an object over a value of type `map<string, int>`
+ --> components/errors/repeaters.ikui:6:15
+  |
+6 |     for (x in {"a": 1}) ui::Text { }
+  |               ^^^^^^^^ not a list
+  |
+  = note: the repeaters of a component go over a `list<T>` (`range(0, n)` is one) or a `ui::Model<T>`
+
+error[E0300]: mismatched types
+ --> components/errors/repeaters.ikui:7:42
+  |
+7 |     for (i, x in ["a"]) ui::Text { text: i; width: x; }
+  |                                          ^ expected `string`, found `int`
+
+error[E0300]: mismatched types
+ --> components/errors/repeaters.ikui:7:52
+  |
+7 |     for (i, x in ["a"]) ui::Text { text: i; width: x; }
+  |                                                    ^ expected `real`, found `string`
+
+error[E0301]: the condition must be of type `bool`, found `int`
+ --> components/errors/repeaters.ikui:8:9
+  |
+8 |     if (3) ui::Text { }
+  |         ^ expected `bool`, found `int`
+  |
+  = help: there is no truthiness: compare the value explicitly, for example `n != 0`
+
+error[E0200]: undefined variable `row`
+ --> components/errors/repeaters.ikui:9:40
+  |
+9 |     if (this.visible) ui::Text { text: row.text; } else ui::Text { id: row; }
+  |                                        ^^^ not found in this scope
+
+error[E0200]: undefined variable `row`
+  --> components/errors/repeaters.ikui:10:22
+   |
+10 |     ui::Text { text: row.text; }
+   |                      ^^^ not found in this scope
+
+error: could not compile `components/errors/repeaters.ikui` due to 7 previous errors

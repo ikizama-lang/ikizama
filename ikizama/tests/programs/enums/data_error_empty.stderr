@@ -1,0 +1,9 @@
+error[E0126]: a variant with data needs at least one field
+ --> enums/data_error_empty.iki:3:27
+  |
+3 | enum Shape { Empty, Circle() }
+  |                           ^^ no fields
+  |
+  = help: a variant without data is written without parentheses: `Circle`
+
+error: could not compile `enums/data_error_empty.iki` due to 1 previous error

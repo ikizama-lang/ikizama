@@ -1,0 +1,9 @@
+error[E0100]: expected pattern, found `)`
+ --> census/errors_match_pattern.iki:2:23
+  |
+2 | const h = match (1) { ) => 2 };
+  |                       ^ expected pattern
+  |
+  = help: a pattern is `_`, a name, a type such as `int`, a value such as `0` or `Color::Red`, a variant such as `Shape::Circle(r)`, a tuple such as `(a, _)`, or patterns joined by `|`
+
+error: could not compile `census/errors_match_pattern.iki` due to 1 previous error

@@ -1,0 +1,9 @@
+error[E0505]: strings::split: the separator is empty (strings::characters splits a string into its characters)
+ --> stdlib/strings_split_empty_separator.iki:4:1
+  |
+4 | strings::split("abc", "");
+  | ^^^^^^^^^^^^^^^^^^^^^^^^^
+  |
+  = note: stack trace (innermost call first):
+            at strings::split (native)
+            at <script> (stdlib/strings_split_empty_separator.iki:4)

@@ -1,0 +1,31 @@
+# U23b: the tree of the example: folders opened with their arrows and with the keyboard, in the list and in the table; a file
+# added in the folder chosen, which opens; files found while one types, everything back as it was.
+click TreeRow "docs" >> RowArrow
+settle
+key Down
+key Down
+key Down
+key Down
+key Down
+key Right
+settle
+key Right
+find TreeRow:current
+key Left
+key Left
+settle
+find TreeRow:current
+click #add
+settle
+find TreeRow:current
+click "Details"
+settle
+click ColumnTitle "Size"
+settle
+click #search
+type "machine"
+settle
+click #clear
+settle
+find TableRow:expanded:nth(2)
+check

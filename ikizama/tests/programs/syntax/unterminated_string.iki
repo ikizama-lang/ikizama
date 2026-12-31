@@ -1,0 +1,4 @@
+// expect-error: scan 3:44 E0002 unterminated string
+
+import io; use io::print; var s : string = 'hello;
+print(s);

@@ -1,0 +1,122 @@
+testing_examples/wrong-examples.iki
+  FAILED  example of `double`
+  ERROR   example 2 of `double`
+  ERROR   example 3 of `double`
+  FAILED  example 4 of `double`
+  FAILED  example 5 of `double`
+  ERROR   example of `half`
+  ERROR   example 2 of `half`
+  ERROR   example 3 of `half`
+  ERROR   example 4 of `half`
+  ERROR   example of `hidden`
+
+  --- example of `double` (testing_examples/wrong-examples.iki:4)
+  error[E0527]: the example does not give this value
+    left: 8
+    right: 9
+   --> testing_examples/wrong-examples.iki:6:4
+    |
+  6 | // wrong_examples::double(n); // => 9
+    |    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = note: stack trace (innermost call first):
+              at <script> (testing_examples/wrong-examples.iki:6)
+
+  --- example 2 of `double` (testing_examples/wrong-examples.iki:9)
+  error[E0300]: mismatched types
+    --> testing_examples/wrong-examples.iki:10:27
+     |
+  10 | // wrong_examples::double("4"); // => 8
+     |                           ^^^ expected `int`, found `string`
+    ::: wrong-examples.iki:29:19
+     |
+  29 | export fun double(n : int) : int {
+     |                   - parameter `n` declared here
+     |
+     = note: argument 1 of the call
+
+  --- example 3 of `double` (testing_examples/wrong-examples.iki:13)
+  error[E0100]: expected `)` to close the argument list, found `;`
+    --> testing_examples/wrong-examples.iki:14:28
+     |
+  14 | // wrong_examples::double(4;
+     |                          - ^ expected `)`
+     |                          |
+     |                          unclosed delimiter
+
+  --- example 4 of `double` (testing_examples/wrong-examples.iki:17)
+  error: the example does not print this line
+    --> testing_examples/wrong-examples.iki:21:24
+     |
+  21 | // io::println("two"); // prints: three
+     |                        ^^^^^^^^^^^^^^^^
+     |
+     = note: it prints `two`
+  output:
+    one
+    two
+
+  --- example 5 of `double` (testing_examples/wrong-examples.iki:24)
+  error: the example prints more than this
+    --> testing_examples/wrong-examples.iki:26:24
+     |
+  26 | // io::println("one"); // prints: one
+     |                        ^^^^^^^^^^^^^^ the last line expected
+     |
+     = note: then it prints `two`
+  output:
+    one
+    two
+
+  --- example of `half` (testing_examples/wrong-examples.iki:34)
+  error[E0513]: odd
+    --> wrong-examples.iki:49:9
+     |
+  49 |         panic "odd";
+     |         ^^^^^^^^^^^^
+     |
+     = note: stack trace (innermost call first):
+               at half (wrong-examples.iki:49)
+               at <script> (testing_examples/wrong-examples.iki:35)
+
+  --- example 2 of `half` (testing_examples/wrong-examples.iki:38)
+  error: this value has no expression to be compared with
+    --> testing_examples/wrong-examples.iki:39:17
+     |
+  39 | // const x = 1; // => 1
+     |                 ^^^^^^^
+     |
+     = help: write it after the expression that gives it: `area(2.0, 3.0); // => 6.0`
+
+  --- example 3 of `half` (testing_examples/wrong-examples.iki:41)
+  error: there is no value after `=>`
+    --> testing_examples/wrong-examples.iki:42:29
+     |
+  42 | // wrong_examples::half(2); // =>
+     |                             ^^^^^
+     |
+     = help: write it after the expression that gives it: `area(2.0, 3.0); // => 6.0`
+
+  --- example 4 of `half` (testing_examples/wrong-examples.iki:44)
+  error: the expression of this value does not start its line
+    --> testing_examples/wrong-examples.iki:45:42
+     |
+  45 | // const y = 1; wrong_examples::half(2); // => 1
+     |                                          ^^^^^^^
+     |
+     = help: write it on a line of its own
+
+  --- example of `hidden` (testing_examples/wrong-examples.iki:55)
+  error[E0212]: `hidden` is private to module `wrong_examples`
+    --> testing_examples/wrong-examples.iki:56:4
+     |
+  56 | // wrong_examples::hidden(); // => 1
+     |    ^^^^^^^^^^^^^^^^^^^^^^ not exported
+    ::: wrong-examples.iki:58:5
+     |
+  58 | fun hidden() : int {
+     |     ------ `hidden` is declared here
+     |
+     = help: mark the declaration with `export` to use it from other modules
+
+FAILED: 10 tests: 0 passed, 3 failed, 7 errors

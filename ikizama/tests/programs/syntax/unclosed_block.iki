@@ -1,0 +1,5 @@
+// expect-error: parse 5:14 E0100 expected `}` to close the block, found end of file
+
+fun f() : int {
+    var x : int = 1;
+    return x;

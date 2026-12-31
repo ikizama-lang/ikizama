@@ -1,0 +1,14 @@
+// expect-error: compile 14:1 function `f` must return a value of type `string` on all paths
+
+import io; use io::print; fun f(x : int) : string
+{
+    if (x > 0) {
+        return 'positive';
+    }
+    elif (x < 0) {
+        print('negative');
+    }
+    else {
+        return 'zero';
+    }
+}

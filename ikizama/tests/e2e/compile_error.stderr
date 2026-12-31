@@ -1,0 +1,33 @@
+warning[W0001]: unused variable `a`
+ --> compile_error.iki:2:33
+  |
+2 | import io; use io::println; var a : int = "text";
+  |                                 ^
+  |
+  = help: if this is intentional, prefix it with an underscore: `_a`
+  = fix: prefix it with an underscore (intentionally unused) (to review)
+  |
+2 - import io; use io::println; var a : int = "text";
+2 + import io; use io::println; var _a : int = "text";
+
+error[E0300]: mismatched types
+ --> compile_error.iki:2:43
+  |
+2 | import io; use io::println; var a : int = "text";
+  |                                     ---   ^^^^^^ expected `int`, found `string`
+  |                                     |
+  |                                     expected due to this
+
+error[E0200]: undefined variable `b`
+ --> compile_error.iki:3:9
+  |
+3 | println(b);
+  |         ^ not found in this scope
+  |
+  = help: did you mean `a`?
+  = fix: change to `a` (to review)
+  |
+3 - println(b);
+3 + println(a);
+
+error: could not compile `compile_error.iki` due to 2 previous errors; 1 warning emitted

@@ -1,0 +1,35 @@
+# Rename: in the file and in the imported modules, classes in the types, labels, members; the names that
+# cannot be renamed and the conflicts (T51).
+{"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {"processId": null, "rootUri": "${ROOT}", "capabilities": {}}}
+{"jsonrpc": "2.0", "method": "initialized", "params": {}}
+open main.iki
+{"jsonrpc": "2.0", "id": 2, "method": "textDocument/prepareRename", "params": {"textDocument": {"uri": "${ROOT}/main.iki"}, "position": {"line": 20, "character": 7}}}
+{"jsonrpc": "2.0", "id": 3, "method": "textDocument/rename", "params": {"textDocument": {"uri": "${ROOT}/main.iki"}, "position": {"line": 20, "character": 7}, "newName": "sum"}}
+
+# A function of a module: also its declaration in geo.iki.
+{"jsonrpc": "2.0", "id": 4, "method": "textDocument/rename", "params": {"textDocument": {"uri": "${ROOT}/main.iki"}, "position": {"line": 20, "character": 20}, "newName": "surface"}}
+
+# A class, also in the type of `p`; a field; a label.
+{"jsonrpc": "2.0", "id": 5, "method": "textDocument/rename", "params": {"textDocument": {"uri": "${ROOT}/main.iki"}, "position": {"line": 19, "character": 17}, "newName": "Vector"}}
+{"jsonrpc": "2.0", "id": 6, "method": "textDocument/rename", "params": {"textDocument": {"uri": "${ROOT}/main.iki"}, "position": {"line": 6, "character": 15}, "newName": "px"}}
+{"jsonrpc": "2.0", "id": 7, "method": "textDocument/rename", "params": {"textDocument": {"uri": "${ROOT}/main.iki"}, "position": {"line": 21, "character": 1}, "newName": "@loop"}}
+
+# Errors: a library function, the module named by its file, a keyword, a reserved word (T55), a label without `@`,
+# a name already declared in the scope, a name that a use would find elsewhere.
+{"jsonrpc": "2.0", "id": 8, "method": "textDocument/prepareRename", "params": {"textDocument": {"uri": "${ROOT}/main.iki"}, "position": {"line": 26, "character": 1}}}
+{"jsonrpc": "2.0", "id": 9, "method": "textDocument/prepareRename", "params": {"textDocument": {"uri": "${ROOT}/main.iki"}, "position": {"line": 20, "character": 15}}}
+{"jsonrpc": "2.0", "id": 10, "method": "textDocument/rename", "params": {"textDocument": {"uri": "${ROOT}/main.iki"}, "position": {"line": 20, "character": 7}, "newName": "while"}}
+{"jsonrpc": "2.0", "id": 11, "method": "textDocument/rename", "params": {"textDocument": {"uri": "${ROOT}/main.iki"}, "position": {"line": 20, "character": 7}, "newName": "type"}}
+{"jsonrpc": "2.0", "id": 12, "method": "textDocument/rename", "params": {"textDocument": {"uri": "${ROOT}/main.iki"}, "position": {"line": 21, "character": 1}, "newName": "loop"}}
+{"jsonrpc": "2.0", "id": 13, "method": "textDocument/rename", "params": {"textDocument": {"uri": "${ROOT}/main.iki"}, "position": {"line": 20, "character": 7}, "newName": "p"}}
+
+# Allowed: a parameter with the name of the function (it hides the function in the body).
+{"jsonrpc": "2.0", "id": 14, "method": "textDocument/rename", "params": {"textDocument": {"uri": "${ROOT}/main.iki"}, "position": {"line": 14, "character": 14}, "newName": "twice"}}
+
+# Not allowed: `value` renamed `limit` would hide the variable `limit` used in the function; and the opposite,
+# a use of `value` would find an inner `limit`.
+{"jsonrpc": "2.0", "method": "textDocument/didOpen", "params": {"textDocument": {"uri": "${ROOT}/conflict.iki", "languageId": "ikizama", "version": 1, "text": "var limit = 10;\nfun f(value : int) : int {\n    return value + limit;\n}\nfun g(value : int) : int {\n    var limit = 1;\n    return value + limit;\n}\n"}}}
+{"jsonrpc": "2.0", "id": 15, "method": "textDocument/rename", "params": {"textDocument": {"uri": "${ROOT}/conflict.iki"}, "position": {"line": 1, "character": 6}, "newName": "limit"}}
+{"jsonrpc": "2.0", "id": 16, "method": "textDocument/rename", "params": {"textDocument": {"uri": "${ROOT}/conflict.iki"}, "position": {"line": 0, "character": 4}, "newName": "value"}}
+{"jsonrpc": "2.0", "id": 17, "method": "shutdown", "params": null}
+{"jsonrpc": "2.0", "method": "exit", "params": null}

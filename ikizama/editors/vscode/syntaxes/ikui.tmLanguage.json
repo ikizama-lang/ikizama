@@ -1,0 +1,147 @@
+{
+  "$schema": "https://raw.githubusercontent.com/martinring/tmlanguage/master/tmlanguage.json",
+  "name": "Ikizama Components",
+  "scopeName": "source.ikui",
+  "fileTypes": ["ikui"],
+  "patterns": [
+    { "include": "source.ikizama#comments" },
+    { "include": "#declarations" },
+    { "include": "#words" },
+    { "include": "#id" },
+    { "include": "#handlers" },
+    { "include": "#objects" },
+    { "include": "#assignments" },
+    { "include": "#objectNames" },
+    { "include": "source.ikizama" }
+  ],
+  "repository": {
+    "declarations": {
+      "comment": "U17: `component Counter`, `property count`, `signal moved`, `behavior opacity`.",
+      "patterns": [
+        {
+          "match": "\\b(component)\\s+([A-Za-z_][A-Za-z0-9_]*)",
+          "captures": {
+            "1": { "name": "storage.type.component.ikui" },
+            "2": { "name": "entity.name.type.class.component.ikui" }
+          }
+        },
+        {
+          "match": "\\b(property)\\s+([A-Za-z_][A-Za-z0-9_]*)",
+          "captures": {
+            "1": { "name": "storage.type.property.ikui" },
+            "2": { "name": "variable.other.property.declaration.ikui" }
+          }
+        },
+        {
+          "match": "\\b(signal)\\s+([A-Za-z_][A-Za-z0-9_]*)",
+          "captures": {
+            "1": { "name": "storage.type.signal.ikui" },
+            "2": { "name": "entity.name.function.signal.ikui" }
+          }
+        },
+        {
+          "match": "\\b(behavior)\\s+([A-Za-z_][A-Za-z0-9_]*(?:\\.[A-Za-z_][A-Za-z0-9_]*)*)",
+          "captures": {
+            "1": { "name": "storage.type.behavior.ikui" },
+            "2": { "name": "support.type.property-name.ikui" }
+          }
+        }
+      ]
+    },
+    "words": {
+      "comment": "U16: `states { pressed when (area.pressed) { ... } }`, `transitions { * -> pressed { ... } }`.",
+      "patterns": [
+        {
+          "begin": "\\b(states|transitions)\\s*(\\{)",
+          "beginCaptures": {
+            "1": { "name": "storage.type.states.ikui" },
+            "2": { "name": "punctuation.section.block.begin.ikui" }
+          },
+          "end": "\\}",
+          "endCaptures": { "0": { "name": "punctuation.section.block.end.ikui" } },
+          "patterns": [
+            { "include": "source.ikizama#comments" },
+            {
+              "match": "\\b([A-Za-z_][A-Za-z0-9_]*)\\s+(when)(?=\\s*\\()",
+              "captures": {
+                "1": { "name": "entity.name.tag.state.ikui" },
+                "2": { "name": "keyword.control.when.ikui" }
+              }
+            },
+            {
+              "match": "(\\*|\\b[A-Za-z_][A-Za-z0-9_]*)\\s*(->)\\s*(\\*|[A-Za-z_][A-Za-z0-9_]*)",
+              "captures": {
+                "1": { "name": "entity.name.tag.state.ikui" },
+                "2": { "name": "keyword.operator.transition.ikui" },
+                "3": { "name": "entity.name.tag.state.ikui" }
+              }
+            },
+            { "match": "\\b[A-Za-z_][A-Za-z0-9_]*(?=\\s*\\{)", "name": "entity.name.tag.state.ikui" },
+            {
+              "begin": "\\{",
+              "end": "\\}",
+              "patterns": [
+                { "include": "source.ikizama#comments" },
+                { "include": "#assignments" },
+                { "include": "#objectNames" },
+                { "include": "source.ikizama" }
+              ]
+            },
+            { "include": "#objectNames" },
+            { "include": "source.ikizama" }
+          ]
+        }
+      ]
+    },
+    "id": {
+      "patterns": [
+        {
+          "match": "(?:^|(?<=[;{}]))\\s*(id)\\s*(:)\\s*([A-Za-z_][A-Za-z0-9_]*)",
+          "captures": {
+            "1": { "name": "keyword.other.id.ikui" },
+            "2": { "name": "punctuation.separator.key-value.ikui" },
+            "3": { "name": "entity.name.tag.id.ikui" }
+          }
+        }
+      ]
+    },
+    "handlers": {
+      "comment": "`onClicked { ... }`, `onMoved(event) { ... }`.",
+      "patterns": [
+        {
+          "match": "\\b(on[A-Z][A-Za-z0-9_]*)(?=\\s*(?:\\{|\\([^()]*\\)\\s*\\{))",
+          "captures": { "1": { "name": "entity.name.function.handler.ikui" } }
+        }
+      ]
+    },
+    "objects": {
+      "comment": "`ui::Text {`: the class of an object.",
+      "patterns": [
+        {
+          "match": "\\b((?:[A-Za-z_][A-Za-z0-9_]*::)*)((?!(?:else|try|finally|catch)\\b)[A-Za-z_][A-Za-z0-9_]*)(?=\\s*\\{)",
+          "captures": {
+            "1": { "name": "entity.name.namespace.ikizama" },
+            "2": { "name": "entity.name.type.class.ikui" }
+          }
+        }
+      ]
+    },
+    "assignments": {
+      "comment": "`width: 100.0;`, `anchors.fill: parent;`.",
+      "patterns": [
+        {
+          "match": "(?:^|(?<=[;{}]))\\s*([A-Za-z_][A-Za-z0-9_]*(?:\\.[A-Za-z_][A-Za-z0-9_]*)*)\\s*(:)(?!:)",
+          "captures": {
+            "1": { "name": "support.type.property-name.ikui" },
+            "2": { "name": "punctuation.separator.key-value.ikui" }
+          }
+        }
+      ]
+    },
+    "objectNames": {
+      "patterns": [
+        { "name": "variable.language.ikui", "match": "(?<!\\.)\\b(self|parent)\\b(?!\\s*:(?!:))" }
+      ]
+    }
+  }
+}

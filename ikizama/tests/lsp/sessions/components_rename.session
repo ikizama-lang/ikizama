@@ -1,0 +1,23 @@
+# Rename in the components: a property and a signal with their handlers, an object also in
+# `#[container(...)]`; what cannot be done (U19).
+{"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {"processId": null, "rootUri": "${ROOT}", "capabilities": {}}}
+{"jsonrpc": "2.0", "method": "initialized", "params": {}}
+open card.ikui
+{"jsonrpc": "2.0", "id": 2, "method": "textDocument/rename", "params": {"textDocument": {"uri": "${ROOT}/card.ikui"}, "position": {"line": 5, "character": 14}, "newName": "caption2"}}
+{"jsonrpc": "2.0", "id": 3, "method": "textDocument/prepareRename", "params": {"textDocument": {"uri": "${ROOT}/card.ikui"}, "position": {"line": 28, "character": 11}}}
+{"jsonrpc": "2.0", "id": 4, "method": "textDocument/rename", "params": {"textDocument": {"uri": "${ROOT}/card.ikui"}, "position": {"line": 28, "character": 11}, "newName": "shown"}}
+{"jsonrpc": "2.0", "id": 5, "method": "textDocument/rename", "params": {"textDocument": {"uri": "${ROOT}/card.ikui"}, "position": {"line": 26, "character": 13}, "newName": "front"}}
+{"jsonrpc": "2.0", "id": 6, "method": "textDocument/rename", "params": {"textDocument": {"uri": "${ROOT}/card.ikui"}, "position": {"line": 32, "character": 41}, "newName": "one"}}
+{"jsonrpc": "2.0", "method": "textDocument/didOpen", "params": {"textDocument": {"uri": "${ROOT}/box.ikui", "languageId": "ikizama", "version": 1, "text": "import ui;\n#[container(content)]\ncomponent Panel : ui::Item {\n    property size : int = 1;\n    ui::Item { id: content; }\n    ui::Area { onClicked(step) { size = step; } }\n}\nconst limit = 3;\ncomponent Other : ui::Item {\n    property most : int = 1;\n    ui::Area { onClicked { most = limit; } }\n}\n"}}}
+{"jsonrpc": "2.0", "id": 7, "method": "textDocument/rename", "params": {"textDocument": {"uri": "${ROOT}/box.ikui"}, "position": {"line": 4, "character": 20}, "newName": "inside"}}
+
+# Not allowed: the name of a handler, `self`, a name of the same component, a name that a handler declares
+# (`size = step`), a name that hides one of the file, a property of the host.
+{"jsonrpc": "2.0", "id": 8, "method": "textDocument/rename", "params": {"textDocument": {"uri": "${ROOT}/card.ikui"}, "position": {"line": 5, "character": 14}, "newName": "onTitle"}}
+{"jsonrpc": "2.0", "id": 9, "method": "textDocument/rename", "params": {"textDocument": {"uri": "${ROOT}/card.ikui"}, "position": {"line": 26, "character": 13}, "newName": "self"}}
+{"jsonrpc": "2.0", "id": 10, "method": "textDocument/rename", "params": {"textDocument": {"uri": "${ROOT}/card.ikui"}, "position": {"line": 5, "character": 14}, "newName": "clicks"}}
+{"jsonrpc": "2.0", "id": 11, "method": "textDocument/rename", "params": {"textDocument": {"uri": "${ROOT}/box.ikui"}, "position": {"line": 3, "character": 14}, "newName": "step"}}
+{"jsonrpc": "2.0", "id": 12, "method": "textDocument/rename", "params": {"textDocument": {"uri": "${ROOT}/box.ikui"}, "position": {"line": 9, "character": 14}, "newName": "limit"}}
+{"jsonrpc": "2.0", "id": 13, "method": "textDocument/prepareRename", "params": {"textDocument": {"uri": "${ROOT}/card.ikui"}, "position": {"line": 10, "character": 5}}}
+{"jsonrpc": "2.0", "id": 14, "method": "shutdown", "params": null}
+{"jsonrpc": "2.0", "method": "exit", "params": null}

@@ -1,0 +1,21 @@
+warning[W0001]: unused variable `n`
+ --> stdlib/argument_type_error.iki:4:5
+  |
+4 | var n = strings::length(42);
+  |     ^
+  |
+  = help: if this is intentional, prefix it with an underscore: `_n`
+  = fix: prefix it with an underscore (intentionally unused) (to review)
+  |
+4 - var n = strings::length(42);
+4 + var _n = strings::length(42);
+
+error[E0300]: mismatched types
+ --> stdlib/argument_type_error.iki:4:25
+  |
+4 | var n = strings::length(42);
+  |                         ^^ expected `string`, found `int`
+  |
+  = note: argument 1 of the call
+
+error: could not compile `stdlib/argument_type_error.iki` due to 1 previous error; 1 warning emitted

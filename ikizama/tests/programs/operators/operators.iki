@@ -1,0 +1,80 @@
+// expect-output: Vector(x: 4, y: 6)\nVector(x: -2, y: -2)\nVector(x: 2, y: 4)\nVector(x: 3, y: 6)\n11\nVector(x: 0.5, y: 1)\nVector(x: 1, y: 0)\nVector(x: -1, y: -2)\nVector(x: 4, y: 6)\nVector(x: 8, y: 12)\nVector(x: 3, y: 4)\n1\n34\nVector(x: 10, y: 20)\ntrue\ntrue\n
+// T34d: a class implements the arithmetic operators with methods: `v + w` is `v.add(w)`, `2.0 * v` is
+// `v.multiplyRight(2.0)`, `-v` is `v.negate()`; a method of an operator can have overloads, chosen by the type of the
+// operand; `+=` and the other compound assignments use the operator.
+import io;
+use io::println;
+
+#[derive(printable, equatable)]
+#[implements(add, subtract, multiply, divide, remainder, negate)]
+class Vector {
+    const x : real;
+    const y : real;
+
+    fun init(x : real, y : real) {
+        this.x = x;
+        this.y = y;
+    }
+
+    fun add(other : Vector) : Vector {
+        return Vector(this.x + other.x, this.y + other.y);
+    }
+    fun subtract(other : Vector) : Vector {
+        return Vector(this.x - other.x, this.y - other.y);
+    }
+    // Overloads: by a number, by another vector (the dot product).
+    fun multiply(k : real) : Vector {
+        return Vector(this.x * k, this.y * k);
+    }
+    fun multiply(other : Vector) : real {
+        return this.x * other.x + this.y * other.y;
+    }
+    fun multiplyRight(k : real) : Vector {
+        return Vector(k * this.x, k * this.y);
+    }
+    fun divide(k : real) : Vector {
+        return Vector(this.x / k, this.y / k);
+    }
+    fun remainder(k : real) : Vector {
+        return Vector(this.x % k, this.y % k);
+    }
+    fun negate() : Vector {
+        return Vector(-this.x, -this.y);
+    }
+}
+
+class Body {
+    public var position : Vector;
+    fun init(position : Vector) {
+        this.position = position;
+    }
+}
+
+var v = Vector(1.0, 2.0);
+const w = Vector(3.0, 4.0);
+println(v + w);
+println(v - w);
+println(v * 2.0);
+println(3.0 * v);
+println(v * w);
+println(v / 2.0);
+println(Vector(3.0, 4.0) % 2.0);
+println(-v);
+
+// Compound assignments: a variable, a field, an element.
+v += w;
+println(v);
+const body = Body(v);
+body.position *= 2.0;
+println(body.position);
+const vectors = [v];
+vectors[0] -= Vector(1.0, 2.0);
+println(vectors[0] - w + w);
+println(vectors.length());
+
+// The methods called directly, also an overload.
+println(v.multiply(w) - 2.0);
+println(v.multiply(10.0) - Vector(30.0, 40.0));
+// T90: an overload is chosen for an int literal as a real.
+println(v.multiply(10) == v.multiply(10.0));
+println(-(-v) == v);

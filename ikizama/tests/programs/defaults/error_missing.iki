@@ -1,0 +1,8 @@
+// expect-error: compile 7:12 E0335 missing arguments for function `f`
+
+fun f(a : int, b : int, c : int = 3) : int {
+    return a + b + c;
+}
+
+const _x = f(c: 1);
+const _y = f(1, c: 1);

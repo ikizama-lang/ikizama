@@ -1,0 +1,133 @@
+warning[W0001]: unused constant `a`
+ --> foreign/functions_of_values.iki:3:7
+  |
+3 | const a = len(xs);
+  |       ^
+  |
+  = help: if this is intentional, prefix it with an underscore: `_a`
+  = fix: prefix it with an underscore (intentionally unused) (to review)
+  |
+3 - const a = len(xs);
+3 + const _a = len(xs);
+
+error[E0200]: undefined function `len`
+ --> foreign/functions_of_values.iki:3:11
+  |
+3 | const a = len(xs);
+  |           ^^^ not found in this scope
+  |
+  = help: in Ikizama it is a method of the value: `value.length()`
+  = fix: write `.length()`
+  |
+3 - const a = len(xs);
+3 + const a = xs.length();
+
+warning[W0001]: unused constant `b`
+ --> foreign/functions_of_values.iki:4:7
+  |
+4 | const b = str(1 + 2);
+  |       ^
+  |
+  = help: if this is intentional, prefix it with an underscore: `_b`
+  = fix: prefix it with an underscore (intentionally unused) (to review)
+  |
+4 - const b = str(1 + 2);
+4 + const _b = str(1 + 2);
+
+error[E0200]: undefined function `str`
+ --> foreign/functions_of_values.iki:4:11
+  |
+4 | const b = str(1 + 2);
+  |           ^^^ not found in this scope
+  |
+  = help: in Ikizama it is a method of the value: `value.toString()`
+  = fix: write `.toString()`
+  |
+4 - const b = str(1 + 2);
+4 + const b = (1 + 2).toString();
+
+warning[W0001]: unused constant `c`
+ --> foreign/functions_of_values.iki:5:7
+  |
+5 | const c = float(3);
+  |       ^
+  |
+  = help: if this is intentional, prefix it with an underscore: `_c`
+  = fix: prefix it with an underscore (intentionally unused) (to review)
+  |
+5 - const c = float(3);
+5 + const _c = float(3);
+
+error[E0200]: undefined function `float`
+ --> foreign/functions_of_values.iki:5:11
+  |
+5 | const c = float(3);
+  |           ^^^^^ not found in this scope
+  |
+  = help: in Ikizama it is a method of the value: `value.toReal()`
+  = fix: write `.toReal()`
+  |
+5 - const c = float(3);
+5 + const c = 3.toReal();
+
+warning[W0001]: unused constant `d`
+ --> foreign/functions_of_values.iki:6:7
+  |
+6 | const d = parseInt("4");
+  |       ^
+  |
+  = help: if this is intentional, prefix it with an underscore: `_d`
+  = fix: prefix it with an underscore (intentionally unused) (to review)
+  |
+6 - const d = parseInt("4");
+6 + const _d = parseInt("4");
+
+error[E0200]: undefined function `parseInt`
+ --> foreign/functions_of_values.iki:6:11
+  |
+6 | const d = parseInt("4");
+  |           ^^^^^^^^ not found in this scope
+  |
+  = help: in Ikizama it is a method of the value: `value.toInt()`
+  = fix: write `.toInt()`
+  |
+6 - const d = parseInt("4");
+6 + const d = "4".toInt();
+
+warning[W0001]: unused constant `e`
+ --> foreign/functions_of_values.iki:7:7
+  |
+7 | const e = len("abc") + len(xs);
+  |       ^
+  |
+  = help: if this is intentional, prefix it with an underscore: `_e`
+  = fix: prefix it with an underscore (intentionally unused) (to review)
+  |
+7 - const e = len("abc") + len(xs);
+7 + const _e = len("abc") + len(xs);
+
+error[E0200]: undefined function `len`
+ --> foreign/functions_of_values.iki:7:11
+  |
+7 | const e = len("abc") + len(xs);
+  |           ^^^ not found in this scope
+  |
+  = help: in Ikizama it is a method of the value: `value.length()`
+  = fix: write `.length()`
+  |
+7 - const e = len("abc") + len(xs);
+7 + const e = "abc".length() + len(xs);
+
+error[E0200]: undefined function `len`
+ --> foreign/functions_of_values.iki:7:24
+  |
+7 | const e = len("abc") + len(xs);
+  |                        ^^^ not found in this scope
+  |
+  = help: in Ikizama it is a method of the value: `value.length()`
+  = fix: write `.length()`
+  |
+7 - const e = len("abc") + len(xs);
+7 + const e = len("abc") + xs.length();
+
+error: could not compile `foreign/functions_of_values.iki` due to 6 previous errors; 5 warnings emitted

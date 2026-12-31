@@ -1,0 +1,24 @@
+// expect-error: compile 6 function `foo` must return a value of type `int` on all paths
+// T09: a function with a result returns it on all paths, with the right type.
+// Each block is one case: the errors do not interfere with each other.
+
+// ReturnsErrors
+{ fun foo(a : real) : int { a; } } // function `foo` must return a value of type `int` on all paths
+{ fun f() : int {
+ if (true) { return 1; }
+} } // function `f` must return a value of type `int` on all paths
+{ fun f(n : int) : int {
+ while (n < 1) { return 1; }
+} } // function `f` must return a value of type `int` on all paths
+{ fun f() : int {
+ fun g() : int { return 1; }
+} } // function `f` must return a value of type `int` on all paths
+{ fun f() {
+ return 1; // mismatched types
+} }
+{ fun f() : real {
+ return; // `return` without a value in function `f`, which returns `real`
+} }
+{ fun f() : int {
+ return 1 + true; // cannot add `bool` to `int`
+} }

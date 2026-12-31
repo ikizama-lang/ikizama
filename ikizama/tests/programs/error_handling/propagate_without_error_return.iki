@@ -1,0 +1,22 @@
+// expect-error: compile 9:22 E0405 `?` in a function that cannot return an error
+// T42: `?` returns the error from the function: its return type must accept `error` (`init` returns the instance).
+
+fun parse(text : string) : int | error {
+    return error(text);
+}
+
+fun _total() : int {
+    return parse("1")? + 1;
+}
+
+fun _nothing() {
+    const _n = parse("2")?;
+}
+
+class Config {
+    public var size : int;
+
+    fun init(text : string) {
+        this.size = parse(text)?;
+    }
+}

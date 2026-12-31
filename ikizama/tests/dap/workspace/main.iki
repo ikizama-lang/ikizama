@@ -1,0 +1,28 @@
+// The program of the sessions of the debug adapter (T53).
+import io;
+import "shapes.iki";
+use io::println;
+
+class Point {
+    public var x : int = 0;
+    public var y : int = 0;
+    fun sum() : int {
+        return this.x + this.y;
+    }
+}
+
+fun total(values : list<int>) : int {
+    var sum = 0;
+    for (value in values) {
+        sum += value;
+    }
+    return sum;
+}
+
+var values = [1, 2, 3];
+var p = Point();
+p.x = 4;
+const area = shapes::square(3);
+
+println(total(values));
+println(p.sum() + area);

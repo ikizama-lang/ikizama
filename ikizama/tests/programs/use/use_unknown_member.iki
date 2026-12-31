@@ -1,0 +1,3 @@
+// expect-error: compile 3:5 E0207 library `io` has no member `prinln`
+import io;
+use io::prinln;

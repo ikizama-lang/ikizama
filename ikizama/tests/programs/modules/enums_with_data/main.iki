@@ -1,0 +1,26 @@
+// expect-output: Shape::Rect { width: 2, height: 5 }\n2\n13\nother 4\nshapes Shape::Empty\n
+// T64: an enum with data exported by a module: its variants, its type and the types of its variants in the signatures,
+// the narrowing across files; two enums with the same name told apart in a union.
+import io;
+import "shapes.iki";
+import "other.iki";
+
+fun width(r : shapes::Shape::Rect) : real {
+    return r.width;
+}
+
+const s = shapes::Shape::Rect(width: 2.0, height: 5.0);
+io::println(s);
+if (s is shapes::Shape::Rect) {
+    io::println(width(s));
+}
+io::println(shapes::area(shapes::Shape::Circle(1.0)) + shapes::area(s) + shapes::area(shapes::Shape::Empty));
+
+fun which(x : shapes::Shape | other::Shape) : string {
+    if (x is other::Shape::Dot) {
+        return $"other {x.0}";
+    }
+    return $"shapes {x}";
+}
+io::println(which(other::Shape::Dot(4)));
+io::println(which(shapes::Shape::Empty));

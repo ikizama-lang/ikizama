@@ -1,0 +1,22 @@
+// T84: the loops over the elements of other languages.
+import io;
+const xs = [1, 2];
+const pairs = [(1, "a"), (2, "b")];
+for (x in xs) { io::println(x); }
+for (x in xs) { io::println(x); }
+for (x in xs) { io::println(x); }
+for (x in xs) { io::println(x); }
+for (x in xs) { io::println(x); }
+for (x in xs) { io::println(x); }
+for ((n, s) in pairs) { io::println(s + n); }
+for (x in xs) { io::println(x); }
+for (i in range(0, 3)) { io::println(i); }
+for (i in range(0, 3 + 1)) { io::println(i); }
+for (i in range(0, 3)) { io::println(i); }
+for (var i : int = 0; i < 3; i += 1) { io::println(i); }
+for (var i = 0; i < 3; i += 1) { io::println(i); }
+for (var i = 0; i < 3; i += 1) { io::println(i); }
+@outer: for (x in xs) { break @outer; }
+
+// expect-error: parse 5:5 E0133 the header of a `for` is written in parentheses
+// expect-fixed: safe

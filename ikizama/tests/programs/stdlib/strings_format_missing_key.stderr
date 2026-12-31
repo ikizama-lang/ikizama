@@ -1,0 +1,9 @@
+error[E0505]: strings::format: no value for the placeholder `{name}`: the map has no key "name"
+ --> stdlib/strings_format_missing_key.iki:4:1
+  |
+4 | strings::format("Hello, {name}!", {"nome": "Hana"});
+  | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |
+  = note: stack trace (innermost call first):
+            at strings::format (native)
+            at <script> (stdlib/strings_format_missing_key.iki:4)

@@ -1,0 +1,26 @@
+// A rectangle with its sides parallel to the axes.
+export class Rectangle {
+    public const width : real;
+    public const height : real;
+
+    fun init(width : real, height : real) {
+        this.width = width;
+        this.height = height;
+    }
+
+    // Its surface.
+    fun area() : real {
+        return this.width * this.height;
+    }
+}
+
+// The sum of the areas.
+export fun total(shapes : list<Rectangle>) : real {
+    var sum = 0.0;
+
+    for (shape in shapes) {
+        sum += shape.area();
+    }
+
+    return sum;
+}

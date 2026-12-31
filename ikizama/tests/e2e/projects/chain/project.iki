@@ -1,0 +1,9 @@
+import build;
+
+const core = build::library(name: "core", version: "1.0.0", sources: ["core/core.iki"]);
+const text = build::library(name: "text", sources: build::files("text/*.iki"), libraries: [core]);
+const app = build::executable(name: "app", main: "app.iki", libraries: [text]);
+const fails = build::executable(name: "fails", main: "fails.iki", libraries: [core]);
+const tests = build::test(name: "tests", sources: build::files("tests/*.iki"), libraries: [text]);
+
+build::project(name: "chain", version: "0.2.0", targets: [app, fails, tests]);

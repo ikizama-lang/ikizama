@@ -1,0 +1,11 @@
+import "geo.iki";
+
+/// A point of the plane.
+class Point {
+    public var x : real = 0.0;
+    public var y : real = 0.0;
+}
+
+var p = Point();
+var a = geo::area(p.x, 2.0);
+$"{p.y:.1}";

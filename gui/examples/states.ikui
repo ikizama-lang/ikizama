@@ -1,0 +1,81 @@
+// States and transitions (U16): cards that open and close, the text of a badge that follows them, a window whose layout
+// has another state when it is narrow.
+//
+//     ikizama-gui gui/examples/states.ikui
+import controls;
+import ui;
+
+use controls::Control;
+use controls::Label;
+use controls::theme;
+
+// A card that opens to show its text. What is open is a state: every value it changes comes back when it closes.
+component Card : ui::Rectangle {
+    property title : string = "Card";
+    property details : string = "";
+    #[input]
+    property open : bool = false;
+
+    width: 220.0;
+    height: 52.0;
+    radius: theme.radius * 2.0;
+    color: theme.surface;
+    borderWidth: theme.borderWidth;
+    borderColor: if (area.visibleFocus) theme.focus else if (area.containsMouse) theme.borderStrong else theme.border;
+    clip: true;
+
+    Label { id: heading; x: 16.0; y: 17.0; text: title; }
+    Label {
+        id: body;
+        x: 16.0;
+        y: 50.0;
+        width: 188.0;
+        text: details;
+        wrap: ui::TextWrap::Word;
+        opacity: 0.0;
+        visible: self.opacity > 0.0;
+    }
+    ui::Icon { id: arrow; x: 188.0; y: 18.0; width: 16.0; height: 16.0; source: "chevron-down"; color: theme.text; }
+    // It takes the mouse and the keyboard; the border shows its focus.
+    Control {
+        id: area;
+        anchors.fill: parent;
+        ringed: false;
+        // U28: it is over the texts of the card, which are not inside it: its name is the title.
+        accessibleName: title;
+        accessibleState: if (open) "expanded" else "collapsed";
+        onClicked { open = !open; }
+    }
+
+    states {
+        open when (open) {
+            height: 66.0 + body.height;
+            borderColor: theme.accent;
+            arrow.rotation: 180.0;
+            body.opacity: 1.0;
+        }
+    }
+    transitions {
+        // It opens with a spring, and closes without one.
+        * -> open { height: ui::Spring(350, 0.2); arrow.rotation: ui::Ease(200); body.opacity: ui::Ease(200); }
+        open -> * { height: ui::Ease(150); arrow.rotation: ui::Ease(150); body.opacity: ui::Ease(80); }
+    }
+}
+
+export component States : controls::Window {
+    title: "States";
+    width: 520.0;
+    height: 300.0;
+
+    Card { id: first; x: 24.0; y: 56.0; title: "First"; details: "A state is a name and the values it gives."; }
+    Card { id: second; x: 268.0; y: 56.0; title: "Second"; details: "Its own values come back when it ends."; }
+    Label { id: status; x: 24.0; y: 20.0; text: if (this.state == "narrow") "One column" else "Two columns"; }
+
+    states {
+        // One column: the second card under the first one, wherever this ends.
+        narrow when (this.width < 520.0) { second.x: 24.0; second.y: first.y + first.height + 12.0; }
+    }
+    transitions {
+        * -> * { second.x: ui::Ease(250, "in-out-cubic"); second.y: ui::Ease(250, "in-out-cubic"); }
+    }
+}

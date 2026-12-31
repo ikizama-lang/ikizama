@@ -1,0 +1,38 @@
+// expect-value: 30
+// expect-output: 5\n1.5\nhello\n42\ntrue\n
+// T27: `use` gives a short name to a member of a library, a namespace or a module, also with `as`.
+import io;
+import math;
+use io::println;
+use math::abs as absolute;
+
+namespace geo {
+    use math::sqrt;
+    var unit = 10;
+    fun hypotenuse(a : real, b : real) : real {
+        return sqrt(a * a + b * b);
+    }
+    namespace inner {
+        fun twice(x : int) : int {
+            return 2 * x;
+        }
+    }
+}
+use geo::hypotenuse;
+use geo::inner;
+use geo::unit;
+
+fun abs(x : int) : int {
+    return absolute(x);
+}
+println(abs(-5));
+println(absolute(-1.5));
+println("hello");
+println(inner::twice(21));
+// A variable through its alias: the same variable.
+fun grow() {
+    unit = unit + 10;
+}
+grow();
+println(hypotenuse(3.0, 4.0) == 5.0);
+unit + geo::unit - 10;

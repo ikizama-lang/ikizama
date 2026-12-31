@@ -1,0 +1,3 @@
+// expect-error: scan 3:16 E0006 invalid Unicode escape `\u{110000}`: the largest code point is 10FFFF
+// T57.
+const _a = "ok \u{110000}";

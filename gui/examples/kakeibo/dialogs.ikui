@@ -1,0 +1,268 @@
+// The dialog that writes an entry, new or not, and the panel of the settings.
+import fs;
+import json;
+import path;
+import ui;
+import controls;
+import "core/dates.iki";
+import "core/ledger.iki";
+import "core/money.iki";
+
+use controls::ComboBox;
+use controls::Label;
+use controls::TextField;
+use controls::TextStyle;
+use controls::theme;
+use dates::Date;
+use ledger::Category;
+use ledger::Entry;
+use money::Money;
+
+fun problemOfDate(text : string) : string? {
+    const date = Date::parse(text);
+    return if (date is error) date.message else none;
+}
+
+fun problemOfAmount(text : string) : string? {
+    const amount = Money::parse(text);
+    return if (amount is error) amount.message else if (amount <= money::zero) "More than nothing" else none;
+}
+
+export component EntryDialog : controls::Dialog {
+    // The entry being changed, none for a new one.
+    property entry : Entry? = none;
+    signal written(entry : Entry);
+
+    title: if (entry is none) "New entry" else "Change the entry";
+    buttons: [controls::DialogButton::Cancel, controls::DialogButton::Save];
+    acceptable: payee.text.trim() != "" && problemOfDate(day.text) is none && problemOfAmount(amount.text) is none;
+
+    fun write(changed : Entry?, date : Date) {
+        entry = changed;
+        payee.text = changed?.payee ?? "";
+        amount.text = changed?.amount.size().plain() ?? "";
+        day.text = (changed?.date ?? date).toString();
+        category.current = (changed?.category ?? Category::Food).toInt();
+        note.text = changed?.note ?? "";
+        this.open();
+        payee.forceActiveFocus();
+        // Writing replaces what is there.
+        payee.editor().selectAll();
+    }
+
+    onAccepted {
+        const date = Date::parse(day.text);
+        const size = Money::parse(amount.text);
+
+        if (date is Date && size is Money) {
+            const kind = Category::fromInt(category.current);
+            const signed = if (kind == Category::Income) size else -size;
+            written(Entry(entry?.id ?? 0, date, payee.text.trim(), kind, signed, note.text.trim()));
+        }
+    }
+
+    Field {
+        title: "Payee";
+        TextField { id: payee; name: "payee"; layout.fillWidth: true; accessibleName: "Payee"; }
+    }
+    ui::RowLayout {
+        layout.fillWidth: true;
+        spacing: theme.spacing;
+        Field {
+            title: "Amount";
+            problem: amount.error;
+            TextField {
+                id: amount;
+                name: "amount";
+                layout.fillWidth: true;
+                accessibleName: "Amount";
+                placeholder: "0.00";
+                purpose: ui::TextPurpose::Number;
+                validator: problemOfAmount;
+            }
+        }
+        Field {
+            title: "Day";
+            problem: day.error;
+            TextField {
+                id: day;
+                name: "day";
+                layout.fillWidth: true;
+                accessibleName: "Day";
+                validator: problemOfDate;
+            }
+        }
+        controls::ToolButton {
+            // Next to the field, under the line of the titles.
+            layout.verticalAlignment: ui::Alignment::Start;
+            layout.topMargin: 1.21 * theme.captionSize + theme.spacingSmall;
+            text: "";
+            icon: "calendar";
+            toolTip: "Today";
+            onClicked { day.text = Date::today().toString(); }
+        }
+    }
+    Field {
+        title: "Category";
+        ComboBox {
+            id: category;
+            name: "category";
+            layout.fillWidth: true;
+            accessibleName: "Category";
+            options: Category::values().map((c) => c.name());
+        }
+    }
+    Field {
+        title: "Note";
+        TextField { id: note; name: "note"; layout.fillWidth: true; accessibleName: "Note"; }
+    }
+}
+
+// A field with its title above it, and what is wrong in it under it.
+#[container(body)]
+component Field : ui::ColumnLayout {
+    property title : string = "";
+    property problem : string = "";
+
+    layout.fillWidth: true;
+    layout.verticalAlignment: ui::Alignment::Start;
+    spacing: theme.spacingSmall;
+
+    Label { text: title; style: TextStyle::Caption; }
+    ui::ColumnLayout { id: body; layout.fillWidth: true; }
+    if (problem != "") Label {
+        layout.fillWidth: true;
+        text: problem;
+        color: theme.error;
+        style: TextStyle::Caption;
+        wrap: ui::TextWrap::Word;
+    }
+}
+
+const accents = [
+    ("Violet", "#5750d9"),
+    ("Blue", "#0369a1"),
+    ("Teal", "#0f766e"),
+    ("Amber", "#b45309"),
+    ("Rose", "#be123c"),
+];
+
+// What the user chose, kept as JSON by the methods that the compiler writes.
+#[derive(json)]
+class Preferences {
+    public var scheme : int = 0;
+    public var accent : string = "";
+    public var density : int = 1;
+    public var calm : bool = false;
+}
+
+export component Settings : controls::Drawer {
+    property scheme : int = 0;
+    property accent : string = "";
+    property density : int = 1;
+    property calm : bool = false;
+
+    edge: controls::DrawerEdge::End;
+    size: 320.0;
+    accessibleName: "Settings";
+
+    private fun fileOf() : string {
+        return path::join(ui::applicationFolder(), "preferences.json");
+    }
+
+    fun load() {
+        const text = fs::readFile(fileOf());
+        const value = if (text is string) json::parse(text) else text;
+        const kept = if (value is json::Value) Preferences::fromJson(value) else value;
+
+        // Nothing was chosen yet: the application looks as the system asks.
+        if (kept is Preferences) {
+            scheme = kept.scheme;
+            accent = kept.accent;
+            density = kept.density;
+            calm = kept.calm;
+            show();
+        }
+    }
+
+    private fun changed() {
+        show();
+        const kept = Preferences();
+        kept.scheme = scheme;
+        kept.accent = accent;
+        kept.density = density;
+        kept.calm = calm;
+        fs::writeFile(fileOf(), json::stringify(kept.toJson(), indent: 2));
+    }
+
+    private fun show() {
+        const appearance = ui::appearance();
+        appearance.scheme = match (scheme) {
+            1 => ui::ColorScheme::Light,
+            2 => ui::ColorScheme::Dark,
+            _ => ui::ColorScheme::System,
+        };
+        appearance.accent = if (accent == "") none else ui::color(accent);
+        appearance.density = match (density) {
+            0 => ui::Density::Compact,
+            2 => ui::Density::Touch,
+            _ => ui::Density::Normal,
+        };
+        appearance.motion = if (calm) ui::MotionPreference::Reduced else ui::MotionPreference::System;
+    }
+
+    Label { text: "Settings"; style: TextStyle::Title; }
+    Field {
+        title: "Colors";
+        ComboBox {
+            name: "scheme";
+            layout.fillWidth: true;
+            accessibleName: "Colors";
+            options: ["As the system", "Light", "Dark"];
+            current: scheme;
+            onActivated(index) { scheme = index; changed(); }
+        }
+    }
+    Field {
+        title: "Accent";
+        ui::Row {
+            spacing: theme.spacing;
+            for (choice in accents) controls::Control {
+                width: 32.0;
+                height: 32.0;
+                radius: 16.0;
+                accessibleName: choice.0;
+                accessibleState: if (accent == choice.1) "selected" else "";
+                onClicked { accent = choice.1; changed(); }
+
+                ui::Rectangle { anchors.fill: parent; radius: 16.0; color: ui::color(choice.1); }
+                ui::Icon {
+                    anchors.centerIn: parent;
+                    width: 18.0;
+                    height: 18.0;
+                    source: "check";
+                    color: ui::color("white");
+                    visible: accent == choice.1;
+                }
+            }
+        }
+    }
+    Field {
+        title: "Size of the controls";
+        ComboBox {
+            name: "density";
+            layout.fillWidth: true;
+            accessibleName: "Size of the controls";
+            options: ["Compact", "Normal", "Touch"];
+            current: density;
+            onActivated(index) { density = index; changed(); }
+        }
+    }
+    controls::Switch {
+        name: "calm";
+        text: "Less motion";
+        checked: calm;
+        onToggled(on) { calm = on; changed(); }
+    }
+    ui::Item { layout.fillHeight: true; }
+}

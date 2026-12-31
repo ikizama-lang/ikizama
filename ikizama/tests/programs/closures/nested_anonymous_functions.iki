@@ -1,0 +1,32 @@
+// expect-output: 111\n112\n212\n7\n9\n
+// Anonymous functions capture the variables of the functions around them at any depth, and see the later changes:
+// the variable is shared, not copied.
+import io;
+
+fun makeCounter(start : int) : (() -> int, (int) -> none) {
+    var count = start;
+    const next = fun () : int {
+        count += 1;
+        return count;
+    };
+    const reset = fun (value : int) {
+        count = value;
+    };
+    return (next, reset);
+}
+
+const (next, reset) = makeCounter(110);
+io::println(next());
+io::println(next());
+reset(211);
+io::println(next());
+
+fun adder(a : int) : (int) -> (int) -> int {
+    return (b) => (c) => a + b + c;
+}
+io::println(adder(1)(2)(4));
+
+var base = 1;
+const addBase = (x : int) => x + base;
+base = 3;
+io::println(addBase(6));

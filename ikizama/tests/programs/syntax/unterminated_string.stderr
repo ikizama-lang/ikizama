@@ -1,0 +1,9 @@
+error[E0002]: unterminated string
+ --> syntax/unterminated_string.iki:3:44
+  |
+3 | import io; use io::print; var s : string = 'hello;
+  |                                            ^^^^^^^ the string starts here and is not closed on this line
+  |
+  = help: close the string with the quote it starts with; a line break inside a string is written `\n`, or the string is a multi-line one between `"""` lines
+
+error: could not compile `syntax/unterminated_string.iki` due to 1 previous error

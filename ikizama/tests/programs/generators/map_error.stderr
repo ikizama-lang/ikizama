@@ -1,0 +1,9 @@
+error[E0500]: integer division by 0
+ --> generators/map_error.iki:8:38
+  |
+8 | const inverses = values().map((v) => 1 / v);
+  |                                      ^^^^^
+  |
+  = note: stack trace (innermost call first):
+            at <lambda> (generators/map_error.iki:8)
+            at <script> (generators/map_error.iki:9)

@@ -1,0 +1,32 @@
+// U06: a view that scrolls every frame over 20,000 cells (a rectangle and a text each), about half of them visible.
+import ui;
+
+const window = ui::Window(title: "scroll", width: 1920.0, height: 1080.0, color: ui::color("#f8fafc"));
+const view = ui::Flickable(width: 1920.0, height: 1080.0);
+window.content.add(view);
+const fill = ui::color("#e0e7ff");
+const ink = ui::color("#1e1b4b");
+
+for (i in range(0, 20000)) {
+    const cell = ui::Rectangle(
+        x: 4.0 + (i % 100).toReal() * 19.0,
+        y: 4.0 + (i / 100).toReal() * 10.7,
+        width: 18.0,
+        height: 10.0,
+        radius: 2.0,
+        color: fill
+    );
+    cell.add(ui::Text($"{i % 100}", x: 2.0, y: 1.0, fontSize: 6.0, color: ink));
+    view.add(cell);
+}
+
+// Down and up again, 8 units a frame.
+var position = 0.0;
+var step = 8.0;
+ui::every(0, fun () {
+    position += step;
+    if (position <= 0.0 || position >= 1060.0) {
+        step = -step;
+    }
+    view.contentY = position;
+});

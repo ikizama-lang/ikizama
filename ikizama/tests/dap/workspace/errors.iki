@@ -1,0 +1,13 @@
+// Runtime errors, caught and not caught.
+import io;
+
+fun divide(a : int, b : int) : int {
+    return a / b;
+}
+
+try {
+    io::println(divide(1, 0));
+} catch (e) {
+    io::println("caught");
+}
+io::println(divide(2, 0));

@@ -1,0 +1,27 @@
+// T44h: time::measure calls the function once, whatever it returns; its error can be caught.
+// expect-output: true 1\ntrue 2\nE0500\n3\n
+import io;
+import time;
+
+var calls = 0;
+
+fun count() : int {
+    calls = calls + 1;
+    return calls;
+}
+
+fun nothing() {
+    count();
+}
+
+io::println($"{time::measure(count) >= 0.0} {calls}");
+io::println($"{time::measure(nothing) >= 0.0} {calls}");
+
+try {
+    time::measure(() => 1 / (count() - calls));
+}
+catch (e) {
+    io::println(e.code);
+}
+
+io::println(calls);

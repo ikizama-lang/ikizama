@@ -1,0 +1,9 @@
+error[E0403]: `init` cannot return a value
+ --> classes/init_returns_value.iki:4:16
+  |
+4 |         return 1;
+  |                ^ the constructor returns the instance
+  |
+  = help: remove the value: `return;`
+
+error: could not compile `classes/init_returns_value.iki` due to 1 previous error

@@ -1,0 +1,8 @@
+// expect-error: runtime 5 stack overflow: more than 10000 nested calls (calling `forever`)
+
+fun forever(n : int) : int
+{
+    return forever(n + 1);
+}
+
+forever(0);

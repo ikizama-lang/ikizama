@@ -1,0 +1,5 @@
+// expect-error: compile 3:19 E0201 the name `Red` is defined multiple times
+// T31: the names and the values of an enum are all different (`values` and `fromInt` are its functions).
+enum Color { Red, Red }
+enum Size { Small = 1, Big = 0, Huge }
+enum Mode { On, values }

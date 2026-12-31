@@ -1,0 +1,26 @@
+// T84: the blocks of Python; what is inside is not looked at.
+import io;
+
+class Point(Base):
+    def __init__(self, x):
+        self.x = x
+
+def area(w: int, h: int) -> int:
+    return w * h
+
+if x == 1:
+    io.println("one")
+elif x == 2:
+    io.println("two")
+else:
+    io.println("many")
+
+for i in range(3):
+    print(i)
+
+while True:
+    break
+
+io::println(area(2, 3));
+
+// expect-error: parse 4:12 E0132 the base of a class is written after a `:`

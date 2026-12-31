@@ -1,0 +1,5 @@
+error[E0500]: integer division by 0
+  = note: source file `geo.iki` not found: the code cannot be shown
+  = note: stack trace (innermost call first):
+            at ratio (geo.iki:7)
+            at <script> (libraries/app.iki:6)

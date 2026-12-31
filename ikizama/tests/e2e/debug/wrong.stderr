@@ -1,0 +1,5 @@
+error: `other.iki` is not a file of the program: `debug/program.iki`
+error: debug/program.iki:30: no statement starts at this line; the next one is at line 31
+error: debug/program.iki:32: the condition `i +`: expected expression, found `)`
+error: debug/program.iki:32: the expression `missing`: undefined variable `missing`
+error: no function `fbi` in the program: did you mean `fib`?

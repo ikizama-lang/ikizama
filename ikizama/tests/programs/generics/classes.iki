@@ -1,0 +1,50 @@
+// expect-output: 2\nhi!\n42\n4\n7\n10\na\nb\n3\n
+// T35: a generic class (`class Box<T>`): its type parameters are given by the type of an instance (`Box<int>`),
+// inferred from the arguments of the constructor (`Box("hi")`) or from the expected type, or written (`Box<int>(1)`).
+// One class at run time, whatever the types: the checks are done by the compiler.
+import io;
+use io::println;
+
+class Box<T> {
+    public var value : T;
+    fun init(value : T) {
+        this.value = value;
+    }
+    fun get() : T {
+        return this.value;
+    }
+    fun set(value : T) {
+        this.value = value;
+    }
+    fun map(f : (T) -> T) : Box<T> {
+        return Box<T>(f(this.value));
+    }
+}
+
+fun unwrap<T>(box : Box<T>) : T {
+    return box.get();
+}
+
+const b : Box<int> = Box<int>(1);
+println(b.get() + 1);
+const c = Box("hi");
+println(c.value + "!");
+b.set(41);
+println(unwrap(b) + 1);
+// Nested.
+const nested = Box(Box(3));
+println(nested.get().get() + 1);
+// The expected type gives the type argument (`Box(1)` alone would be a `Box<int>`).
+const optional : Box<int?> = Box(1);
+optional.value = none;
+println(optional.value ?? 7);
+println(Box(5).map((x) => x * 2).value);
+const boxes : list<Box<string>> = [Box("a"), Box("b")];
+for (box in boxes) {
+    println(box.value);
+}
+// In a union, tested by its class.
+const either : Box<int> | string = Box(3);
+if (either is Box<int>) {
+    println(either.value);
+}

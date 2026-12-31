@@ -1,0 +1,9 @@
+error[E0512]: shift by -1 bits: the count must be between 0 and 63
+ --> errors/compile_shift_out_of_range_constant.iki:3:10
+  |
+3 | var _x = 8 >> -1;
+  |          ^^^^^^^ this constant expression always fails
+  |
+  = note: an expression of constants is evaluated by the compiler
+
+error: could not compile `errors/compile_shift_out_of_range_constant.iki` due to 1 previous error

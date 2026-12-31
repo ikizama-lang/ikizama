@@ -1,0 +1,4 @@
+// T84: nothing calls `main`.
+fun main() { }
+
+// expect-value: none

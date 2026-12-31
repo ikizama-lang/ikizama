@@ -1,0 +1,6 @@
+fun helper() : int {
+    return 1;
+}
+
+export fun _unused() {
+}

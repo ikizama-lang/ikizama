@@ -1,0 +1,41 @@
+warning[W0003]: function `f` is never used
+ --> match/error_alternative_names.iki:4:5
+  |
+4 | fun f(t : (int, int), u : (int, string)) : int {
+  |     ^
+  |
+  = help: if this is intentional, prefix it with an underscore: `_f`
+  = fix: prefix it with an underscore (intentionally unused) (to review)
+  |
+4 - fun f(t : (int, int), u : (int, string)) : int {
+4 + fun _f(t : (int, int), u : (int, string)) : int {
+
+error[E0343]: the alternatives of a pattern give different names: `b` is not in `(a, 0)`
+ --> match/error_alternative_names.iki:6:9
+  |
+6 |         (a, 0) | (0, b) => 1,
+  |         ^^^^^^       - given here
+  |         |
+  |         without `b`
+  |
+  = note: the value matched by any of the alternatives is given the same names
+
+error[E0343]: the alternatives of a pattern give different names: `a` is not in `(0, b)`
+ --> match/error_alternative_names.iki:6:18
+  |
+6 |         (a, 0) | (0, b) => 1,
+  |          -       ^^^^^^ without `a`
+  |          |
+  |          given here
+  |
+  = note: the value matched by any of the alternatives is given the same names
+
+error[E0343]: the alternatives of a pattern give `n` different types: `int` and `string`
+ --> match/error_alternative_names.iki:8:28
+  |
+8 |             (n, "a") | (_, n) => 2,
+  |              -             ^ of type `string`
+  |              |
+  |              of type `int`
+
+error: could not compile `match/error_alternative_names.iki` due to 3 previous errors; 1 warning emitted

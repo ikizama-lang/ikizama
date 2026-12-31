@@ -1,0 +1,52 @@
+// expect-output: true\nfalse\ntrue\ndog Rex\nnot a dog\n2\nanimal\nfalse\ntrue\n
+// T34: a subclass is assignable to its base class (variables, parameters, lists, unions), `is` and the narrowing, `==`
+// between a class and its subclass.
+import io;
+use io::println;
+
+class Animal {
+    public var name : string;
+
+    fun init(name : string) {
+        this.name = name;
+    }
+
+    fun kind() : string {
+        return "animal";
+    }
+}
+
+class Dog : Animal {
+    fun bark() : string {
+        return "dog " + this.name;
+    }
+}
+
+class Puppy : Dog { }
+
+fun describe(a : Animal) : string {
+    if (a is Dog) {
+        return a.bark();
+    }
+    return "not a dog";
+}
+
+const rex : Dog = Puppy("Rex");
+const animal : Animal = rex;
+println(animal is Dog);
+println(Animal("cat") is Dog);
+println(animal == rex);
+println(describe(rex));
+println(describe(Animal("cat")));
+
+const maybe : Animal? = Dog("Fido");
+const all : list<Animal> = [rex, Animal("x")];
+println(all.length());
+if (maybe != none) {
+    println(maybe.kind());
+}
+const either : Dog | none = none;
+println(either is Dog);
+// `Animal | Dog` is `Animal`.
+const union : Animal | Dog = rex;
+println(union is Puppy);

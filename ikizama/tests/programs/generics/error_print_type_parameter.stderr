@@ -1,0 +1,26 @@
+error[E0307]: no overload of function `io::println` takes the arguments `(T)`
+ --> generics/error_print_type_parameter.iki:6:5
+  |
+6 |     io::println(value);
+  |     ^^^^^^^^^^^^^^^^^^ no matching overload
+  |
+  = note: the overloads of `io::println` are:
+            `(none) -> none`
+            `(bool) -> none`
+            `(int) -> none`
+            `(real) -> none`
+            `(string) -> none`
+            `() -> none`
+  = help: a type parameter can be any type: give it the constraint `printable` (`<T : printable>`)
+
+error[E0316]: a value of type `T` cannot be interpolated
+  --> generics/error_print_type_parameter.iki:10:15
+   |
+10 |     return $"{value}";
+   |               ^^^^^ of type `T`
+   |
+   = note: the placeholders take a `none`, `bool`, `int`, `real`, `string`, `bytes`, an enum, a tuple, a class declared `printable`, their lists, maps, sets, deques and unions, and a `T : printable`
+   = help: for any value, to look for a mistake: `debug::inspect(value)`
+   = help: a type parameter can be any type: give it the constraint `printable` (`<T : printable>`), or take a function that gives the text, such as `toText : (T) -> string`
+
+error: could not compile `generics/error_print_type_parameter.iki` due to 2 previous errors

@@ -1,0 +1,52 @@
+// Classes: fields, a constructor, methods, instances shared by reference, a method used as a value.
+
+import io;
+use io::println;
+
+class Account {
+    public var owner : string;
+    public var balance : int;
+    public var history : string = "";
+
+    fun init(owner : string, balance : int) {
+        this.owner = owner;
+        this.balance = balance;
+    }
+
+    fun deposit(amount : int) {
+        this.balance = this.balance + amount;
+        this.history = this.history + " +" + amount;
+    }
+
+    fun describe() : string {
+        return this.owner + ": " + this.balance + " (" + this.history + " )";
+    }
+}
+
+class Bank {
+    public var best : Account;
+
+    fun init(first : Account) {
+        this.best = first;
+    }
+
+    fun consider(account : Account) {
+        if (account.balance > this.best.balance) {
+            this.best = account;
+        }
+    }
+}
+
+const hana = Account("Hana", 100);
+const soa = Account("Soa", 80);
+const bank = Bank(hana);
+
+// A method as a value: bound to its instance.
+const pay = soa.deposit;
+pay(30);
+pay(5);
+bank.consider(soa);
+
+println(hana.describe());
+println(soa.describe());
+println("best: " + bank.best.owner);

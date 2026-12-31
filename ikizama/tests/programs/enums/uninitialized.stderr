@@ -1,0 +1,17 @@
+error[E0205]: variable `c` of type `Color` must be initialized
+ --> enums/uninitialized.iki:4:5
+  |
+4 | var c : Color;
+  |     ^   ----- enums have no default value
+  |
+  = help: initialize it with one of its values: `Color::...`
+
+warning[W0001]: variable `c` is assigned to, but never used
+ --> enums/uninitialized.iki:4:5
+  |
+4 | var c : Color;
+  |     ^
+  |
+  = help: if this is intentional, prefix it with an underscore: `_c`
+
+error: could not compile `enums/uninitialized.iki` due to 1 previous error; 1 warning emitted

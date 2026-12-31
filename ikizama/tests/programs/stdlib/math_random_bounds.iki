@@ -1,0 +1,5 @@
+// expect-error: runtime 5:1 E0505 math::Random.nextInt: the lower bound 6 is greater than the upper bound 1
+// T44a: the bounds of nextInt are inclusive and in order.
+import math;
+const rng = math::Random(1);
+rng.nextInt(6, 1);

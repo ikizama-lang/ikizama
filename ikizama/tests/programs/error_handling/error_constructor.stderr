@@ -1,0 +1,25 @@
+error[E0300]: mismatched types
+ --> error_handling/error_constructor.iki:4:20
+  |
+4 | const _bad = error(42);
+  |                    ^^ expected `string`, found `int`
+  |
+  = note: argument 1 of the call
+
+error[E0304]: function `error` takes 2 arguments but 3 arguments were supplied
+ --> error_handling/error_constructor.iki:5:15
+  |
+5 | const _many = error("a", "b", "c");
+  |               ^^^^^^^^^^^^^^^^^^^^ expected 2 arguments
+  |
+  = note: the type of the function is `(string, string) -> error`
+
+error[E0205]: variable `_empty` of type `error` must be initialized
+ --> error_handling/error_constructor.iki:6:5
+  |
+6 | var _empty : error;
+  |     ^^^^^^   ----- errors have no default value
+  |
+  = help: initialize it with an error: `error("message")`
+
+error: could not compile `error_handling/error_constructor.iki` due to 3 previous errors

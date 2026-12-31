@@ -1,0 +1,36 @@
+// Closures and upvalues: a counter that changes a captured variable, and functions passed as values.
+import io;
+
+fun makeCounter(step : int) : () -> int {
+    var count = 0;
+    return fun () : int {
+        count = count + step;
+        return count;
+    };
+}
+
+fun apply(f : (int) -> int, value : int) : int {
+    return f(value);
+}
+
+fun counting(n : int) : int {
+    const next = makeCounter(3);
+    var last = 0;
+    for (var i = 0; i < n; i = i + 1) {
+        last = next();
+    }
+    return last;
+}
+
+fun applying(n : int) : int {
+    const offset = 7;
+    const add = (x : int) => x + offset;
+    var total = 0;
+    for (var i = 0; i < n; i = i + 1) {
+        total = apply(add, total) % 1000003;
+    }
+    return total;
+}
+
+io::println(counting(3000000));
+io::println(applying(2000000));

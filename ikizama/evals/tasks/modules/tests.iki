@@ -1,0 +1,15 @@
+import "solution.iki";
+import math;
+
+#[test]
+fun sums() {
+    const total = solution::totalKilometers(["5 km", "800 m", "2 mi"]);
+    assert(total is real and math::abs(total - 9.018688) < 0.000001);
+    assert(solution::totalKilometers([]) == 0.0);
+}
+
+#[test]
+fun refuses() {
+    const total = solution::totalKilometers(["5 km", "3 feet"]);
+    assert(total is error and total.code == "unit");
+}

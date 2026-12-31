@@ -1,0 +1,13 @@
+warning[W0007]: variable `limit` is never reassigned
+ --> warnings/never_reassigned.iki:5:5
+  |
+5 | var limit : int = 1;
+  |     ^^^^^
+  |
+  = help: declare it with `const`: `const limit = ...`
+  = fix: declare it with `const`
+  |
+5 - var limit : int = 1;
+5 + const limit : int = 1;
+
+warning: `warnings/never_reassigned.iki` generated 1 warning

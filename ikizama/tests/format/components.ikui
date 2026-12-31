@@ -1,0 +1,104 @@
+import ui;
+use controls::Button;
+
+
+// A card.
+#[container(content)]
+export component Card:ui::Rectangle{
+    #[input]
+    property checked:bool=false;
+    public property items : list<string>=["a","b"];
+    private property title:string   = "Card"; // shown
+    property other : int = 0;                    // a number
+    signal opened( times:int,name : string );
+    signal closed();
+    var visits:int=0;
+
+
+    width:160.0; height: 10.0;
+    anchors . fill:this.parent;
+    color: if (checked) ui::color("#4f46e5") else if (hovered) ui::color("#6366f1") else ui::color("#ffffff").mix(theme.accent, 0.5);
+    label: $"{title} and something long enough" + " to be broken over the lines" + " because it does not fit in the width";
+
+    ui::Text{id:caption;text:title;}
+    ui::Text { }
+    ui::Text {}
+    ui::Text {
+    }
+    ui::Text {
+        // only a comment
+    }
+    ui::Text { text: "one line" ; fontSize: 12.0 ; } // after the object
+    ui::Area { id: plus; onClicked { visits += 1; } }
+    ui::Text { text: "this one is written on one line, but it does not fit there"; color: ui::color("crimson"); opacity: 0.5; }
+    ui::Text { text: "nested"; ui::Rectangle { ui::Text { text: "a"; } } /* block */ ui::Rectangle { width: 10.0; height: 11.0; } z: 1; }
+
+    ui::MouseArea {
+        id: area; hoverEnabled: true;
+        onClicked{checked=!checked;opened(1,title);}
+        onMoved(event){if(event.x>0.0){visits+=1;}else{visits=0;}}
+        onPressed(event) { if (event.x > 0.0) { visits += 1; } else { visits = 0; } opened(visits, title + " " + title); }
+        onReleased { visits = 0; // a comment
+        }
+        onCanceled {
+
+            visits = 0;
+
+            opened(0, "");
+        }
+        onExited { } // nothing
+        onWheel(event) { match (visits) { 0 => opened(0, ""), _ => closed() } }
+        onKey(event) { later(fun () { visits = 0; }); } // a lambda
+    }
+
+
+    for(x in items)ui::Text{text:x;}
+    for ( i , x in items ) { ui::Text { text: x; } ui::Text { text: $"{i}"; } }
+    for (x in items) {
+        ui::Text { text: x; }
+
+        ui::Text { text: x; }
+    }
+    for (x in items) for (y in items) ui::Text { text: x + y; }
+    if(checked)ui::Text{text:"yes";}else ui::Text{text:"no";}
+    if (checked) ui::Text { text: "a text that is long enough"; } elif (visits > 3) ui::Text { text: "another one"; } else ui::Text { }
+    if (checked) {
+        ui::Text { text: "yes"; }
+    } else {
+        ui::Text { text: "no"; }
+    }
+
+    ui::Column { id: content; }
+
+    // U15: behaviors and animations.
+    ui::Rectangle { behavior   opacity :ui::Ease(150,"out-cubic") ; behavior color: ui::Ease(theme.duration, theme.curve); }
+    ui::NumberAnimation{target:content.rotation;from:0.0;to:360.0;loops:ui::Animation::forever;running:checked;}
+    ui::SequentialAnimation {
+        ui::PauseAnimation { duration: 100; }
+    }
+
+    // U16: states and transitions.
+    states{pressed when(area.pressed){scale:0.97;label.color:theme.accent;}
+        wide{width:400.0; /* chosen */ }
+
+        // Nothing changes.
+        empty { }
+        long when (area.pressed && area.containsMouse) { width: 400.0; height: 300.0; caption.text: "one line, too long to fit"; }
+        open when (checked) {
+            // A comment.
+            height: 10.0; opacity: 1.0;
+        } }
+    transitions { *->pressed{scale:ui::Ease(80,"out-quad");}
+        pressed -> * { }
+        a->b { scale: ui::Ease(80); } // the last one
+    }
+    ui::Text { states { on { opacity: 1.0; } } transitions { } }
+
+    // A function.
+    fun reset(){visits=0;}
+    private fun half() : real { return this.width/2.0; }
+}
+
+component Empty : ui::Item { }
+component Settings { property dark : bool; }
+fun free() { }

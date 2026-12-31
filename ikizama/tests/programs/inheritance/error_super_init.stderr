@@ -1,0 +1,28 @@
+error[E0241]: the constructor of `A` does not call the constructor of `Base`
+ --> inheritance/error_super_init.iki:7:9
+  |
+7 |     fun init() { }
+  |         ^^^^ no `super.init(...)`
+  |
+  = note: the constructor of `Base` is of type `(int) -> none`
+  = help: call it at the beginning of `init`: `super.init(...);`
+
+error[E0241]: `super.init(...)` must come before the other statements of `init`
+  --> inheritance/error_super_init.iki:14:9
+   |
+13 |         Base(1);
+   |         -------- this statement comes before
+14 |         super.init(2);
+   |         ^^^^^^^^^^^^^^ too late
+   |
+   = note: only assignments of the fields of the class itself can come before it: the base class is ready after it
+
+error[E0241]: `super.init(...)` can only be called at the beginning of `init`, as a statement
+  --> inheritance/error_super_init.iki:22:15
+   |
+22 |         super.init(3);
+   |               ^^^^ not allowed here
+   |
+   = note: the constructor of a subclass calls the one of its base class once, before using the instance
+
+error: could not compile `inheritance/error_super_init.iki` due to 3 previous errors

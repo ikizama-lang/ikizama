@@ -1,0 +1,10 @@
+error[E0502]: stack overflow: more than 10000 nested calls (calling `forever`)
+ --> errors/runtime_stack_overflow.iki:5:12
+  |
+5 |     return forever(n + 1);
+  |            ^^^^^^^^^^^^^^
+  |
+  = note: stack trace (innermost call first):
+            at forever (errors/runtime_stack_overflow.iki:5)
+            [previous frame repeated 9999 more times]
+            at <script> (errors/runtime_stack_overflow.iki:8)

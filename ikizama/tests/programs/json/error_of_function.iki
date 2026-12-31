@@ -1,0 +1,8 @@
+// T44d: json::of of a value that JSON does not hold is a runtime error (E0505).
+import json;
+
+const values : list<json::Value> = [json::of(1)];
+values.push(json::of((x : int) => x + 1));
+
+// expect-error: runtime 5 E0505 json::of: this value cannot be converted to JSON
+// expect-trace: json::of <script>:5

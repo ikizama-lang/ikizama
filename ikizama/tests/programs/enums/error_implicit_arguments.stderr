@@ -1,0 +1,44 @@
+error[E0325]: `Option::Some` needs its type arguments here
+  --> enums/error_implicit_arguments.iki:16:17
+   |
+16 |     return o is Option::Some;
+   |                 ^^^^^^^^^^^^ of `Option<int>` or of `Option<string>`?
+   |
+   = note: the value can be of several types of the enum `Option`
+   = help: write them after the name of the enum: `Option<int>::Some`
+
+error[E0325]: `Option::None` needs its type arguments here
+  --> enums/error_implicit_arguments.iki:21:9
+   |
+21 |         Option::None => 0,
+   |         ^^^^^^^^^^^^ of `Option<int>` or of `Option<string>`?
+   |
+   = note: the value can be of several types of the enum `Option`
+   = help: write them after the name of the enum: `Option<int>::None`
+
+error[E0222]: `Option<int>::Nothing` is not a type
+  --> enums/error_implicit_arguments.iki:27:17
+   |
+27 |     return o is Option<int>::Nothing;
+   |                 ^^^^^^^^^^^^^^^^^^^^ not a variant of a generic enum
+   |
+   = note: the variants of a generic enum are written after its type arguments: `Option<int>::Some`
+
+error[E0222]: `Box<int>::Some` is not a type
+  --> enums/error_implicit_arguments.iki:31:17
+   |
+31 |     return o is Box<int>::Some;
+   |                 ^^^^^^^^^^^^^^ not a variant of a generic enum
+   |
+   = note: the variants of a generic enum are written after its type arguments: `Option<int>::Some`
+
+error[E0322]: cannot infer the type parameters of `Option::None`
+  --> enums/error_implicit_arguments.iki:39:43
+   |
+39 | const _e : Option<int> | Option<string> = Option::None;
+   |                                           ^^^^^^^^^^^^ of which type of `Option<int> | Option<string>`?
+   |
+   = note: the type of `Option::None` is `Option<T>`
+   = help: give it one of them first: `const x : Option<string> = Option::None;`
+
+error: could not compile `enums/error_implicit_arguments.iki` due to 5 previous errors

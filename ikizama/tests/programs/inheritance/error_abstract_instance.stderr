@@ -1,0 +1,24 @@
+warning[W0001]: unused constant `s`
+ --> inheritance/error_abstract_instance.iki:6:7
+  |
+6 | const s = Shape();
+  |       ^
+  |
+  = help: if this is intentional, prefix it with an underscore: `_s`
+  = fix: prefix it with an underscore (intentionally unused) (to review)
+  |
+6 - const s = Shape();
+6 + const _s = Shape();
+
+error[E0238]: the class `Shape` is abstract
+ --> inheritance/error_abstract_instance.iki:6:11
+  |
+3 | abstract class Shape {
+  | -------- declared here
+...
+6 | const s = Shape();
+  |           ^^^^^ cannot create an instance
+  |
+  = note: an abstract class is a base class: create an instance of a subclass that implements its abstract methods
+
+error: could not compile `inheritance/error_abstract_instance.iki` due to 1 previous error; 1 warning emitted

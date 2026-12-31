@@ -1,0 +1,35 @@
+error[E0234]: the method `size` of `Derived` does not have the type of the method it overrides
+ --> inheritance/error_incompatible_override.iki:9:18
+  |
+4 |     fun size(scale : int) : int { return scale; }
+  |         ----------------------- the method of `Base`
+...
+9 |     override fun size(_scale : real) : int { return 1; }
+  |                  ^^^^^^^^^^^^^^^^^^^^^^^^^ of type `(real) -> int`
+  |
+  = note: the method of `Base` is of type `(int) -> int`
+  = note: an override takes the same parameters; it returns the same type, or a subclass of it
+
+error[E0234]: the method `name` of `Derived` is private, the method it overrides protected
+  --> inheritance/error_incompatible_override.iki:10:26
+   |
+ 5 |     protected fun name() : string { return "base"; }
+   |                   --------------- the method of `Base`
+...
+10 |     private override fun name() : string { return "derived"; }
+   |                          ^^^^^^^^^^^^^^^ less visible than the method it overrides
+   |
+   = help: declare it `protected override fun name(...)`
+
+error[E0234]: the method `secret` of `Derived` has the name of a private method of `Base`
+  --> inheritance/error_incompatible_override.iki:11:9
+   |
+ 6 |     private fun secret() { }
+   |                 -------- the method of `Base`
+...
+11 |     fun secret() { }
+   |         ^^^^^^^^ a private method cannot be overridden
+   |
+   = help: rename it, or declare the method of `Base` `protected`
+
+error: could not compile `inheritance/error_incompatible_override.iki` due to 3 previous errors

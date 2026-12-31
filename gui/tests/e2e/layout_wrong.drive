@@ -1,0 +1,4 @@
+check
+check --ignore cut,overlap,covered
+check #first
+check --ignore bogus

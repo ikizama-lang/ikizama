@@ -1,0 +1,64 @@
+error[E0132]: the base of a class is written after a `:`: `class B : Base`
+ --> foreign/python_blocks.iki:4:12
+  |
+4 | class Point(Base):
+  |            ^^^^^^ the base class
+  |
+  = fix: write it after a `:`
+  |
+4 - class Point(Base):
+4 + class Point : Base:
+
+error[E0133]: a block is written between braces, `{ ... }`, not with `:` and the indentation
+ --> foreign/python_blocks.iki:4:18
+  |
+4 | class Point(Base):
+  |                  ^ the block starts here
+
+error[E0132]: a function is declared with `fun`, not with `def`
+ --> foreign/python_blocks.iki:8:1
+  |
+8 | def area(w: int, h: int) -> int:
+  | ^^^ a keyword of another language
+  |
+  = fix: change to `fun`
+  |
+8 - def area(w: int, h: int) -> int:
+8 + fun area(w: int, h: int) -> int:
+
+error[E0132]: the type of the result is written after a `:`, not after `->`
+ --> foreign/python_blocks.iki:8:26
+  |
+8 | def area(w: int, h: int) -> int:
+  |                          ^^ write `:`
+  |
+  = fix: change to `:`
+  |
+8 - def area(w: int, h: int) -> int:
+8 + def area(w: int, h: int) : int:
+
+error[E0133]: a block is written between braces, `{ ... }`, not with `:` and the indentation
+ --> foreign/python_blocks.iki:8:32
+  |
+8 | def area(w: int, h: int) -> int:
+  |                                ^ the block starts here
+
+error[E0133]: a block is written between braces, `{ ... }`, not with `:` and the indentation
+  --> foreign/python_blocks.iki:11:10
+   |
+11 | if x == 1:
+   |          ^ the block starts here
+
+error[E0133]: a block is written between braces, `{ ... }`, not with `:` and the indentation
+  --> foreign/python_blocks.iki:18:18
+   |
+18 | for i in range(3):
+   |                  ^ the block starts here
+
+error[E0133]: a block is written between braces, `{ ... }`, not with `:` and the indentation
+  --> foreign/python_blocks.iki:21:11
+   |
+21 | while True:
+   |           ^ the block starts here
+
+error: could not compile `foreign/python_blocks.iki` due to 8 previous errors

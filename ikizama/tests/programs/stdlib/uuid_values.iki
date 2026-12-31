@@ -1,0 +1,66 @@
+// expect-output: f81d4fae-7dec-11d0-a765-00a0c91e6bf6\n
+// expect-output: f81d4fae-7dec-11d0-a765-00a0c91e6bf6\n
+// expect-output: f81d4fae-7dec-11d0-a765-00a0c91e6bf6\n
+// expect-output: f81d4fae-7dec-11d0-a765-00a0c91e6bf6\n
+// expect-output: f81d4fae-7dec-11d0-a765-00a0c91e6bf6\n
+// expect-output: E0530: \"\" is not a UUID: expected the form f81d4fae-7dec-11d0-a765-00a0c91e6bf6\n
+// expect-output: E0530: \"f81d4fae-7dec-11d0-a765-00a0c91e6bfg\" is not a UUID: expected the form f81d4fae-7dec-11d0-a765-00a0c91e6bf6\n
+// expect-output: E0530: \" 花 \" is not a UUID: expected the form f81d4fae-7dec-11d0-a765-00a0c91e6bf6\n
+// expect-output: 1 uuid::Variant::Rfc 1645557742000\n
+// expect-output: 6 uuid::Variant::Rfc 1645557742000\n
+// expect-output: 7 uuid::Variant::Rfc 1645557742000\n
+// expect-output: 4 uuid::Variant::Rfc none\n
+// expect-output: none uuid::Variant::Microsoft none\n
+// expect-output: none uuid::Variant::Ncs none\n
+// expect-output: none uuid::Variant::Future none\n
+// expect-output: 16\n
+// expect-output: true false\n
+// expect-output: E0530: a UUID has 16 bytes, not 3\n
+// expect-output: true true true true 1 [00000000-0000-0000-0000-000000000000, f81d4fae-7dec-11d0-a765-00a0c91e6bf6, ffffffff-ffff-ffff-ffff-ffffffffffff]\n
+// expect-output: Hana\n
+// expect-output: 2\n
+// T83: uuid::Uuid: read from texts and bytes, what it says, compared, sorted, in maps and sets, printed.
+import io;
+import uuid;
+
+const texts = ["f81d4fae-7dec-11d0-a765-00a0c91e6bf6", "F81D4FAE-7DEC-11D0-A765-00A0C91E6BF6",
+    "f81d4fae7dec11d0a76500a0c91e6bf6", "{f81d4fae-7dec-11d0-a765-00a0c91e6bf6}",
+    "urn:uuid:f81d4fae-7dec-11d0-a765-00a0c91e6bf6", "", "f81d4fae-7dec-11d0-a765-00a0c91e6bfg", " 花 "];
+for (text in texts) {
+    const read = uuid::Uuid::parse(text);
+    io::println(if (read is error) $"{read.code}: {read.message}" else $"{read}");
+}
+
+fun of(text : string) : uuid::Uuid {
+    const read = uuid::Uuid::parse(text);
+    if (read is error) {
+        panic(read.message);
+    }
+    return read;
+}
+
+fun describe(id : uuid::Uuid) : none {
+    io::println($"{id.version} {id.variant} {id.timestamp}");
+}
+describe(of("C232AB00-9414-11EC-B3C8-9F6BDECED846"));
+describe(of("1EC9414C-232A-6B00-B3C8-9F6BDECED846"));
+describe(of("017F22E2-79B0-7CC3-98C4-DC0C0C07398F"));
+describe(of("919108f7-52d1-4320-9bac-f847db4148a8"));
+describe(of("00000000-0000-4000-c000-000000000000"));
+describe(uuid::Uuid::nil());
+describe(uuid::Uuid::max());
+
+const id = of(texts[0]);
+io::println(id.toBytes().length());
+const back = uuid::Uuid::fromBytes(id.toBytes());
+io::println(if (back is error) "no" else $"{back == id} {back === id}");
+const short = uuid::Uuid::fromBytes(b"abc");
+io::println(if (short is error) $"{short.code}: {short.message}" else "no");
+
+const low = uuid::Uuid::nil();
+const high = uuid::Uuid::max();
+io::println($"{low < id} {id < high} {id <= id} {id != low} {id.compare(low)} {[high, id, low].sorted()}");
+const names : map<uuid::Uuid, string> = {id: "Hana", low: "nobody"};
+io::println(names[of(texts[1])]);
+const seen : set<uuid::Uuid> = {id, of(texts[2]), low};
+io::println(seen.length());

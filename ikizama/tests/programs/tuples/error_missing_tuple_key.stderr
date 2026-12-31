@@ -1,0 +1,8 @@
+error[E0510]: key (3, "b") not found in the map
+ --> tuples/error_missing_tuple_key.iki:6:1
+  |
+6 | m[(3, "b")];
+  | ^^^^^^^^^^^
+  |
+  = note: stack trace (innermost call first):
+            at <script> (tuples/error_missing_tuple_key.iki:6)

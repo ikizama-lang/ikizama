@@ -1,0 +1,4 @@
+// expect-error: runtime 4:1 E0505 math::log(0): the argument must be greater than 0
+// T44a: a logarithm of a number that is not positive, like the square root of a negative one, is an error.
+import math;
+math::log(0.0);

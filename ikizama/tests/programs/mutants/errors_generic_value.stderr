@@ -1,0 +1,10 @@
+error[E0322]: cannot infer the type parameters of `first`
+ --> mutants/errors_generic_value.iki:7:34
+  |
+7 | const f : (int, string) -> int = first;
+  |                                  ^^^^^ a generic function used as a value
+  |
+  = note: the type of `first` is `<T>(T, T) -> T`
+  = help: give its type arguments, `first<...>`, or use it where a value of a function type is expected
+
+error: could not compile `mutants/errors_generic_value.iki` due to 1 previous error

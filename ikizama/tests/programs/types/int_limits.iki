@@ -1,0 +1,6 @@
+// expect-value: true
+// compile-flags: -A W0007
+
+var max : int = 9223372036854775807;
+var min : int = -9223372036854775807 - 1;
+max + min == -1 and max - 1 + 1 == max and min / 1 == min and -max - 1 == min;

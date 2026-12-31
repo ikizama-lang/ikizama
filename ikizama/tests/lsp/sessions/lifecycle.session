@@ -1,0 +1,21 @@
+# The life of the server: requests before `initialize` and after `shutdown`, unknown methods, wrong
+# notifications and documents (T51).
+{"jsonrpc": "2.0", "id": 1, "method": "textDocument/hover", "params": {"textDocument": {"uri": "${ROOT}/main.iki"}, "position": {"line": 0, "character": 0}}}
+{"jsonrpc": "2.0", "id": 2, "method": "initialize", "params": {"processId": null, "rootUri": "${ROOT}", "capabilities": {}}}
+{"jsonrpc": "2.0", "method": "initialized", "params": {}}
+
+# A second initialize, an unknown method, an unknown notification, a cancellation (ignored).
+{"jsonrpc": "2.0", "id": 3, "method": "initialize", "params": {"rootUri": null, "capabilities": {}}}
+{"jsonrpc": "2.0", "id": 4, "method": "unknown/method", "params": {}}
+{"jsonrpc": "2.0", "method": "unknown/notification", "params": {}}
+{"jsonrpc": "2.0", "method": "$/cancelRequest", "params": {"id": 1}}
+
+# A change of a document that is not open: logged.
+{"jsonrpc": "2.0", "method": "textDocument/didChange", "params": {"textDocument": {"uri": "${ROOT}/main.iki", "version": 2}, "contentChanges": [{"range": {"start": {"line": 0, "character": 0}, "end": {"line": 0, "character": 0}}, "text": "x"}]}}
+
+# A file that does not exist, a request without its parameters.
+{"jsonrpc": "2.0", "id": 5, "method": "textDocument/hover", "params": {"textDocument": {"uri": "${ROOT}/missing.iki"}, "position": {"line": 0, "character": 0}}}
+{"jsonrpc": "2.0", "id": 6, "method": "textDocument/definition", "params": {}}
+{"jsonrpc": "2.0", "id": 7, "method": "shutdown", "params": null}
+{"jsonrpc": "2.0", "id": 8, "method": "textDocument/hover", "params": {"textDocument": {"uri": "${ROOT}/main.iki"}, "position": {"line": 0, "character": 0}}}
+{"jsonrpc": "2.0", "method": "exit", "params": null}

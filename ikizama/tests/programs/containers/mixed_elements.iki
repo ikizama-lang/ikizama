@@ -1,0 +1,2 @@
+// expect-error: compile 2:19 E0300 mismatched types
+const items = [1, "two", 3];

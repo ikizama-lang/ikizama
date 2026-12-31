@@ -1,0 +1,29 @@
+warning[W0006]: this condition is always `false`
+ --> warnings/constant_condition.iki:5:31
+  |
+5 | import io; use io::print; if (false) { print('never'); }
+  |                               ^^^^^  ------------------- this branch is never executed
+
+warning[W0006]: this condition is always `false`
+ --> warnings/constant_condition.iki:6:5
+  |
+6 | if (1 > 2) { print('never'); } else { print('always'); }
+  |     ^^^^^  ------------------- this branch is never executed
+  |
+  = note: the operands are constants, so the compiler knows the result
+
+warning[W0006]: this condition is always `false`
+ --> warnings/constant_condition.iki:7:8
+  |
+7 | while (false) { }
+  |        ^^^^^  --- the body of the loop never runs
+
+warning[W0006]: this condition is always `true`
+ --> warnings/constant_condition.iki:8:8
+  |
+8 | while (1 < 2) { return; }
+  |        ^^^^^
+  |
+  = help: for an intentional infinite loop write `while (true)`
+
+warning: `warnings/constant_condition.iki` generated 4 warnings

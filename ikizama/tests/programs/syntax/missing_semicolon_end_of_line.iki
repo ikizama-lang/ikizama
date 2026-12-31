@@ -1,0 +1,5 @@
+// expect-error: parse 4:42 E0100 expected `;` after the variable declaration, found identifier `print`
+// A missing `;` at the end of a line is reported right after the last token of that line.
+
+import io; use io::print; var a : int = 1
+print(a);

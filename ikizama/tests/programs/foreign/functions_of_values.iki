@@ -1,0 +1,10 @@
+// T84: the functions of other languages that are methods here.
+const xs = [1, 2];
+const a = len(xs);
+const b = str(1 + 2);
+const c = float(3);
+const d = parseInt("4");
+const e = len("abc") + len(xs);
+
+// expect-error: compile 3:11 E0200 undefined function `len`
+// expect-fixed: safe

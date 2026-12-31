@@ -1,0 +1,29 @@
+error[E0401]: mismatched types
+ --> anonymous/error_return.iki:7:18
+  |
+7 | apply(1, (_x) => "text");
+  |                  ^^^^^^ expected `int`, found `string`
+  |
+  = note: the expected type of the function returns `int`
+
+error[E0400]: the anonymous function must return a value of type `int` on all paths
+ --> anonymous/error_return.iki:8:21
+  |
+8 | apply(1, fun (_x) { });
+  |                     ^ the end of the function can be reached without a `return`
+  |
+  = note: the check is conservative: an `if` counts only with an `else`, a loop only when its condition is always `true` and it has no `break`
+  = help: add a `return` at the end of the function
+
+error[E0300]: mismatched types
+ --> anonymous/error_return.iki:9:10
+  |
+5 | fun apply(x : int, f : (int) -> int) : int { return f(x); }
+  |                    - parameter `f` declared here
+...
+9 | apply(1, fun (_x) : string { return "a"; });
+  |          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ expected `(int) -> int`, found `(int) -> string`
+  |
+  = note: argument 2 of the call
+
+error: could not compile `anonymous/error_return.iki` due to 3 previous errors

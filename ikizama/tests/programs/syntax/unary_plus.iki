@@ -1,0 +1,4 @@
+// expect-error: parse 4:33 E0100 expected expression, found `+`
+// There is no unary plus.
+
+fun a() : bool { return true; } +a;

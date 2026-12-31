@@ -1,0 +1,12 @@
+// expect-error: compile 6:9 E0343 the alternatives of a pattern give different names: `b` is not in `(a, 0)`
+// T32a: every alternative of a pattern gives the same names, with the same types.
+
+fun f(t : (int, int), u : (int, string)) : int {
+    return match (t) {
+        (a, 0) | (0, b) => 1,
+        _ => match (u) {
+            (n, "a") | (_, n) => 2,
+            _ => 3,
+        },
+    };
+}

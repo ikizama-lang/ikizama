@@ -1,0 +1,11 @@
+error[E0527]: assertion `ratio(1, 0) > 0.0` failed
+  left: 0
+  right: 0
+ --> testing/assert_uncaught.iki:8:5
+  |
+8 |     assert(ratio(1, 0) > 0.0);
+  |     ^^^^^^^^^^^^^^^^^^^^^^^^^
+  |
+  = note: stack trace (innermost call first):
+            at check (testing/assert_uncaught.iki:8)
+            at <script> (testing/assert_uncaught.iki:11)

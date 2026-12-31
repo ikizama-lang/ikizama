@@ -1,0 +1,6 @@
+// expect-error: compile 6:12 E0222 `shapes` is not a type
+// A namespace is not a type: the types are classes, enums and aliases.
+
+namespace shapes {}
+
+var area : shapes = 1;

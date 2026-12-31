@@ -1,0 +1,21 @@
+// expect-value: 12
+
+// A variable declared in the body of a loop is a new variable at every iteration.
+fun unset() : int { return -1; }
+var f0 : () -> int = unset;
+var f1 : () -> int = unset;
+
+var i : int = 0;
+while (i < 2) {
+    const v : int = i + 1;
+    fun get() : int { return v; }
+    if (i == 0) {
+        f0 = get;
+    }
+    else {
+        f1 = get;
+    }
+    i = i + 1;
+}
+
+f0() * 10 + f1();

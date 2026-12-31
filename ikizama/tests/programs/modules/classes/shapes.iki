@@ -1,0 +1,17 @@
+export class Rect {
+    public var width : int;
+    public var height : int;
+
+    fun init(width : int, height : int) {
+        this.width = width;
+        this.height = height;
+    }
+
+    fun area() : int {
+        return this.width * this.height;
+    }
+}
+
+export fun double(rect : Rect) : Rect {
+    return Rect(rect.width * 2, rect.height * 2);
+}

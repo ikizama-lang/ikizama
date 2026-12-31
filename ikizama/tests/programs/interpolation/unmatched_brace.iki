@@ -1,0 +1,3 @@
+// expect-error: scan 3:18 E0005 single `}` in an interpolated string
+// T44a: a `}` in the text is written `}}`.
+const text = $"a } b";

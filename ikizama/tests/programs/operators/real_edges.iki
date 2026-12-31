@@ -1,0 +1,296 @@
+// expect-output: one 0: -0 0 0 0 0 0 0 0 0 0 0 false false 0 0.00 0.00000 +0.0 000000.00 0.000e+00 true\n
+// expect-output: two 0 0: 0 0 0 E0500 E0500 0 0 false true false true true false\n
+// expect-output: two 0 -0: 0 0 -0 E0500 E0500 0 0 false true false true true false\n
+// expect-output: two 0 -0.5: -0.5 0.5 -0 -0 0 -0.5 0 false false true true false true\n
+// expect-output: two 0 1.5: 1.5 -1.5 0 0 0 0 1.5 true true false false false true\n
+// expect-output: two 0 -2.5: -2.5 2.5 -0 -0 0 -2.5 0 false false true true false true\n
+// expect-output: two 0 0.1: 0.1 -0.1 0 0 0 0 0.1 true true false false false true\n
+// expect-output: two 0 0.15: 0.15 -0.15 0 0 0 0 0.15 true true false false false true\n
+// expect-output: two 0 -0.004: -0.004 0.004 -0 -0 0 -0.004 0 false false true true false true\n
+// expect-output: two 0 123456.789: 123456.789 -123456.789 0 0 0 0 123456.789 true true false false false true\n
+// expect-output: two 0 9223372036854775808: 9223372036854775808 -9223372036854775808 0 0 0 0 9223372036854775808 true true false false false true\n
+// expect-output: two 0 1.7976931348623157e+308: 1.7976931348623157e+308 -1.7976931348623157e+308 0 0 0 0 1.7976931348623157e+308 true true false false false true\n
+// expect-output: two 0 5e-324: 5e-324 -5e-324 0 0 0 0 5e-324 true true false false false true\n
+// expect-output: two 0 inf: inf -inf nan 0 0 0 inf true true false false false true\n
+// expect-output: two 0 -inf: -inf inf nan -0 0 -inf 0 false false true true false true\n
+// expect-output: two 0 nan: nan nan nan nan nan nan nan false false false false false true\n
+// expect-output: one -0: 0 0 0 -0 -0 0 0 0 0 0 -0 false false -0 -0.00 -0.00000 -0.0 -00000.00 -0.000e+00 true\n
+// expect-output: two -0 0: 0 -0 -0 E0500 E0500 -0 -0 false true false true true false\n
+// expect-output: two -0 -0: -0 0 0 E0500 E0500 -0 -0 false true false true true false\n
+// expect-output: two -0 -0.5: -0.5 0.5 0 0 -0 -0.5 -0 false false true true false true\n
+// expect-output: two -0 1.5: 1.5 -1.5 -0 -0 -0 -0 1.5 true true false false false true\n
+// expect-output: two -0 -2.5: -2.5 2.5 0 0 -0 -2.5 -0 false false true true false true\n
+// expect-output: two -0 0.1: 0.1 -0.1 -0 -0 -0 -0 0.1 true true false false false true\n
+// expect-output: two -0 0.15: 0.15 -0.15 -0 -0 -0 -0 0.15 true true false false false true\n
+// expect-output: two -0 -0.004: -0.004 0.004 0 0 -0 -0.004 -0 false false true true false true\n
+// expect-output: two -0 123456.789: 123456.789 -123456.789 -0 -0 -0 -0 123456.789 true true false false false true\n
+// expect-output: two -0 9223372036854775808: 9223372036854775808 -9223372036854775808 -0 -0 -0 -0 9223372036854775808 true true false false false true\n
+// expect-output: two -0 1.7976931348623157e+308: 1.7976931348623157e+308 -1.7976931348623157e+308 -0 -0 -0 -0 1.7976931348623157e+308 true true false false false true\n
+// expect-output: two -0 5e-324: 5e-324 -5e-324 -0 -0 -0 -0 5e-324 true true false false false true\n
+// expect-output: two -0 inf: inf -inf nan -0 -0 -0 inf true true false false false true\n
+// expect-output: two -0 -inf: -inf inf nan 0 -0 -inf -0 false false true true false true\n
+// expect-output: two -0 nan: nan nan nan nan nan nan nan false false false false false true\n
+// expect-output: one -0.5: 0.5 0.5 -1 -1 -0 0 -1 -0.5 -0.5 0 E0505 false false -0 -0.50 -0.50000 -0.5 -00000.50 -5.000e-01 true\n
+// expect-output: two -0.5 0: -0.5 -0.5 -0 E0500 E0500 -0.5 0 true true false false false true\n
+// expect-output: two -0.5 -0: -0.5 -0.5 0 E0500 E0500 -0.5 -0 true true false false false true\n
+// expect-output: two -0.5 -0.5: -1 0 0.25 1 -0 -0.5 -0.5 false true false true true false\n
+// expect-output: two -0.5 1.5: 1 -2 -0.75 -0.3333333333333333 -0.5 -0.5 1.5 true true false false false true\n
+// expect-output: two -0.5 -2.5: -3 2 1.25 0.2 -0.5 -2.5 -0.5 false false true true false true\n
+// expect-output: two -0.5 0.1: -0.4 -0.6 -0.05 -5 -0.09999999999999998 -0.5 0.1 true true false false false true\n
+// expect-output: two -0.5 0.15: -0.35 -0.65 -0.075 -3.3333333333333335 -0.05000000000000002 -0.5 0.15 true true false false false true\n
+// expect-output: two -0.5 -0.004: -0.504 -0.496 0.002 125 -0.00399999999999999 -0.5 -0.004 true true false false false true\n
+// expect-output: two -0.5 123456.789: 123456.289 -123457.289 -61728.3945 -4.050000036855e-06 -0.5 -0.5 123456.789 true true false false false true\n
+// expect-output: two -0.5 9223372036854775808: 9223372036854775808 -9223372036854775808 -4611686018427387904 -5.421010862427522e-20 -0.5 -0.5 9223372036854775808 true true false false false true\n
+// expect-output: two -0.5 1.7976931348623157e+308: 1.7976931348623157e+308 -1.7976931348623157e+308 -8.988465674311579e+307 -2.781342323134e-309 -0.5 -0.5 1.7976931348623157e+308 true true false false false true\n
+// expect-output: two -0.5 5e-324: -0.5 -0.5 -0 -inf -0 -0.5 5e-324 true true false false false true\n
+// expect-output: two -0.5 inf: inf -inf -inf -0 -0.5 -0.5 inf true true false false false true\n
+// expect-output: two -0.5 -inf: -inf inf inf 0 -0.5 -inf -0.5 false false true true false true\n
+// expect-output: two -0.5 nan: nan nan nan nan nan nan nan false false false false false true\n
+// expect-output: one 1.5: -1.5 1.5 1 1 2 1 2 1.5 1.5 0 1.224744871391589 false false 2 1.50 1.50000 +1.5 000001.50 1.500e+00 true\n
+// expect-output: two 1.5 0: 1.5 1.5 0 E0500 E0500 0 1.5 false false true true false true\n
+// expect-output: two 1.5 -0: 1.5 1.5 -0 E0500 E0500 -0 1.5 false false true true false true\n
+// expect-output: two 1.5 -0.5: 1 2 -0.75 -3 0 -0.5 1.5 false false true true false true\n
+// expect-output: two 1.5 1.5: 3 0 2.25 1 0 1.5 1.5 false true false true true false\n
+// expect-output: two 1.5 -2.5: -1 4 -3.75 -0.6 1.5 -2.5 1.5 false false true true false true\n
+// expect-output: two 1.5 0.1: 1.6 1.4 0.15000000000000002 15 0.09999999999999992 0.1 1.5 false false true true false true\n
+// expect-output: two 1.5 0.15: 1.65 1.35 0.22499999999999998 10 5.551115123125783e-17 0.15 1.5 false false true true false true\n
+// expect-output: two 1.5 -0.004: 1.496 1.504 -0.006 -375 0.003999999999999969 -0.004 1.5 false false true true false true\n
+// expect-output: two 1.5 123456.789: 123458.289 -123455.289 185185.1835 1.2150000110565e-05 1.5 1.5 123456.789 true true false false false true\n
+// expect-output: two 1.5 9223372036854775808: 9223372036854775808 -9223372036854775808 13835058055282163712 1.6263032587282567e-19 1.5 1.5 9223372036854775808 true true false false false true\n
+// expect-output: two 1.5 1.7976931348623157e+308: 1.7976931348623157e+308 -1.7976931348623157e+308 inf 8.344026969402005e-309 1.5 1.5 1.7976931348623157e+308 true true false false false true\n
+// expect-output: two 1.5 5e-324: 1.5 1.5 1e-323 inf 0 5e-324 1.5 false false true true false true\n
+// expect-output: two 1.5 inf: inf -inf inf 0 1.5 1.5 inf true true false false false true\n
+// expect-output: two 1.5 -inf: -inf inf -inf -0 1.5 -inf 1.5 false false true true false true\n
+// expect-output: two 1.5 nan: nan nan nan nan nan nan nan false false false false false true\n
+// expect-output: one -2.5: 2.5 2.5 -1 -3 -2 -2 -3 -2.5 -2.5 0 E0505 false false -2 -2.50 -2.50000 -2.5 -00002.50 -2.500e+00 true\n
+// expect-output: two -2.5 0: -2.5 -2.5 -0 E0500 E0500 -2.5 0 true true false false false true\n
+// expect-output: two -2.5 -0: -2.5 -2.5 0 E0500 E0500 -2.5 -0 true true false false false true\n
+// expect-output: two -2.5 -0.5: -3 -2 1.25 5 -0 -2.5 -0.5 true true false false false true\n
+// expect-output: two -2.5 1.5: -1 -4 -3.75 -1.6666666666666667 -1 -2.5 1.5 true true false false false true\n
+// expect-output: two -2.5 -2.5: -5 0 6.25 1 -0 -2.5 -2.5 false true false true true false\n
+// expect-output: two -2.5 0.1: -2.4 -2.6 -0.25 -25 -0.09999999999999987 -2.5 0.1 true true false false false true\n
+// expect-output: two -2.5 0.15: -2.35 -2.65 -0.375 -16.666666666666668 -0.10000000000000009 -2.5 0.15 true true false false false true\n
+// expect-output: two -2.5 -0.004: -2.504 -2.496 0.01 625 -0.003999999999999948 -2.5 -0.004 true true false false false true\n
+// expect-output: two -2.5 123456.789: 123454.289 -123459.289 -308641.97250000003 -2.0250000184275e-05 -2.5 -2.5 123456.789 true true false false false true\n
+// expect-output: two -2.5 9223372036854775808: 9223372036854775808 -9223372036854775808 -23058430092136939520 -2.710505431213761e-19 -2.5 -2.5 9223372036854775808 true true false false false true\n
+// expect-output: two -2.5 1.7976931348623157e+308: 1.7976931348623157e+308 -1.7976931348623157e+308 -inf -1.390671161567001e-308 -2.5 -2.5 1.7976931348623157e+308 true true false false false true\n
+// expect-output: two -2.5 5e-324: -2.5 -2.5 -1e-323 -inf -0 -2.5 5e-324 true true false false false true\n
+// expect-output: two -2.5 inf: inf -inf -inf -0 -2.5 -2.5 inf true true false false false true\n
+// expect-output: two -2.5 -inf: -inf inf inf 0 -2.5 -inf -2.5 false false true true false true\n
+// expect-output: two -2.5 nan: nan nan nan nan nan nan nan false false false false false true\n
+// expect-output: one 0.1: -0.1 0.1 1 0 1 0 0 0.1 0.1 0 0.31622776601683794 false false 0 0.10 0.10000 +0.1 000000.10 1.000e-01 true\n
+// expect-output: two 0.1 0: 0.1 0.1 0 E0500 E0500 0 0.1 false false true true false true\n
+// expect-output: two 0.1 -0: 0.1 0.1 -0 E0500 E0500 -0 0.1 false false true true false true\n
+// expect-output: two 0.1 -0.5: -0.4 0.6 -0.05 -0.2 0.1 -0.5 0.1 false false true true false true\n
+// expect-output: two 0.1 1.5: 1.6 -1.4 0.15000000000000002 0.06666666666666667 0.1 0.1 1.5 true true false false false true\n
+// expect-output: two 0.1 -2.5: -2.4 2.6 -0.25 -0.04 0.1 -2.5 0.1 false false true true false true\n
+// expect-output: two 0.1 0.1: 0.2 0 0.010000000000000002 1 0 0.1 0.1 false true false true true false\n
+// expect-output: two 0.1 0.15: 0.25 -0.04999999999999999 0.015 0.6666666666666667 0.1 0.1 0.15 true true false false false true\n
+// expect-output: two 0.1 -0.004: 0.096 0.10400000000000001 -4e-04 -25 3.469446951953614e-18 -0.004 0.1 false false true true false true\n
+// expect-output: two 0.1 123456.789: 123456.88900000001 -123456.689 12345.6789 8.100000073710001e-07 0.1 0.1 123456.789 true true false false false true\n
+// expect-output: two 0.1 9223372036854775808: 9223372036854775808 -9223372036854775808 922337203685477632 1.0842021724855045e-20 0.1 0.1 9223372036854775808 true true false false false true\n
+// expect-output: two 0.1 1.7976931348623157e+308: 1.7976931348623157e+308 -1.7976931348623157e+308 1.7976931348623158e+307 5.562684646268e-310 0.1 0.1 1.7976931348623157e+308 true true false false false true\n
+// expect-output: two 0.1 5e-324: 0.1 0.1 0 inf 0 5e-324 0.1 false false true true false true\n
+// expect-output: two 0.1 inf: inf -inf inf 0 0.1 0.1 inf true true false false false true\n
+// expect-output: two 0.1 -inf: -inf inf -inf -0 0.1 -inf 0.1 false false true true false true\n
+// expect-output: two 0.1 nan: nan nan nan nan nan nan nan false false false false false true\n
+// expect-output: one 0.15: -0.15 0.15 1 0 1 0 0 0.1 0.15 0 0.3872983346207417 false false 0 0.15 0.15000 +0.1 000000.15 1.500e-01 true\n
+// expect-output: two 0.15 0: 0.15 0.15 0 E0500 E0500 0 0.15 false false true true false true\n
+// expect-output: two 0.15 -0: 0.15 0.15 -0 E0500 E0500 -0 0.15 false false true true false true\n
+// expect-output: two 0.15 -0.5: -0.35 0.65 -0.075 -0.3 0.15 -0.5 0.15 false false true true false true\n
+// expect-output: two 0.15 1.5: 1.65 -1.35 0.22499999999999998 0.09999999999999999 0.15 0.15 1.5 true true false false false true\n
+// expect-output: two 0.15 -2.5: -2.35 2.65 -0.375 -0.06 0.15 -2.5 0.15 false false true true false true\n
+// expect-output: two 0.15 0.1: 0.25 0.04999999999999999 0.015 1.4999999999999998 0.04999999999999999 0.1 0.15 false false true true false true\n
+// expect-output: two 0.15 0.15: 0.3 0 0.0225 1 0 0.15 0.15 false true false true true false\n
+// expect-output: two 0.15 -0.004: 0.146 0.154 -6e-04 -37.5 0.0019999999999999914 -0.004 0.15 false false true true false true\n
+// expect-output: two 0.15 123456.789: 123456.939 -123456.63900000001 18518.51835 1.2150000110565e-06 0.15 0.15 123456.789 true true false false false true\n
+// expect-output: two 0.15 9223372036854775808: 9223372036854775808 -9223372036854775808 1383505805528216320 1.6263032587282566e-20 0.15 0.15 9223372036854775808 true true false false false true\n
+// expect-output: two 0.15 1.7976931348623157e+308: 1.7976931348623157e+308 -1.7976931348623157e+308 2.6965397022934733e+307 8.34402696940202e-310 0.15 0.15 1.7976931348623157e+308 true true false false false true\n
+// expect-output: two 0.15 5e-324: 0.15 0.15 0 inf 0 5e-324 0.15 false false true true false true\n
+// expect-output: two 0.15 inf: inf -inf inf 0 0.15 0.15 inf true true false false false true\n
+// expect-output: two 0.15 -inf: -inf inf -inf -0 0.15 -inf 0.15 false false true true false true\n
+// expect-output: two 0.15 nan: nan nan nan nan nan nan nan false false false false false true\n
+// expect-output: one -0.004: 0.004 0.004 -1 -1 -0 0 0 0 0 0 E0505 false false -0 -0.00 -0.00400 -0.0 -00000.00 -4.000e-03 true\n
+// expect-output: two -0.004 0: -0.004 -0.004 -0 E0500 E0500 -0.004 0 true true false false false true\n
+// expect-output: two -0.004 -0: -0.004 -0.004 0 E0500 E0500 -0.004 -0 true true false false false true\n
+// expect-output: two -0.004 -0.5: -0.504 0.496 0.002 0.008 -0.004 -0.5 -0.004 false false true true false true\n
+// expect-output: two -0.004 1.5: 1.496 -1.504 -0.006 -0.0026666666666666666 -0.004 -0.004 1.5 true true false false false true\n
+// expect-output: two -0.004 -2.5: -2.504 2.496 0.01 0.0016 -0.004 -2.5 -0.004 false false true true false true\n
+// expect-output: two -0.004 0.1: 0.096 -0.10400000000000001 -4e-04 -0.04 -0.004 -0.004 0.1 true true false false false true\n
+// expect-output: two -0.004 0.15: 0.146 -0.154 -6e-04 -0.02666666666666667 -0.004 -0.004 0.15 true true false false false true\n
+// expect-output: two -0.004 -0.004: -0.008 0 1.6e-05 1 -0 -0.004 -0.004 false true false true true false\n
+// expect-output: two -0.004 123456.789: 123456.785 -123456.793 -493.827156 -3.2400000294840005e-08 -0.004 -0.004 123456.789 true true false false false true\n
+// expect-output: two -0.004 9223372036854775808: 9223372036854775808 -9223372036854775808 -36893488147419104 -4.336808689942018e-22 -0.004 -0.004 9223372036854775808 true true false false false true\n
+// expect-output: two -0.004 1.7976931348623157e+308: 1.7976931348623157e+308 -1.7976931348623157e+308 -7.190772539449262e+305 -2.225073858507e-311 -0.004 -0.004 1.7976931348623157e+308 true true false false false true\n
+// expect-output: two -0.004 5e-324: -0.004 -0.004 -0 -inf -0 -0.004 5e-324 true true false false false true\n
+// expect-output: two -0.004 inf: inf -inf -inf -0 -0.004 -0.004 inf true true false false false true\n
+// expect-output: two -0.004 -inf: -inf inf inf 0 -0.004 -inf -0.004 false false true true false true\n
+// expect-output: two -0.004 nan: nan nan nan nan nan nan nan false false false false false true\n
+// expect-output: one 123456.789: -123456.789 123456.789 1 123456 123457 123456 123457 123456.8 123456.79 123500 351.3641828644462 false false 123457 123456.79 123456.78900 +123456.8 123456.79 1.235e+05 true\n
+// expect-output: two 123456.789 0: 123456.789 123456.789 0 E0500 E0500 0 123456.789 false false true true false true\n
+// expect-output: two 123456.789 -0: 123456.789 123456.789 -0 E0500 E0500 -0 123456.789 false false true true false true\n
+// expect-output: two 123456.789 -0.5: 123456.289 123457.289 -61728.3945 -246913.578 0.28900000000430737 -0.5 123456.789 false false true true false true\n
+// expect-output: two 123456.789 1.5: 123458.289 123455.289 185185.1835 82304.526 0.7890000000043074 1.5 123456.789 false false true true false true\n
+// expect-output: two 123456.789 -2.5: 123454.289 123459.289 -308641.97250000003 -49382.7156 1.7890000000043074 -2.5 123456.789 false false true true false true\n
+// expect-output: two 123456.789 0.1: 123456.88900000001 123456.689 12345.6789 1234567.89 0.08899999999745414 0.1 123456.789 false false true true false true\n
+// expect-output: two 123456.789 0.15: 123456.939 123456.63900000001 18518.51835 823045.26 0.039000000008876184 0.15 123456.789 false false true true false true\n
+// expect-output: two 123456.789 -0.004: 123456.785 123456.793 -493.827156 -30864197.25 0.0010000000017374062 -0.004 123456.789 false false true true false true\n
+// expect-output: two 123456.789 123456.789: 246913.578 0 15241578750.190521 1 0 123456.789 123456.789 false true false true true false\n
+// expect-output: two 123456.789 9223372036854775808: 9223372036854898688 -9223372036854651904 1.1386878954224803e+24 1.3385211884188453e-14 123456.789 123456.789 9223372036854775808 true true false false false true\n
+// expect-output: two 123456.789 1.7976931348623157e+308: 1.7976931348623157e+308 -1.7976931348623157e+308 inf 6.8675118464784865e-304 123456.789 123456.789 1.7976931348623157e+308 true true false false false true\n
+// expect-output: two 123456.789 5e-324: 123456.789 123456.789 6.0996e-319 inf 0 5e-324 123456.789 false false true true false true\n
+// expect-output: two 123456.789 inf: inf -inf inf 0 123456.789 123456.789 inf true true false false false true\n
+// expect-output: two 123456.789 -inf: -inf inf -inf -0 123456.789 -inf 123456.789 false false true true false true\n
+// expect-output: two 123456.789 nan: nan nan nan nan nan nan nan false false false false false true\n
+// expect-output: one 9223372036854775808: -9223372036854775808 9223372036854775808 1 9223372036854775808 9223372036854775808 E0505 E0505 9223372036854775808 9223372036854775808 9223372036854775808 3037000499.97605 false false 9223372036854775808 9223372036854775808.00 9223372036854775808.00000 +9223372036854775808.0 9223372036854775808.00 9.223e+18 true\n
+// expect-output: two 9223372036854775808 0: 9223372036854775808 9223372036854775808 0 E0500 E0500 0 9223372036854775808 false false true true false true\n
+// expect-output: two 9223372036854775808 -0: 9223372036854775808 9223372036854775808 -0 E0500 E0500 -0 9223372036854775808 false false true true false true\n
+// expect-output: two 9223372036854775808 -0.5: 9223372036854775808 9223372036854775808 -4611686018427387904 -18446744073709551616 0 -0.5 9223372036854775808 false false true true false true\n
+// expect-output: two 9223372036854775808 1.5: 9223372036854775808 9223372036854775808 13835058055282163712 6148914691236516864 0.5 1.5 9223372036854775808 false false true true false true\n
+// expect-output: two 9223372036854775808 -2.5: 9223372036854775808 9223372036854775808 -23058430092136939520 -3689348814741910528 0.5 -2.5 9223372036854775808 false false true true false true\n
+// expect-output: two 9223372036854775808 0.1: 9223372036854775808 9223372036854775808 922337203685477632 92233720368547758080 2.842170943040401e-14 0.1 9223372036854775808 false false true true false true\n
+// expect-output: two 9223372036854775808 0.15: 9223372036854775808 9223372036854775808 1383505805528216320 61489146912365174784 0.13333333333334596 0.15 9223372036854775808 false false true true false true\n
+// expect-output: two 9223372036854775808 -0.004: 9223372036854775808 9223372036854775808 -36893488147419104 -2.305843009213694e+21 3.9968028886505635e-15 -0.004 9223372036854775808 false false true true false true\n
+// expect-output: two 9223372036854775808 123456.789: 9223372036854898688 9223372036854651904 1.1386878954224803e+24 74709314178378.44 54377.95757241882 123456.789 9223372036854775808 false false true true false true\n
+// expect-output: two 9223372036854775808 9223372036854775808: 18446744073709551616 0 8.507059173023462e+37 1 0 9223372036854775808 9223372036854775808 false true false true true false\n
+// expect-output: two 9223372036854775808 1.7976931348623157e+308: 1.7976931348623157e+308 -1.7976931348623157e+308 inf 5.130671001622971e-290 9223372036854775808 9223372036854775808 1.7976931348623157e+308 true true false false false true\n
+// expect-output: two 9223372036854775808 5e-324: 9223372036854775808 9223372036854775808 4.5569512622227484e-305 inf 0 5e-324 9223372036854775808 false false true true false true\n
+// expect-output: two 9223372036854775808 inf: inf -inf inf 0 9223372036854775808 9223372036854775808 inf true true false false false true\n
+// expect-output: two 9223372036854775808 -inf: -inf inf -inf -0 9223372036854775808 -inf 9223372036854775808 false false true true false true\n
+// expect-output: two 9223372036854775808 nan: nan nan nan nan nan nan nan false false false false false true\n
+// expect-output: one 1.7976931348623157e+308: -1.7976931348623157e+308 1.7976931348623157e+308 1 1.7976931348623157e+308 1.7976931348623157e+308 E0505 E0505 1.7976931348623157e+308 1.7976931348623157e+308 1.7976931348623157e+308 1.3407807929942596e+154 false false 179769313486231570814527423731704356798070567525844996598917476803157260780028538760589558632766878171540458953514382464234321326889464182768467546703537516986049910576551282076245490090389328944075868508455133942304583236903222948165808559332123348274797826204144723168738177180919299881250404026184124858368 179769313486231570814527423731704356798070567525844996598917476803157260780028538760589558632766878171540458953514382464234321326889464182768467546703537516986049910576551282076245490090389328944075868508455133942304583236903222948165808559332123348274797826204144723168738177180919299881250404026184124858368.00 179769313486231570814527423731704356798070567525844996598917476803157260780028538760589558632766878171540458953514382464234321326889464182768467546703537516986049910576551282076245490090389328944075868508455133942304583236903222948165808559332123348274797826204144723168738177180919299881250404026184124858368.00000 +179769313486231570814527423731704356798070567525844996598917476803157260780028538760589558632766878171540458953514382464234321326889464182768467546703537516986049910576551282076245490090389328944075868508455133942304583236903222948165808559332123348274797826204144723168738177180919299881250404026184124858368.0 179769313486231570814527423731704356798070567525844996598917476803157260780028538760589558632766878171540458953514382464234321326889464182768467546703537516986049910576551282076245490090389328944075868508455133942304583236903222948165808559332123348274797826204144723168738177180919299881250404026184124858368.00 1.798e+308 true\n
+// expect-output: two 1.7976931348623157e+308 0: 1.7976931348623157e+308 1.7976931348623157e+308 0 E0500 E0500 0 1.7976931348623157e+308 false false true true false true\n
+// expect-output: two 1.7976931348623157e+308 -0: 1.7976931348623157e+308 1.7976931348623157e+308 -0 E0500 E0500 -0 1.7976931348623157e+308 false false true true false true\n
+// expect-output: two 1.7976931348623157e+308 -0.5: 1.7976931348623157e+308 1.7976931348623157e+308 -8.988465674311579e+307 -inf 0 -0.5 1.7976931348623157e+308 false false true true false true\n
+// expect-output: two 1.7976931348623157e+308 1.5: 1.7976931348623157e+308 1.7976931348623157e+308 inf 1.1984620899082105e+308 0.5 1.5 1.7976931348623157e+308 false false true true false true\n
+// expect-output: two 1.7976931348623157e+308 -2.5: 1.7976931348623157e+308 1.7976931348623157e+308 -inf -7.190772539449263e+307 0.5 -2.5 1.7976931348623157e+308 false false true true false true\n
+// expect-output: two 1.7976931348623157e+308 0.1: 1.7976931348623157e+308 1.7976931348623157e+308 1.7976931348623158e+307 inf 0.050000000000000044 0.1 1.7976931348623157e+308 false false true true false true\n
+// expect-output: two 1.7976931348623157e+308 0.15: 1.7976931348623157e+308 1.7976931348623157e+308 2.6965397022934733e+307 inf 0.1330052136624779 0.15 1.7976931348623157e+308 false false true true false true\n
+// expect-output: two 1.7976931348623157e+308 -0.004: 1.7976931348623157e+308 1.7976931348623157e+308 -7.190772539449262e+305 -inf 0.0019999872307190705 -0.004 1.7976931348623157e+308 false false true true false true\n
+// expect-output: two 1.7976931348623157e+308 123456.789: 1.7976931348623157e+308 1.7976931348623157e+308 inf 1.456131452489272e+303 3852.398768753308 123456.789 1.7976931348623157e+308 false false true true false true\n
+// expect-output: two 1.7976931348623157e+308 9223372036854775808: 1.7976931348623157e+308 1.7976931348623157e+308 inf 1.9490628022799996e+289 0 9223372036854775808 1.7976931348623157e+308 false false true true false true\n
+// expect-output: two 1.7976931348623157e+308 1.7976931348623157e+308: inf 0 inf 1 0 1.7976931348623157e+308 1.7976931348623157e+308 false true false true true false\n
+// expect-output: two 1.7976931348623157e+308 5e-324: 1.7976931348623157e+308 1.7976931348623157e+308 8.881784197001251e-16 inf 0 5e-324 1.7976931348623157e+308 false false true true false true\n
+// expect-output: two 1.7976931348623157e+308 inf: inf -inf inf 0 1.7976931348623157e+308 1.7976931348623157e+308 inf true true false false false true\n
+// expect-output: two 1.7976931348623157e+308 -inf: -inf inf -inf -0 1.7976931348623157e+308 -inf 1.7976931348623157e+308 false false true true false true\n
+// expect-output: two 1.7976931348623157e+308 nan: nan nan nan nan nan nan nan false false false false false true\n
+// expect-output: one 5e-324: -5e-324 5e-324 1 0 1 0 0 0 0 0 2.2227587494850775e-162 false false 0 0.00 0.00000 +0.0 000000.00 4.941e-324 true\n
+// expect-output: two 5e-324 0: 5e-324 5e-324 0 E0500 E0500 0 5e-324 false false true true false true\n
+// expect-output: two 5e-324 -0: 5e-324 5e-324 -0 E0500 E0500 -0 5e-324 false false true true false true\n
+// expect-output: two 5e-324 -0.5: -0.5 0.5 -0 -1e-323 5e-324 -0.5 5e-324 false false true true false true\n
+// expect-output: two 5e-324 1.5: 1.5 -1.5 1e-323 5e-324 5e-324 5e-324 1.5 true true false false false true\n
+// expect-output: two 5e-324 -2.5: -2.5 2.5 -1e-323 -0 5e-324 -2.5 5e-324 false false true true false true\n
+// expect-output: two 5e-324 0.1: 0.1 -0.1 0 5e-323 5e-324 5e-324 0.1 true true false false false true\n
+// expect-output: two 5e-324 0.15: 0.15 -0.15 0 3.5e-323 5e-324 5e-324 0.15 true true false false false true\n
+// expect-output: two 5e-324 -0.004: -0.004 0.004 -0 -1.235e-321 5e-324 -0.004 5e-324 false false true true false true\n
+// expect-output: two 5e-324 123456.789: 123456.789 -123456.789 6.0996e-319 0 5e-324 5e-324 123456.789 true true false false false true\n
+// expect-output: two 5e-324 9223372036854775808: 9223372036854775808 -9223372036854775808 4.5569512622227484e-305 0 5e-324 5e-324 9223372036854775808 true true false false false true\n
+// expect-output: two 5e-324 1.7976931348623157e+308: 1.7976931348623157e+308 -1.7976931348623157e+308 8.881784197001251e-16 0 5e-324 5e-324 1.7976931348623157e+308 true true false false false true\n
+// expect-output: two 5e-324 5e-324: 1e-323 0 0 1 0 5e-324 5e-324 false true false true true false\n
+// expect-output: two 5e-324 inf: inf -inf inf 0 5e-324 5e-324 inf true true false false false true\n
+// expect-output: two 5e-324 -inf: -inf inf -inf -0 5e-324 -inf 5e-324 false false true true false true\n
+// expect-output: two 5e-324 nan: nan nan nan nan nan nan nan false false false false false true\n
+// expect-output: one inf: -inf inf 1 inf inf E0505 E0505 inf inf inf inf false true inf inf inf +inf 000000inf inf E0505\n
+// expect-output: two inf 0: inf inf nan E0500 E0500 0 inf false false true true false true\n
+// expect-output: two inf -0: inf inf nan E0500 E0500 -0 inf false false true true false true\n
+// expect-output: two inf -0.5: inf inf -inf -inf nan -0.5 inf false false true true false true\n
+// expect-output: two inf 1.5: inf inf inf inf nan 1.5 inf false false true true false true\n
+// expect-output: two inf -2.5: inf inf -inf -inf nan -2.5 inf false false true true false true\n
+// expect-output: two inf 0.1: inf inf inf inf nan 0.1 inf false false true true false true\n
+// expect-output: two inf 0.15: inf inf inf inf nan 0.15 inf false false true true false true\n
+// expect-output: two inf -0.004: inf inf -inf -inf nan -0.004 inf false false true true false true\n
+// expect-output: two inf 123456.789: inf inf inf inf nan 123456.789 inf false false true true false true\n
+// expect-output: two inf 9223372036854775808: inf inf inf inf nan 9223372036854775808 inf false false true true false true\n
+// expect-output: two inf 1.7976931348623157e+308: inf inf inf inf nan 1.7976931348623157e+308 inf false false true true false true\n
+// expect-output: two inf 5e-324: inf inf inf inf nan 5e-324 inf false false true true false true\n
+// expect-output: two inf inf: inf nan inf nan nan inf inf false true false true true false\n
+// expect-output: two inf -inf: nan inf -inf nan nan -inf inf false false true true false true\n
+// expect-output: two inf nan: nan nan nan nan nan nan nan false false false false false true\n
+// expect-output: one -inf: inf inf -1 -inf -inf E0505 E0505 -inf -inf -inf E0505 false true -inf -inf -inf -inf -00000inf -inf E0505\n
+// expect-output: two -inf 0: -inf -inf nan E0500 E0500 -inf 0 true true false false false true\n
+// expect-output: two -inf -0: -inf -inf nan E0500 E0500 -inf -0 true true false false false true\n
+// expect-output: two -inf -0.5: -inf -inf inf inf nan -inf -0.5 true true false false false true\n
+// expect-output: two -inf 1.5: -inf -inf -inf -inf nan -inf 1.5 true true false false false true\n
+// expect-output: two -inf -2.5: -inf -inf inf inf nan -inf -2.5 true true false false false true\n
+// expect-output: two -inf 0.1: -inf -inf -inf -inf nan -inf 0.1 true true false false false true\n
+// expect-output: two -inf 0.15: -inf -inf -inf -inf nan -inf 0.15 true true false false false true\n
+// expect-output: two -inf -0.004: -inf -inf inf inf nan -inf -0.004 true true false false false true\n
+// expect-output: two -inf 123456.789: -inf -inf -inf -inf nan -inf 123456.789 true true false false false true\n
+// expect-output: two -inf 9223372036854775808: -inf -inf -inf -inf nan -inf 9223372036854775808 true true false false false true\n
+// expect-output: two -inf 1.7976931348623157e+308: -inf -inf -inf -inf nan -inf 1.7976931348623157e+308 true true false false false true\n
+// expect-output: two -inf 5e-324: -inf -inf -inf -inf nan -inf 5e-324 true true false false false true\n
+// expect-output: two -inf inf: nan -inf -inf nan nan -inf inf true true false false false true\n
+// expect-output: two -inf -inf: -inf nan inf nan nan -inf -inf false true false true true false\n
+// expect-output: two -inf nan: nan nan nan nan nan nan nan false false false false false true\n
+// expect-output: one nan: nan nan nan nan nan E0505 E0505 nan nan nan nan true false nan nan nan nan 000000nan nan E0505\n
+// expect-output: two nan 0: nan nan nan E0500 E0500 nan nan false false false false false true\n
+// expect-output: two nan -0: nan nan nan E0500 E0500 nan nan false false false false false true\n
+// expect-output: two nan -0.5: nan nan nan nan nan nan nan false false false false false true\n
+// expect-output: two nan 1.5: nan nan nan nan nan nan nan false false false false false true\n
+// expect-output: two nan -2.5: nan nan nan nan nan nan nan false false false false false true\n
+// expect-output: two nan 0.1: nan nan nan nan nan nan nan false false false false false true\n
+// expect-output: two nan 0.15: nan nan nan nan nan nan nan false false false false false true\n
+// expect-output: two nan -0.004: nan nan nan nan nan nan nan false false false false false true\n
+// expect-output: two nan 123456.789: nan nan nan nan nan nan nan false false false false false true\n
+// expect-output: two nan 9223372036854775808: nan nan nan nan nan nan nan false false false false false true\n
+// expect-output: two nan 1.7976931348623157e+308: nan nan nan nan nan nan nan false false false false false true\n
+// expect-output: two nan 5e-324: nan nan nan nan nan nan nan false false false false false true\n
+// expect-output: two nan inf: nan nan nan nan nan nan nan false false false false false true\n
+// expect-output: two nan -inf: nan nan nan nan nan nan nan false false false false false true\n
+// expect-output: two nan nan: nan nan nan nan nan nan nan false false false false false true\n
+// T91: the operators and the functions of math on every pair of the reals at the edges (checked against Python).
+import io;
+import math;
+
+// The value, or the code of the error.
+fun outcome<T : printable>(f : () -> T) : string {
+    try {
+        return $"{f()}";
+    }
+    catch (e) {
+        return e.code;
+    }
+}
+
+const reals = [
+    0.0,
+    -0.0,
+    -0.5,
+    1.5,
+    -2.5,
+    0.1,
+    0.15,
+    -0.004,
+    123456.789,
+    9223372036854775807.0,
+    math::MAX_REAL,
+    "5e-324".toReal(),
+    math::INFINITY,
+    -math::INFINITY,
+    math::NAN
+];
+
+for (a in reals) {
+    io::println(
+        $"one {a}: {-a} {math::abs(a)} {math::sign(a)} {math::floor(a)} {math::ceil(a)} {outcome(() => math::trunc(a))} {outcome(() => math::round(a))} {outcome(() => math::roundTo(a, 1))} {outcome(() => math::roundTo(a, 2))} {outcome(() => math::roundTo(a, -2))} {outcome(() => math::sqrt(a))} {math::isNaN(a)} {math::isInfinite(a)} {a:.0} {a:.2} {a:.5} {a:+.1} {a:09.2} {a:.3e} {outcome(() => $"{a}".toReal() == a)}"
+    );
+
+    for (b in reals) {
+        const values = [
+            outcome(() => a + b),
+            outcome(() => a - b),
+            outcome(() => a * b),
+            outcome(() => a / b),
+            outcome(() => a % b),
+            outcome(() => math::min(a, b)),
+            outcome(() => math::max(a, b)),
+            outcome(() => a < b),
+            outcome(() => a <= b),
+            outcome(() => a > b),
+            outcome(() => a >= b),
+            outcome(() => a == b),
+            outcome(() => a != b)
+        ];
+        io::println($"two {a} {b}: {values.join(" ")}");
+    }
+}

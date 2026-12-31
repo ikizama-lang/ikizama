@@ -1,0 +1,30 @@
+// Money is kept in cents (`int`): no rounding errors with `real`.
+
+export const currency = "EUR";
+
+// A price as people read it. The code between the backquotes is an example, run by `ikizama-dev test`:
+// ```
+// money::format(1205); // => "12.05 EUR"
+// money::format(7); // => "0.07 EUR"
+// ```
+export fun format(cents : int) : string {
+    const units = cents / 100;
+    const rest = cents - units * 100;
+    if (rest < 10) {
+        return units + ".0" + rest + " " + currency;
+    }
+    return units + "." + rest + " " + currency;
+}
+
+// Exporting a namespace exports all its members.
+export namespace tax {
+    const vatPercent = 22;
+
+    fun vat(cents : int) : int {
+        return cents * vatPercent / 100;
+    }
+
+    fun withVat(cents : int) : int {
+        return cents + vat(cents);
+    }
+}

@@ -1,0 +1,23 @@
+# What is outside of the folders is not read, however it is named; the arguments are checked before anything runs.
+call check {"file": "../../CMakeLists.txt"}
+call check {"file": "/etc/passwd"}
+call check {"file": "outside.iki"}
+call run {"file": "outside.iki"}
+call query {"question": "symbols", "file": "outside.iki"}
+call check {"code": "import \"/etc/passwd\" as secret;"}
+call outline {"target": "../missing.iki"}
+call check {"file": "missing.iki"}
+call check {"file": "tests"}
+call check {"file": ""}
+call check {}
+call check {"file": "main.iki", "code": "1;"}
+call check {"file": "main.iki", "components": true}
+call check {"path": "main.iki"}
+call check {"file": 3}
+call run {"file": "main.iki", "arguments": "a"}
+call run {"file": "main.iki", "arguments": [1]}
+call query {"question": "type", "file": "main.iki", "line": 1.5, "column": 1}
+call explain {}
+# No permission: a program cannot read the files, and no argument of a tool can grant it.
+call run {"file": "notes.iki"}
+call run {"file": "notes.iki", "arguments": ["--allow-read"]}

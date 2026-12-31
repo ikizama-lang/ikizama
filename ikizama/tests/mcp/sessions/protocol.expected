@@ -1,0 +1,96 @@
+> {"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18","capabilities":{},"clientInfo":{"name":"c","version":"1"}}}
+{"jsonrpc":"2.0","id":1,"result":{"protocolVersion":"2025-06-18","capabilities":{"tools":{},"resources":{},"prompts":{}},"serverInfo":{"name":"ikizama","title":"Ikizama","version":"0.9.0"},"instructions":"Ikizama is a statically typed interpreted language that is not in your training data: before writing any, read the tool `reference`, and do not guess what it does not say (`outline` and `reference` with a topic describe the libraries, `query` a name of a program). Then `check` a program, `run` it, `test` it; most errors come with a fix that `fix` applies, and `explain` tells more about a code. `debug` shows the variables of a program that is wrong without changing it. A program is given as a `file` or, when it stands alone, as `code`."}}
+
+> {"jsonrpc":"2.0","method":"notifications/initialized"}
+(no answer)
+
+> {"jsonrpc":"2.0","id":2,"method":"initialize","params":{"protocolVersion":"1999-01-01"}}
+{"jsonrpc":"2.0","id":2,"result":{"protocolVersion":"2025-11-25","capabilities":{"tools":{},"resources":{},"prompts":{}},"serverInfo":{"name":"ikizama","title":"Ikizama","version":"0.9.0"},"instructions":"Ikizama is a statically typed interpreted language that is not in your training data: before writing any, read the tool `reference`, and do not guess what it does not say (`outline` and `reference` with a topic describe the libraries, `query` a name of a program). Then `check` a program, `run` it, `test` it; most errors come with a fix that `fix` applies, and `explain` tells more about a code. `debug` shows the variables of a program that is wrong without changing it. A program is given as a `file` or, when it stands alone, as `code`."}}
+
+> {"jsonrpc":"2.0","id":3,"method":"ping"}
+{"jsonrpc":"2.0","id":3,"result":{}}
+
+> {"jsonrpc":"2.0","id":4,"method":"tools/list"}
+{"jsonrpc":"2.0","id":4,"result":{"tools":[{"name":"reference","title":"The language in a few pages","description":"What to read before writing Ikizama, a statically typed language that is not in your training data: its syntax, what surprises who comes from other languages, the signatures of the standard library. With a topic, only a section, or a library with the description of its functions.","inputSchema":{"type":"object","properties":{"topic":{"type":"string","description":"the title of a section (`Containers`) or the name of a library (`strings`)"}},"additionalProperties":false},"annotations":{"readOnlyHint":true,"openWorldHint":false}},{"name":"check","title":"Errors and warnings","description":"Compiles a program without running it: its errors and warnings, each with its place, an explanation and, when there is one, the fix that the tool `fix` applies.","inputSchema":{"type":"object","properties":{"file":{"type":"string","description":"the path of the .iki (or .ikui) file"},"code":{"type":"string","description":"the program as text, instead of a file: it can import only the libraries"},"components":{"type":"boolean","description":"`code` is a file of components (.ikui)"}},"additionalProperties":false},"annotations":{"readOnlyHint":true,"openWorldHint":false}},{"name":"fix","title":"Apply the fixes","description":"Applies the fixes that `check` shows to the file (and to the modules that it imports), then tells the errors that are left. For a program given as text, the answer is the new text.","inputSchema":{"type":"object","properties":{"file":{"type":"string","description":"the path of the .iki (or .ikui) file"},"code":{"type":"string","description":"the program as text, instead of a file: it can import only the libraries"},"components":{"type":"boolean","description":"`code` is a file of components (.ikui)"},"unsafe":{"type":"boolean","description":"also the fixes marked `(to review)`: look at what they change"}},"additionalProperties":false},"annotations":{"readOnlyHint":false,"destructiveHint":false,"openWorldHint":false}},{"name":"run","title":"Run a program","description":"Compiles and runs a program: its output, the errors of the compilation or the one that ended it with the stack, and its exit code. Its time and its memory have a limit; files, environment and network are closed to it unless the user has opened them in the configuration of this server.","inputSchema":{"type":"object","properties":{"file":{"type":"string","description":"the path of the .iki (or .ikui) file"},"code":{"type":"string","description":"the program as text, instead of a file: it can import only the libraries"},"arguments":{"type":"array","description":"the arguments of the program (`os::args()`)","items":{"type":"string"}},"input":{"type":"string","description":"what the program reads from its standard input"},"timeout":{"type":"number","description":"the seconds after which the program is stopped (by default the most that the server allows)"},"deterministic":{"type":"boolean","description":"the same time and the same random numbers at every run"}},"additionalProperties":false},"annotations":{"readOnlyHint":true,"openWorldHint":false}},{"name":"test","title":"Run the tests","description":"Runs the `#[test]` functions of a file, or of all the files of a folder, and the examples of its documentation comments: which ones fail and why.","inputSchema":{"type":"object","properties":{"file":{"type":"string","description":"the path of the file, or of a folder"},"code":{"type":"string","description":"the program as text, instead of a file: it can import only the libraries"},"filter":{"type":"string","description":"only the tests whose name contains this text"},"update_snapshots":{"type":"boolean","description":"write the snapshots that are new or different, instead of failing"},"timeout":{"type":"number","description":"the seconds after which the program is stopped (by default the most that the server allows)"}},"additionalProperties":false},"annotations":{"readOnlyHint":false,"destructiveHint":false,"openWorldHint":false}},{"name":"format","title":"Format","description":"Lays out a file, or all the files of a folder, in the style of the language. For a program given as text, the answer is the new text.","inputSchema":{"type":"object","properties":{"file":{"type":"string","description":"the path of the file, or of a folder"},"code":{"type":"string","description":"the program as text, instead of a file: it can import only the libraries"},"components":{"type":"boolean","description":"`code` is a file of components (.ikui)"}},"additionalProperties":false},"annotations":{"readOnlyHint":false,"destructiveHint":false,"openWorldHint":false}},{"name":"query","title":"Ask about a name or an expression","description":"What the compiler knows about a place of a file or about a name in it, also when the file has errors: the type of an expression, where a name is declared, everywhere it is used, the members of a value or of a type, how a function is called, the names that can be written there.","inputSchema":{"type":"object","properties":{"question":{"type":"string","description":"what to ask","enum":["type","definition","references","members","signature","visible","symbols"]},"file":{"type":"string","description":"the path of the .iki (or .ikui) file"},"line":{"type":"integer","description":"the line, from 1, with `column`"},"column":{"type":"integer","description":"the column in characters, from 1"},"name":{"type":"string","description":"instead of a place, a name of the top level: `area`, `geo::Point.length`, `list<int>.push`"},"all":{"type":"boolean","description":"members: also the ones that are not public"}},"additionalProperties":false,"required":["question","file"]},"annotations":{"readOnlyHint":true,"openWorldHint":false}},{"name":"outline","title":"The interface of a file or of a library","description":"The declarations of a file or of a library with their types and their documentation, without the bodies: the quickest way to know a module.","inputSchema":{"type":"object","properties":{"target":{"type":"string","description":"the path of a file (.iki, .ikui, .ikl), or the name of a library (`strings`)"},"all":{"type":"boolean","description":"also what the file does not export"}},"additionalProperties":false,"required":["target"]},"annotations":{"readOnlyHint":true,"openWorldHint":false}},{"name":"debug","title":"See what happens inside a program","description":"Runs a program and writes the variables, the stack and the calls at the points asked for, without stopping: better than adding prints. At an error that ends the program, the variables of every function are written.","inputSchema":{"type":"object","properties":{"file":{"type":"string","description":"the path of the .iki (or .ikui) file"},"code":{"type":"string","description":"the program as text, instead of a file: it can import only the libraries"},"breaks":{"type":"array","description":"lines where the variables and the stack are written: `12`, `12:x > 3` (only when it is true), `geometry.iki:7`","items":{"type":"string"}},"prints":{"type":"array","description":"expressions written each time a line is reached: `12=total * 2`, `geometry.iki:7=side`","items":{"type":"string"}},"trace":{"type":"array","description":"functions whose calls are written with arguments and result (`area`, `Point::length`); empty: all","items":{"type":"string"}},"limit":{"type":"integer","description":"how many times each point and each function is written (20)"},"arguments":{"type":"array","description":"the arguments of the program (`os::args()`)","items":{"type":"string"}},"input":{"type":"string","description":"what the program reads from its standard input"},"timeout":{"type":"number","description":"the seconds after which the program is stopped (by default the most that the server allows)"}},"additionalProperties":false},"annotations":{"readOnlyHint":true,"openWorldHint":false}},{"name":"profile","title":"Where the time or the memory goes","description":"Runs a program and tells which functions and lines take its time, or allocate its memory.","inputSchema":{"type":"object","properties":{"file":{"type":"string","description":"the path of the .iki (or .ikui) file"},"code":{"type":"string","description":"the program as text, instead of a file: it can import only the libraries"},"memory":{"type":"boolean","description":"the memory instead of the time"},"arguments":{"type":"array","description":"the arguments of the program (`os::args()`)","items":{"type":"string"}},"input":{"type":"string","description":"what the program reads from its standard input"},"timeout":{"type":"number","description":"the seconds after which the program is stopped (by default the most that the server allows)"}},"additionalProperties":false},"annotations":{"readOnlyHint":true,"openWorldHint":false}},{"name":"explain","title":"Explain an error code","description":"The explanation of an error or of a warning, with examples of what is wrong and what is right.","inputSchema":{"type":"object","properties":{"code":{"type":"string","description":"the code: `E0300`, `W0001`"}},"additionalProperties":false,"required":["code"]},"annotations":{"readOnlyHint":true,"openWorldHint":false}}]}}
+
+> {"jsonrpc":"2.0","id":5,"method":"resources/list"}
+{"jsonrpc":"2.0","id":5,"result":{"resources":[{"uri":"ikizama://reference","name":"reference","title":"The language in a few pages","description":"The syntax, what surprises who comes from other languages, the signatures of the standard library","mimeType":"text/markdown"},{"uri":"ikizama://stdlib","name":"stdlib","title":"The standard library","description":"Every library with the description of its functions","mimeType":"text/markdown"},{"uri":"ikizama://errors","name":"errors","title":"The catalog of the errors","description":"Every error and warning of the tools with its code, an explanation and examples","mimeType":"text/markdown"}]}}
+
+> {"jsonrpc":"2.0","id":6,"method":"resources/templates/list"}
+{"jsonrpc":"2.0","id":6,"result":{"resourceTemplates":[]}}
+
+> {"jsonrpc":"2.0","id":7,"method":"prompts/list"}
+{"jsonrpc":"2.0","id":7,"result":{"prompts":[{"name":"write-program","title":"Write an Ikizama program","description":"The reference of the language and how to work with the tools, then what to write","arguments":[{"name":"task","description":"what the program does","required":true}]}]}}
+
+> {"jsonrpc":"2.0","id":"d","method":"server/discover","params":{"_meta":{"io.modelcontextprotocol/protocolVersion":"2026-07-28","io.modelcontextprotocol/clientCapabilities":{}}}}
+{"jsonrpc":"2.0","id":"d","result":{"supportedVersions":["2026-07-28","2025-11-25","2025-06-18","2025-03-26","2024-11-05"],"capabilities":{"tools":{},"resources":{},"prompts":{}},"instructions":"Ikizama is a statically typed interpreted language that is not in your training data: before writing any, read the tool `reference`, and do not guess what it does not say (`outline` and `reference` with a topic describe the libraries, `query` a name of a program). Then `check` a program, `run` it, `test` it; most errors come with a fix that `fix` applies, and `explain` tells more about a code. `debug` shows the variables of a program that is wrong without changing it. A program is given as a `file` or, when it stands alone, as `code`.","resultType":"complete","_meta":{"io.modelcontextprotocol/serverInfo":{"name":"ikizama","title":"Ikizama","version":"0.9.0"}},"ttlMs":3600000,"cacheScope":"public"}}
+
+> {"jsonrpc":"2.0","id":"r","method":"resources/list","params":{"_meta":{"io.modelcontextprotocol/protocolVersion":"2026-07-28","io.modelcontextprotocol/clientCapabilities":{}}}}
+{"jsonrpc":"2.0","id":"r","result":{"resources":[{"uri":"ikizama://reference","name":"reference","title":"The language in a few pages","description":"The syntax, what surprises who comes from other languages, the signatures of the standard library","mimeType":"text/markdown"},{"uri":"ikizama://stdlib","name":"stdlib","title":"The standard library","description":"Every library with the description of its functions","mimeType":"text/markdown"},{"uri":"ikizama://errors","name":"errors","title":"The catalog of the errors","description":"Every error and warning of the tools with its code, an explanation and examples","mimeType":"text/markdown"}],"resultType":"complete","_meta":{"io.modelcontextprotocol/serverInfo":{"name":"ikizama","title":"Ikizama","version":"0.9.0"}},"ttlMs":3600000,"cacheScope":"public"}}
+
+> {"jsonrpc":"2.0","id":"e","method":"tools/call","params":{"name":"explain","arguments":{"code":"W0001"},"_meta":{"io.modelcontextprotocol/protocolVersion":"2026-07-28","io.modelcontextprotocol/clientCapabilities":{}}}}
+### W0001 — unused variable
+
+A variable that is never read. An assignment is not a use: a variable that is only assigned is reported as "assigned to, but never used". A name that starts with `_` is not reported.
+
+```text
+warning[W0001]: unused variable `never`
+  --> warnings/unused_names.iki:15:5
+   |
+15 | var never = 1;
+   |     ^^^^^
+   |
+   = help: if this is intentional, prefix it with an underscore: `_never`
+```
+
+> {"jsonrpc":"2.0","id":"p","method":"ping","params":{"_meta":{"io.modelcontextprotocol/protocolVersion":"2026-07-28","io.modelcontextprotocol/clientCapabilities":{}}}}
+{"jsonrpc":"2.0","id":"p","error":{"code":-32601,"message":"unknown method `ping`"}}
+
+> {"jsonrpc":"2.0","id":"v","method":"tools/list","params":{"_meta":{"io.modelcontextprotocol/protocolVersion":"2030-01-01","io.modelcontextprotocol/clientCapabilities":{}}}}
+{"jsonrpc":"2.0","id":"v","error":{"code":-32022,"message":"unsupported protocol version","data":{"supported":["2026-07-28","2025-11-25","2025-06-18","2025-03-26","2024-11-05"],"requested":"2030-01-01"}}}
+
+> {"jsonrpc":"2.0","id":"c","method":"tools/list","params":{"_meta":{"io.modelcontextprotocol/protocolVersion":"2026-07-28"}}}
+{"jsonrpc":"2.0","id":"c","error":{"code":-32602,"message":"`_meta` needs `io.modelcontextprotocol/clientCapabilities`, an object"}}
+
+> {"jsonrpc":"2.0","id":"m","method":"server/discover"}
+{"jsonrpc":"2.0","id":"m","error":{"code":-32602,"message":"`_meta` needs `io.modelcontextprotocol/protocolVersion`"}}
+
+> {"jsonrpc":"2.0","id":10,"method":"nothing/here"}
+{"jsonrpc":"2.0","id":10,"error":{"code":-32601,"message":"unknown method `nothing/here`"}}
+
+> {"jsonrpc":"2.0","id":11}
+{"jsonrpc":"2.0","id":11,"error":{"code":-32600,"message":"a request has a `method`"}}
+
+> {"jsonrpc":"2.0","id":12,"result":{}}
+(no answer)
+
+> {"jsonrpc":"2.0","id":13,"method":"tools/call","params":{"arguments":{}}}
+{"jsonrpc":"2.0","id":13,"error":{"code":-32602,"message":"tools/call needs the `name` of a tool"}}
+
+> {"jsonrpc":"2.0","id":14,"method":"tools/call","params":{"name":"compile"}}
+{"jsonrpc":"2.0","id":14,"error":{"code":-32602,"message":"there is no tool `compile`"}}
+
+> {"jsonrpc":"2.0","id":15,"method":"tools/call","params":{"name":"check","arguments":["main.iki"]}}
+{"jsonrpc":"2.0","id":15,"error":{"code":-32602,"message":"the `arguments` of a tool are an object"}}
+
+> {"jsonrpc":"2.0","id":16,"method":"resources/read","params":{"uri":"ikizama://nothing"}}
+{"jsonrpc":"2.0","id":16,"error":{"code":-32602,"message":"there is no resource `ikizama://nothing`"}}
+
+> {"jsonrpc":"2.0","id":17,"method":"prompts/get","params":{"name":"nothing"}}
+{"jsonrpc":"2.0","id":17,"error":{"code":-32602,"message":"there is no prompt `nothing`"}}
+
+> {"jsonrpc":"2.0","id":18,"method":"prompts/get","params":{"name":"write-program"}}
+{"jsonrpc":"2.0","id":18,"error":{"code":-32602,"message":"the prompt `write-program` needs the argument `task`"}}
+
+> "text"
+{"jsonrpc":"2.0","id":null,"error":{"code":-32600,"message":"a message is an object"}}
+
+> []
+{"jsonrpc":"2.0","id":null,"error":{"code":-32600,"message":"an empty batch"}}
+
+> [{"jsonrpc":"2.0","id":20,"method":"ping"},{"jsonrpc":"2.0","method":"notifications/cancelled","params":{"requestId":21}},{"jsonrpc":"2.0","id":21,"method":"ping"}]
+[{"jsonrpc":"2.0","id":20,"result":{}}]
+
+> [{"jsonrpc":"2.0","method":"notifications/initialized"}]
+(no answer)
+

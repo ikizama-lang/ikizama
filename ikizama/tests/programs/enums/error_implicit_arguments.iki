@@ -1,0 +1,39 @@
+// expect-error: compile 16:17 E0325 `Option::Some` needs its type arguments here
+// T35b: a variant of a generic enum takes the type arguments of the value; when the value can be of several types of
+// the enum, they are written: `Option<int>::Some`. A variant written after type arguments must be one of the enum.
+enum Option<T> {
+    None,
+    Some(T),
+}
+class Box<T> {
+    public var value : T;
+    fun init(value : T) {
+        this.value = value;
+    }
+}
+
+fun test(o : Option<int> | Option<string>) : bool {
+    return o is Option::Some;
+}
+
+fun pick(o : Option<int> | Option<string>) : int {
+    return match (o) {
+        Option::None => 0,
+        _ => 1,
+    };
+}
+
+fun wrong(o : Option<int> | Option<string>) : bool {
+    return o is Option<int>::Nothing;
+}
+
+fun notEnum(o : Option<int> | Box<int>) : bool {
+    return o is Box<int>::Some;
+}
+
+const _a = test(Option::Some(1));
+const _b = pick(Option::Some(1));
+const _c = wrong(Option::Some(1));
+const _d = notEnum(Option::Some(1));
+// No argument tells the type of `Option::None` here.
+const _e : Option<int> | Option<string> = Option::None;

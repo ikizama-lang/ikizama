@@ -1,0 +1,33 @@
+// expect-output: int 0\ncolor Red\nsize Size::Small\ncolor Green\nint 5\nint\nColor\nint\nfalse\ntrue\nColor::Red\n
+// T32b: an int and the values of enums in one union, told apart at run time (the values of an enum carry it).
+import io;
+use io::println;
+
+enum Color { Red, Green = 5 }
+enum Size { Small, Large }
+
+fun describe(x : int | Color | Size) : string {
+    if (x is Color) {
+        return "color " + x.name();
+    }
+    elif (x is Size) {
+        return "size " + x.toString();
+    }
+    return "int " + x;
+}
+
+println(describe(0));
+println(describe(Color::Red));
+println(describe(Size::Small));
+println(describe(Color::fromInt(5)));
+println(describe(Color::Green.toInt()));
+const values : list<int | Color> = [1, Color::Green, 0];
+for (v in values) {
+    println(typeof(v));
+}
+const red : int | Color = Color::Red;
+const zero : int | Color = 0;
+println(red == zero);
+println(red == Color::Red);
+const chosen : int | Color = if (true) Color::Red else 1;
+println(chosen);

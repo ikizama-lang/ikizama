@@ -1,0 +1,15 @@
+// expect-output: 5\n15\n3\n99\n7\n8\nhello world\n
+// Nested functions read and write the variables of the functions around them, at any depth.
+// Each block is one case; its last expression is printed.
+// compile-flags: -A W0007
+import io;
+use io::println;
+
+// Closure
+{ fun o() : int { var a : int = 5; fun g() : int { return a; } return g(); } println(o()); }
+{ fun outer(x : int) : int { fun inner(y : int) : int { return x + y; } return inner(10); } println(outer(5)); }
+{ fun test() : int { var c : int = 0; fun bump() : int { c = c + 1; return c; } bump(); bump(); return bump(); } println(test()); }
+{ fun siblings() : int { var v : int = 1; fun a() : int { return v; } fun b() : int { v = 99; return v; } b(); return a(); } println(siblings()); }
+{ fun l1(x : int) : int { fun l2() : int { fun l3() : int { return x; } return l3(); } return l2(); } println(l1(7)); }
+{ fun sum(n : int) : int { var acc : int = 0; fun step() : int { acc = acc + n; return acc; } step(); return step(); } println(sum(4)); }
+{ fun greet(name : string) : string { fun make() : string { return 'hello ' + name; } return make(); } println(greet('world')); }

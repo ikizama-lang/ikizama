@@ -1,0 +1,8 @@
+error[E0514]: the generator has no more values
+  --> generators/next_exhausted.iki:11:12
+   |
+11 | const _x = g.next();
+   |            ^^^^^^^^
+   |
+   = note: stack trace (innermost call first):
+             at <script> (generators/next_exhausted.iki:11)

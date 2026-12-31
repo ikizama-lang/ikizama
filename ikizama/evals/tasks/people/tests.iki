@@ -1,0 +1,34 @@
+import "solution.iki";
+
+fun people() : list<solution::Person> {
+    const read = solution::readPeople(r"""
+        [{"name": "Hana", "age": 17, "email": "hana@example.com"}, {"age": 104, "name": "Shizuka"}]
+        """);
+
+    if (read is error) {
+        panic(read.message);
+    }
+
+    return read;
+}
+
+#[test]
+fun reads() {
+    const all = people();
+    assert(all.length() == 2);
+    assert(all[0].name == "Hana" and all[0].age == 17 and all[0].email == "hana@example.com");
+    assert(all[1].name == "Shizuka" and all[1].email == none);
+}
+
+#[test]
+fun refuses() {
+    for (text in ["[", "{}", "[{\"name\": \"Hana\"}]", "[{\"name\": \"Hana\", \"age\": \"17\"}]"]) {
+        assert(solution::readPeople(text) is error, text);
+    }
+}
+
+#[test]
+fun writes() {
+    assert(solution::table(people()) == "Hana      17  hana@example.com\nShizuka  104  -");
+    assert(solution::table([]) == "");
+}

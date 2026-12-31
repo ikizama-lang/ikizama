@@ -1,0 +1,16 @@
+// T84: the values of other languages.
+var a : int | none = none;
+var b : int | none = none;
+var c = true;
+var d = false;
+if (a == none) { a = none; }
+
+class Counter {
+    var n : int = 0;
+    fun add() { this.n += 1; }
+}
+
+const e = { "x": 1, "y": 2 };
+
+// expect-error: compile 2:22 E0200 undefined variable `null`
+// expect-fixed: safe

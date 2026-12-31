@@ -1,0 +1,25 @@
+// expect-value: "blockintlist<real> | (int) -> int"
+// T30: aliases in namespaces, reached with `::`; an alias in a block shadows one of the top level.
+namespace geo {
+    typename Coordinates = list<real>;
+    namespace util {
+        typename Op = (int) -> int;
+    }
+}
+typename Name = int;
+
+fun shadow() : string {
+    typename Name = string;
+    {
+        const inner : Name = "block";
+        return inner;
+    }
+}
+
+const point : geo::Coordinates = [1.0, 2.0];
+fun twice(x : int) : int {
+    return x * 2;
+}
+const op : geo::util::Op = twice;
+const n : Name = op(1);
+shadow() + typeof(n) + typeof(point) + " | " + typeof(op);

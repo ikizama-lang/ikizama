@@ -1,0 +1,14 @@
+// A module of the sessions of the language server.
+
+/// The area of a rectangle.
+export fun area(w : real, h : real) : real {
+    return w * h;
+}
+
+export class Shape {
+    public var size : int = 1;
+}
+
+fun hidden() : int {
+    return 1;
+}

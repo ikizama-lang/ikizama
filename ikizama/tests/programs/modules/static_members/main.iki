@@ -1,0 +1,13 @@
+// T61: the static members of a class of a module: `geo::Point::origin()`, also through `use`.
+// expect-output: 0\n0\n2\n10\n7\n
+import io;
+import "geo.iki";
+use io::println;
+use geo::Point::origin;
+
+println(geo::Point::origin().x);
+println(origin().x);
+println(geo::Point::made);
+geo::Point::made = 10;
+println(geo::Point::made);
+println(geo::Point::peek());

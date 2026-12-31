@@ -1,0 +1,30 @@
+// expect-output: 0\n3\n4\n3\n2\n4\n2\n2\n6\n6\n2\n2\n2\n2\n2\n2\n2\n1\n2\n1\n2\nperche cosi e gia piu Angstrom Nandu Viet Nam\nΑλφα елка øł が ぱ 한국 हिन्दी ไม่\ntrue\n["Hello", "world", "It's", "3.14", "o'clock"]\n["L'amico", "è", "qui"]\n["私", "は", "学生", "です"]\n[]\n["Hello there.", "How are you?", "Fine!", "Bye"]\n["今日は晴れです。", "明日は雨です。"]\n[]\nE0505: utf8::words: "not a language" is not a language tag (e.g. "en", "tr", "ja-JP")\nE0505: utf8::sentences: "not a language" is not a language tag (e.g. "en", "tr", "ja-JP")\n
+// T82: the columns of a text in a terminal, the text without accents, its words and sentences.
+import io;
+import utf8;
+use io::println;
+
+for (text in ["", "abc", "日本", "ｱｲｳ", "ｶﾞ", "ＡＢ", "が", utf8::nfd("が"), "perché", utf8::nfd("perché"), "a\tb\n", "한", utf8::nfd("한"), "👍🏽", "👨‍👩‍👧", "🇮🇹", "1️⃣", "❤", "❤️", "→", "a\u{200b}b"]) {
+    println(utf8::displayWidth(text));
+}
+
+println(utf8::removeMarks("perché così è già più Ångström Ñandú Việt Nam"));
+println(utf8::removeMarks("Άλφα ёлка øł が ぱ 한국 हिन्दी ไม่"));
+println(utf8::removeMarks(utf8::nfd("éが")) == "eが");
+println(utf8::words("Hello, world! It's 3.14 o'clock."));
+println(utf8::words("L'amico è qui.", "it"));
+println(utf8::words("私は学生です。", "ja"));
+println(utf8::words(" ,.! "));
+println(utf8::sentences("Hello there.  How are you? Fine!\nBye"));
+println(utf8::sentences("今日は晴れです。明日は雨です。", language: "ja"));
+println(utf8::sentences(" \n"));
+try {
+    utf8::words("a", "not a language");
+} catch (e) {
+    println($"{e.code}: {e.message}");
+}
+try {
+    utf8::sentences("a", "not a language");
+} catch (e) {
+    println($"{e.code}: {e.message}");
+}

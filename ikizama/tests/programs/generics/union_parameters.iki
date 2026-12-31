@@ -1,0 +1,31 @@
+// U23b: a parameter that takes one of several generic types gives the type parameter through the one of the kind of the
+// argument, and then the types of an anonymous function whose result may be any of them.
+import io;
+
+class Box<T> {
+    public const value : T;
+    fun init(value : T) { this.value = value; }
+}
+
+class Labelled<T> : Box<T> {
+    fun init(value : T) { super.init(value); }
+}
+
+fun first<T>(from : list<T> | Box<T>) : T {
+    if (from is Box<T>) {
+        return from.value;
+    }
+    return from[0];
+}
+
+// How many have something inside.
+fun parents<T>(roots : list<T>, inside : (T) -> list<T> | set<T> | none) : int {
+    return roots.filter((root) => !(inside(root) is none)).length();
+}
+
+const n : int = first([3, 4]);
+const s : string = first(Box("box"));
+const r : real = first(Labelled(1.5));
+io::println($"{n} {s} {r}");
+io::println(parents([1, 2, 3], (x) => if (x == 1) [x, x + 1] else if (x == 2) {x} else none));
+// expect-output: 3 box 1.5\n2\n

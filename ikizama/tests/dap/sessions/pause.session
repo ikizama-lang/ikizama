@@ -1,0 +1,8 @@
+# Stop at the entry, pause a running program, terminate it (T53).
+{"command": "initialize", "arguments": {"clientID": "tests", "adapterID": "ikizama"}}
+{"command": "launch", "arguments": {"program": "${ROOT}/main.iki", "stopOnEntry": true}}
+{"command": "configurationDone"}
+{"command": "stackTrace", "arguments": {"threadId": 1}}
+{"command": "exceptionInfo", "arguments": {"threadId": 1}}
+{"command": "terminate", "arguments": {}}
+{"command": "disconnect", "arguments": {}}

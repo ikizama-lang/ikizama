@@ -1,0 +1,8 @@
+error[E0510]: key Cell(row: 0) not found in the map
+  --> contracts/missing_key.iki:19:1
+   |
+19 | cells[Cell()];
+   | ^^^^^^^^^^^^^
+   |
+   = note: stack trace (innermost call first):
+             at <script> (contracts/missing_key.iki:19)

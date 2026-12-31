@@ -1,0 +1,22 @@
+error[E0329]: `??` on a value of type `int`, which is never `none`
+ --> optional/error_coalesce.iki:5:14
+  |
+5 | const _a = n ?? 4;
+  |            - ^^ the alternative is never used
+  |            |
+  |            this is of type `int`
+  |
+  = help: remove the `??` and its alternative
+
+error[E0330]: the values of `??` have different types: `int` and `string`
+ --> optional/error_coalesce.iki:7:17
+  |
+7 | const _b = r ?? "x";
+  |            -    ^^^ this is of type `string`
+  |            |
+  |            this is of type `int?`, `int` when not `none`
+  |
+  = note: the type of `a ?? b` is the type of both values, or the one that contains the other
+  = help: if both are meant, declare the type: `const x : int | string = a ?? b;`
+
+error: could not compile `optional/error_coalesce.iki` due to 2 previous errors

@@ -1,0 +1,23 @@
+// expect-value: 1
+// T17: statements after a `return`, or after a loop that never ends, are unreachable (W0004), reported once
+// per block. Function declarations after a `return` are not code that runs there (hoisting).
+
+import io; use io::print; fun sign(x : int) : int {
+    if (x < 0) { return -1; } else { return 1; }
+    print('never');
+    print('never again');
+}
+
+fun spin() : none {
+    while (true) { }
+    print('after an infinite loop');
+}
+
+fun helperAfterReturn() : int {
+    return helper();
+    fun helper() : int { return 2; }
+}
+
+spin;
+helperAfterReturn();
+sign(5);

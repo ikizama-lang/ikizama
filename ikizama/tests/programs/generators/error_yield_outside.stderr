@@ -1,0 +1,19 @@
+error[E0406]: `yield` in a function that does not return a generator
+ --> generators/error_yield_outside.iki:4:5
+  |
+3 | fun _numbers() : list<int> {
+  |                  --------- the return type is `list<int>`
+4 |     yield 1;
+  |     ^^^^^ the function does not return a `generator<T>`
+  |
+  = help: declare the return type of the generator: `: generator<int>` for the values of type `int`
+
+error[E0406]: `yield` outside of a function
+ --> generators/error_yield_outside.iki:8:1
+  |
+8 | yield 2;
+  | ^^^^^ only a generator function gives values
+  |
+  = help: put the code in a generator function: `fun values() : generator<int> { yield 1; }`
+
+error: could not compile `generators/error_yield_outside.iki` due to 2 previous errors

@@ -1,0 +1,7 @@
+// expect-error: compile 3:5 E0205 variable `u` of type `(int, int)` must be initialized
+// T62: a tuple has no default value; the keys of a map are tuples of keys; tuples of functions are not compared.
+var u : (int, int);
+const _keys : map<(int, list<int>), int> = {};
+const _same = ((n : int) => n, 1) == ((n : int) => n, 1);
+const _order = (1, 2.5) < (1, none);
+fun f<T>(_x : (T, int) | (int, int)) {}

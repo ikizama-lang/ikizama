@@ -1,0 +1,6 @@
+// expect-error: compile 6:15 E0500 integer division by 0
+// T36: a constant known at compile time is folded into its uses, so an expression of constants that always
+// fails is a compile error (with a variable it would be a run-time error).
+
+const zero = 0;
+const ratio = 1 / zero;

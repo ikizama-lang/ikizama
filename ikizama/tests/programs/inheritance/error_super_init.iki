@@ -1,0 +1,24 @@
+// expect-error: compile 7:9 E0241 the constructor of `A` does not call the constructor of `Base`
+// T34: the constructor of a subclass must call the one of its base class (E0241): missing, too late, elsewhere.
+class Base {
+    fun init(_n : int) { }
+}
+class A : Base {
+    fun init() { }
+}
+class B : Base {
+    public var x : int;
+    fun init() {
+        this.x = 1;
+        Base(1);
+        super.init(2);
+    }
+}
+class C : Base {
+    fun init() {
+        super.init(1);
+    }
+    fun again() {
+        super.init(3);
+    }
+}

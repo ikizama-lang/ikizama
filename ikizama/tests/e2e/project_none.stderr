@@ -1,0 +1,2 @@
+error[E0803]: `project.iki` does not declare a project
+  = help: call `build::project(name: "...", targets: [...]);` at the end of the file

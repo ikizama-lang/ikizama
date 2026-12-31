@@ -1,0 +1,37 @@
+warning[W0001]: unused variable `x`
+ --> returns/none_function_values.iki:6:9
+  |
+6 |     var x : int = 1;
+  |         ^
+  |
+  = help: if this is intentional, prefix it with an underscore: `_x`
+  = fix: prefix it with an underscore (intentionally unused) (to review)
+  |
+6 -     var x : int = 1;
+6 +     var _x : int = 1;
+
+warning[W0001]: unused variable `y`
+ --> returns/none_function_values.iki:7:9
+  |
+7 |     var y : int = 2;
+  |         ^
+  |
+  = help: if this is intentional, prefix it with an underscore: `_y`
+  = fix: prefix it with an underscore (intentionally unused) (to review)
+  |
+7 -     var y : int = 2;
+7 +     var _y : int = 2;
+
+warning[W0001]: unused variable `x`
+  --> returns/none_function_values.iki:13:9
+   |
+13 |     var x : int = 1;
+   |         ^
+   |
+   = help: if this is intentional, prefix it with an underscore: `_x`
+   = fix: prefix it with an underscore (intentionally unused) (to review)
+   |
+13 -     var x : int = 1;
+13 +     var _x : int = 1;
+
+warning: `returns/none_function_values.iki` generated 3 warnings

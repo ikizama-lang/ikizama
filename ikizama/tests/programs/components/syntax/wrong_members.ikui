@@ -1,0 +1,16 @@
+// expect-error: parse 5:9 E0127 a component has no `init`
+import io;
+
+component Panel : io::Item {
+    fun init() { }
+    abstract fun area() : real;
+    static property size : int = 1;
+    private width: 10.0;
+    property size = 1;
+    signal moved;
+    100;
+    for (x in [1]) width: 10.0;
+    for (x of [1]) io::Text { }
+    if (true) { width: 10.0; }
+    const step : int;
+}

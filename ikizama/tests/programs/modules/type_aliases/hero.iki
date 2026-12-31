@@ -1,0 +1,20 @@
+export class Hero {
+    public var name : string;
+    public var level : Level;
+
+    fun init(name : string, level : Level) {
+        this.name = name;
+        this.level = level;
+    }
+}
+
+export typename Level = int;
+export typename Party = list<Hero>;
+
+export fun make(name : string, level : Level) : Hero {
+    return Hero(name, level);
+}
+
+export fun describe(hero : Hero) : string {
+    return hero.name + ": " + hero.level;
+}

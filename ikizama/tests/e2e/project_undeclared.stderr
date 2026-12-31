@@ -1,0 +1,12 @@
+error[E0223]: cannot use the library `two`
+ --> one/one.iki:1:8
+  |
+1 | import two;
+  |        ^^^ imported here
+  |
+  = note: `two` is a library of the project that `one` does not use: add it to its `libraries` in the project file
+
+error: could not compile `one/one.iki` due to 1 previous error
+error: the library `one` was not built
+skipped `two`: a library it uses was not built
+undeclared: 0 built, 0 up to date, 2 not built

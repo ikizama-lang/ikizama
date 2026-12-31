@@ -1,0 +1,3 @@
+// expect-error: scan 3:23 E0004 unknown escape sequence `\q`
+
+var s : string = 'a b \q c';

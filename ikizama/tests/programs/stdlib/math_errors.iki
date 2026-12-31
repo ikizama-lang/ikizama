@@ -1,0 +1,7 @@
+// expect-output: 4611686018427387904\n
+// expect-error: runtime 7 integer overflow: math::pow(2, 63) does not fit in `int`
+// T41: an int power that does not fit is an overflow (E0501); a negative exponent of ints, or a real without an int
+// (math::trunc(1e30), NaN), is an invalid argument (E0505).
+import io; import math;
+io::println(math::pow(2, 62));
+io::println(math::pow(2, 63));

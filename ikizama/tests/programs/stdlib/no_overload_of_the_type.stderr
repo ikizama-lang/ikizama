@@ -1,0 +1,23 @@
+warning[W0001]: unused variable `m`
+ --> stdlib/no_overload_of_the_type.iki:3:5
+  |
+3 | var m : (bool, bool) -> bool = math::max;
+  |     ^
+  |
+  = help: if this is intentional, prefix it with an underscore: `_m`
+  = fix: prefix it with an underscore (intentionally unused) (to review)
+  |
+3 - var m : (bool, bool) -> bool = math::max;
+3 + var _m : (bool, bool) -> bool = math::max;
+
+error[E0308]: function `math::max` has several overloads: which one is meant?
+ --> stdlib/no_overload_of_the_type.iki:3:32
+  |
+3 | var m : (bool, bool) -> bool = math::max;
+  |                                ^^^^^^^^^ no overload of type `(bool, bool) -> bool`
+  |
+  = note: the overloads of `math::max` are:
+            `(int, int) -> int`
+            `(real, real) -> real`
+
+error: could not compile `stdlib/no_overload_of_the_type.iki` due to 1 previous error; 1 warning emitted

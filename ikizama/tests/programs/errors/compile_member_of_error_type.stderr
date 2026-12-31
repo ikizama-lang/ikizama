@@ -1,0 +1,13 @@
+error[E0200]: undefined function `Q`
+ --> errors/compile_member_of_error_type.iki:7:13
+  |
+7 | const ada = Q(1);
+  |             ^ not found in this scope
+  |
+  = help: did you mean `P`?
+  = fix: change to `P` (to review)
+  |
+7 - const ada = Q(1);
+7 + const ada = P(1);
+
+error: could not compile `errors/compile_member_of_error_type.iki` due to 1 previous error

@@ -1,0 +1,75 @@
+error[E0239]: the constructor of `Account` is private
+ --> inheritance/error_private_member.iki:8:7
+  |
+6 |     private fun init() { }
+  |                 ---- declared here
+...
+8 | class Savings : Account {
+  |       ^^^^^^^ only the methods of `Account` can use it
+  |
+  = note: the methods and the static functions of a class are public unless they are declared `private` or `protected`
+  = help: remove `private` to use it from everywhere
+
+error[E0239]: the field `balance` of `Account` is private
+ --> inheritance/error_private_member.iki:9:36
+  |
+4 |     var balance : int;
+  |         ------- declared here
+...
+9 |     fun peek() : int { return this.balance; }
+  |                                    ^^^^^^^ only the methods of `Account` can use it
+  |
+  = note: `Savings` inherits it from `Account`
+  = note: the fields and the static variables of a class are private unless they are declared `public` or `protected`
+  = help: declare it `public var balance...` to use it from everywhere
+
+warning[W0003]: function `check` is never used
+  --> inheritance/error_private_member.iki:11:5
+   |
+11 | fun check(s : Savings) {
+   |     ^^^^^
+   |
+   = help: if this is intentional, prefix it with an underscore: `_check`
+   = fix: prefix it with an underscore (intentionally unused) (to review)
+   |
+11 - fun check(s : Savings) {
+11 + fun _check(s : Savings) {
+
+error[E0239]: the method `audit` of `Account` is protected
+  --> inheritance/error_private_member.iki:12:7
+   |
+ 5 |     protected fun audit() { }
+   |                   ----- declared here
+...
+12 |     s.audit();
+   |       ^^^^^ only the methods of `Account` and of its subclasses can use it
+   |
+   = note: `Savings` inherits it from `Account`
+   = note: the methods and the static functions of a class are public unless they are declared `private` or `protected`
+   = help: remove `protected` to use it from everywhere
+
+warning[W0001]: unused constant `a`
+  --> inheritance/error_private_member.iki:14:7
+   |
+14 | const a = Account();
+   |       ^
+   |
+   = help: if this is intentional, prefix it with an underscore: `_a`
+   = fix: prefix it with an underscore (intentionally unused) (to review)
+   |
+14 - const a = Account();
+14 + const _a = Account();
+
+error[E0239]: the constructor of `Account` is private
+  --> inheritance/error_private_member.iki:14:11
+   |
+ 6 |     private fun init() { }
+   |                 ---- declared here
+...
+14 | const a = Account();
+   |           ^^^^^^^ only the methods of `Account` can use it
+   |
+   = note: the methods and the static functions of a class are public unless they are declared `private` or `protected`
+   = help: remove `private` to use it from everywhere
+
+error: could not compile `inheritance/error_private_member.iki` due to 4 previous errors; 2 warnings emitted

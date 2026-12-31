@@ -1,0 +1,4 @@
+// T91: an exponent too large to write the number in full.
+const x = 1e300 + 1e-300 + 1e99999999999999999999;
+
+// expect-error: parse 2:11 E0016 a number has no exponent: `1e300`

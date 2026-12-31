@@ -1,0 +1,20 @@
+error[E0133]: the value of an arm is written after `=>`, not after `->`
+ --> match/syntax_arrow.iki:5:11
+  |
+5 |         0 -> 1 : 2,
+  |           ^^ write `=>`
+  |
+  = fix: change to `=>`
+  |
+5 -         0 -> 1 : 2,
+5 +         0 => 1 : 2,
+
+error[E0100]: expected `,` after the arm, found `:`
+ --> match/syntax_arrow.iki:5:16
+  |
+5 |         0 -> 1 : 2,
+  |                ^ expected `,`
+  |
+  = help: the arms of a `match` are separated by commas
+
+error: could not compile `match/syntax_arrow.iki` due to 2 previous errors

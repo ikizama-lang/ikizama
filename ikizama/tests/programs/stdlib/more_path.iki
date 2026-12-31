@@ -1,0 +1,33 @@
+// expect-output: ../b/c\n.\nb\n../../b\nx\na\nb\n*.iki: ["a.iki", "b.iki", ".iki", "ab.iki", "日.iki", "[.iki"]\n?.iki: ["a.iki", "b.iki", "日.iki", "[.iki"]\n[ab].iki: ["a.iki", "b.iki"]\n[!ab].iki: ["日.iki", "[.iki"]\n[a-c日]*: ["a.iki", "b.iki", "ab.iki", "日.iki", "a-b"]\n[[].iki: ["[.iki"]\n**/*.iki: ["a.iki", "b.iki", ".iki", "ab.iki", "日.iki", "src/a.iki", "src/x/a.iki", "[.iki"]\nsrc/**: ["src/a.iki", "src/x/a.iki"]\nsrc/**/a.iki: ["src/a.iki", "src/x/a.iki"]\n**: ["a.iki", "b.iki", ".iki", "ab.iki", "日.iki", "src/a.iki", "src/x/a.iki", "[.iki", "a-b"]\n/*: ["/a.iki"]\n../*: ["../a.iki"]\n./src/*: ["src/a.iki"]\na*b*: ["ab.iki", "a-b"]\n*a*.*k*: ["a.iki", "ab.iki"]\n**.iki: ["a.iki", "b.iki", ".iki", "ab.iki", "日.iki", "[.iki"]\n[]a-]-b: ["a-b"]\na[-x]b: ["a-b"]\ntrue\nfalse\nfalse\nE0505: path::relative: one of "/a" and "b" is absolute and the other one is not\nE0505: path::relative: the way back from "../b" depends on where it is (path::toAbsolute gives absolute paths)\nE0505: path::matches: the pattern is empty\nE0505: path::matches: a `[` of the pattern "[ab" is never closed (`[[]` is the character)\nE0505: path::matches: a range of the pattern "[z-a]" ends before its start\n
+// T82: a path relative to another one, and the patterns of `fs::glob` on the text of the paths.
+import io;
+import path;
+use io::println;
+
+for (p, base in {"/a/b/c": "/a/d", "/a/b": "/a/b/", "a/./b": "a", "b": "a/c", "/x": "/", "../a": "..", "a/../b": "."}) {
+    println(path::relative(p, base));
+}
+
+fun show(pattern : string, paths : list<string>) {
+    println($"{pattern}: {paths.filter((p) => path::matches(p, pattern))}");
+}
+const names = ["a.iki", "b.iki", ".iki", "ab.iki", "日.iki", "src/a.iki", "src/x/a.iki", "/a.iki", "../a.iki", "[.iki", "a-b"];
+for (pattern in ["*.iki", "?.iki", "[ab].iki", "[!ab].iki", "[a-c日]*", "[[].iki", "**/*.iki", "src/**", "src/**/a.iki", "**", "/*", "../*", "./src/*", "a*b*", "*a*.*k*", "**.iki", "[]a-]-b", "a[-x]b"]) {
+    show(pattern, names);
+}
+println(path::matches("src/./x/../a.iki", "src/*.iki"));
+println(path::matches(".", "**"));
+println(path::matches("a".repeat(2000), "*a".repeat(200) + "b"));
+
+fun attempt(work : () -> none) {
+    try {
+        work();
+    } catch (e) {
+        println($"{e.code}: {e.message}");
+    }
+}
+attempt(fun () { path::relative("/a", "b"); });
+attempt(fun () { path::relative("a", "../b"); });
+attempt(fun () { path::matches("a", ""); });
+attempt(fun () { path::matches("a", "[ab"); });
+attempt(fun () { path::matches("a", "[z-a]"); });

@@ -1,0 +1,2 @@
+// expect-error: compile 2:15 E0310 the type of an empty list is not known
+const items = [];

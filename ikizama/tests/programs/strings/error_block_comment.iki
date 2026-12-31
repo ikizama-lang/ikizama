@@ -1,0 +1,5 @@
+// expect-error: scan 4:1 E0007 unterminated block comment
+// T57: the nested comment is closed, the outer one is not.
+const _a = 1;
+/* outer
+   /* nested */

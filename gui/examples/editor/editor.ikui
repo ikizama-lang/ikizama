@@ -1,0 +1,610 @@
+// A simple editor of text (U29): a file opened and saved with the dialogs of the system (or dropped on the window), the
+// menus and their shortcuts, the history of the changes, a search that marks what it finds and replaces it, the colors of
+// the syntax of the files of Ikizama, the line and the column of the cursor; what is not saved is asked for before it
+// is lost. The files chosen by the user are the program's: no `--allow-read` or `--allow-write`.
+//
+//     ikizama-gui gui/examples/editor/editor.ikui
+import controls;
+import fs;
+import path;
+import ui;
+import "syntax.iki" as syntax;
+
+use controls::Button;
+use controls::CheckBox;
+use controls::DialogButton;
+use controls::Label;
+use controls::Menu;
+use controls::MenuBar;
+use controls::MenuItem;
+use controls::MenuSeparator;
+use controls::MessageBox;
+use controls::Separator;
+use controls::TextArea;
+use controls::TextField;
+use controls::TextStyle;
+use controls::ToolBar;
+use controls::ToolButton;
+use controls::theme;
+
+// What waits for the answer about the changes not saved.
+export enum Then {
+    Nothing,
+    New,
+    Open,
+    OpenPath,
+    Close,
+}
+
+// The places of the text where the search finds it, in characters (each a start; their length is the one of the text).
+export fun matchesOf(edit : ui::TextEdit, text : string, matchCase : bool) : list<int> {
+    const found : list<int> = [];
+
+    if (text == "") {
+        return found;
+    }
+
+    var at = edit.find(text, 0, matchCase: matchCase);
+
+    while (at >= 0 && (found.length() == 0 || at > found[found.length() - 1])) {
+        found.push(at);
+        at = edit.find(text, at + text.length(), matchCase: matchCase);
+    }
+
+    return found;
+}
+
+export component Main : controls::Window {
+    // The file, empty for a new one; whether its text changed since it was opened or saved.
+    property file : string = "";
+    property modified : bool = false;
+    property zoom : int = 100;
+    property wrapping : bool = true;
+    property colors : bool = true;
+    // The search: what it finds, and the one selected (-1: none).
+    property matches : list<int> = [];
+    property current : int = 0 - 1;
+    private property then : Then = Then::Nothing;
+    private property dropped : string = "";
+    private property told : string = "";
+    // While the program changes the text itself (a replacement of all): the search waits for the end.
+    private property replacing : bool = false;
+
+    title: $"{if (file == "") "Untitled" else path::basename(file)}{if (modified) " •" else ""} — Editor";
+    width: 760.0;
+    height: 560.0;
+    minimumWidth: 480.0;
+    minimumHeight: 320.0;
+    remember: "main";
+
+    onCloseRequested(event) {
+        if (modified) {
+            event.ignore();
+            ask(Then::Close);
+        }
+    }
+
+    // The text written: its file, what the search finds.
+    fun text() : string {
+        return area.text;
+    }
+
+    // What the user asked, once the changes are saved or given up.
+    private fun ask(next : Then) {
+        if (modified) {
+            then = next;
+            unsaved.open();
+        }
+        else {
+            proceed(next);
+        }
+    }
+
+    private fun proceed(next : Then) {
+        match (next) {
+            Then::New => {
+                start("", "");
+            }
+            Then::Open => {
+                opener.open();
+            }
+            Then::OpenPath => {
+                load(dropped);
+            }
+            Then::Close => {
+                this.close();
+            }
+            Then::Nothing => {}
+        }
+    }
+
+    private fun start(name : string, content : string) {
+        file = name;
+        area.text = content;
+        modified = false;
+        told = "";
+        search();
+        area.forceActiveFocus();
+    }
+
+    // Opens the file (a path that the user gave).
+    fun load(name : string) {
+        const content = fs::readFile(name);
+
+        if (content is error) {
+            failed.text = $"{path::basename(name)} cannot be opened: {content.message}";
+            failed.open();
+            return;
+        }
+
+        start(name, content);
+    }
+
+    // Saves the text in its file; without one, asks for it. False when it did not save (yet).
+    fun save() : bool {
+        if (file == "") {
+            saver.fileName = "untitled.txt";
+            saver.open();
+            return false;
+        }
+
+        const written = fs::writeFile(file, area.text);
+
+        if (written is error) {
+            failed.text = $"{path::basename(file)} cannot be saved: {written.message}";
+            failed.open();
+            return false;
+        }
+
+        modified = false;
+        told = $"Saved {path::basename(file)}";
+        return true;
+    }
+
+    fun saveAs() {
+        saver.fileName = if (file == "") "untitled.txt" else path::basename(file);
+        saver.folder = if (file == "") "" else path::dirname(file);
+        saver.open();
+    }
+
+    // The search: every match marked, the next one after the cursor selected.
+    fun search() {
+        const edit = area.editor();
+        edit.unmark();
+        matches = if (finder.visible) matchesOf(edit, query.text, matchCase.checked) else [];
+        current = 0 - 1;
+
+        for (at in matches) {
+            edit.mark(at, at + query.text.length(), matchStyle());
+        }
+    }
+
+    // The look of a match, and of the one chosen (seen also while the focus is in the search).
+    private fun matchStyle() : ui::SpanStyle {
+        return ui::SpanStyle(background: theme.warning.mix(theme.surface, 0.75));
+    }
+
+    private fun chosenStyle() : ui::SpanStyle {
+        return ui::SpanStyle(background: theme.warning.mix(theme.surface, 0.3));
+    }
+
+    private fun choose(index : int) {
+        const edit = area.editor();
+        const length = query.text.length();
+
+        if (current >= 0 && current < matches.length()) {
+            edit.unmark(matches[current], matches[current] + length);
+            edit.mark(matches[current], matches[current] + length, matchStyle());
+        }
+
+        current = index;
+        edit.mark(matches[index], matches[index] + length, chosenStyle());
+        edit.select(matches[index], matches[index] + length);
+    }
+
+    // The match after the selection (`backwards`: before it), around the ends; `here`: the one at the start of the
+    // selection may be it (the search that grows as it is written stays on its match).
+    fun next(backwards : bool, here : bool = false) {
+        if (matches.length() == 0) {
+            return;
+        }
+
+        const edit = area.editor();
+        const cursor = if (backwards || here) edit.selectionStart else edit.selectionEnd;
+        var target = if (backwards) matches.length() - 1 else 0;
+
+        for (index in range(0, matches.length())) {
+            if (!backwards && matches[index] >= cursor) {
+                target = index;
+                break;
+            }
+
+            if (backwards && matches[index] < cursor) {
+                target = index;
+            }
+        }
+
+        choose(target);
+    }
+
+    // Replaces the match selected, and goes to the next one.
+    fun replaceOne() {
+        const edit = area.editor();
+
+        if (current >= 0 &&
+            edit.selectionStart == matches[current] &&
+            edit.selectedText.length() == query.text.length()) {
+            edit.insertText(replacement.text);
+        }
+
+        search();
+        next(false);
+    }
+
+    // Every match, from the last one (the places before it stay as they are); each one is a change of the history.
+    fun replaceAll() {
+        const edit = area.editor();
+        const places = matches;
+        const count = places.length();
+        replacing = true;
+
+        for (index in range(0, count)) {
+            const at = places[count - 1 - index];
+            edit.select(at, at + query.text.length());
+            edit.insertText(replacement.text);
+        }
+
+        replacing = false;
+        search();
+        told = if (count == 1) "1 replaced" else $"{count} replaced";
+    }
+
+    fun find() {
+        finder.visible = true;
+        // What is selected is what is looked for.
+        if (area.editor().selectedText != "" && !area.editor().selectedText.contains("\n")) {
+            query.text = area.editor().selectedText;
+        }
+
+        query.forceActiveFocus();
+        query.editor().selectAll();
+        search();
+    }
+
+    fun closeFinder() {
+        finder.visible = false;
+        search();
+        area.forceActiveFocus();
+    }
+
+    ui::Action {
+        id: newAction;
+        text: "&New";
+        icon: "file-plus";
+        shortcut: ui::StandardKey::New;
+        onTriggered { ask(Then::New); }
+    }
+    ui::Action {
+        id: openAction;
+        text: "&Open...";
+        icon: "folder-open";
+        shortcut: ui::StandardKey::Open;
+        onTriggered { ask(Then::Open); }
+    }
+    ui::Action { id: saveAction; text: "&Save"; icon: "save"; shortcut: ui::StandardKey::Save; onTriggered { save(); } }
+    ui::Action { id: saveAsAction; text: "Save &as..."; shortcut: ui::StandardKey::SaveAs; onTriggered { saveAs(); } }
+    ui::Action { id: quitAction; text: "&Quit"; shortcut: ui::StandardKey::Quit; onTriggered { ask(Then::Close); } }
+    ui::Action {
+        id: undoAction;
+        text: "&Undo";
+        icon: "undo";
+        shortcut: ui::StandardKey::Undo;
+        enabled: area.editor().canUndo;
+        onTriggered { area.editor().undo(); }
+    }
+    ui::Action {
+        id: redoAction;
+        text: "&Redo";
+        icon: "redo";
+        shortcut: ui::StandardKey::Redo;
+        enabled: area.editor().canRedo;
+        onTriggered { area.editor().redo(); }
+    }
+    ui::Action {
+        id: findAction;
+        text: "&Find...";
+        icon: "search";
+        shortcut: ui::StandardKey::Find;
+        onTriggered { find(); }
+    }
+    ui::Action {
+        id: findNextAction;
+        text: "Find &next";
+        shortcut: ui::StandardKey::FindNext;
+        enabled: matches.length() > 0;
+        onTriggered { next(false); }
+    }
+    ui::Action {
+        id: findPreviousAction;
+        text: "Find &previous";
+        shortcut: ui::StandardKey::FindPrevious;
+        enabled: matches.length() > 0;
+        onTriggered { next(true); }
+    }
+    ui::Action {
+        id: wrapAction;
+        text: "&Wrap lines";
+        checkable: true;
+        checked: wrapping;
+        onToggled(on) { wrapping = on; }
+    }
+    ui::Action {
+        id: colorsAction;
+        text: "&Colors of the syntax";
+        checkable: true;
+        checked: colors;
+        onToggled(on) { colors = on; }
+    }
+    ui::Action {
+        id: zoomInAction;
+        text: "Zoom &in";
+        shortcut: ui::StandardKey::ZoomIn;
+        enabled: zoom < 300;
+        onTriggered { zoom += 10; }
+    }
+    ui::Action {
+        id: zoomOutAction;
+        text: "Zoom &out";
+        shortcut: ui::StandardKey::ZoomOut;
+        enabled: zoom > 50;
+        onTriggered { zoom -= 10; }
+    }
+
+    ui::ColumnLayout {
+        anchors.fill: parent;
+        spacing: 0.0;
+
+        MenuBar {
+            id: bar;
+            layout.fillWidth: true;
+            Menu {
+                title: "&File";
+                MenuItem { action: newAction; }
+                MenuItem { action: openAction; }
+                MenuSeparator { }
+                MenuItem { action: saveAction; }
+                MenuItem { action: saveAsAction; }
+                MenuSeparator { }
+                MenuItem { action: quitAction; }
+            }
+            Menu {
+                title: "&Edit";
+                MenuItem { action: undoAction; }
+                MenuItem { action: redoAction; }
+                MenuSeparator { }
+                MenuItem {
+                    text: "Cu&t";
+                    shortcut: ui::shortcutText(ui::StandardKey::Cut);
+                    onTriggered { area.editor().cut(); }
+                }
+                MenuItem {
+                    text: "&Copy";
+                    shortcut: ui::shortcutText(ui::StandardKey::Copy);
+                    onTriggered { area.editor().copy(); }
+                }
+                MenuItem {
+                    text: "&Paste";
+                    shortcut: ui::shortcutText(ui::StandardKey::Paste);
+                    onTriggered { area.editor().paste(); }
+                }
+                MenuItem {
+                    text: "Select &all";
+                    shortcut: ui::shortcutText(ui::StandardKey::SelectAll);
+                    onTriggered { area.editor().selectAll(); }
+                }
+                MenuSeparator { }
+                MenuItem { action: findAction; }
+                MenuItem { action: findNextAction; }
+                MenuItem { action: findPreviousAction; }
+            }
+            Menu {
+                title: "&View";
+                MenuItem { action: wrapAction; }
+                MenuItem { action: colorsAction; }
+                MenuSeparator { }
+                MenuItem { action: zoomInAction; }
+                MenuItem { action: zoomOutAction; }
+                MenuItem { text: "&Actual size"; enabled: zoom != 100; onTriggered { zoom = 100; } }
+            }
+        }
+        ToolBar {
+            layout.fillWidth: true;
+            ToolButton { id: newButton; action: newAction; text: ""; }
+            ToolButton { id: openButton; action: openAction; text: ""; }
+            ToolButton { id: saveButton; action: saveAction; text: ""; }
+            Separator { orientation: ui::Orientation::Vertical; layout.margins: theme.spacingSmall; }
+            ToolButton { id: undoButton; action: undoAction; text: ""; }
+            ToolButton { id: redoButton; action: redoAction; text: ""; }
+            Separator { orientation: ui::Orientation::Vertical; layout.margins: theme.spacingSmall; }
+            ToolButton { id: findButton; action: findAction; text: ""; }
+        }
+        // The search, under the bar while it is open.
+        ui::RowLayout {
+            id: finder;
+            layout.fillWidth: true;
+            layout.leftMargin: theme.spacing;
+            layout.rightMargin: theme.spacing;
+            layout.topMargin: theme.spacingSmall;
+            spacing: theme.spacing;
+            visible: false;
+
+            TextField {
+                id: query;
+                layout.fillWidth: true;
+                placeholder: "Find";
+                accessibleName: "Find";
+                onEdited { search(); next(false, here: true); }
+                onAccepted { next(false); }
+                onKeyPressed(event) {
+                    if (event.key == ui::Key::Escape) {
+                        closeFinder();
+                    }
+                    else {
+                        event.ignore();
+                    }
+                }
+            }
+            TextField {
+                id: replacement;
+                layout.fillWidth: true;
+                placeholder: "Replace with";
+                accessibleName: "Replace with";
+                onAccepted { replaceOne(); }
+            }
+            CheckBox { id: matchCase; text: "Match case"; onToggled { search(); } }
+            Label {
+                id: found;
+                text:
+                    if (query.text == "") ""
+                    else if (matches.length() == 0) "Not found"
+                    else if (current < 0) $"{matches.length()} found"
+                    else $"{current + 1} of {matches.length()}";
+                style: TextStyle::Caption;
+                layout.preferredWidth: 80.0;
+            }
+            ToolButton {
+                id: previousButton;
+                text: "";
+                icon: "arrow-up";
+                accessibleName: "Previous";
+                toolTip: "Previous";
+                enabled: matches.length() > 0;
+                onClicked { next(true); }
+            }
+            ToolButton {
+                id: nextButton;
+                text: "";
+                icon: "arrow-down";
+                accessibleName: "Next";
+                toolTip: "Next";
+                enabled: matches.length() > 0;
+                onClicked { next(false); }
+            }
+            Button { id: replaceButton; text: "Replace"; enabled: current >= 0; onClicked { replaceOne(); } }
+            Button {
+                id: replaceAllButton;
+                text: "All";
+                accessibleName: "Replace all";
+                enabled: matches.length() > 0;
+                onClicked { replaceAll(); }
+            }
+            ToolButton {
+                id: closeFinderButton;
+                text: "";
+                icon: "x";
+                accessibleName: "Close the search";
+                toolTip: "Close the search";
+                onClicked { closeFinder(); }
+            }
+        }
+        TextArea {
+            id: area;
+            layout.fillWidth: true;
+            layout.fillHeight: true;
+            layout.margins: theme.spacing;
+            accessibleName: "Text";
+            fontFamily: "monospace";
+            fontSize: theme.fontSize * zoom.toReal() / 100.0;
+            wrap: wrapping;
+            tabInserts: true;
+            syntax:
+                if (colors && (file.endsWith(".iki") || file.endsWith(".ikui")))
+                    syntax::ikizama(file.endsWith(".ikui"), theme.dark)
+                else none;
+            onEdited { modified = true; told = ""; if (finder.visible && !replacing) { search(); } }
+
+            // The files of other applications, dropped on it.
+            ui::DropArea {
+                id: drops;
+                anchors.fill: parent;
+                keys: ["text/uri-list"];
+                onDropped(e) {
+                    if (e.data.files.length() > 0) {
+                        dropped = e.data.files[0];
+                        ask(Then::OpenPath);
+                    }
+                }
+            }
+        }
+        Separator { }
+        ui::RowLayout {
+            layout.fillWidth: true;
+            layout.margins: theme.spacingSmall;
+            layout.leftMargin: theme.spacing;
+            layout.rightMargin: theme.spacing;
+            spacing: theme.spacingLarge;
+
+            Label {
+                id: place;
+                text: $"Line {area.editor().cursorLine + 1}, column {area.editor().cursorColumn + 1}";
+                style: TextStyle::Caption;
+            }
+            Label { id: size; text: $"{area.editor().length} characters"; style: TextStyle::Caption; }
+            Label { id: status; layout.fillWidth: true; text: told; style: TextStyle::Caption; }
+            Label { id: kind; text: if (area.syntax != none) "Ikizama" else "Plain text"; style: TextStyle::Caption; }
+            Label { id: zoomed; text: $"{zoom}%"; style: TextStyle::Caption; }
+        }
+    }
+
+    ui::FileDialog {
+        id: opener;
+        title: "Open a file";
+        writable: true;
+        filters: [("Texts", ["txt", "md", "iki", "ikui"]), ("All files", ["*"])];
+        onAccepted(paths) { load(paths[0]); }
+    }
+    ui::FileDialog {
+        id: saver;
+        title: "Save the file";
+        mode: ui::FileDialogMode::Save;
+        onAccepted(paths) {
+            file = paths[0];
+
+            if (save()) {
+                const next = then;
+                then = Then::Nothing;
+                proceed(next);
+            }
+        }
+    }
+    MessageBox {
+        id: unsaved;
+        title: $"Save the changes to {if (file == "") "the new file" else path::basename(file)}?";
+        text: "What was changed is lost otherwise.";
+        level: ui::MessageLevel::Warning;
+        buttons: [DialogButton::Discard, DialogButton::Cancel, DialogButton::Save];
+        onAnswered(button) {
+            if (button == DialogButton::Discard) {
+                modified = false;
+                proceed(then);
+                then = Then::Nothing;
+            }
+            elif (button == DialogButton::Save) {
+                // Without a file the dialog of the file goes on from its answer.
+                if (save()) {
+                    proceed(then);
+                    then = Then::Nothing;
+                }
+            }
+            else {
+                then = Then::Nothing;
+            }
+        }
+    }
+    MessageBox {
+        id: failed;
+        title: "Editor";
+        level: ui::MessageLevel::Error;
+        buttons: [DialogButton::Ok];
+    }
+}

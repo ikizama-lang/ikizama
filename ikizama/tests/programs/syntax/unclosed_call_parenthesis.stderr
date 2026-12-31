@@ -1,0 +1,14 @@
+error[E0100]: expected `)` to close the argument list, found `;`
+ --> syntax/unclosed_call_parenthesis.iki:4:17
+  |
+4 | var x = add(1, 2;
+  |            -    ^ expected `)`
+  |            |
+  |            unclosed delimiter
+  |
+  = fix: add `)` (to review)
+  |
+4 - var x = add(1, 2;
+4 + var x = add(1, 2);
+
+error: could not compile `syntax/unclosed_call_parenthesis.iki` due to 1 previous error

@@ -1,0 +1,67 @@
+error[E0016]: a number has no exponent: `1e5`
+ --> foreign/exponents.iki:3:15
+  |
+3 | const limit = 1e5;
+  |               ^^^ the notation of other languages
+  |
+  = fix: write `100_000.0`
+  |
+3 - const limit = 1e5;
+3 + const limit = 100_000.0;
+
+error[E0016]: a number has no exponent: `1.5e-3`
+ --> foreign/exponents.iki:4:14
+  |
+4 | const step = 1.5e-3;
+  |              ^^^^^^ the notation of other languages
+  |
+  = fix: write `0.0015`
+  |
+4 - const step = 1.5e-3;
+4 + const step = 0.0015;
+
+error[E0016]: a number has no exponent: `6.022_140_76E+23`
+ --> foreign/exponents.iki:5:15
+  |
+5 | const large = 6.022_140_76E+23;
+  |               ^^^^^^^^^^^^^^^^ the notation of other languages
+  |
+  = fix: write `602_214_076_000_000_000_000_000.0`
+  |
+5 - const large = 6.022_140_76E+23;
+5 + const large = 602_214_076_000_000_000_000_000.0;
+
+error[E0016]: a number has no exponent: `25e-1`
+ --> foreign/exponents.iki:6:15
+  |
+6 | const small = 25e-1;
+  |               ^^^^^ the notation of other languages
+  |
+  = fix: write `2.5`
+  |
+6 - const small = 25e-1;
+6 + const small = 2.5;
+
+error[E0016]: a number has no exponent: `1e0`
+ --> foreign/exponents.iki:7:14
+  |
+7 | const unit = 1e0;
+  |              ^^^ the notation of other languages
+  |
+  = fix: write `1.0`
+  |
+7 - const unit = 1e0;
+7 + const unit = 1.0;
+
+error[E0016]: a number has no exponent: `2.50e1`
+ --> foreign/exponents.iki:9:14
+  |
+9 | io::println(-2.50e1);
+  |              ^^^^^^ the notation of other languages
+  |
+  = fix: write `25.0`
+  |
+9 - io::println(-2.50e1);
+9 + io::println(-25.0);
+
+error: could not compile `foreign/exponents.iki` due to 6 previous errors

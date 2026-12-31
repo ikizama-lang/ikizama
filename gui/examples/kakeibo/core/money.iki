@@ -1,0 +1,104 @@
+// An amount of money: whole cents, so that no sum loses one, with the operators of a number.
+import math;
+
+// A number that is not negative, with its thousands apart: `103,421`.
+export fun grouped(number : int) : string {
+    var units = number.toString();
+    var rest = "";
+
+    while (units.length() > 3) {
+        rest = "," + units.substring(units.length() - 3, 3) + rest;
+        units = units.substring(0, units.length() - 3);
+    }
+
+    return units + rest;
+}
+
+#[derive(equatable, ordered, key)]
+#[implements(add, subtract, negate, printable)]
+export class Money {
+    public const cents : int;
+
+    fun init(cents : int) {
+        this.cents = cents;
+    }
+
+    fun add(other : Money) : Money {
+        return Money(this.cents + other.cents);
+    }
+
+    fun subtract(other : Money) : Money {
+        return Money(this.cents - other.cents);
+    }
+
+    fun negate() : Money {
+        return Money(-this.cents);
+    }
+
+    fun size() : Money {
+        return Money(math::abs(this.cents));
+    }
+
+    // The part of a whole, 0 of nothing.
+    fun of(whole : Money) : real {
+        return if (whole.cents == 0) 0.0 else this.cents.toReal() / whole.cents.toReal();
+    }
+
+    fun times(factor : real) : Money {
+        return Money((this.cents.toReal() * factor).round());
+    }
+
+    // As it is typed and as it goes in a file: `-1234.50`.
+    fun plain() : string {
+        const all = math::abs(this.cents);
+        return $"{if (this.cents < 0) "-" else ""}{all / 100}.{all % 100:02}";
+    }
+
+    // Without the cents, for the small places: `€1,235`.
+    fun short() : string {
+        return Money((this.cents.toReal() / 100.0).round() * 100).toString().split(".")[0];
+    }
+
+    fun toString() : string {
+        const all = math::abs(this.cents);
+        return $"{if (this.cents < 0) "-" else ""}€{grouped(all / 100)}.{all % 100:02}";
+    }
+
+    // `12`, `12.5`, `-1,234.50`, `€3`.
+    static fun parse(text : string) : Money | error {
+        const wrong = error($"`{text}` is not an amount");
+        var written = text.trim().replace("€", "").replace(",", "");
+        const negative = written.startsWith("-");
+
+        if (negative) {
+            written = written.substring(1, written.length() - 1);
+        }
+
+        const parts = written.split(".");
+        const decimals = if (parts.length() == 2) parts[1] else "";
+
+        if (parts.length() > 2 || decimals.length() > 2 || parts[0].length() > 12 || parts[0] + decimals == "") {
+            return wrong;
+        }
+
+        if (!(parts[0] + decimals).characters().all((c) => c >= "0" && c <= "9")) {
+            return wrong;
+        }
+
+        const cents = ("0" + parts[0]).toInt() * 100 + (decimals + "00").substring(0, 2).toInt();
+        return Money(if (negative) -cents else cents);
+    }
+}
+
+export const zero = Money(0);
+
+// The sum of anything that can be added: `sum(entries, zero, (entry) => entry.amount)`.
+export fun sum<T, N : add>(items : list<T>, start : N, value : (T) -> N) : N {
+    var total = start;
+
+    for (item in items) {
+        total += value(item);
+    }
+
+    return total;
+}

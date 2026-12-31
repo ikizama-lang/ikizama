@@ -1,0 +1,80 @@
+error[E0200]: undefined function `Missing`
+ --> components/errors/objects.ikui:6:5
+  |
+6 |     Missing { width: 1.0; }
+  |     ^^^^^^^ not found in this scope
+
+error[E0256]: `Plain` cannot be an object of a component
+ --> components/errors/objects.ikui:7:5
+  |
+7 |     Plain { }
+  |     ^^^^^ not an item, nor a component
+  |
+  = note: the objects of a tree are items (the classes that extend `ui::Item`) and components
+
+error[E0256]: `ui::Window` cannot be an object of a component
+ --> components/errors/objects.ikui:8:5
+  |
+8 |     ui::Window { }
+  |     ^^^^^^^^^^ not an item, nor a component
+  |
+  = note: the objects of a tree are items (the classes that extend `ui::Item`) and components
+
+error[E0304]: the constructor of `ui::Color` takes 1 argument but 0 arguments were supplied
+ --> components/errors/objects.ikui:9:5
+  |
+9 |     ui::Color { }
+  |     ^^^^^^^^^ expected 1 argument
+  |
+  = note: the type of the function is `(string) -> ui::Color`
+
+error[E0256]: `ui::Color` cannot be an object of a component
+ --> components/errors/objects.ikui:9:5
+  |
+9 |     ui::Color { }
+  |     ^^^^^^^^^ not an item, nor a component
+  |
+  = note: the objects of a tree are items (the classes that extend `ui::Item`) and components
+
+error[E0304]: the constructor of `ui::Fixed` takes 1 argument but 0 arguments were supplied
+  --> components/errors/objects.ikui:10:5
+   |
+10 |     ui::Fixed { }
+   |     ^^^^^^^^^ expected 1 argument
+   |
+   = note: the type of the function is `(int) -> ui::Fixed`
+
+error[E0256]: `Settings` takes no objects
+  --> components/errors/objects.ikui:11:16
+   |
+11 |     Settings { ui::Text { } }
+   |                ^^^^^^^^ an object inside it
+   |
+   = note: the items go inside the items and the windows
+
+error[E0256]: `Values` takes no objects
+  --> components/errors/objects.ikui:15:20
+   |
+15 | component Values { ui::Text { } }
+   |                    ^^^^^^^^ an object inside it
+   |
+   = note: the items go inside the items and the windows
+
+error[E0230]: the component `Based` cannot extend `ui::Fixed`
+  --> components/errors/objects.ikui:16:19
+   |
+16 | component Based : ui::Fixed { }
+   |                   ^^^^^^^^^ its constructor needs arguments
+   |
+   = note: the constructor of `ui::Fixed` is of type `(int) -> none`
+   = note: a component gives its base class no arguments, only the values of its properties
+
+error[E0230]: the class `Number` cannot extend `int`
+  --> components/errors/objects.ikui:18:20
+   |
+18 | component Number : int { }
+   |                    ^^^ not a class
+   |
+   = note: a class extends another class: `class Circle : Shape { ... }`
+
+error: could not compile `components/errors/objects.ikui` due to 10 previous errors

@@ -1,0 +1,65 @@
+// expect-output: 42\n6\n15\n201\n<4>\n1\n3\n120\n42\n3\nhi\n-3\n(int) -> (int) -> int\n
+
+// T56: anonymous functions, the long form with a block and the short one with a value.
+
+import io;
+use io::println;
+
+fun apply(x : int, f : (int) -> int) : int {
+    return f(x);
+}
+
+fun convert<T, U>(x : T, f : (T) -> U) : U {
+    return f(x);
+}
+
+// With all the types written.
+const double = fun (x : int) : int { return x * 2; };
+println(double(21));
+
+// The types of the parameters and the return type from the parameter of `apply`.
+println(apply(5, (x) => x + 1));
+println(apply(5, fun (x) { return x * 3; }));
+
+// Captured by reference, like the nested functions.
+var base = 100;
+const add = (x : int) => x + base;
+base = 200;
+println(add(1));
+
+// `T` from the first argument, `U` from the value of the function.
+println(convert(4, (x) => $"<{x}>"));
+
+// A closure with its own state.
+fun counter() : () -> int {
+    var count = 0;
+    return fun () : int {
+        count += 1;
+        return count;
+    };
+}
+const next = counter();
+println(next());
+next();
+println(next());
+
+// Recursion through a variable.
+var factorial : (int) -> int = (x) => x;
+factorial = (x) => if (x <= 1) 1 else x * factorial(x - 1);
+println(factorial(5));
+
+// Called where it is written, and a function declared later in the block.
+println((() => later(2))());
+fun later(x : int) : int {
+    return x + 40;
+}
+
+// A function that returns a function.
+const adder = (a : int) => (b : int) => a + b;
+println(adder(1)(2));
+
+// An expression statement, and a list of functions.
+fun () { println("hi"); }();
+const negations = [(x : int) => x, (x : int) => -x];
+println(negations[1](3));
+println(typeof(adder));

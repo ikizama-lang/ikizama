@@ -1,0 +1,11 @@
+Content-Length: 91
+
+{"jsonrpc":"2.0","id":1,"method":"preview/pointer","params":{"kind":"press","x":20,"y":70}}Content-Length: 93
+
+{"jsonrpc":"2.0","id":2,"method":"preview/pointer","params":{"kind":"release","x":20,"y":70}}Content-Length: 105
+
+{"jsonrpc":"2.0","id":3,"method":"preview/select","params":{"paths":["TwoCards/Card","TwoCards/Card#2"]}}Content-Length: 73
+
+{"jsonrpc":"2.0","id":4,"method":"preview/key","params":{"key":"Escape"}}Content-Length: 86
+
+{"jsonrpc":"2.0","id":5,"method":"preview/resize","params":{"width":400,"height":300}}

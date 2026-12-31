@@ -1,0 +1,100 @@
+error[E0300]: mismatched types
+ --> enums/data_error_types.iki:8:26
+  |
+8 | const _a = Shape::Circle("one");
+  |                          ^^^^^ expected `real`, found `string`
+  |
+  = note: argument 1 of the call
+
+error[E0304]: the variant `Shape::Rect` takes 2 arguments but 1 argument was supplied
+ --> enums/data_error_types.iki:9:12
+  |
+9 | const _b = Shape::Rect(1.0);
+  |            ^^^^^^^^^^^^^^^^ expected 2 arguments
+  |
+  = note: the type of the function is `(real, real) -> Shape`
+
+error[E0336]: named arguments need a function declared with its parameters
+  --> enums/data_error_types.iki:10:26
+   |
+10 | const _c = Shape::Circle(radius: 1.0);
+   |                          ^^^^^^ a named argument
+   |
+   = note: the fields of `Shape::Circle` are declared by position, without names
+   = help: pass the arguments in order, without their names
+
+error[E0333]: the variant `Shape::Rect` has no parameter `depth`
+  --> enums/data_error_types.iki:11:36
+   |
+11 | const _d = Shape::Rect(width: 1.0, depth: 2.0);
+   |                                    ^^^^^ unknown parameter
+   |
+   = note: its parameters are `width`, `height`
+
+error[E0302]: cannot compare `Action` with `Action` using `==`
+  --> enums/data_error_types.iki:12:25
+   |
+12 | const _e = Action::Stop == Action::Stop;
+   |            ------------ ^^ ------------ Action
+   |            |
+   |            Action
+   |
+   = note: the values of `Action` are compared field by field, and some of its fields cannot be compared
+
+error[E0302]: cannot compare `Shape` with `Shape` using `<`
+  --> enums/data_error_types.iki:13:25
+   |
+13 | const _f = Shape::Empty < Shape::Empty;
+   |            ------------ ^ ------------ Shape
+   |            |
+   |            Shape
+   |
+   = note: the values of an enum with data are compared only with `==` and `!=`
+
+error[E0303]: expected function, found `Shape`
+  --> enums/data_error_types.iki:14:12
+   |
+ 4 | enum Shape { Empty, Circle(real), Rect { width : real, height : real } }
+   |              ----- `Shape::Empty` is declared here with type `Shape`
+...
+14 | const _g = Shape::Empty();
+   |            ^^^^^^^^^^^^ call expression requires a function
+
+error[E0319]: `Other::One` is not one of the types of `Shape`
+  --> enums/data_error_types.iki:16:17
+   |
+16 | const _h = s is Other::One;
+   |            -    ^^^^^^^^^^ not in `Shape`
+   |            |
+   |            `Shape`
+   |
+   = note: the types of `Shape` are its variants
+
+error[E0318]: `is` needs a value of a union type, found `Shape`
+  --> enums/data_error_types.iki:17:12
+   |
+17 | const _i = s is Shape;
+   |            ^ always of type `Shape`
+   |
+   = note: `is` tells apart the types of the values of a union, such as `int | string`
+   = help: remove the test; after the tests of the other types, the last case is `else`
+
+error[E0300]: mismatched types
+  --> enums/data_error_types.iki:18:28
+   |
+18 | const _j : Shape::Circle = Shape::Circle(1.0);
+   |            -------------   ^^^^^^^^^^^^^^^^^^ expected `Shape::Circle`, found `Shape`
+   |            |
+   |            expected due to this
+
+error[E0302]: cannot compare `Shape` with `Other` using `==`
+  --> enums/data_error_types.iki:19:31
+   |
+19 | const _k = Shape::Circle(1.0) == Other::One(1);
+   |            ------------------ ^^ ------------- Other
+   |            |
+   |            Shape
+   |
+   = note: the values of different enums cannot be compared
+
+error: could not compile `enums/data_error_types.iki` due to 11 previous errors

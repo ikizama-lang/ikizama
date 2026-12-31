@@ -1,0 +1,8 @@
+error[E0505]: a range with too many elements
+  --> census/huge_ranges.iki:41:11
+   |
+41 | for (i in range(math::MIN_INT, math::MAX_INT)) {
+   |           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: stack trace (innermost call first):
+             at <script> (census/huge_ranges.iki:41)

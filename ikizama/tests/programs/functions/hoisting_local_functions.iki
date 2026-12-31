@@ -1,0 +1,35 @@
+// expect-value: 110
+
+fun outer() : bool
+{
+    const result : bool = even(4) and odd(3);
+
+    fun even(n : int) : bool
+    {
+        if (n == 0) {
+            return true;
+        }
+        return odd(n - 1);
+    }
+
+    fun odd(n : int) : bool
+    {
+        if (n == 0) {
+            return false;
+        }
+        return even(n - 1);
+    }
+
+    return result;
+}
+
+var r : int = 0;
+{
+    r = twice(5);
+    fun twice(x : int) : int { return x * 2; }
+}
+
+if (outer()) {
+    r = r + 100;
+}
+r;

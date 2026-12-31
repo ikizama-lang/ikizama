@@ -1,0 +1,21 @@
+// expect-error: compile 15:18 E0331 `?.` on a value of type `User | error | none`, which can be an error or `none`
+// T57: `?.` on a value that is never none nor an error, on one that can be both, `.` on an optional value.
+
+class User {
+    public var name : string;
+    fun init(name : string) {
+        this.name = name;
+    }
+}
+
+fun load() : User? | error {
+    return none;
+}
+fun _f() : string? | error {
+    return load()?.name;
+}
+const _a = User("a")?.name;
+const maybe : User? = none;
+const _b = maybe.name;
+const nothing : none = none;
+const _c = nothing?.name;

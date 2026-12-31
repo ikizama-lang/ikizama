@@ -1,0 +1,67 @@
+error[E0133]: an error is returned with `return error("...");`, or stops the program with `panic "...";`
+ --> foreign/errors.iki:3:18
+  |
+3 |     if (x < 0) { throw new Error("negative"); }
+  |                  ^^^^^ there are no exceptions
+  |
+  = fix: change to `panic` (to review)
+  |
+3 -     if (x < 0) { throw new Error("negative"); }
+3 +     if (x < 0) { panic new Error("negative"); }
+
+error[E0134]: an instance is made by calling its class, without `new`: `Error(...)`
+ --> foreign/errors.iki:3:24
+  |
+3 |     if (x < 0) { throw new Error("negative"); }
+  |                        ^^^ a keyword of another language
+  |
+  = fix: remove `new`
+  |
+3 -     if (x < 0) { throw new Error("negative"); }
+3 +     if (x < 0) { throw Error("negative"); }
+
+error[E0133]: an error is returned with `return error("...");`, or stops the program with `panic "...";`
+ --> foreign/errors.iki:4:18
+  |
+4 |     if (x > 9) { raise "too big"; }
+  |                  ^^^^^ there are no exceptions
+  |
+  = fix: change to `panic` (to review)
+  |
+4 -     if (x > 9) { raise "too big"; }
+4 +     if (x > 9) { panic "too big"; }
+
+error[E0133]: `catch (e)` takes every error, without a type
+ --> foreign/errors.iki:8:23
+  |
+8 | try { f(1); } catch (e: Error) { }
+  |                       ^^^^^^^ the type is always `error`
+  |
+  = fix: remove the type
+  |
+8 - try { f(1); } catch (e: Error) { }
+8 + try { f(1); } catch (e) { }
+
+error[E0133]: `catch (e)` takes every error, without a type
+ --> foreign/errors.iki:9:22
+  |
+9 | try { f(1); } catch (Exception e) { }
+  |                      ^^^^^^^^^^ the type is always `error`
+  |
+  = fix: remove the type
+  |
+9 - try { f(1); } catch (Exception e) { }
+9 + try { f(1); } catch (e) { }
+
+error[E0134]: there are no macros: `panic "...";` is a statement
+  --> foreign/errors.iki:10:6
+   |
+10 | panic!("no");
+   |      ^ a macro
+   |
+   = fix: remove the `!`
+   |
+10 - panic!("no");
+10 + panic("no");
+
+error: could not compile `foreign/errors.iki` due to 6 previous errors

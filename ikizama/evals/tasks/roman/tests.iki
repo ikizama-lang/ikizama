@@ -1,0 +1,27 @@
+import "solution.iki";
+
+#[test]
+fun writes() {
+    assert(solution::toRoman(1) == "I");
+    assert(solution::toRoman(1994) == "MCMXCIV");
+    assert(solution::toRoman(3999) == "MMMCMXCIX");
+    assert(solution::toRoman(0) == none);
+    assert(solution::toRoman(4000) == none);
+}
+
+#[test]
+fun reads() {
+    assert(solution::fromRoman("MCMXCIV") == 1994);
+
+    for (n in range(1, 4000)) {
+        const text = solution::toRoman(n);
+        assert(text != none and solution::fromRoman(text) == n);
+    }
+}
+
+#[test]
+fun refuses() {
+    for (text in ["IIII", "IC", "", "abc", "VX", "MMMM", "iv"]) {
+        assert(solution::fromRoman(text) == none, text);
+    }
+}

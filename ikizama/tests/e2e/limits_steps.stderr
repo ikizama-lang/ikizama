@@ -1,0 +1,8 @@
+error[E0504]: step limit exceeded: more than 100000 loop iterations and calls
+ --> endless.iki:8
+  |
+8 |         n = (n + 1) % 1000;
+  |
+  = note: stack trace (innermost call first):
+            at spin (endless.iki:8)
+            at <script> (endless.iki:13)

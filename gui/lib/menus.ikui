@@ -1,0 +1,244 @@
+import math;
+import ui;
+
+// An item of a menu: the text and the shortcut of an action, a check when it is on, its icon, an arrow to its submenu:
+// `MenuItem { action: save; }`, or `MenuItem { text: "&Reload"; onTriggered { reload(); } }`. A `Menu` written in it is its
+// submenu.
+#[ui::palette("Menus", icon = "menu")]
+export component MenuItem : ui::MenuItem {
+    text: this.action?.text ?? "";
+    icon: this.action?.icon ?? "";
+    shortcut: this.action?.shortcutText ?? "";
+    checkable: this.action?.checkable ?? false;
+    checked: this.action?.checked ?? false;
+    enabled: this.action?.enabled ?? true;
+    implicitWidth:
+        4.0 * theme.spacingSmall +
+        leading.width +
+        label.implicitWidth +
+        (if (this.shortcut != "") theme.spacingLarge + keys.implicitWidth else 0.0) +
+        theme.spacing +
+        arrow.width;
+    // Not lower than a finger (24).
+    implicitHeight: math::max(24.0, math::max(theme.controlHeight * 0.85, label.implicitHeight + theme.spacingSmall));
+    layout.fillWidth: true;
+
+    ui::Rectangle {
+        anchors.fill: parent;
+        anchors.leftMargin: theme.spacingSmall;
+        anchors.rightMargin: theme.spacingSmall;
+        radius: theme.radiusSmall;
+        color: if (this.highlighted && !this.disabled) theme.controlHover else theme.controlHover.withAlpha(0.0);
+        borderWidth: if (theme.highContrast && this.highlighted) theme.borderWidth else 0.0;
+        borderColor: theme.border;
+    }
+    // The check, or the icon.
+    ui::Item {
+        id: leading;
+        anchors.left: parent.left;
+        anchors.leftMargin: 2.0 * theme.spacingSmall;
+        anchors.verticalCenter: parent.verticalCenter;
+        width: theme.indicatorSize;
+        height: theme.indicatorSize;
+
+        if (this.checkable && this.checked) ui::Icon {
+            anchors.fill: parent;
+            source: "check";
+            color: label.color;
+        }
+        elif (this.icon != "") ui::Icon {
+            anchors.fill: parent;
+            source: this.icon;
+            color: label.color;
+        }
+    }
+    Label {
+        id: label;
+        anchors.left: leading.right;
+        anchors.leftMargin: theme.spacingSmall;
+        anchors.right: keys.left;
+        anchors.rightMargin: if (this.shortcut != "") theme.spacingLarge else 0.0;
+        anchors.verticalCenter: parent.verticalCenter;
+        text: this.text;
+        mnemonic: if (this.showsMnemonics) ui::Mnemonic::Shown else ui::Mnemonic::Hidden;
+        elide: ui::TextElide::End;
+    }
+    Label {
+        id: keys;
+        anchors.right: arrow.left;
+        anchors.rightMargin: theme.spacing;
+        anchors.verticalCenter: parent.verticalCenter;
+        text: this.shortcut;
+        style: TextStyle::Caption;
+        color: if (this.disabled) theme.textDisabled else theme.textMuted;
+    }
+    ui::Item {
+        id: arrow;
+        anchors.right: parent.right;
+        anchors.rightMargin: theme.spacingSmall;
+        anchors.verticalCenter: parent.verticalCenter;
+        width: if (this.submenu != none) theme.indicatorSize else 0.0;
+        height: theme.indicatorSize;
+
+        if (this.submenu != none) ui::Icon {
+            anchors.fill: parent;
+            source: if (this.mirrored) "chevron-left" else "chevron-right";
+            color: if (this.disabled) theme.textDisabled else theme.textMuted;
+        }
+    }
+}
+
+// A line between the groups of items of a menu.
+#[ui::palette("Menus", icon = "minus")]
+export component MenuSeparator : ui::MenuSeparator {
+    implicitHeight: theme.spacing;
+    layout.fillWidth: true;
+
+    ui::Rectangle {
+        anchors.left: parent.left;
+        anchors.right: parent.right;
+        anchors.leftMargin: theme.spacing;
+        anchors.rightMargin: theme.spacing;
+        anchors.verticalCenter: parent.verticalCenter;
+        height: theme.borderWidth;
+        color: theme.border;
+    }
+}
+
+// A menu: `Menu { id: edit; title: "&Edit"; MenuItem { action: copy; } }`, in a `MenuBar`, in a `MenuItem` (a submenu), or
+// in an item, opened where the user asks: `onContextMenu(e) { edit.openAt(e.x, e.y); }`.
+#[ui::palette("Menus", icon = "menu")]
+#[container(entries)]
+export component Menu : ui::Menu {
+    FloatingSurface {
+        implicitWidth: math::max(10.0 * theme.fontSize, entries.implicitWidth);
+        implicitHeight: entries.implicitHeight + 2.0 * theme.spacingSmall;
+
+        ui::ColumnLayout {
+            id: entries;
+            x: 0.0;
+            y: theme.spacingSmall;
+            width: parent.width;
+            spacing: 0.0;
+        }
+    }
+}
+
+// The title of a menu of a bar.
+component MenuBarItem : ui::MenuBarItem {
+    implicitWidth: label.implicitWidth + 1.2 * theme.controlPadding;
+    implicitHeight: theme.controlHeight;
+
+    ui::Rectangle {
+        anchors.fill: parent;
+        anchors.topMargin: 0.15 * theme.spacing;
+        anchors.bottomMargin: 0.15 * theme.spacing;
+        radius: theme.radiusSmall;
+        color:
+            if (this.highlighted) theme.controlPressed
+            else if (this.containsMouse) theme.controlHover
+            else theme.controlHover.withAlpha(0.0);
+        behavior color: ui::Ease(theme.durationShort, theme.curve);
+    }
+    Label {
+        id: label;
+        anchors.centerIn: parent;
+        text: this.menu?.title ?? "";
+        mnemonic: if (this.showsMnemonics) ui::Mnemonic::Shown else ui::Mnemonic::Hidden;
+    }
+}
+
+// The menus of a window, at its top: `MenuBar { Menu { title: "&File"; MenuItem { action: open; } } }`. On macOS they go in
+// the bar of the system and this one is not shown.
+#[ui::palette("Menus", icon = "panel-top")]
+export component MenuBar : ui::MenuBar {
+    implicitWidth: titles.implicitWidth + 2.0 * theme.spacingSmall;
+    implicitHeight: theme.controlHeight;
+    visible: !this.system;
+    layout.fillWidth: true;
+
+    ui::Rectangle {
+        anchors.left: parent.left;
+        anchors.right: parent.right;
+        anchors.bottom: parent.bottom;
+        height: theme.borderWidth;
+        color: theme.border;
+    }
+    ui::Row {
+        id: titles;
+        x: theme.spacingSmall;
+        height: parent.height;
+
+        for (menu in this.menus) MenuBarItem { menu: menu; height: parent.height; }
+    }
+}
+
+// The menu of a text that the user edits, made the first time it is asked (module textfield.ikui).
+component EditMenu : Menu {
+    property target : ui::TextEdit? = none;
+
+    private property selected : bool = (target?.selectionStart ?? 0) != (target?.selectionEnd ?? 0);
+    private property writable : bool = !(target?.readOnly ?? true);
+    private property copyable : bool = selected && !(target?.password ?? true);
+
+    MenuItem {
+        text: "&Undo";
+        shortcut: ui::shortcutText(ui::StandardKey::Undo);
+        enabled: writable && (target?.canUndo ?? false);
+        onTriggered { target?.undo(); }
+    }
+    MenuItem {
+        text: "&Redo";
+        shortcut: ui::shortcutText(ui::StandardKey::Redo);
+        enabled: writable && (target?.canRedo ?? false);
+        onTriggered { target?.redo(); }
+    }
+    MenuSeparator { }
+    MenuItem {
+        text: "Cu&t";
+        shortcut: ui::shortcutText(ui::StandardKey::Cut);
+        enabled: writable && copyable;
+        onTriggered { target?.cut(); }
+    }
+    MenuItem {
+        text: "&Copy";
+        shortcut: ui::shortcutText(ui::StandardKey::Copy);
+        enabled: copyable;
+        onTriggered { target?.copy(); }
+    }
+    MenuItem {
+        text: "&Paste";
+        shortcut: ui::shortcutText(ui::StandardKey::Paste);
+        enabled: writable;
+        onTriggered { target?.paste(); }
+    }
+    MenuItem {
+        text: "&Delete";
+        enabled: writable && selected;
+        onTriggered {
+            const field = target;
+            if (field is ui::TextEdit) {
+                field.removeText(field.selectionStart, field.selectionEnd);
+            }
+        }
+    }
+    MenuSeparator { }
+    MenuItem {
+        text: "Select &All";
+        shortcut: ui::shortcutText(ui::StandardKey::SelectAll);
+        enabled: (target?.length ?? 0) > 0;
+        onTriggered { target?.selectAll(); }
+    }
+}
+
+// Opens the menu of the text at the point (in its units): made the first time, as a child of the text.
+fun openEditMenu(text : ui::TextEdit, made : EditMenu?, x : real, y : real) : EditMenu {
+    const menu = made ?? EditMenu();
+    if (made == none) {
+        menu.target = text;
+        menu.anchorItem = text;
+        text.add(menu);
+    }
+    menu.openAt(x, y);
+    return menu;
+}

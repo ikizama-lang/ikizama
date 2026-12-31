@@ -1,0 +1,15 @@
+// expect-value: "string int Hana -"
+// T32: `T?` is `T | none`; a variable of an optional type starts as none.
+typename Name = string?;
+var nickname : Name;
+var level : int?;
+fun show(n : string?) : string {
+    if (n is string) {
+        return n;
+    }
+    return "-";
+}
+level = 3;
+nickname = "Hana";
+const name : Name = none;
+$"{typeof(nickname)} {typeof(level)} {show(nickname)} {show(name)}";

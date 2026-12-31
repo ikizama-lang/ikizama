@@ -1,0 +1,9 @@
+error[E0100]: expected expression or block after `=>`, found keyword `return`
+ --> match/syntax_statement_arm.iki:6:14
+  |
+6 |         0 => return 1,
+  |              ^^^^^^ expected expression or block
+  |
+  = help: a statement is written in a block: `=> { return ...; }`
+
+error: could not compile `match/syntax_statement_arm.iki` due to 1 previous error

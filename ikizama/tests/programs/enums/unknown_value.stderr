@@ -1,0 +1,25 @@
+warning[W0001]: unused constant `c`
+ --> enums/unknown_value.iki:4:7
+  |
+4 | const c = Color::Gren;
+  |       ^
+  |
+  = help: if this is intentional, prefix it with an underscore: `_c`
+  = fix: prefix it with an underscore (intentionally unused) (to review)
+  |
+4 - const c = Color::Gren;
+4 + const _c = Color::Gren;
+
+error[E0207]: enum `Color` has no member `Gren`
+ --> enums/unknown_value.iki:4:11
+  |
+4 | const c = Color::Gren;
+  |           ^^^^^^^^^^^ not found in `Color`
+  |
+  = help: did you mean `Color::Green`?
+  = fix: change to `Color::Green`
+  |
+4 - const c = Color::Gren;
+4 + const c = Color::Green;
+
+error: could not compile `enums/unknown_value.iki` due to 1 previous error; 1 warning emitted

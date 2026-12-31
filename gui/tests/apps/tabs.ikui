@@ -1,0 +1,175 @@
+// A TabBar with more tabs than its width holds (U21b): the wheel, a drag and the arrows at its edges scroll them, the
+// arrows show only on the side where tabs are hidden, the chosen tab is always brought into view (the keys, a click on a
+// tab cut by the edge), a wider window makes the arrows go, right to left mirrors it all; the images of the bar,
+// light and dark.
+import ui;
+import controls;
+
+use controls::Label;
+use ui::test::click;
+use ui::test::exists;
+use ui::test::find;
+use ui::test::has;
+use ui::test::pressKey;
+use ui::test::settle;
+
+export component Main : controls::Window {
+    width: 360.0;
+    height: 140.0;
+
+    ui::ColumnLayout {
+        anchors.fill: parent;
+        anchors.margins: controls::theme.pagePadding;
+
+        controls::TabBar {
+            id: pages;
+            tabs: ["General", "Colors", "Fonts", "Shortcuts", "Network", "Privacy", "Updates", "About"];
+        }
+        Label { id: page; text: $"Page {pages.currentIndex}"; }
+    }
+}
+
+fun view() : ui::Flickable {
+    const item = find("#pages >> Flickable");
+    if (item is ui::Flickable) {
+        return item;
+    }
+    panic "the bar has no Flickable";
+}
+
+// The tabs that end past the right edge of the bar (hidden in part or whole).
+fun cut() : int {
+    var count = 0;
+    for (tab in ui::test::findAll("#pages >> Tab")) {
+        if (tab.mapToItem(view(), ui::Point(tab.width, 0.0)).x > view().width + 0.5) {
+            count = count + 1;
+        }
+    }
+    return count;
+}
+
+#[test]
+fun arrowsShowWhereTabsAreHidden() {
+    // At the start: only the arrow towards the end, and the last tabs out of view.
+    assert(!exists("#previous") && exists("#next"));
+    assert(has("Tab \"About\"", "offscreen") && has("Tab \"General\"", "visible"));
+    ui::test::checkLayout();
+    // A page towards the end, animated: then both arrows.
+    click("#next");
+    assert(view().moving);
+    settle();
+    assert(view().contentX > 0.0 && exists("#previous"));
+    // The click leaves the focus with the bar (no tab chosen).
+    assert(has("#pages", "focused") && has("#pages", "value=General"));
+    ui::test::checkLayout();
+    // At the end the arrow towards it goes; back to the start, the other one.
+    click("#next");
+    settle();
+    if (exists("#next")) {
+        click("#next");
+        settle();
+    }
+    assert(view().contentX == view().contentWidth - view().width && !exists("#next") && exists("#previous"));
+    assert(has("Tab \"About\"", "visible"));
+    while (exists("#previous")) {
+        click("#previous");
+        settle();
+    }
+    assert(view().contentX == 0.0);
+}
+
+#[test]
+fun wheelAndDragScroll() {
+    // The wheel down turns sideways: towards the end.
+    ui::test::scroll("#pages >> Flickable", 0.0, 100.0);
+    settle();
+    assert(view().contentX == 100.0);
+    // A drag towards the left scrolls on, and chooses no tab.
+    ui::test::drag("Tab \"Shortcuts\"", -60.0, 0.0);
+    settle();
+    assert(view().contentX > 140.0 && has("#pages", "value=General"));
+}
+
+#[test]
+fun chosenTabIsAlwaysSeen() {
+    // A click on a tab out of view brings it into view first, as a user would.
+    click("Tab \"Updates\"");
+    assert(has("#pages", "value=Updates") && ui::test::text("#page") == "Page 6");
+    settle();
+    assert(has("Tab \"Updates\"", "visible") && has("Tab \"Updates\"", "selected"));
+    // The keys: End, Home, the arrows that wrap around.
+    ui::test::focus("#pages");
+    pressKey("Home");
+    settle();
+    assert(view().contentX == 0.0);
+    pressKey("Left");
+    settle();
+    assert(has("#pages", "value=About") && view().contentX == view().contentWidth - view().width);
+    // Tab brings the focus back to the bar: the chosen tab comes into view with its ring.
+    ui::test::scroll("#pages >> Flickable", 0.0, -1000.0);
+    settle();
+    assert(view().contentX == 0.0);
+    pressKey("Tab");
+    pressKey("Shift+Tab");
+    settle();
+    assert(has("#pages", "focused") && view().contentX == view().contentWidth - view().width);
+}
+
+#[test]
+fun lessMotion() {
+    ui::appearance().motion = ui::MotionPreference::Reduced;
+    click("#next");
+    assert(!view().moving && view().contentX > 0.0);
+    ui::test::focus("#pages");
+    pressKey("End");
+    assert(!view().moving && view().contentX == view().contentWidth - view().width);
+    ui::appearance().motion = ui::MotionPreference::System;
+}
+
+#[test]
+fun widerWindowHasNoArrows() {
+    ui::test::resize(900.0, 140.0);
+    assert(!exists("#previous") && !exists("#next") && cut() == 0 && view().contentX == 0.0);
+    ui::test::checkLayout();
+    ui::test::resize(360.0, 140.0);
+    assert(exists("#next") && cut() > 0);
+}
+
+#[test]
+fun rightToLeft() {
+    find("#pages").layoutDirection = ui::LayoutDirection::RightToLeft;
+    settle();
+    // The first tab at the right, the hidden ones at the left, with the arrow there.
+    const bar = find("#pages");
+    const first = find("Tab \"General\"");
+    assert(first.mapToItem(bar, ui::Point(first.width, 0.0)).x > bar.width - 40.0);
+    assert(has("Tab \"About\"", "offscreen") && exists("#next") && !exists("#previous"));
+    assert(find("#next").mapToItem(bar, ui::Point(0.0, 0.0)).x == 0.0);
+    assert(has("#next >> Icon", "visible") && ui::test::tree("#next >> Icon").contains("chevron-left"));
+    // The wheel down goes towards the end, at the left.
+    ui::test::scroll("#pages >> Flickable", 0.0, 100.0);
+    settle();
+    assert(view().contentX == view().contentWidth - view().width - 100.0 && exists("#previous"));
+    ui::test::focus("#pages");
+    pressKey("Home");
+    settle();
+    assert(view().contentX == view().contentWidth - view().width && !exists("#previous"));
+    // The arrow of the keyboard towards the left goes towards the end.
+    pressKey("Left");
+    assert(has("#pages", "value=Colors"));
+    ui::test::checkLayout();
+}
+
+#[test]
+fun images() {
+    const appearance = ui::appearance();
+    click("#next");
+    // A snapshot waits for the animations, not for a scroll.
+    settle();
+    for (scheme in [ui::ColorScheme::Light, ui::ColorScheme::Dark]) {
+        appearance.scheme = scheme;
+        ui::test::hover("#page");
+        ui::test::snapshot(if (controls::theme.dark) "scrolled_dark" else "scrolled_light", "#pages");
+    }
+    appearance.scheme = ui::ColorScheme::System;
+}

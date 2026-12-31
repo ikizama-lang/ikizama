@@ -1,0 +1,7 @@
+// expect-output: Color::Green\n
+// expect-error: runtime 7:13 E0505 Color::fromInt: 7 is not a value of `Color`
+// T31: an int becomes a value of the enum only when it is one of its values.
+import io;
+enum Color { Red, Green = 5, Blue }
+io::println(Color::fromInt(5));
+io::println(Color::fromInt(7));

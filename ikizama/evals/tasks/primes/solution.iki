@@ -1,0 +1,40 @@
+export fun primes() : generator<int> {
+    const found : list<int> = [];
+    var candidate = 2;
+
+    while (true) {
+        var isPrime = true;
+
+        for (prime in found) {
+            if (prime * prime > candidate) {
+                break;
+            }
+
+            if (candidate % prime == 0) {
+                isPrime = false;
+                break;
+            }
+        }
+
+        if (isPrime) {
+            found.push(candidate);
+            yield candidate;
+        }
+
+        candidate += 1;
+    }
+}
+
+export fun sumOfPrimesBelow(limit : int) : int {
+    var total = 0;
+
+    for (prime in primes()) {
+        if (prime >= limit) {
+            break;
+        }
+
+        total += prime;
+    }
+
+    return total;
+}

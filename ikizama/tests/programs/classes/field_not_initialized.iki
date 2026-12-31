@@ -1,0 +1,6 @@
+// expect-error: compile 4:16 E0219 the field `action` of type `() -> none` is not initialized
+// A field of function type has no default value: it needs a value or an assignment in `init`.
+class Button {
+    public var action : () -> none;
+    public var label : string;
+}

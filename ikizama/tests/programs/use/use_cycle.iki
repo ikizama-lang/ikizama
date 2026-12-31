@@ -1,0 +1,6 @@
+// expect-error: compile 3:5 E0207 namespace `a` has no member `b`
+// Names of `use` that refer to each other name nothing.
+use a::b as c;
+namespace a {
+    use c::d as b;
+}

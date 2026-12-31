@@ -1,0 +1,9 @@
+error[E0500]: integer division by 0
+ --> error_handling/panic_rethrown.iki:6:12
+  |
+6 |     return a / b;
+  |            ^^^^^
+  |
+  = note: stack trace (innermost call first):
+            at divide (error_handling/panic_rethrown.iki:6)
+            at <script> (error_handling/panic_rethrown.iki:10)

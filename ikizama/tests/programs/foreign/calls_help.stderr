@@ -1,0 +1,105 @@
+error[E0200]: undefined function `printf`
+ --> foreign/calls_help.iki:3:1
+  |
+3 | printf("%d", 1);
+  | ^^^^^^ not found in this scope
+  |
+  = help: a formatted text is an interpolated string: `io::println($"{x:.2}");`, after `import io;`
+
+warning[W0001]: unused constant `a`
+ --> foreign/calls_help.iki:4:7
+  |
+4 | const a = List<int>();
+  |       ^
+  |
+  = help: if this is intentional, prefix it with an underscore: `_a`
+  = fix: prefix it with an underscore (intentionally unused) (to review)
+  |
+4 - const a = List<int>();
+4 + const _a = List<int>();
+
+error[E0200]: undefined function `List`
+ --> foreign/calls_help.iki:4:11
+  |
+4 | const a = List<int>();
+  |           ^^^^ not found in this scope
+  |
+  = help: a list is written `[1, 2]`; an empty one, `[]`, takes its type from where it goes: `var xs : list<int> = [];`
+
+warning[W0001]: unused constant `b`
+ --> foreign/calls_help.iki:5:7
+  |
+5 | const b = isinstance(xs, xs);
+  |       ^
+  |
+  = help: if this is intentional, prefix it with an underscore: `_b`
+  = fix: prefix it with an underscore (intentionally unused) (to review)
+  |
+5 - const b = isinstance(xs, xs);
+5 + const _b = isinstance(xs, xs);
+
+error[E0200]: undefined function `isinstance`
+ --> foreign/calls_help.iki:5:11
+  |
+5 | const b = isinstance(xs, xs);
+  |           ^^^^^^^^^^ not found in this scope
+  |
+  = help: the type of a value is tested with `is`: `if (x is int) { ... }`
+
+warning[W0001]: unused constant `c`
+ --> foreign/calls_help.iki:6:7
+  |
+6 | const c = require("io");
+  |       ^
+  |
+  = help: if this is intentional, prefix it with an underscore: `_c`
+  = fix: prefix it with an underscore (intentionally unused) (to review)
+  |
+6 - const c = require("io");
+6 + const _c = require("io");
+
+error[E0200]: undefined function `require`
+ --> foreign/calls_help.iki:6:11
+  |
+6 | const c = require("io");
+  |           ^^^^^^^ not found in this scope
+  |
+  = help: a library is imported with `import io;`, a file with `import "file.iki";`
+
+error[E0200]: undefined variable `console`
+ --> foreign/calls_help.iki:7:1
+  |
+7 | console.log("a");
+  | ^^^^^^^ not found in this scope
+  |
+  = help: printing is `io::println(value);`, after `import io;` at the start of the file
+
+error[E0200]: undefined variable `System`
+ --> foreign/calls_help.iki:8:1
+  |
+8 | System.out.println("a");
+  | ^^^^^^ not found in this scope
+  |
+  = help: printing is `io::println(value);`, after `import io;` at the start of the file
+
+error[E0200]: undefined namespace `std`
+ --> foreign/calls_help.iki:9:1
+  |
+9 | std::cout << "a";
+  | ^^^ not found in this scope
+  |
+  = help: the libraries have their own name: `io::println(value)`, after `import io;`
+
+error[E0200]: undefined variable `y`
+  --> foreign/calls_help.iki:10:1
+   |
+10 | y = 3;
+   | ^ not found in this scope
+   |
+   = help: did you mean `a`?
+   = fix: change to `a` (to review)
+   |
+10 - y = 3;
+10 + a = 3;
+
+error: could not compile `foreign/calls_help.iki` due to 8 previous errors; 3 warnings emitted

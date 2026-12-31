@@ -1,0 +1,10 @@
+error[E0123]: an anonymous function cannot have default values
+ --> defaults/error_anonymous_default.iki:4:20
+  |
+4 | const f = (x : int = 1) => x * 2;
+  |                    ^^^ a default value
+  |
+  = note: a function value is called with all its arguments: its type, `(int) -> ...`, has no default values
+  = help: remove the default value, or declare the function with `fun` and a name
+
+error: could not compile `defaults/error_anonymous_default.iki` due to 1 previous error

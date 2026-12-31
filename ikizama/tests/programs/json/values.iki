@@ -1,0 +1,98 @@
+// T44d: json::Value: reading the values, building and changing them, json::of, equality and text.
+import io;
+import json;
+import strings;
+use io::println;
+
+const v = json::parse("""
+    {"name": "Mio", "age": 17, "height": 1.58, "student": true, "club": null,
+     "friends": ["Ren", "Hana"], "scores": {"math": 82, "japanese": 95}}
+    """)?;
+println(v.kind());
+println(v.get("name")?.asString() ?? "?");
+println(v.get("age")?.asInt() ?? -1);
+println(v.get("age")?.asReal() ?? -1.0);
+println(v.get("height")?.asInt() ?? -1);
+println(v.get("height")?.asReal() ?? -1.0);
+println(v.get("student")?.asBool() ?? false);
+println(v.get("club")?.isNull() ?? false);
+println(v.get("missing") == none);
+println(v.get("name")?.get("x") == none);
+println(v.get("friends")?.at(1)?.asString() ?? "?");
+println(v.get("friends")?.at(2) == none);
+println(v.get("friends")?.at(-1) == none);
+println(v.get("friends")?.length() ?? 0);
+println(v.has("scores"));
+println(v.length());
+println(strings::join(v.keys(), ","));
+for (friend in v.get("friends")?.asList() ?? []) {
+    println(friend.asString() ?? "?");
+}
+const scores = v.get("scores")?.asMap() ?? {};
+println(scores["japanese"].asInt() ?? 0);
+println(v.get("friends")?.asMap() == none);
+
+// The kinds.
+const kinds = json::parse("[null, true, 1, 1.5, \"a\", [], {}]")?;
+for (item in kinds.asList() ?? []) {
+    println($"{item.kind()} {item.isNull()} {item.isBool()} {item.isInt()} {item.isReal()} {item.isNumber()} {item.isString()} {item.isArray()} {item.isObject()}");
+}
+
+// Building and changing: the values inside are shared.
+const doc = json::object();
+doc.set("title", json::of("Ikizama"));
+doc.set("tags", json::array());
+const tags = doc.get("tags");
+if (tags is json::Value) {
+    tags.push(json::of("language"));
+    tags.push(json::of(42));
+}
+doc.set("title", json::of("生き様"));
+doc.set("empty", json::null());
+println(doc);
+println(doc.remove("empty"));
+println(doc.remove("empty"));
+println(doc);
+const copy = doc.copy();
+copy.set("title", json::of("copy"));
+println(doc.get("title")?.asString() ?? "?");
+
+// json::of.
+enum Season { Spring, Summer }
+println(json::of(none));
+println(json::of([1, 2, 3]));
+println(json::of([[1.0], [2.5, -0.5]]));
+println(json::of({"b": true, "a": false}));
+println(json::of({Season::Spring: 1, Season::Summer: 2}));
+println(json::of([Season::Summer]));
+println(json::of((1, "two", 3.0)));
+println(json::of([doc, doc]));
+println(json::of(0.1 + 0.2));
+
+// Equality: the members of the objects in any order; ints and reals are different values.
+println(json::parse("{\"a\": 1, \"b\": [1, 2]}")? == json::parse("{\"b\": [1, 2], \"a\": 1}")?);
+println(json::parse("1")? == json::parse("1.0")?);
+println(json::parse("[1, 2]")? != json::parse("[2, 1]")?);
+println($"{json::of("quote \" and \\ and \n")}");
+
+// stringify.
+println(json::stringify(json::parse("{\"a\": [1, {\"b\": null}], \"c\": {}, \"d\": []}")?, indent: 4));
+println(json::stringify(json::of([1, 2]), 0));
+
+// expect-output: json::Kind::Object\n
+// expect-output: Mio\n17\n17\n-1\n1.58\ntrue\ntrue\ntrue\ntrue\nHana\ntrue\ntrue\n2\ntrue\n7\n
+// expect-output: name,age,height,student,club,friends,scores\nRen\nHana\n95\ntrue\n
+// expect-output: json::Kind::Null true false false false false false false false\n
+// expect-output: json::Kind::Bool false true false false false false false false\n
+// expect-output: json::Kind::Int false false true false true false false false\n
+// expect-output: json::Kind::Real false false false true true false false false\n
+// expect-output: json::Kind::String false false false false false true false false\n
+// expect-output: json::Kind::Array false false false false false false true false\n
+// expect-output: json::Kind::Object false false false false false false false true\n
+// expect-output: {"title":"生き様","tags":["language",42],"empty":null}\ntrue\nfalse\n
+// expect-output: {"title":"生き様","tags":["language",42]}\n生き様\n
+// expect-output: null\n[1,2,3]\n[[1.0],[2.5,-0.5]]\n{"b":true,"a":false}\n{"Spring":1,"Summer":2}\n["Summer"]\n
+// expect-output: [1,"two",3.0]\n[{"title":"生き様","tags":["language",42]},{"title":"生き様","tags":["language",42]}]\n0.30000000000000004\n
+// expect-output: true\nfalse\ntrue\n"quote \\\" and \\\\ and \\n"\n
+// expect-output: {\n    "a": [\n        1,\n        {\n            "b": null\n        }\n    ],\n    "c": {},\n    "d": []\n}\n
+// expect-output: [1,2]\n

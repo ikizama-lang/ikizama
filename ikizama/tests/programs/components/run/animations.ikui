@@ -1,0 +1,26 @@
+// U15: the behaviors and the animations of a component: the motion given once or followed like a binding, the animations
+// as objects of the tree (kept by the item or the group around them), and a property named where a ui::Property is
+// expected: the property itself, not its value.
+// expect-output: behavior width=ease150() behavior width=ease100(value) add Animation to Item add Animation to Sequence add Sequence to Item\n
+// expect-output: 3\n
+// expect-output: shown: Item [Text, Text, Item]\n
+import io;
+import ui;
+
+component Shown : ui::Item {
+    property speed : int = 100;
+    property total : real = 0.0;
+
+    ui::Text { behavior width: ui::Ease(150); }
+    ui::Text { behavior width: ui::Ease(speed); }
+    ui::Animation { id: grow; target: total; to: 3.0; }
+    ui::Item {
+        ui::Sequence { ui::Animation { target: total; } }
+    }
+    onCompleted {
+        io::println(ui::bindings());
+        // The target is the object of the property: a write through it is one of `total`.
+        grow.target?.value = grow.to;
+        io::println(total);
+    }
+}

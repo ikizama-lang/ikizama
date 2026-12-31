@@ -1,0 +1,7 @@
+// expect-error: compile 5:16 E0206 cannot assign to constant `x`
+// T36: a constant cannot be assigned, whether its value is known at compile time or computed at run time, also from
+// a function. Each block is one case.
+
+{ const x = 1; x = 2; }
+{ fun f() : int { return 1; } const g = f(); g = 3; } // cannot assign to constant `g`
+{ const s : string = 'a'; fun h() : none { s = 'b'; } h(); } // cannot assign to constant `s`

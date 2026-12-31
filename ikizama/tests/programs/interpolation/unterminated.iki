@@ -1,0 +1,3 @@
+// expect-error: scan 3:14 E0002 unterminated string
+// T44a: an interpolated string ends on its line, also inside a placeholder.
+const text = $"value {1 + 2

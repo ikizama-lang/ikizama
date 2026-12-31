@@ -1,0 +1,17 @@
+import "solution.iki";
+
+#[test]
+fun groups() {
+    const grades = solution::byGrade({"Mio": 92, "Ren": 75, "Aoi": 90, "Sora": 59, "Yuki": 74});
+    assert(grades.length() == 4);
+    assert(grades["A"] == ["Aoi", "Mio"]);
+    assert(grades["B"] == ["Ren"]);
+    assert(grades["C"] == ["Yuki"]);
+    assert(grades["F"] == ["Sora"]);
+}
+
+#[test]
+fun gradesOfNobody() {
+    assert(solution::byGrade({}).isEmpty());
+    assert(!solution::byGrade({"Mio": 100}).contains("B"));
+}

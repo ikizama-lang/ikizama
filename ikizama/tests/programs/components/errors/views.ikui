@@ -1,0 +1,19 @@
+// U23: the element of a view belongs to the list; a view has one `for`; what a repeater goes over.
+// expect-error: compile 12:35 E0206 cannot assign to the element `name` of a view
+import ui;
+
+component Rows : ui::Item {
+    property names : list<string> = ["a", "b"];
+
+    ui::View {
+        for (name in names) {
+            ui::Area {
+                label: name;
+                onClicked(x, y) { name = "c"; }
+            }
+        }
+        ui::Text { }
+        for (index in range(0, 2)) ui::Text { }
+    }
+    ui::View { for (x in 3) ui::Text { } }
+}

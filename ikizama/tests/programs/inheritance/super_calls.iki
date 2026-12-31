@@ -1,0 +1,42 @@
+// expect-output: [base] hello\n[loud] [base] HELLO!\n[base] hi\n[loud] [base] HEY!\n
+// T34: `super.m()` calls the method of the base class (not the override), also through several levels and from a
+// method bound to its instance.
+import io;
+import strings;
+use io::println;
+
+class Speaker {
+    fun say(text : string) : string {
+        return "[base] " + text;
+    }
+
+    fun greet() : string {
+        return this.say("hello");
+    }
+}
+
+class Loud : Speaker {
+    override fun say(text : string) : string {
+        return "[loud] " + super.say(strings::toUpper(text) + "!");
+    }
+}
+
+class Quiet : Loud {
+    override fun say(text : string) : string {
+        if (text == "hello") {
+            return super.say("hey");
+        }
+        return "?";
+    }
+
+    fun plain() : string {
+        return Speaker().say("hi");
+    }
+}
+
+println(Speaker().greet());
+println(Loud().greet());
+const quiet = Quiet();
+println(quiet.plain());
+const bound = quiet.greet;
+println(bound());

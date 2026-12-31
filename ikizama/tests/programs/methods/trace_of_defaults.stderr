@@ -1,0 +1,9 @@
+error[E0500]: integer division by 0
+ --> methods/trace_of_defaults.iki:8:16
+  |
+8 |         return n / by;
+  |                ^^^^^^
+  |
+  = note: stack trace (innermost call first):
+            at step (methods/trace_of_defaults.iki:8)
+            at <script> (methods/trace_of_defaults.iki:27)

@@ -1,0 +1,9 @@
+// T44h: the trace of an error inside a function called by time::measure.
+// expect-error: runtime 6:12 E0500 integer division by 0
+// expect-trace: fail:6 <lambda>:9 <host> <script>:9
+import time;
+fun fail(x : int) : int {
+    return 1 / x;
+}
+
+time::measure(() => fail(0));

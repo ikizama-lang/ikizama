@@ -1,0 +1,33 @@
+// U23: a ListView of 100,000 rows of the controls (an icon, a text, a second one, a value at the end), scrolled each frame by
+// more than a row (a fast wheel): the rows that go out of sight are given to those that come in.
+import controls;
+import ui;
+
+export component List : controls::Window {
+    const rows : ui::ListModel<int> = ui::ListModel(range(0, 100000));
+    var step : real = 50.0;
+
+    title: "list";
+    width: 1920.0;
+    height: 1080.0;
+
+    controls::ListView {
+        id: view;
+        anchors.fill: parent;
+        for (row in rows) controls::ListItem {
+            text: $"Row {row}";
+            detail: $"The number {row * 7} of the list";
+            icon: if (row % 2 == 0) "bookmark" else "star";
+            controls::Label { text: $"{row % 100} %"; }
+        }
+    }
+
+    onCompleted {
+        ui::every(0, fun () {
+            if (view.contentY + step < 0.0 || view.contentY + step > 4000000.0) {
+                step = -step;
+            }
+            view.contentY += step;
+        });
+    }
+}

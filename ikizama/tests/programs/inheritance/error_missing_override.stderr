@@ -1,0 +1,13 @@
+error[E0232]: the method `speak` of `Derived` overrides a method of `Base` without `override`
+ --> inheritance/error_missing_override.iki:7:9
+  |
+7 |     fun speak() : string { return "derived"; }
+  |         ^^^^^ overrides `Base`::speak
+  |
+  = help: write `override fun speak(...)` if it is meant to replace it, or give it another name
+  = fix: add `override` (to review)
+  |
+7 -     fun speak() : string { return "derived"; }
+7 +     override fun speak() : string { return "derived"; }
+
+error: could not compile `inheritance/error_missing_override.iki` due to 1 previous error

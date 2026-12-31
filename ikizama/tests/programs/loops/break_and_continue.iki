@@ -1,0 +1,29 @@
+// T23: `continue` skips to the next iteration (the increment of a `for` still runs), `break` leaves the loop.
+// expect-output: 1 3 5 7 \n
+// expect-output: 1 2 3 \n
+// expect-value: 16
+
+import io; use io::print; use io::println; var sum = 0;
+for (var i = 0; i < 100; i = i + 1) {
+    if (i / 2 * 2 == i) {
+        continue;
+    }
+    if (i > 7) {
+        break;
+    }
+    print(i + " ");
+    sum = sum + i;
+}
+println("");
+
+var n = 0;
+while (true) {
+    n = n + 1;
+    if (n > 3) {
+        break;
+    }
+    print(n + " ");
+}
+println("");
+
+sum;

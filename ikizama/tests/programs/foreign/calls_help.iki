@@ -1,0 +1,12 @@
+// T84: the calls that are written another way.
+const xs = [1, 2];
+printf("%d", 1);
+const a = List<int>();
+const b = isinstance(xs, xs);
+const c = require("io");
+console.log("a");
+System.out.println("a");
+std::cout << "a";
+y = 3;
+
+// expect-error: compile 3:1 E0200 undefined function `printf`

@@ -1,0 +1,8 @@
+// expect-error: compile 5:13 E0201 the name `a` is given twice
+// T32a: a pattern gives each name once.
+fun f(t : (int, int)) : int {
+    return match (t) {
+        (a, a) => a,
+        _ => 0,
+    };
+}

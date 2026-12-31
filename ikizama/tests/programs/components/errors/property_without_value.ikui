@@ -1,0 +1,10 @@
+// expect-error: compile 5:14 E0257 the property `target` of type `ui::Item` needs a value
+import ui;
+
+component Shown : ui::Item {
+    property target : ui::Item;
+    property maybe : ui::Item?;
+    property color2 : ui::Color;
+    property fine : list<ui::Item>;
+    var plain : ui::Color;
+}

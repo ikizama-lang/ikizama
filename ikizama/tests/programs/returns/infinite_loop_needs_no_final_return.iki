@@ -1,0 +1,15 @@
+// expect-value: 6
+// T17: a loop whose condition is always `true` never ends (there is no `break` yet), so the end of the
+// function cannot be reached and no final `return` is needed.
+
+fun firstMultipleOfThree(start : int) : int {
+    var n : int = start;
+    while (true) {
+        if (n / 3 * 3 == n) {
+            return n;
+        }
+        n = n + 1;
+    }
+}
+
+firstMultipleOfThree(4);

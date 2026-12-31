@@ -1,0 +1,5 @@
+// A program next to the compiled library geo that it imports: found without a search path.
+import io;
+import geo;
+
+io::println(geo::area(2.0, 3.5));

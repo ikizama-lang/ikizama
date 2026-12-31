@@ -1,0 +1,35 @@
+// Components from a program: made, given values, followed, extended.
+// expect-output: Item [Text "card", Area]\n
+// expect-output: pressed by hand\n
+// expect-output: Item [Text "new", Area] 6\n
+// expect-output: 9\n
+// expect-output: Item [Text "special", Area] 8\n
+// expect-output: Item [Text "made", Area]\n
+// expect-output: 6\n
+import io;
+import ui;
+import "card.ikui";
+import "card.ikui" as again;
+
+const c = card::Card();
+io::println(c.describe());
+c.caption = "new";
+c.sizes.push(3);
+c.pressed.connect((v) => io::println($"pressed {v}"));
+c.pressed("by hand");
+io::println($"{c.describe()} {c.total}");
+c.total = 9;
+c.sizes.push(4);
+io::println(c.total);
+
+class Special : card::Card {
+    var extra : int;
+    fun init(extra : int) { super.init(); this.extra = extra; this.caption = "special"; }
+    fun both() : int { return this.extra + this.total; }
+}
+const s = Special(5);
+io::println($"{s.describe()} {s.both()}");
+io::println(again::make("made").describe());
+const values = card::Values();
+values.n += 2;
+io::println(values.double);

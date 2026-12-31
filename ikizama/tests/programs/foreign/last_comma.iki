@@ -1,0 +1,16 @@
+// T88: a comma after the last argument or parameter, as in Python, Rust and TypeScript.
+// expect-error: parse 6:12 E0100 expected another parameter after `,`, found `)`
+// expect-fixed: safe
+fun add(
+    a : int,
+    b : int,
+) : int {
+    return a + b;
+}
+
+const sum = add(
+    1,
+    2,
+);
+const add3 = fun (x : int,) : int { return add(x, 3,); };
+add3(sum);

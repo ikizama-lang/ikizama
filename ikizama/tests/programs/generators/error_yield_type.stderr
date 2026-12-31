@@ -1,0 +1,18 @@
+error[E0407]: mismatched types
+ --> generators/error_yield_type.iki:4:11
+  |
+3 | fun _numbers() : generator<int> {
+  |                  -------------- expected `int` because of the return type
+4 |     yield "one";
+  |           ^^^^^ expected `int`, found `string`
+
+error[E0407]: mismatched types
+ --> generators/error_yield_type.iki:5:12
+  |
+3 | fun _numbers() : generator<int> {
+  |                  -------------- expected `int` because of the return type
+...
+5 |     yield* ["two"];
+  |            ^^^^^^^ expected `int`, found `string`
+
+error: could not compile `generators/error_yield_type.iki` due to 2 previous errors

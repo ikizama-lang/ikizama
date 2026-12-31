@@ -1,0 +1,16 @@
+# U26: the example of drag and drop driven from outside: a row dragged over the other list and where it would go, the
+# drop, files of another application, a task copied and pasted.
+press TaskRow "Call the bank"
+hover TaskRow "Water the plants" --at 40,28
+get #done
+release
+find #done >> TaskRow
+drop #files --file /home/me/notes.txt --file "/home/me/a photo.png"
+find #files >> Label
+drop #todo --text "Read the mail"
+click TaskRow "Buy coffee"
+click Button "Copy"
+clipboard
+click Button "Paste"
+find #todo >> TaskRow
+check

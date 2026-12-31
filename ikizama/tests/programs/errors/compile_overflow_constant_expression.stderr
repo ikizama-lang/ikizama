@@ -1,0 +1,21 @@
+warning[W0001]: unused variable `x`
+ --> errors/compile_overflow_constant_expression.iki:4:5
+  |
+4 | var x : int = 9223372036854775807 + 1;
+  |     ^
+  |
+  = help: if this is intentional, prefix it with an underscore: `_x`
+  = fix: prefix it with an underscore (intentionally unused) (to review)
+  |
+4 - var x : int = 9223372036854775807 + 1;
+4 + var _x : int = 9223372036854775807 + 1;
+
+error[E0501]: integer overflow: 9223372036854775807 + 1 does not fit in `int`
+ --> errors/compile_overflow_constant_expression.iki:4:15
+  |
+4 | var x : int = 9223372036854775807 + 1;
+  |               ^^^^^^^^^^^^^^^^^^^^^^^ this constant expression always fails
+  |
+  = note: an expression of constants is evaluated by the compiler
+
+error: could not compile `errors/compile_overflow_constant_expression.iki` due to 1 previous error; 1 warning emitted

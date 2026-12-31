@@ -1,0 +1,5 @@
+// expect-error: parse 4:5 E0117 an enum can be declared only at the top level or inside a namespace
+// T31: like a class.
+fun f() {
+    enum Local { A }
+}

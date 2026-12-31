@@ -1,0 +1,9 @@
+error[E0115]: only fields and methods are allowed in a class
+ --> classes/statement_in_class.iki:4:5
+  |
+4 |     x = 2;
+  |     ^ not a `var`, a `const` or a `fun`
+  |
+  = help: declare a field with `var name : type;` and a method with `fun name() { ... }`
+
+error: could not compile `classes/statement_in_class.iki` due to 1 previous error

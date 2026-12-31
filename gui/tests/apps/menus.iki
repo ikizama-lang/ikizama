@@ -1,0 +1,211 @@
+// The actions and the menus (U25) on the "Menus" page of the gallery, with the mouse and with the keyboard: the bar of the
+// menus, a submenu, the shortcuts and the buttons of the toolbar that share the actions, a context menu, the menu of a
+// field; their images, light and dark, which gui/docs/menus.md and controls.md show.
+import ui;
+import controls;
+import "../../examples/gallery.ikui" as gallery;
+
+use controls::theme;
+use ui::test::click;
+use ui::test::exists;
+use ui::test::focus;
+use ui::test::has;
+use ui::test::hover;
+use ui::test::pressKey;
+use ui::test::settle;
+use ui::test::text;
+
+const _main = gallery::Gallery();
+
+const appearance = ui::appearance();
+
+fun open() {
+    click("Tab \"Menus\"");
+    settle();
+}
+
+fun told() : string {
+    return text("#menusTold");
+}
+
+#[test]
+fun barWithTheMouse() {
+    open();
+    click("MenuBarItem \"File\"");
+    assert(has("MenuBarItem \"File\"", "expanded") && exists("MenuItem \"Save\""));
+    ui::test::checkLayout();
+    // The pointer over another title opens its menu.
+    assert(has("MenuItem \"Save as...\"", "disabled"));
+    hover("MenuBarItem \"View\"");
+    assert(has("MenuBarItem \"View\"", "expanded") && !exists("MenuItem \"Save\""));
+    click("MenuItem \"Zoom in\"");
+    assert(told() == "Nothing done yet, zoom 125%" && !exists("Menu"));
+    // A submenu opens under the pointer.
+    click("MenuBarItem \"File\"");
+    hover("MenuItem \"Open recent\"");
+    assert(has("MenuItem \"Open recent\"", "expanded"));
+    click("MenuItem \"todo.txt\"");
+    assert(told() == "Open todo.txt, zoom 125%" && !exists("Menu"));
+    // A press on a title, moved to an item and released there.
+    ui::test::press("MenuBarItem \"File\"");
+    hover("MenuItem \"New\"");
+    ui::test::release();
+    assert(told() == "New, zoom 125%" && !exists("Menu"));
+    // Another click on the title closes it, a press outside too.
+    click("MenuBarItem \"Format\"");
+    click("MenuBarItem \"Format\"");
+    assert(!exists("Menu"));
+    click("MenuBarItem \"Format\"");
+    click("#menusTold");
+    assert(!exists("Menu"));
+}
+
+#[test]
+fun barWithTheKeyboard() {
+    open();
+    focus("#menuField");
+    // Alt and a mnemonic; the arrows through the items and the menus.
+    pressKey("Alt+V");
+    assert(has("MenuItem \"Zoom in\"", "current"));
+    pressKey("Down");
+    pressKey("Return");
+    assert(told() == "Nothing done yet, zoom 75%" && has("#menuField", "focused"));
+    pressKey("Alt+F");
+    pressKey("Right");
+    assert(has("MenuBarItem \"Format\"", "expanded"));
+    pressKey("Left");
+    // Around, over the disabled one.
+    pressKey("Up");
+    pressKey("Up");
+    assert(has("MenuItem \"Open recent\"", "current"));
+    pressKey("Right");
+    assert(has("MenuItem \"notes.txt\"", "current"));
+    pressKey("Escape");
+    assert(!exists("MenuItem \"notes.txt\"") && exists("MenuItem \"Open recent\""));
+    pressKey("Escape");
+    assert(!exists("Menu"));
+    // F10 and Alt alone: the keys on the bar.
+    pressKey("F10");
+    assert(has("MenuBarItem \"File\"", "current"));
+    pressKey("Right");
+    pressKey("Down");
+    assert(has("MenuBarItem \"Format\"", "expanded") && has("MenuItem \"Bold\"", "current"));
+    pressKey("B");
+    assert(has("#boldButton", "checked"));
+    pressKey("Alt");
+    assert(has("MenuBarItem \"File\"", "current"));
+    pressKey("Escape");
+    assert(has("#menuField", "focused") && !has("MenuBarItem \"File\"", "current"));
+}
+
+#[test]
+fun shortcutsAndButtons() {
+    open();
+    // The shortcuts of the actions, also from a field that has the focus (it does not take them).
+    focus("#menuField");
+    pressKey("Ctrl+S");
+    pressKey("Ctrl+S");
+    assert(told() == "Saved 2, zoom 100%");
+    pressKey("Ctrl+B");
+    assert(has("#boldButton", "checked"));
+    // The field takes its own: Ctrl+A selects its text, not something of the page.
+    ui::test::typeText("text");
+    pressKey("Ctrl+A");
+    assert(has("#menuField >> FieldText", "selection=0-4"));
+    // The buttons of the toolbar run the same actions, and show their state.
+    click("#saveButton");
+    assert(told() == "Saved 3, zoom 100%");
+    click("#boldButton");
+    assert(!has("#boldButton", "checked"));
+    click("MenuBarItem \"Format\"");
+    assert(!has("MenuItem \"Bold\"", "checked"));
+    pressKey("Escape");
+    // A disabled action: its shortcut does nothing.
+    for (_step in range(0, 6)) {
+        pressKey("Ctrl+-");
+    }
+    assert(told() == "Saved 3, zoom 50%");
+    click("MenuBarItem \"View\"");
+    assert(has("MenuItem \"Zoom out\"", "disabled"));
+    pressKey("Escape");
+    // On another page the shortcuts are not there.
+    click("Tab \"Dialogs\"");
+    pressKey("Ctrl+S");
+    open();
+    assert(told() == "Saved 3, zoom 50%");
+}
+
+#[test]
+fun contextMenus() {
+    open();
+    click("#sheet", button: ui::MouseButton::Right);
+    assert(exists("#sheetMenu") && has("MenuItem \"Bold\"", "enabled"));
+    click("MenuItem \"Reset the zoom\"");
+    assert(!exists("#sheetMenu"));
+    focus("#sheet");
+    pressKey("Menu");
+    assert(has("MenuItem \"Bold\"", "current"));
+    pressKey("Return");
+    assert(has("#boldButton", "checked"));
+    // The menu of a field: what can be done with its text.
+    focus("#menuField");
+    ui::test::typeText("Ada");
+    pressKey("Ctrl+A");
+    click("#menuField", button: ui::MouseButton::Right);
+    assert(has("MenuItem \"Copy\"", "enabled") && has("MenuItem \"Redo\"", "disabled"));
+    click("MenuItem \"Cut\"");
+    assert(text("#menuField >> FieldText") == "" && ui::test::clipboard() == "Ada");
+    click("#menuField", button: ui::MouseButton::Right);
+    assert(has("MenuItem \"Copy\"", "disabled"));
+    click("MenuItem \"Paste\"");
+    assert(text("#menuField >> FieldText") == "Ada");
+    pressKey("Shift+F10");
+    pressKey("U");
+    assert(text("#menuField >> FieldText") == "");
+}
+
+// The page in the other looks, without problems.
+#[test]
+fun looks() {
+    open();
+    for (look in [0, 1, 2]) {
+        appearance.scheme = if (look == 1) ui::ColorScheme::Dark else ui::ColorScheme::Light;
+        appearance.density = if (look == 2) ui::Density::Touch else ui::Density::Compact;
+        appearance.highContrast = look == 2;
+        if (look == 1) {
+            click("Switch \"Right to left\"");
+        }
+        for (title in ["File", "Format", "View"]) {
+            click($"MenuBarItem \"{title}\"");
+            settle();
+            ui::test::checkLayout();
+            pressKey("Escape");
+        }
+        click("#sheet", button: ui::MouseButton::Right);
+        ui::test::checkLayout();
+        pressKey("Escape");
+    }
+}
+
+#[test]
+fun images() {
+    open();
+    for (scheme in [ui::ColorScheme::Light, ui::ColorScheme::Dark]) {
+        appearance.scheme = scheme;
+        const suffix = if (theme.dark) "dark" else "light";
+        click("MenuBarItem \"File\"");
+        hover("MenuItem \"Open recent\"");
+        hover("MenuItem \"letters.txt\"");
+        ui::test::snapshot($"menu_{suffix}");
+        pressKey("Escape");
+        pressKey("Escape");
+        // The mnemonics underlined, from the keys.
+        pressKey("Alt+O");
+        ui::test::snapshot($"mnemonics_{suffix}");
+        pressKey("Escape");
+        click("#sheet", button: ui::MouseButton::Right);
+        ui::test::snapshot($"context_{suffix}");
+        pressKey("Escape");
+        settle();
+    }
+}

@@ -1,0 +1,22 @@
+export fun toFahrenheit(celsius : real) : real {
+    return celsius * 9.0 / 5.0 + 32.0;
+}
+
+export fun average(values : list<int>) : real? {
+    if (values.isEmpty()) {
+        return none;
+    }
+
+    return values.reduce(0, (total, value) => total + value).toReal() / values.length().toReal();
+}
+
+export fun report(name : string, values : list<int>) : string {
+    const mean = average(values);
+
+    if (mean == none) {
+        return $"{name}: no data";
+    }
+
+    const ordered = values.sorted();
+    return $"{name}: min {ordered[0]}, max {ordered[ordered.length() - 1]}, average {mean:.1}";
+}

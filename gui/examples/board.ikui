@@ -1,0 +1,521 @@
+// A project board (U18, on the views of U23): a list of more than 5000 rows of three kinds (a task, a progress, a note),
+// each one a component of its own, under the titles of their sections; filters, statistics, rows added and removed.
+//
+//     ikizama-gui gui/examples/board.ikui
+//
+// Click a box to tick a task, × to remove it, a bar to move it on; the buttons above filter the list.
+//
+// The view makes only the rows in sight; what is shown and what is counted are models made from the one of the entries,
+// which a change updates for the entries that changed (docs/lists.md).
+import ui;
+
+const ink = ui::color("#0f172a");
+// U28: the texts are readable on the page and on the rows (4.5:1, docs/accessibility.md).
+const muted = ui::color("#475569");
+const faint = ui::color("#5b6678");
+const line = ui::color("#e2e8f0");
+const surface = ui::color("#ffffff");
+const hover = ui::color("#f8fafc");
+const page = ui::color("#f1f5f9");
+const accent = ui::color("#4f46e5");
+const green = ui::color("#15803d");
+
+enum Kind { Task, Progress, Note }
+
+// What a row shows: a model without a tree, whose properties the rows, the filters and the counts follow.
+component Entry {
+    property kind : Kind = Kind::Task;
+    property section : string;
+    property title : string;
+    property tag : string;
+    property priority : int = 0;
+    property done : bool = false;
+    property progress : real = 0.0;
+}
+
+fun task(section : string, title : string, tag : string, priority : int, done : bool) : Entry {
+    const e = Entry();
+    e.section = section;
+    e.title = title;
+    e.tag = tag;
+    e.priority = priority;
+    e.done = done;
+    return e;
+}
+
+fun progress(section : string, title : string, value : real) : Entry {
+    const e = Entry();
+    e.kind = Kind::Progress;
+    e.section = section;
+    e.title = title;
+    e.progress = value;
+    return e;
+}
+
+fun note(section : string, text : string) : Entry {
+    const e = Entry();
+    e.kind = Kind::Note;
+    e.section = section;
+    e.title = text;
+    return e;
+}
+
+// The entries of the board: a few written by hand, then many more made up, in sections of fifty.
+fun board() : list<Entry> {
+    const entries = [
+        task("Design", "Sketch the board", "design", 2, true),
+        task("Design", "Pick the colors of the tags", "design", 1, false),
+        progress("Design", "Icons", 0.4),
+        task("Code", "Rows of different kinds", "code", 3, true),
+        task("Code", "Filters and statistics", "code", 2, false),
+        task("Code", "Remove a task with its button", "code", 1, false),
+        progress("Code", "Tests", 0.7),
+        note(
+            "Code",
+            "A note is a row too: its text wraps at the width of the list, and the row grows with it. Resize the window to see it."
+        ),
+        task("Docs", "Write the chapter of the guide", "docs", 2, false),
+        progress("Docs", "Reference", 1.0),
+    ];
+    const verbs = ["Write", "Review", "Fix", "Test", "Draw", "Measure", "Rename", "Document", "Simplify", "Ship"];
+    const things = [
+        "the header",
+        "the filters",
+        "a row",
+        "the colors",
+        "the scroll bar",
+        "the notes",
+        "the tags",
+        "the statistics",
+        "the buttons",
+        "the layout",
+        "the icons",
+        "the empty state"
+    ];
+    const tags = ["design", "code", "docs", "inbox"];
+    // A sequence that looks random, the same at every run.
+    var seed = 7;
+    for (n in range(0, 5000)) {
+        seed = (seed * 1103515245 + 12345) % 2147483648;
+        const week = $"Week {n / 50 + 1}";
+        if (n % 17 == 0) {
+            entries.push(progress(week, $"Milestone {n / 17}", (seed % 11).toReal() / 10.0));
+        }
+        else if (n % 29 == 0) {
+            entries.push(
+                note(
+                    week,
+                    $"Note {n / 29}: {things[seed % things.length()]} could wait for the next week, unless " +
+                        "someone asks for it first; then it goes to the top of the list."
+                )
+            );
+        }
+        else {
+            entries.push(
+                task(
+                    week,
+                    $"{verbs[seed % verbs.length()]} {things[(seed / 7) % things.length()]} #{n}",
+                    tags[(seed / 13) % tags.length()],
+                    (seed / 3) % 4,
+                    seed % 3 == 0
+                )
+            );
+        }
+    }
+    return entries;
+}
+
+// The color of a tag.
+fun tagColor(tag : string) : ui::Color {
+    return
+        if (tag == "design") ui::color("#be185d")
+        else if (tag == "code") ui::color("#1d4ed8")
+        else if (tag == "docs") ui::color("#92400e")
+        else ui::color("#475569");
+}
+
+// A small label with a colored background, as wide as its text.
+component Chip : ui::Rectangle {
+    property label : string;
+    property tint : ui::Color = muted;
+
+    width: caption.implicitWidth + 16.0;
+    height: 22.0;
+    radius: 11.0;
+    color: tint.withAlpha(0.12);
+
+    ui::Text {
+        id: caption;
+        anchors.centerIn: parent;
+        text: label;
+        color: tint;
+        fontSize: 12.0;
+        fontWeight: 600;
+    }
+}
+
+// The title of a section, with the number of its open tasks; it stays over the rows that scroll under it.
+component SectionRow : ui::Rectangle {
+    property title : string;
+    property pending : ui::Model<Entry> = ui::ListModel<Entry>();
+
+    height: 40.0;
+    color: page;
+
+    ui::Text {
+        x: 16.0;
+        anchors.bottom: parent.bottom;
+        anchors.bottomMargin: 6.0;
+        text: title.toUpper();
+        color: muted;
+        fontSize: 12.0;
+        fontWeight: 700;
+        letterSpacing: 1.0;
+    }
+    ui::Text {
+        anchors.right: parent.right;
+        anchors.rightMargin: 16.0;
+        anchors.bottom: parent.bottom;
+        anchors.bottomMargin: 6.0;
+        text: if (pending.count == 0) "all done" else $"{pending.count} open";
+        color: faint;
+        fontSize: 12.0;
+    }
+}
+
+// A task: a box to tick, its title, its tag, its priority as dots, a button that removes it.
+component TaskRow : ui::Rectangle {
+    property title : string;
+    property tag : string;
+    property priority : int = 0;
+    property done : bool = false;
+    signal toggled();
+    signal removed();
+
+    height: 48.0;
+    radius: 10.0;
+    color: if (row.containsMouse) hover else surface;
+
+    ui::MouseArea {
+        id: row;
+        anchors.fill: parent;
+        hoverEnabled: true;
+    }
+    ui::RowLayout {
+        anchors.fill: parent;
+        anchors.leftMargin: 14.0;
+        anchors.rightMargin: 10.0;
+        spacing: 12.0;
+
+        // The box.
+        ui::Rectangle {
+            layout.verticalAlignment: ui::Alignment::Center;
+            width: 20.0;
+            height: 20.0;
+            radius: 6.0;
+            color: if (done) green else surface;
+            borderWidth: if (done) 0.0 else 2.0;
+            borderColor: if (box.containsMouse) accent else line;
+
+            ui::Rectangle {
+                anchors.centerIn: parent;
+                width: 8.0;
+                height: 8.0;
+                radius: 2.0;
+                color: surface;
+                visible: done;
+            }
+            ui::MouseArea {
+                id: box;
+                // Easier to hit than the box itself.
+                anchors.fill: parent;
+                anchors.margins: -4.0;
+                hoverEnabled: true;
+                cursor: ui::Cursor::PointingHand;
+                onClicked { toggled(); }
+            }
+        }
+        ui::Text {
+            layout.fillWidth: true;
+            layout.verticalAlignment: ui::Alignment::Center;
+            text: title;
+            color: if (done) faint else ink;
+            fontSize: 14.0;
+            elide: ui::TextElide::End;
+        }
+        Chip {
+            layout.verticalAlignment: ui::Alignment::Center;
+            label: tag;
+            tint: tagColor(tag);
+        }
+        // The priority: three dots, the first ones colored.
+        ui::Row {
+            layout.verticalAlignment: ui::Alignment::Center;
+            spacing: 3.0;
+            for (i in range(0, 3)) ui::Rectangle {
+                width: 6.0;
+                height: 6.0;
+                radius: 3.0;
+                color: if (i < priority) ui::color("#f97316") else line;
+            }
+        }
+        // Remove, shown under the mouse.
+        ui::Rectangle {
+            layout.verticalAlignment: ui::Alignment::Center;
+            width: 26.0;
+            height: 26.0;
+            radius: 13.0;
+            color: if (bin.containsMouse) ui::color("#fee2e2") else surface.withAlpha(0.0);
+            opacity: if (row.containsMouse || bin.containsMouse) 1.0 else 0.0;
+
+            ui::Text {
+                anchors.centerIn: parent;
+                text: "×";
+                color: if (bin.containsMouse) ui::color("#dc2626") else faint;
+                fontSize: 18.0;
+            }
+            ui::MouseArea {
+                id: bin;
+                anchors.fill: parent;
+                hoverEnabled: true;
+                cursor: ui::Cursor::PointingHand;
+                onClicked { removed(); }
+            }
+        }
+    }
+}
+
+// A progress: its title, its percentage, a bar that a click moves on by a tenth.
+component ProgressRow : ui::Rectangle {
+    property title : string;
+    property value : real = 0.0;
+    signal advanced();
+
+    height: 58.0;
+    radius: 10.0;
+    color: surface;
+
+    ui::Text { x: 14.0; y: 10.0; text: title; color: ink; fontSize: 14.0; }
+    ui::Text {
+        anchors.right: parent.right;
+        anchors.rightMargin: 14.0;
+        y: 10.0;
+        text: $"{(value * 100.0).round()}%";
+        color: if (value >= 1.0) green else muted;
+        fontSize: 13.0;
+        fontWeight: 600;
+    }
+    ui::Rectangle {
+        id: track;
+        x: 14.0;
+        y: 36.0;
+        width: parent.width - 28.0;
+        height: 8.0;
+        radius: 4.0;
+        color: line;
+
+        ui::Rectangle {
+            width: track.width * value;
+            height: 8.0;
+            radius: 4.0;
+            color: if (value >= 1.0) green else accent;
+        }
+        ui::MouseArea {
+            anchors.fill: parent;
+            anchors.margins: -8.0;
+            cursor: ui::Cursor::PointingHand;
+            onClicked { advanced(); }
+        }
+    }
+}
+
+// A note: a text that wraps, with a stripe on its left.
+component NoteRow : ui::Rectangle {
+    property text : string;
+
+    height: body.height + 20.0;
+    radius: 10.0;
+    color: ui::color("#fefce8");
+
+    ui::Rectangle { x: 0.0; y: 0.0; width: 4.0; height: parent.height; radius: 2.0; color: ui::color("#facc15"); }
+    ui::Text {
+        id: body;
+        x: 16.0;
+        y: 10.0;
+        width: parent.width - 32.0;
+        text: text;
+        wrap: ui::TextWrap::Word;
+        italic: true;
+        color: ui::color("#713f12");
+        fontSize: 13.0;
+    }
+}
+
+// A button of the filters: highlighted while it is the one chosen.
+component FilterButton : ui::Rectangle {
+    property label : string;
+    property selected : bool = false;
+    signal clicked();
+
+    width: caption.implicitWidth + 24.0;
+    height: 30.0;
+    radius: 15.0;
+    color: if (selected) accent else if (area.containsMouse) line else surface;
+    borderWidth: if (selected) 0.0 else 1.0;
+    borderColor: line;
+
+    ui::Text {
+        id: caption;
+        anchors.centerIn: parent;
+        text: label;
+        color: if (selected) surface else ink;
+        fontSize: 13.0;
+        fontWeight: 600;
+    }
+    ui::MouseArea {
+        id: area;
+        anchors.fill: parent;
+        hoverEnabled: true;
+        cursor: ui::Cursor::PointingHand;
+        onClicked { clicked(); }
+    }
+}
+
+export component Board : ui::Window {
+    const entries : ui::ListModel<Entry> = ui::ListModel(board());
+    const tasks : ui::Model<Entry> = entries.filtered((e) => e.kind == Kind::Task);
+    const pending : ui::Model<Entry> = tasks.filtered((e) => !e.done);
+    // 0 all, 1 open, 2 done.
+    property filter : int = 0;
+    property added : int = 0;
+    // What the list shows: every row, or only the tasks open or done (with the rest).
+    property shown : ui::Model<Entry> = entries.filtered(
+        (e) => e.kind != Kind::Task || filter == 0 || (filter == 1) == !e.done
+    );
+    property finished : int = tasks.count - pending.count;
+
+    title: $"Board: {finished} of {tasks.count} done";
+    width: 600.0;
+    height: 680.0;
+    color: page;
+
+    fun addTask() {
+        added += 1;
+        const tags = ["design", "code", "docs", "inbox"];
+        entries.insert(0, task("Design", $"New task {added}", tags[added % 4], added % 4, false));
+        view.scrollToIndex(0);
+    }
+
+    // The title of a section, which counts its own open tasks.
+    private fun sectionRow(name : string) : ui::Item {
+        const row = SectionRow();
+        row.title = name;
+        row.pending = pending.filtered((e) => e.section == name);
+        return row;
+    }
+
+    ui::ColumnLayout {
+        anchors.fill: parent;
+        anchors.margins: 24.0;
+        spacing: 16.0;
+
+        // The header: the title, the statistics, a bar of what is done, the button that adds a task.
+        ui::RowLayout {
+            layout.fillWidth: true;
+            spacing: 12.0;
+
+            ui::Column {
+                layout.fillWidth: true;
+                spacing: 4.0;
+                ui::Text { text: "Project board"; color: ink; fontSize: 24.0; fontWeight: 700; }
+                ui::Text {
+                    text: if (tasks.count == 0) "No tasks" else $"{finished} of {tasks.count} tasks done";
+                    color: muted;
+                    fontSize: 13.0;
+                }
+            }
+            ui::Rectangle {
+                layout.verticalAlignment: ui::Alignment::Center;
+                width: 116.0;
+                height: 36.0;
+                radius: 10.0;
+                color:
+                    if (add.pressed) ui::color("#4338ca") else if (add.containsMouse) ui::color("#6366f1") else accent;
+
+                ui::Text {
+                    anchors.centerIn: parent;
+                    text: "+ New task";
+                    color: surface;
+                    fontSize: 14.0;
+                    fontWeight: 600;
+                }
+                ui::MouseArea {
+                    id: add;
+                    anchors.fill: parent;
+                    hoverEnabled: true;
+                    cursor: ui::Cursor::PointingHand;
+                    onClicked { addTask(); }
+                }
+            }
+        }
+        ui::Rectangle {
+            layout.fillWidth: true;
+            height: 6.0;
+            radius: 3.0;
+            color: line;
+            ui::Rectangle {
+                width: if (tasks.count == 0) 0.0 else parent.width * finished.toReal() / tasks.count.toReal();
+                height: 6.0;
+                radius: 3.0;
+                color: green;
+            }
+        }
+
+        // The filters.
+        ui::Row {
+            spacing: 8.0;
+            FilterButton { label: "All"; selected: filter == 0; onClicked { filter = 0; } }
+            FilterButton { label: "Open"; selected: filter == 1; onClicked { filter = 1; } }
+            FilterButton { label: "Done"; selected: filter == 2; onClicked { filter = 2; } }
+        }
+
+        // The list: a row for each entry in sight, of the component of its kind.
+        ui::ListView {
+            id: view;
+            layout.fillWidth: true;
+            layout.fillHeight: true;
+            spacing: 6.0;
+            gutter: 12.0;
+            estimatedRowHeight: 48.0;
+            selectionMode: ui::SelectionMode::None;
+            changeMotion: ui::Ease(180);
+            section: (index) => shown.get(index).section;
+            sectionHeader: (name) => sectionRow(name);
+
+            for (entry in shown) {
+                if (entry.kind == Kind::Task) TaskRow {
+                    title: entry.title;
+                    tag: entry.tag;
+                    priority: entry.priority;
+                    done: entry.done;
+                    onToggled { entry.done = !entry.done; }
+                    onRemoved { entries.remove(entry); }
+                }
+                elif (entry.kind == Kind::Progress) ProgressRow {
+                    title: entry.title;
+                    value: entry.progress;
+                    onAdvanced { entry.progress = if (entry.progress >= 1.0) 0.0 else entry.progress + 0.1; }
+                }
+                else NoteRow { text: entry.title; }
+            }
+            if (shown.count == 0) ui::Text {
+                width: view.width;
+                text: "Nothing here";
+                color: faint;
+                alignment: ui::TextAlign::Center;
+            }
+
+            ui::ScrollBar { width: 6.0; }
+        }
+    }
+}

@@ -1,0 +1,9 @@
+error[E0300]: mismatched types
+ --> containers/wrong_index_type.iki:3:7
+  |
+3 | items["first"];
+  |       ^^^^^^^ expected `int`, found `string`
+  |
+  = note: a list is indexed by position, an `int`
+
+error: could not compile `containers/wrong_index_type.iki` due to 1 previous error

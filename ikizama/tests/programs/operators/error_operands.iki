@@ -1,0 +1,39 @@
+// expect-error: compile 34:21 E0302 cannot add `Plain` to `Plain`
+// T34d: an operator of a class needs the class to implement it and a method that takes the other operand (E0302);
+// `2.0 * v` needs `multiplyRight`; the unary `-` needs `negate`; a call of a method with overloads needs one that takes
+// the argument (E0307).
+import io;
+
+class Plain {
+}
+
+#[implements(multiply)]
+class Vector {
+    const x : real;
+    fun init(x : real) {
+        this.x = x;
+    }
+    fun multiply(k : real) : Vector {
+        return Vector(this.x * k);
+    }
+    fun multiply(other : Vector) : real {
+        return this.x * other.x;
+    }
+}
+
+#[implements(add)]
+class Either {
+    fun add(_value : int | string) : int {
+        return 1;
+    }
+    fun add(_value : int | bool) : int {
+        return 2;
+    }
+}
+
+io::println(Plain() + Plain());
+io::println(Vector(1.0) * "x");
+io::println(2.0 * Vector(1.0));
+io::println(-Vector(1.0));
+io::println(Vector(1.0).multiply(true));
+io::println(Either() + 1);

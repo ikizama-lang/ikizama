@@ -1,0 +1,29 @@
+// T84: the declarations of classes of other languages.
+struct Point { x: int; y: int = 0; }
+
+class Shape {
+    name: string;
+    int sides = 0;
+    let color : string = "red";
+    readonly : bool = true;
+
+    constructor(name: string) { this.name = name; }
+    area(): real { return 0.0; }
+    fn scale(&self, by: real) -> real { return this.area() * by; }
+    def sides_of(self) : int { return self.sides; }
+    int corners() { return this.sides; }
+}
+
+class Circle extends Shape {
+    fun init() { super.init("circle"); }
+}
+
+class Square(Shape) {
+    def __init__(self) { super.init("square"); }
+}
+
+type Names = list<string>;
+enum class Color { Red, Green }
+
+// expect-error: parse 2:1 E0132 a type with fields is declared with `class`
+// expect-fixed: safe

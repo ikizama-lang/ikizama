@@ -1,0 +1,29 @@
+export class Counter {
+    private counts: Map<string, number> = new Map();
+
+    constructor() {}
+
+    add(word: string): void {
+        if (word in counts) {
+            counts[word]++;
+        } else {
+            counts[word] = 1;
+        }
+    }
+
+    count(word: string): number {
+        return this.counts.get(word) || 0;
+    }
+
+    most(): string | null {
+        let best = null;
+        for (const [word, n] of this.counts) {
+            if (best === null || n > this.counts[best]) best = word;
+        }
+        return best;
+    }
+
+    lines(): string[] {
+        return [...this.counts.keys()].sort().map(word => `${word}: ${this.counts[word]}`);
+    }
+}

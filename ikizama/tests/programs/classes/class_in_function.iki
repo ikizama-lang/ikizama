@@ -1,0 +1,4 @@
+// expect-error: parse 3:5 E0114 a class can be declared only at the top level or inside a namespace
+fun f() {
+    class Local {}
+}

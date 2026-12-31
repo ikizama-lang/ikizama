@@ -1,0 +1,881 @@
+// A tour of Ikizama: every part of the language, one section at a time. Each section prints a title and then what its
+// code does, so that the output reads in the same order as this file.
+//
+// Run it with:   ikizama-dev run ikizama/examples/tour.iki
+// or compile it: ikizamac ikizama/examples/tour.iki && ikizama ikizama/examples/tour.ikb
+//
+// The other examples go deeper on single topics: basics.iki, functions.iki, classes.iki, shop/ (modules).
+
+// The imports come first. `import io;` makes the library `io` reachable as `io::...`; `use` gives a short name to one
+// of its members (there is no `print` statement: printing is a function of the standard library).
+import args;
+import debug;
+import encoding;
+import fs;
+import hash;
+import io;
+import json;
+import math;
+import os;
+import path;
+import regex;
+import strings;
+import time;
+import utf8;
+import uuid;
+use io::println;
+use io::print;
+
+// A small helper, used by every section: functions are hoisted, so it can be declared anywhere in the file.
+var sectionNumber = 0;
+
+fun section(title : string) {
+    sectionNumber += 1;
+    println();
+    println($"== {sectionNumber}. {title} ==");
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
+section("Values and types");
+// The types are static and checked by the compiler: `bool`, `int` (64 bits), `real` (64-bit floating point),
+// `string` (Unicode) and `none`. A `var` can change, a `const` cannot; the type is written or inferred.
+var count : int = 3;
+const pi = 3.14159;
+const name = "Hana";
+const ready = true;
+count = count + 1;
+println(count);
+println(pi);
+println(name);
+println(ready);
+// No implicit conversions: an int becomes a real only when asked (`toReal()`), a real an int with `round()`.
+println(count.toReal() * pi);
+println(pi.round());
+// An int can also be written in base 16, 2 or 8, and `_` separates the digits of any number.
+println($"{0xff} {0b1010} {0o755} {1_000_000}");
+// An int literal is a real where a real is expected (a literal, not a value nor an operand: `half * 2.0`).
+const half : real = 1;
+println(half / 2.0);
+// `string + value` concatenates the text of the value.
+println("count is " + count);
+
+// ---------------------------------------------------------------------------------------------------------------------
+section("Operators");
+println(7 / 2);               // integer division: 3
+println(7 % 2);               // remainder: 1
+println(7.0 / 2.0);           // 3.5
+println(2 + 3 * 4);           // the usual precedence: 14
+println((5 & 3) | 8);         // bitwise: 9
+println(1 << 4);              // shifts: 16
+println(!ready or count > 3); // logical operators short-circuit (`and`/`&&`, `or`/`||`)
+var total = 10;
+total += 5; // compound assignments: += -= *= /= %= &= |= ^= <<= >>=
+total *= 2;
+println(total);
+
+// ---------------------------------------------------------------------------------------------------------------------
+section("Strings and interpolation");
+// `$"..."` holds expressions between braces; after `:` a format specification (width, alignment, precision...).
+const hp = math::abs(-42); // not a constant: computed at run time
+println($"{name} has {hp} HP");
+println($"[{hp:5}] [{hp:<5}] [{hp:05}] [{255:x}] [{pi:.2}] [{name:*^8}]");
+// The strings have the methods of the library `strings`, without an import (`s.length()` is `strings::length(s)`).
+println("日本語".length()); // characters, not bytes
+println(strings::join("a,b,c".split(","), " | "));
+println("loud".toUpper());
+// Escapes `\n \t \\ \" \u{...}`; `r"..."` is raw (no escapes); three quotes open a multi-line string, without the
+// indentation of its closing line.
+println("smile: \u{1F600}");
+println(r"C:\games\new");
+println("""
+    two lines,
+      the second indented
+    """);
+/* A block comment, /* nested */ on any number of lines. */
+// `bytes` (T65) is binary data: immutable, compared and hashed like strings. `b"..."` holds ASCII characters and `\xNN`;
+// indexes give ints from 0 to 255; `toText()` checks the UTF-8 (`string | error`), `toBytes()` gives the UTF-8 of a string.
+const packet = b"GIF\x89" + "日本".toBytes();
+println($"{packet.length()} bytes: {packet[3]} {packet.slice(0, 3)} {packet.startsWith(b"GIF")}");
+const decoded = packet.slice(4).toText();
+if (decoded is string) {
+    println(decoded);
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
+section("Control flow");
+if (hp > 50) {
+    println("strong");
+}
+elif (hp > 20) {
+    println("fine");
+}
+else {
+    println("weak");
+}
+// `if` also gives a value (the `else` is required).
+println(if (hp > 50) "full" else "hurt");
+
+// A `while` loop; its `else` runs when the condition becomes false (not after a `break`).
+var n = 0;
+while (n < 3) {
+    print(n);
+    n += 1;
+}
+else {
+    println(" <- the while ended normally");
+}
+
+// A C-style `for`, with `continue`.
+for (var i = 0; i < 6; i = i + 1) {
+    if (i % 2 == 0) {
+        continue;
+    }
+    print(i);
+}
+println(" <- odd numbers");
+
+// Labels: `break @outer` leaves both loops.
+@outer: for (var row = 0; row < 3; row = row + 1) {
+    for (var column = 0; column < 3; column = column + 1) {
+        if (row * column == 2) {
+            println($"found {row} x {column} = 2");
+            break @outer;
+        }
+    }
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
+section("Functions");
+// Parameters and the return type are typed; a function returns only with `return`.
+fun area(w : real, h : real) : real {
+    return w * h;
+}
+println(area(2.0, 3.5));
+
+// Recursion.
+fun factorial(k : int) : int {
+    if (k <= 1) {
+        return 1;
+    }
+    return k * factorial(k - 1);
+}
+println(factorial(10));
+
+// Functions are values: a function type is written `(int) -> int`.
+fun twice(f : (int) -> int, x : int) : int {
+    return f(f(x));
+}
+fun addThree(x : int) : int {
+    return x + 3;
+}
+println(twice(addThree, 1));
+
+// Anonymous functions: `fun (x : int) : int { ... }`, or `(x) => value` for one value. Where a function type is
+// expected the types can be left out.
+println(twice((x) => x * 10, 2));
+println(twice(fun (x) {
+    const doubled = x * 2;
+    return doubled;
+}, 1));
+
+// Default values and named arguments: a parameter can have a default value, computed at each call that leaves it out;
+// the arguments can be named, after the positional ones, in any order.
+fun greet(name : string, greeting : string = "Hello", times : int = 1) : string {
+    var text = "";
+    for (var i = 0; i < times; i += 1) {
+        text += greeting + ", " + name + "! ";
+    }
+    return text;
+}
+println(greet("Hana"));
+println(greet("Hana", times: 2, greeting: "Hi"));
+
+// Closures capture the variables around them (by reference: the counter keeps its state).
+fun makeCounter() : () -> int {
+    var calls = 0;
+    fun next() : int {
+        calls += 1;
+        return calls;
+    }
+    return next;
+}
+const counter = makeCounter();
+counter();
+counter();
+println(counter());
+
+// ---------------------------------------------------------------------------------------------------------------------
+section("Lists and maps");
+const primes : list<int> = [2, 3, 5, 7];
+primes.push(11);
+println(primes.length());
+println(primes[0] + primes[4]);
+println(primes.contains(5));
+var sum = 0;
+for (p in primes) {
+    sum += p;
+}
+println(sum);
+// `for (i, x in list)` also gives the index.
+for (index, p in primes) {
+    if (index == 2) {
+        println($"primes[{index}] = {p}");
+    }
+}
+
+const ages : map<string, int> = {"Hana": 17, "Ren": 19};
+ages["Mio"] = 16;
+println(ages["Ren"]);
+println(ages.get("Nobody", 0));
+for (who, age in ages) {
+    println($"{who} is {age}");
+}
+// Containers are shared by reference: `==` compares their content, `===` tells whether they are the same one.
+println(primes == [2, 3, 5, 7, 11]);
+println(primes === [2, 3, 5, 7, 11]);
+// `getOrInsert` gives the value of a key, adding it first when it is missing.
+const teas : map<string, list<string>> = {};
+teas.getOrInsert("green", []).push("sencha");
+teas.getOrInsert("green", []).push("matcha");
+println(teas["green"].length());
+// The parameters of the methods have names, so the arguments can be named.
+const names : list<string> = ["Ren"];
+names.insert(index: 0, value: "Hana");
+println(names[0]);
+
+// A set has each element once, in the order they were added; `{a, b}` makes one where a set goes.
+const seen : set<string> = {"tea", "rice"};
+println(seen.add("tea"));
+println(seen.add("miso"));
+const other : set<string> = {"rice", "natto"};
+println(strings::join(seen.union(other).toList(), ", "));
+println(seen == {"miso", "rice", "tea"});
+// A deque grows and shrinks at both ends; a heap gives its smallest element first.
+const line : deque<string> = ["Hana", "Ren"];
+line.pushFront("Mio");
+println(line[0]);
+println(line.popFront() + " and " + line.pop());
+const tasks : heap<int> = [5, 1, 3];
+tasks.push(2);
+println(tasks.pop());
+println(tasks.peek());
+println(strings::join(tasks.toList(), " "));
+
+// Collection functions: methods that take a function (a lambda gets the type of the elements), sorting in place
+// (`sort`) or in a copy (`sorted`), and `range` for counting loops.
+const words = ["kiwi", "fig", "banana", "apple"];
+println(words.map((w) => w.length()).join(" "));
+println(words.filter((w) => w.length() > 3).sorted().join(" "));
+println(words.sortedBy((w) => w.length()).join(" "));
+println(words.groupBy((w) => w.length()));
+println(words.zip(range(0, words.length())).toMap());
+println(words.reduce(0, (total, w) => total + w.length()));
+println($"{words.any((w) => w == "fig")} {words.find((w) => w.startsWith("b"))} {primes.sum()} {primes.max()}");
+const points = [7, 3, 9, 3];
+points.sort((a, b) => b - a);
+println(points.join(" "));
+println(points.counts()[3]);
+var evens = 0;
+for (i in range(0, 10, 2)) {
+    evens += i;
+}
+println(evens);
+
+// Tuples: a fixed group of values, `t.0`, `t.1`...; the names of a destructuring take them apart (`_` leaves one out).
+fun divmod(a : int, b : int) : (int, int) {
+    return (a / b, a % b);
+}
+const (quotient, remainder) = divmod(17, 5);
+println($"17 = 5 * {quotient} + {remainder}");
+const pairs : list<(string, int)> = [("Hana", 17), ("Ren", 19)];
+for ((who, _) in pairs) {
+    println(who);
+}
+println(divmod(9, 4));
+
+// ---------------------------------------------------------------------------------------------------------------------
+section("Namespaces");
+// A namespace groups declarations under a name, reached with `::`.
+namespace geometry {
+    const UNIT = 1.0;
+
+    fun square(side : real) : real {
+        return side * side * UNIT;
+    }
+
+    namespace circles {
+        fun area(r : real) : real {
+            return math::PI * r * r;
+        }
+    }
+}
+println(geometry::square(4.0));
+println($"{geometry::circles::area(1.0):.3}");
+
+// ---------------------------------------------------------------------------------------------------------------------
+section("Enums");
+// The values of an enum are named; they are compared, used as keys of maps, converted to text.
+enum Weather { Sunny, Rainy, Snowy }
+const today = Weather::Rainy;
+println(today.name());
+println(today == Weather::Rainy);
+println(Weather::values().length());
+const umbrellas : map<Weather, bool> = {Weather::Sunny: false, Weather::Rainy: true, Weather::Snowy: false};
+println(umbrellas[today]);
+// `match` takes the first arm whose pattern matches; the compiler checks that every value has an arm.
+println(match (today) {
+    Weather::Sunny => "sunglasses",
+    Weather::Rainy | Weather::Snowy => "an umbrella",
+});
+// A value of an enum can carry data: each value is then a variant, with its fields by position or by name. `is` and
+// the patterns of `match` tell the variant and take its fields.
+enum Drink {
+    Water,
+    Tea(string),
+    Coffee { shots : int, milk : bool },
+}
+fun price(drink : Drink) : int {
+    return match (drink) {
+        Drink::Water => 0,
+        Drink::Tea(_) => 300,
+        Drink::Coffee { shots, milk } => 250 * shots + (if (milk) 50 else 0),
+    };
+}
+const order = [Drink::Water, Drink::Tea("sencha"), Drink::Coffee(shots: 2, milk: true)];
+for (drink in order) {
+    println($"{drink}: {price(drink)} yen");
+}
+const second = order[1];
+if (second is Drink::Tea) {
+    println(second.0);
+}
+println(Drink::Tea("sencha") == Drink::Tea("sencha"));
+
+// ---------------------------------------------------------------------------------------------------------------------
+section("Unions, none, is and typeof");
+// `int | string` is a value of one of the two types; `T?` is `T | none`. The compiler asks for a test before the use:
+// `is` (or `== none`) narrows the type in the branch.
+fun describe(value : int | string | none) : string {
+    if (value is int) {
+        return "the int " + value;
+    }
+    elif (value is string) {
+        return "the string " + value.toUpper();
+    }
+    return "nothing";
+}
+println(describe(7));
+println(describe("abc"));
+println(describe(none));
+
+var nickname : string? = none;
+println(nickname == none);
+nickname = "Hana-chan";
+if (nickname != none) {
+    println(nickname.length());
+}
+// `a ?? b`: the value, or an alternative when it is none; `x?.m`: none when x is none, else its member.
+const nobody : string? = none;
+println(nobody ?? "anonymous");
+const maybePrimes : list<int>? = primes;
+println(maybePrimes?.length() ?? 0);
+// `typeof` gives the type as text: the static type, or the type of the value of a union.
+const mixed : int | real = 2.5;
+println(typeof(mixed));
+println(typeof(primes));
+
+// ---------------------------------------------------------------------------------------------------------------------
+section("Type aliases");
+// `typename` names a type; the alias is the type it names.
+typename Score = int;
+typename Scores = map<string, Score>;
+typename Transform = (Score) -> Score;
+const scores : Scores = {"Hana": 90};
+const bonus : Transform = addThree;
+println(bonus(scores["Hana"]));
+
+// ---------------------------------------------------------------------------------------------------------------------
+section("Generic functions");
+// A type parameter `T` stands for any type; the type is inferred from the arguments, or written `first<int>(...)`.
+// A constraint (`equatable`, `ordered`, `key`, `printable`, `numeric`) allows `==`, the comparisons, the keys of a
+// map, printing, the arithmetic.
+fun first<T>(items : list<T>, otherwise : T) : T {
+    if (items.length() == 0) {
+        return otherwise;
+    }
+    return items[0];
+}
+fun largest<T : ordered>(items : list<T>) : T {
+    var best = items[0];
+    for (x in items) {
+        if (x > best) {
+            best = x;
+        }
+    }
+    return best;
+}
+println(first(primes, 0));
+println(first<string>([], "empty"));
+println(largest([3, 9, 4]));
+println(largest(["pear", "apple", "plum"]));
+// A `T : printable` (and a union such as `int | string`) is printed by the type of its value.
+fun labeled<T : printable>(label : string, value : T) {
+    println($"{label}: {value}");
+}
+labeled("count", 3);
+labeled("name", "Hana");
+const answer : int | string = "unknown";
+println(answer);
+fun sumOf<T : numeric>(items : list<T>, zero : T) : T {
+    var sum = zero;
+    for (x in items) {
+        sum = sum + x;
+    }
+    return sum;
+}
+println(sumOf([1.5, 2.25], 0.0));
+println(strings::join([1, 2, 3], " < "));
+println("{0:.2} of {1}".format([math::max(0.25, 0.125), 1.0]));
+
+// ---------------------------------------------------------------------------------------------------------------------
+section("Classes");
+// A class has fields and methods. Fields are private unless declared `public` (or `protected`, for the subclasses),
+// methods public unless declared `private` or `protected`; `init` is the constructor, called through the name of the
+// class. `this` is the instance.
+class Account {
+    public var owner : string;
+    var balance : int;
+
+    fun init(owner : string, balance : int) {
+        this.owner = owner;
+        this.balance = balance;
+    }
+
+    fun deposit(amount : int) {
+        this.balance += amount;
+    }
+
+    fun balanceText() : string {
+        return $"{this.owner}: {this.balance}";
+    }
+}
+const account = Account("Hana", 100);
+account.deposit(50);
+println(account.balanceText());
+// Instances are shared by reference; `==` compares the identity.
+const same = account;
+same.deposit(1);
+println(account.balanceText());
+println(same == account);
+// A method used as a value stays bound to its instance.
+const show = account.balanceText;
+println(show());
+
+// ---------------------------------------------------------------------------------------------------------------------
+section("Inheritance");
+// Single inheritance: `class Circle : Shape`. An abstract class cannot be instantiated and declares abstract methods,
+// which its concrete subclasses implement with `override`. Every method is virtual: the call runs the method of the
+// class of the instance. `super.m()` calls the method of the base class, `super.init(...)` its constructor.
+abstract class Shape {
+    protected var label : string;
+
+    fun init(label : string) {
+        this.label = label;
+    }
+
+    abstract fun area() : real;
+
+    fun describe() : string {
+        // Calls the override of the subclass.
+        return $"{this.label} with area {this.area():.2}";
+    }
+}
+
+class Circle : Shape {
+    var radius : real;
+
+    fun init(radius : real) {
+        super.init("circle");
+        this.radius = radius;
+    }
+
+    override fun area() : real {
+        return math::PI * this.radius * this.radius;
+    }
+}
+
+class Rectangle : Shape {
+    public var width : real;
+    public var height : real;
+
+    fun init(width : real, height : real) {
+        super.init("rectangle");
+        this.width = width;
+        this.height = height;
+    }
+
+    override fun area() : real {
+        return this.width * this.height;
+    }
+}
+
+class Square : Rectangle {
+    fun init(side : real) {
+        super.init(side, side);
+    }
+
+    override fun describe() : string {
+        return "a square, " + super.describe();
+    }
+}
+
+// A subclass is assignable to its base class: one list of shapes, each one with its own methods.
+const shapes : list<Shape> = [Circle(1.0), Rectangle(2.0, 3.0), Square(2.0)];
+for (shape in shapes) {
+    println(shape.describe());
+}
+// `is` tests the class of an instance and narrows its type.
+for (shape in shapes) {
+    if (shape is Rectangle) {
+        println($"a rectangle {shape.width} x {shape.height}");
+    }
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
+section("Classes that compare and print");
+// `#[derive(...)]` writes the methods of the constraints from the fields, `#[implements(...)]` uses the ones the class
+// writes: `equatable` (`==` calls `equals`), `ordered` (`<` calls `compare`), `key` (keys of maps, `hash`), `printable`
+// (`println` and `$"{x}"` call `toString`). `===` is still the identity.
+#[derive(equatable, key, printable)]
+class Cell {
+    public const row : int;
+    public const column : int;
+
+    fun init(row : int, column : int) {
+        this.row = row;
+        this.column = column;
+    }
+}
+
+#[implements(ordered, printable)]
+class Points {
+    const points : int;
+
+    fun init(points : int) {
+        this.points = points;
+    }
+
+    fun equals(other : Points) : bool {
+        return this.points == other.points;
+    }
+
+    fun compare(other : Points) : int {
+        return this.points - other.points;
+    }
+
+    fun toString() : string {
+        return $"{this.points} pts";
+    }
+}
+
+const start = Cell(0, 0);
+println(start == Cell(0, 0));
+println(start === Cell(0, 0));
+println(start);
+const visited : map<Cell, int> = {start: 1};
+visited[Cell(0, 0)] += 1;
+println(visited[start]);
+println(math::max(Points(12), Points(30)));
+println($"best: {Points(30) > Points(12)}");
+
+// ---------------------------------------------------------------------------------------------------------------------
+section("Classes with operators");
+// `#[implements(add, multiply, negate)]`: `a + b` calls `a.add(b)`, `2 * m` calls `m.multiplyRight(2)` (the number is
+// on the left), `-a` calls `a.negate()`. A method of an operator can have overloads, one per type of operand.
+#[derive(printable)]
+#[implements(add, multiply, negate)]
+class Money {
+    const cents : int;
+
+    fun init(cents : int) {
+        this.cents = cents;
+    }
+
+    fun add(other : Money) : Money {
+        return Money(this.cents + other.cents);
+    }
+
+    fun multiply(times : int) : Money {
+        return Money(this.cents * times);
+    }
+
+    fun multiplyRight(times : int) : Money {
+        return this * times;
+    }
+
+    fun negate() : Money {
+        return Money(-this.cents);
+    }
+}
+
+fun sumAll<T : add>(amounts : list<T>, zero : T) : T {
+    var sum = zero;
+    for (amount in amounts) {
+        sum += amount;
+    }
+    return sum;
+}
+
+var wallet = Money(250) + Money(100);
+wallet += 2 * Money(25);
+println(wallet);
+println(-wallet);
+println(sumAll([Money(1), Money(2), Money(3)], Money(0)));
+
+// ---------------------------------------------------------------------------------------------------------------------
+section("Generic classes and enums");
+// A class can have type parameters, like a function: they are inferred by the constructor (`Box(1)` is a `Box<int>`)
+// or written (`Box<string>("")`). A method can have type parameters of its own (`map<U>`).
+class Box<T> {
+    public var value : T;
+
+    fun init(value : T) {
+        this.value = value;
+    }
+
+    fun map<U>(f : (T) -> U) : Box<U> {
+        return Box(f(this.value));
+    }
+}
+const box = Box(21);
+println(box.map((x) => x * 2).value);
+println(box.map((x) => $"#{x}").value);
+// A subclass gives types to its generic base, or passes its own on.
+class Counter : Box<int> {
+    fun increment() {
+        this.value += 1;
+    }
+}
+const clicks = Counter(0);
+clicks.increment();
+println(clicks.value);
+// An enum with data can have type parameters too; `Maybe::Nothing` takes its types from where it goes.
+enum Maybe<T> {
+    Nothing,
+    Just(T),
+}
+fun findIndex(names : list<string>, name : string) : Maybe<int> {
+    for (i, n in names) {
+        if (n == name) {
+            return Maybe::Just(i);
+        }
+    }
+    return Maybe::Nothing;
+}
+println(match (findIndex(["Hana", "Ren"], "Ren")) {
+    Maybe::Just(i) => $"found at {i}",
+    Maybe::Nothing => "not found",
+});
+println(findIndex([], "Mio") == Maybe::Nothing);
+// In a union with other types of its class (or enum) a value keeps its types: `is`, `match` and `typeof` tell them apart.
+fun unbox(b : Box<int> | Box<string>) : string {
+    return match (b) {
+        x : Box<int> => $"a number, {x.value}",
+        x : Box<string> => $"a text, {x.value}",
+    };
+}
+println(unbox(clicks));
+println(unbox(Box("Ren")));
+const either : Maybe<int> | Maybe<string> = Maybe::Just("Hana");
+println(either is Maybe<string>::Just);
+
+// ---------------------------------------------------------------------------------------------------------------------
+section("Errors");
+// Expected errors are values: a function returns `T | error`, the caller tests it or propagates it with `?`.
+fun parseAge(text : string) : int | error {
+    if (text.length() == 0) {
+        return error("no text", "empty");
+    }
+    return text.toInt();
+}
+fun nextYear(text : string) : int | error {
+    const age = parseAge(text)?; // returns the error at once, otherwise the int
+    return age + 1;
+}
+const result = nextYear("16");
+if (result is error) {
+    println("error: " + result.message);
+}
+else {
+    println(result);
+}
+const failed = nextYear("");
+if (failed is error) {
+    println($"error: {failed.message} ({failed.code})");
+}
+
+// Runtime errors and panics are caught by `try`/`catch`; `finally` runs however the block ends.
+fun risky(divisor : int) : int {
+    return 10 / divisor;
+}
+try {
+    println(risky(2));
+    println(risky(0));
+    println("not reached");
+}
+catch (e) {
+    println("caught " + e.code + ": " + e.message);
+}
+finally {
+    println("finally runs every time");
+}
+try {
+    panic("something went wrong");
+}
+catch (e) {
+    println("caught the panic: " + e.message);
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
+section("Generators");
+// A function whose return type is `generator<T>` gives its values one at a time with `yield`: a call runs nothing,
+// the body runs up to the next `yield` each time a value is asked for (`for`, `hasNext()`/`next()`).
+fun fibonacci() : generator<int> {
+    var (a, b) = (0, 1);
+    while (true) {
+        yield a;
+        (a, b) = (b, a + b);
+    }
+}
+// Lazy: `map`, `filter` and `take` ask only for the values they need, so the generator can be endless.
+println(fibonacci().filter((n) => n % 2 == 0).take(5).toList().join(" "));
+const fib = fibonacci();
+fib.next();
+println($"after 0: {fib.next()}, {fib.next()}, {fib.next()}");
+
+// `yield*` gives the values of another generator (or of a list, a set, a deque); a loop that leaves early closes the
+// generator, which runs its `finally` blocks.
+fun journal() : generator<string> {
+    try {
+        yield* ["open", "read"];
+        yield* fibonacci().take(3).map((n) => $"page {n}");
+    }
+    finally {
+        println("journal closed");
+    }
+}
+for (i, entry in journal()) {
+    println($"{i}: {entry}");
+    if (entry == "page 1") {
+        break;
+    }
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
+section("The standard library");
+// io, math, strings, time and utf8 (see docs/stdlib.md). math::Random gives the same numbers for the same seed.
+const random = math::Random(2026);
+const dice : list<int> = [];
+for (var roll = 0; roll < 5; roll = roll + 1) {
+    dice.push(random.nextInt(1, 6));
+}
+println(dice.length());
+println($"sqrt(2) = {math::sqrt(2.0):.4}");
+println(math::max(3, 8));
+println(strings::find("konnichiwa", "chi"));
+println("name=Hana=1".split("=", limit: 2));
+println("7".padStart(3, "0") + " " + "report.txt".removeSuffix(".txt") + " " + "a long title".truncate(7));
+println("twelve".toIntOrNone() ?? "ff".toInt(base: 16));
+println($"{(8).toBase(2)} {math::floorMod(-1, 5)} {math::gcd(12, 18)} {math::roundTo(3.14159, 2)}");
+const cards = ["ace", "king", "queen"];
+random.shuffle(cards);
+println(cards.contains(random.choice(cards)));
+// fs, os, args, path, encoding, hash: files, the program and its options, paths as text, encodings. A program gets no
+// access to the disk unless the tool grants it (`--allow-read`): reading is then an `error` value, never a crash.
+const notes = fs::readFile("notes.txt");
+println(if (notes is error) notes.code else "read");
+const parser = args::Parser("tour");
+parser.flag("fast", short: "f", help: "skip the slow parts");
+const options = parser.parse(os::args()); // `ikizama-dev run tour.iki -- --fast`
+println(if (options is error) options.message else $"fast: {options.getFlag("fast")}");
+const adding = parser.command("add", help: "adds a note");
+adding.listOption("tag", short: "t");
+const added = parser.parse(["add", "-t", "home", "-t", "shop"]);
+println(if (added is error) added.message else $"{added.command()} {added.commandArguments()?.getList("tag")}");
+println(path::join("docs", path::withExtension("guide", "md")));
+println(path::relative("docs/guide.md", "docs/images") + " " + path::matches("docs/guide.md", "**/*.md").toString());
+println(encoding::urlEncode("caffè & tè") + " " + encoding::base32Encode("Ikizama"));
+println(b"\x02\x80".readInt(0, size: 2, bigEndian: true));
+println(utf8::removeMarks("perché") + " " + utf8::displayWidth("日本 ok").toString());
+println(utf8::words("私は学生です。", language: "ja"));
+println(encoding::base64Encode("Ikizama") + " " + encoding::hexEncode(hash::sha256("Ikizama")).substring(0, 8));
+// json: a JSON text as a json::Value (`?.` through the members that may be missing); `#[derive(json)]` reads and
+// writes the instances of a class by its fields.
+#[derive(json)]
+class TourScore {
+    public var name : string = "";
+    public var points : int = 0;
+    public var played : time::Duration = time::Duration::minutes(65);
+}
+
+const save = json::parse("{\"chapter\": 2, \"bonds\": {\"mio\": 3}}")?;
+println(save.get("bonds")?.get("mio")?.asInt() ?? 0);
+const score = TourScore::fromJson(json::parse("{\"name\": \"Hana\", \"points\": 42, \"played\": \"90m\"}")?)?;
+score.points = score.points + 1;
+println(score.toJson());
+
+// Containers of printable values are printed; debug::inspect writes any value, also what cannot be printed (here an
+// instance, by its fields), debug::trace the functions being called, time::measure the seconds that a function takes.
+println([1, 2, 3]);
+println($"orders: {({"Hana": ["tea", "rice, white"]})}");
+println(debug::inspect((TourScore(), section)));
+println(time::measure(() => range(0, 100).sum()) >= 0.0);
+
+// Dates: a day (time::Date), an instant in a time zone (time::DateTime), the time between two of them (time::Duration).
+const departure = time::DateTime(2026, 3, 28, 22, 15, zone: "Europe/Rome");
+const arrival = departure + time::Duration::hours(12) + time::Duration::minutes(40);
+println($"{arrival.inZone("Asia/Tokyo")} after {arrival - departure}");
+println($"{departure.date.plusMonths(-1)} {departure.format("EEEE d MMMM", language: "it")}");
+println(time::Date::parse("2026-02-30") is error);
+println(
+    $"week {departure.date.weekOfYear}, {(arrival - departure).hoursPart} hours, {departure.date.monthsUntil(time::Date(2027, 1, 1))} months"
+);
+
+// Identifiers (uuid::Uuid): random (v4), sorted by the time they were made (v7), always the same for a name (v5).
+println(uuid::v5(uuid::Namespace::Url, "https://example.com/tour"));
+println(uuid::v7() < uuid::v7() && uuid::v4() != uuid::v4());
+
+// Regular expressions (regex::Regex): the pattern in a raw string, checked by the compiler; the groups by number or name.
+const recipe = "tea 3 g, water 200 ml";
+const amount = regex::Regex(r"(?<what>\w+) (?<count>\d+) (g|ml)");
+for (found in amount.findAll(recipe)) {
+    println($"{found.group("what")}: {found.group("count")} {found.group(3)}");
+}
+println(amount.replace(recipe, "$2 $3 of $1"));
+println(regex::Regex(r",\s*").split("tea, water, salt", limit: 2));
+println(regex::Regex(r"\d+").replace(recipe, (n) => (n.text.toInt() * 2).toString()));
+
+// ---------------------------------------------------------------------------------------------------------------------
+section("Tests");
+// `assert` stops with an error when its condition is false, showing the condition and, for a comparison, both values.
+// A `#[test]` function is not called by a run: `ikizama-dev test tour.iki` runs it (and test::snapshot compares a text
+// with the one saved next to the file, tour.snapshots/<name>.txt). It also runs the examples written in the documentation
+// of the declarations, between two lines of three backquotes: `money::format(7); // => "0.07 EUR"` in shop/lib/money.iki.
+fun shout(text : string) : string {
+    return strings::toUpper(text) + "!";
+}
+assert(shout("hi") == "HI!");
+try {
+    assert(shout("hey") == "HEY", "no exclamation mark");
+}
+catch (e) {
+    println(e.message);
+}
+
+#[test]
+fun shouts() {
+    assert(shout("ok") == "OK!");
+}
+
+println();
+println("The end of the tour.");

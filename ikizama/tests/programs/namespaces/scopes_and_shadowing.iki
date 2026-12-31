@@ -1,0 +1,36 @@
+// T25: inside a namespace its own members come first, then the enclosing namespaces and the top level; locals
+// shadow members; a member and a top-level name with the same name are different variables.
+// compile-flags: -A W0007
+// expect-output: inner\n
+// expect-output: top\n
+// expect-output: local\n
+// expect-output: 1 2\n
+// expect-value: none
+
+import io; use io::println; var name = "top";
+var counter = 1;
+
+namespace outer {
+    var name = "inner";
+    var counter = 2;
+
+    fun ownName() : string {
+        return name;
+    }
+
+    fun shadowed() : string {
+        var name = "local";
+        return name;
+    }
+
+    namespace nested {
+        fun fromOuter() : string {
+            return name;
+        }
+    }
+}
+
+println(outer::nested::fromOuter());
+println(name);
+println(outer::shadowed());
+println(counter + " " + outer::counter);

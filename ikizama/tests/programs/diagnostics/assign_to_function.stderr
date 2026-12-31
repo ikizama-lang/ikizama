@@ -1,0 +1,11 @@
+error[E0202]: cannot assign to function `f`
+ --> diagnostics/assign_to_function.iki:5:1
+  |
+4 | fun f(x : int) : int { return x; }
+  |     - `f` is declared as a function here
+5 | f = f;
+  | ^ cannot assign to a function
+  |
+  = help: to reassign it, declare a variable of function type: `var f : (int) -> int = ...;`
+
+error: could not compile `diagnostics/assign_to_function.iki` due to 1 previous error

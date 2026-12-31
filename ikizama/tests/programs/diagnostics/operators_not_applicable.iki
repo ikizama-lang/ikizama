@@ -1,0 +1,9 @@
+// expect-error: compile 5:7 E0302 cannot apply unary operator `-` to type `bool`
+// T16d: operators with labels on their operands; `and`/`or` and `!` point at the operand that is not `bool`.
+
+import io; use io::print; const flag = true;
+print(- flag);
+print(!1);
+print(flag and 2.5);
+print('a' < 1);
+print(1.5 * 2);

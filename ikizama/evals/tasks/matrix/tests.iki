@@ -1,0 +1,20 @@
+import "solution.iki";
+
+const SAMPLE : solution::Matrix = [[1.0, 2.0, 3.0], [4.0, 5.0, 6.0]];
+
+#[test]
+fun identities() {
+    assert(solution::identity(2) == [[1.0, 0.0], [0.0, 1.0]]);
+    assert(solution::multiply(SAMPLE, solution::identity(3)) == SAMPLE);
+}
+
+#[test]
+fun transposes() {
+    assert(solution::transpose(SAMPLE) == [[1.0, 4.0], [2.0, 5.0], [3.0, 6.0]]);
+}
+
+#[test]
+fun multiplies() {
+    assert(solution::multiply(SAMPLE, solution::transpose(SAMPLE)) == [[14.0, 32.0], [32.0, 77.0]]);
+    assert(solution::multiply(SAMPLE, SAMPLE) is error);
+}

@@ -1,0 +1,6 @@
+// T85: a list that grows for ever, for `--max-memory`.
+const texts : list<string> = [];
+
+while (true) {
+    texts.push("a text of the heap".repeat(100));
+}

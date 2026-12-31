@@ -1,0 +1,19 @@
+warning[W0001]: unused variable `x`
+ --> classes/this_outside_method.iki:2:5
+  |
+2 | var x = this;
+  |     ^
+  |
+  = help: if this is intentional, prefix it with an underscore: `_x`
+  = fix: prefix it with an underscore (intentionally unused) (to review)
+  |
+2 - var x = this;
+2 + var _x = this;
+
+error[E0218]: `this` is only available in the methods of a class
+ --> classes/this_outside_method.iki:2:9
+  |
+2 | var x = this;
+  |         ^^^^ not in a method
+
+error: could not compile `classes/this_outside_method.iki` due to 1 previous error; 1 warning emitted

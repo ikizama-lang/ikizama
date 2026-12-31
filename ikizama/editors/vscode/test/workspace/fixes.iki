@@ -1,0 +1,9 @@
+import io;
+import "fixes_module.iki" as other;
+fun half(n : real) : real {
+    return n / 2.0;
+}
+const size = 3;
+const wide : real = siez
+io::println(half(wide));
+io::println(other::hidden());

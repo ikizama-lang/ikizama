@@ -1,0 +1,45 @@
+// The checks of the layout (U12b): a window made right passes them; a problem is left out by its kind, or by checking
+// only inside an item. failing_tests.iki of gui/tests/e2e shows what a problem says.
+import ui;
+
+const window = ui::Window(title: "Layout", width: 320.0, height: 200.0);
+
+// A button: its rectangle takes the focus (Tab), its area the mouse.
+fun button(caption : string) : ui::Rectangle {
+    const background = ui::Rectangle(name: caption.toLower(), width: 100.0, height: 32.0, radius: 6.0,
+                                     focusPolicy: ui::FocusPolicy::Strong, color: ui::color("#4f46e5"));
+    const label = ui::Text(caption, color: ui::color("white"));
+    label.anchors.centerInParent();
+    const area = ui::MouseArea();
+    area.anchors.fillParent();
+    background.add(label);
+    background.add(area);
+    return background;
+}
+
+const buttons = ui::Row(name: "buttons", x: 10.0, y: 10.0, spacing: 8.0, children: [button("Save"), button("Cancel")]);
+const title = ui::Text("A title that fits", name: "title", x: 10.0, y: 60.0, width: 200.0, elide: ui::TextElide::End);
+// Too small for a finger.
+const tiny = ui::MouseArea(name: "tiny", x: 10.0, y: 150.0, width: 12.0, height: 12.0,
+                           focusPolicy: ui::FocusPolicy::Strong);
+window.content.add(buttons);
+window.content.add(title);
+window.content.add(tiny);
+
+#[test]
+fun insideAnItem() {
+    ui::test::checkLayout("#buttons");
+    ui::test::checkLayout(buttons);
+}
+
+#[test]
+fun kindsLeftOut() {
+    ui::test::checkLayout(ignore: "small");
+}
+
+#[test]
+fun aTitleTooLong() {
+    title.text = "A title much longer than the room it has, elided";
+    ui::test::checkLayout(ignore: "small, elided");
+    ui::test::click("#save");
+}

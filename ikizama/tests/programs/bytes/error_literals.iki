@@ -1,0 +1,4 @@
+// expect-error: scan 4:21 E0009 the character `é` in a bytes literal
+// T65: a bytes literal holds ASCII characters and `\xNN` escapes: a character that is not ASCII is not a byte (its
+// bytes in UTF-8 are `"café".toBytes()`).
+const accent = b"café";

@@ -1,0 +1,9 @@
+// T66: an uncaught runtime error as JSON, after what the program writes.
+import io;
+
+fun divide(a : int, b : int) : int {
+    return a / b;
+}
+
+io::println("before");
+io::println(divide(10, 0));

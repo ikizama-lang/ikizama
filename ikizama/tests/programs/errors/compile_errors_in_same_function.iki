@@ -1,0 +1,15 @@
+// expect-error: compile 6:19 E0200 undefined variable `missing`
+// Errors in the same function are all reported (T16c): an error no longer stops the rest of the function,
+// also inside nested blocks, conditions and loops.
+
+import io; use io::print; fun f(n : int) : int {
+    var a : int = missing;
+    var b : bool = n;
+    if (n) {
+        print(1 + true);
+    }
+    while (n < 10) {
+        n = 'ten';
+    }
+    return 'done';
+}

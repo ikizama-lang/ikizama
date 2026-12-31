@@ -1,0 +1,79 @@
+error[E0262]: the property `label` of type `string` cannot be animated
+  --> components/errors/behaviors.ikui:10:18
+   |
+10 |         behavior label: ui::Ease(100);
+   |                  ^^^^^ a `string`
+   |
+   = note: a behavior animates the properties of type `real`, `int`, `ui::Color`
+
+error[E0300]: mismatched types
+  --> components/errors/behaviors.ikui:11:25
+   |
+11 |         behavior width: 3;
+   |                         ^ expected `ui::Motion?`, found `int`
+   |
+   = note: the behavior of `width` is of type `ui::Motion?`
+
+error[E0216]: the class `ui::Text` has no member `widht`
+  --> components/errors/behaviors.ikui:12:18
+   |
+12 |         behavior widht: ui::Ease(100);
+   |                  ^^^^^ not a field or a method of `ui::Text`
+   |
+   = help: did you mean `width`?
+   = fix: change to `width`
+   |
+12 -         behavior widht: ui::Ease(100);
+12 +         behavior width: ui::Ease(100);
+
+error[E0251]: cannot assign to the read-only property `depth`
+  --> components/errors/behaviors.ikui:13:18
+   |
+13 |         behavior depth: ui::Ease(100);
+   |                  ^^^^^ a read-only property
+   |
+   = note: the property `depth` of `ui::Item` is given by the host (the application that runs the script), which does not let the scripts change it
+
+error[E0254]: `moved` is not a property of `Wrong`
+  --> components/errors/behaviors.ikui:15:14
+   |
+15 |     behavior moved: ui::Ease(100);
+   |              ^^^^^ not a property
+   |
+   = note: a behavior animates the changes of a property: `behavior opacity: ui::Ease(150);`
+
+error[E0256]: `ui::Sequence` takes no `ui::Text`
+  --> components/errors/behaviors.ikui:16:20
+   |
+16 |     ui::Sequence { ui::Text { } }
+   |                    ^^^^^^^^ an object inside it
+   |
+   = note: `ui::Sequence` takes the instances of `ui::Animation`
+
+error[E0300]: mismatched types
+  --> components/errors/behaviors.ikui:17:29
+   |
+17 |     ui::Animation { target: count; }
+   |                             ^^^^^ expected `ui::Property<real>?`, found `ui::Property<int>`
+
+error[E0235]: the object `label` of `Wrong` has the name of a member of `ui::Item`
+  --> components/errors/behaviors.ikui:18:20
+   |
+18 |     ui::Text { id: label; ui::Animation { target: label.widht; } }
+   |                    ^^^^^ inherited from `ui::Item`
+   |
+   = note: the members of a class include the ones of its base classes: a field cannot hide them, a method can only override a method
+
+error[E0216]: the class `ui::Text` has no member `widht`
+  --> components/errors/behaviors.ikui:18:57
+   |
+18 |     ui::Text { id: label; ui::Animation { target: label.widht; } }
+   |                                                         ^^^^^ not a field or a method of `ui::Text`
+   |
+   = help: did you mean `width`?
+   = fix: change to `width`
+   |
+18 -     ui::Text { id: label; ui::Animation { target: label.widht; } }
+18 +     ui::Text { id: label; ui::Animation { target: label.width; } }
+
+error: could not compile `components/errors/behaviors.ikui` due to 9 previous errors

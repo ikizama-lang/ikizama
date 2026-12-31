@@ -1,0 +1,41 @@
+error[E0135]: a library is imported with `import io;`, a file with `import "file.iki";`
+ --> foreign/import_js.iki:1:8
+  |
+1 | import { println } from "io";
+  |        ^ an import of another language
+  |
+  = help: `use io::println;` after the imports gives a short name; without it, `io::println(...)`
+
+error[E0135]: a library is imported with `import io;`, a file with `import "file.iki";`
+ --> foreign/import_js.iki:2:8
+  |
+2 | import * as math from "math";
+  |        ^ an import of another language
+  |
+  = help: `use io::println;` after the imports gives a short name; without it, `io::println(...)`
+
+error[E0135]: a library is imported with `import io;`, a file with `import "file.iki";`
+ --> foreign/import_js.iki:3:8
+  |
+3 | import strings from "strings";
+  |        ^^^^^^^^^^^^ an import of another language
+  |
+  = help: `use io::println;` after the imports gives a short name; without it, `io::println(...)`
+
+error[E0135]: a library is imported with `import io;`, a file with `import "file.iki";`
+ --> foreign/import_js.iki:4:8
+  |
+4 | import java.util.List;
+  |        ^^^^^ an import of another language
+  |
+  = help: `use io::println;` after the imports gives a short name; without it, `io::println(...)`
+
+error[E0135]: a library is imported with `import io;`, a file with `import "file.iki";`
+ --> foreign/import_js.iki:5:1
+  |
+5 | using time;
+  | ^^^^^ an import of another language
+  |
+  = help: `use io::println;` after the imports gives a short name; without it, `io::println(...)`
+
+error: could not compile `foreign/import_js.iki` due to 5 previous errors

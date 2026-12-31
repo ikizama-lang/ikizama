@@ -1,0 +1,11 @@
+// T57: `\u{...}`, a character by its code point (1 to 6 hexadecimal digits).
+// expect-output: Hi\nété\n日本\n😀\n1\n
+import io;
+import strings;
+use io::println;
+
+println("\u{48}\u{69}");
+println("\u{E9}t\u{e9}");
+println('\u{65E5}\u{672C}');
+println("\u{1F600}");
+println(strings::length("\u{1F600}"));

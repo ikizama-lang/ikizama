@@ -1,0 +1,7 @@
+// T84: `[k, v]` of JavaScript may be the parts of an element too.
+import io;
+const ages = {"ada": 36, "alan": 41};
+for (const [name, age] of ages) { io::println($"{name} {age}"); }
+
+// expect-error: parse 4:6 E0133 a loop over the elements is `for (x in values)`, without a declaration
+// expect-fixed: review

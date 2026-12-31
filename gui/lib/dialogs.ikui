@@ -1,0 +1,264 @@
+import math;
+import ui;
+
+// What a button of a dialog stands for: its caption, and what it answers.
+export enum DialogButton {
+    Ok,
+    Cancel,
+    Yes,
+    No,
+    Save,
+    // Goes on without saving.
+    Discard,
+    Retry,
+    Close,
+}
+
+// The captions in English; an application in another language gives its own to `Dialog.captions`.
+export fun dialogCaption(button : DialogButton) : string {
+    return match (button) {
+        DialogButton::Ok => "OK",
+        DialogButton::Cancel => "Cancel",
+        DialogButton::Yes => "Yes",
+        DialogButton::No => "No",
+        DialogButton::Save => "Save",
+        DialogButton::Discard => "Don't save",
+        DialogButton::Retry => "Retry",
+        DialogButton::Close => "Close",
+    };
+}
+
+fun accepts(button : DialogButton) : bool {
+    return match (button) {
+        DialogButton::Ok | DialogButton::Yes | DialogButton::Save | DialogButton::Retry => true,
+        _ => false,
+    };
+}
+
+// A panel in the middle of the window, which cannot be used meanwhile:
+// `Dialog { id: rename; title: "Rename"; TextField { id: name; } onAccepted { ... } }`, then `rename.open()`. Return presses
+// its main button, Escape is as closing it without choosing.
+#[ui::palette("Dialogs", icon = "message-square")]
+#[container(body)]
+export component Dialog : ui::Overlay {
+    #[ui::metadata("Text")]
+    property title : string = "";
+    // From the start to the end of its last line; the last that accepts is the main one.
+    property buttons : list<DialogButton> = [DialogButton::Cancel, DialogButton::Ok];
+    property captions : (DialogButton) -> string = dialogCaption;
+    // The main button can be pressed: false while what is written in the dialog is not complete.
+    #[ui::metadata("State")]
+    property acceptable : bool = true;
+    // The width of the panel; it is narrower in a window that is.
+    #[ui::metadata("Sizes", minimum = 80.0)]
+    property panelWidth : real = 420.0;
+    // It was closed with a button that accepts (OK, Yes, Save, Retry), or without one: another button, Escape.
+    signal accepted();
+    signal rejected();
+    // A button was pressed, before the others: `Discard` is neither accepted nor rejected.
+    signal answered(button : DialogButton);
+
+    closeOnPressOutside: false;
+    accessibleName: title;
+    scrimColor: ui::color("black").withAlpha(if (this.opened) 0.4 else 0.0);
+    behavior scrimColor: ui::Ease(theme.duration, theme.curve);
+    exitTime: theme.duration + 50;
+
+    onOpened {
+        // A dialog without fields: Return is for its main button, not for the first one.
+        for (child in row.children) {
+            if (child is Button && child.focused) {
+                focusMain();
+            }
+        }
+    }
+    onDismissed { rejected(); }
+
+    // Closes it as the button does.
+    fun answer(button : DialogButton) {
+        if (accepts(button) && !acceptable) {
+            return;
+        }
+        this.close();
+        answered(button);
+        if (accepts(button)) {
+            accepted();
+        }
+        else if (button != DialogButton::Discard) {
+            rejected();
+        }
+    }
+
+    private fun isMain(index : int) : bool {
+        for (i, button in buttons) {
+            if (i > index && accepts(button)) {
+                return false;
+            }
+        }
+        return accepts(buttons[index]) || !buttons.any((b) => accepts(b)) && index == buttons.length() - 1;
+    }
+
+    private fun focusMain() {
+        for (child in row.children) {
+            if (child is Button && child.primary && !child.disabled) {
+                child.forceActiveFocus();
+            }
+        }
+    }
+
+    ui::Rectangle {
+        id: panel;
+        name: "panel";
+        anchors.centerIn: parent;
+        width: math::min(panelWidth, parent.width - 2.0 * theme.spacingLarge);
+        height: column.implicitHeight + 2.0 * theme.spacingLarge;
+        radius: theme.radiusLarge;
+        color: theme.raised;
+        borderWidth: if (theme.highContrast || theme.dark) theme.borderWidth else 0.0;
+        borderColor: theme.border;
+        shadows: [ui::Shadow(color: theme.shadow, y: 12.0, blur: 40.0)];
+        opacity: if (this.opened) 1.0 else 0.0;
+        behavior opacity: ui::Ease(theme.duration, theme.curve);
+        scale: if (this.opened) 1.0 else 0.96;
+        behavior scale: ui::Ease(theme.duration, theme.curve);
+
+        onKeyPressed(event) {
+            if (event.key == ui::Key::Return || event.key == ui::Key::KeypadEnter) {
+                for (i, button in buttons) {
+                    if (isMain(i)) {
+                        answer(button);
+                        return;
+                    }
+                }
+            }
+            event.ignore();
+        }
+
+        ui::ColumnLayout {
+            id: column;
+            anchors.fill: parent;
+            anchors.margins: theme.spacingLarge;
+            spacing: theme.spacingLarge;
+
+            Label {
+                layout.fillWidth: true;
+                visible: title != "";
+                text: title;
+                style: TextStyle::Subtitle;
+                wrap: ui::TextWrap::Word;
+            }
+            ui::ColumnLayout {
+                id: body;
+                layout.fillWidth: true;
+                spacing: theme.spacing;
+            }
+            ui::Row {
+                id: row;
+                layout.horizontalAlignment: ui::Alignment::End;
+                visible: buttons.length() > 0;
+                spacing: theme.spacing;
+
+                for (i, button in buttons) Button {
+                    text: captions(button);
+                    primary: isMain(i);
+                    enabled: acceptable || !accepts(button);
+                    onClicked { answer(button); }
+                }
+            }
+        }
+    }
+}
+
+// A message that waits for an answer:
+// `MessageBox { id: sure; title: "Delete the file?"; text: "It cannot be undone."; onAccepted { remove(); } }`.
+#[ui::palette("Dialogs", icon = "circle-alert")]
+export component MessageBox : Dialog {
+    #[ui::metadata("Text")]
+    property text : string = "";
+    #[ui::metadata("Appearance")]
+    property level : ui::MessageLevel = ui::MessageLevel::Info;
+
+    buttons: [DialogButton::Ok];
+    accessibleRole: ui::Role::AlertDialog;
+    accessibleDescription: text;
+
+    ui::RowLayout {
+        layout.fillWidth: true;
+        spacing: theme.spacing;
+
+        ui::Icon {
+            layout.verticalAlignment: ui::Alignment::Start;
+            width: 1.3 * theme.indicatorSize;
+            height: 1.3 * theme.indicatorSize;
+            source: match (level) {
+                ui::MessageLevel::Info => "info",
+                ui::MessageLevel::Warning => "triangle-alert",
+                ui::MessageLevel::Error => "octagon-alert",
+            };
+            color: match (level) {
+                ui::MessageLevel::Info => theme.accentText,
+                ui::MessageLevel::Warning => theme.warning,
+                ui::MessageLevel::Error => theme.error,
+            };
+        }
+        Label { layout.fillWidth: true; text: text; wrap: ui::TextWrap::Word; }
+    }
+}
+
+export enum DrawerEdge {
+    // The left, the right when mirrored.
+    Start,
+    End,
+    Top,
+    Bottom,
+}
+
+// A panel that slides in from an edge of the window, over the page: the places of an application, the details of what is
+// selected. Escape and a press outside close it.
+#[ui::palette("Dialogs", icon = "panel-left")]
+#[container(body)]
+export component Drawer : ui::Overlay {
+    #[ui::metadata("Layout")]
+    property edge : DrawerEdge = DrawerEdge::Start;
+    // Its width, or its height at the top and at the bottom.
+    #[ui::metadata("Sizes", minimum = 40.0)]
+    property size : real = 280.0;
+
+    // How much of it is in the window.
+    private property inside : real = if (this.opened) 1.0 else 0.0;
+    behavior inside: ui::Ease(theme.duration, theme.curve);
+
+    scrimColor: ui::color("black").withAlpha(0.4 * inside);
+    exitTime: theme.duration + 50;
+
+    private fun vertical() : bool {
+        return edge == DrawerEdge::Top || edge == DrawerEdge::Bottom;
+    }
+    // At the greater coordinates.
+    private fun atEnd() : bool {
+        return edge == DrawerEdge::Bottom || (!vertical() && (edge == DrawerEdge::End) != this.mirrored);
+    }
+    private fun place(length : real, extent : real) : real {
+        return if (atEnd()) length - inside * extent else (inside - 1.0) * extent;
+    }
+
+    ui::Rectangle {
+        id: panel;
+        name: "panel";
+        width: if (vertical()) parent.width else math::min(size, parent.width);
+        height: if (vertical()) math::min(size, parent.height) else parent.height;
+        x: if (vertical()) 0.0 else place(parent.width, self.width);
+        y: if (vertical()) place(parent.height, self.height) else 0.0;
+        color: theme.raised;
+        borderWidth: if (theme.highContrast) theme.borderWidth else 0.0;
+        borderColor: theme.border;
+        shadows: [ui::Shadow(color: theme.shadow, blur: 24.0)];
+
+        ui::ColumnLayout {
+            id: body;
+            anchors.fill: parent;
+            anchors.margins: theme.spacingLarge;
+            spacing: theme.spacing;
+        }
+    }
+}

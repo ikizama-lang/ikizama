@@ -1,0 +1,4 @@
+// expect-error: runtime 4:1 E0505 strings::split: the separator is empty
+// T44a: strings::characters splits a string into its characters.
+import strings;
+strings::split("abc", "");

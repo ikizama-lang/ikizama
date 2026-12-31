@@ -1,0 +1,149 @@
+// expect-output: xs.pop() = 1; push: E0511; pop: E0511; clear: E0511; sort: E0511; panic: E0513\n
+// expect-output: xs.peek() = 1\n
+// expect-output: xs.toList() = [1, 2, 3, 3, 4, 5]; push: E0511; pop: E0511; clear: E0511; sort: E0511; panic: E0513\n
+// expect-output: xs.length() = 6\n
+// expect-output: xs.pop().n + xs.pop().n = 3; push: E0511; pop: E0511; clear: E0511; sort: E0511; panic: E0513\n
+// expect-output: xs.isEmpty() = false\n
+// expect-output: xs.push(K(0)) = done; push: E0511; pop: E0511; clear: E0511; sort: E0511; panic: E0513\n
+// expect-output: xs.push(K(9)) = done\n
+// expect-output: while (!xs.isEmpty()) ( xs.pop(); ) = done; push: E0511; pop: E0511; clear: E0511; sort: E0511; panic: E0513\n
+// T91: every operation of a heap that runs code of the program (a function given to it, or `equals`, `compare`, `hash`
+// and `toString` of the elements) while this code adds, removes, reorders, raises an error, allocates or prints the
+// same container: a result, or an error with its code; never a crash.
+import io;
+
+const ACTIONS = ["nothing", "push", "pop", "clear", "sort", "panic", "allocate", "print"];
+var action = "nothing";
+var calls = 0;
+var busy = false;
+const junk : list<string> = [];
+const xs : heap<K> = [];
+const other : list<K> = [];
+
+// What the code called by the operation does at its second call, and then every three.
+fun mischief() {
+    if (busy) {
+        return;
+    }
+
+    calls += 1;
+
+    if (calls % 3 != 2) {
+        return;
+    }
+
+    busy = true;
+
+    try {
+        match (action) {
+            "push" => { xs.push(K(50 + calls)); }
+            "pop" => {
+                if (!xs.isEmpty()) {
+                    xs.pop();
+                }
+            }
+            "clear" => { xs.clear(); }
+            "sort" => {
+                if (!xs.isEmpty()) {
+                    xs.push(xs.pop());
+                }
+            }
+            "panic" => { panic("mischief"); }
+            "allocate" => { junk.push($"{calls}" + "y".repeat(50)); }
+            "print" => { junk.push($"{xs.toList()}"); }
+            _ => {}
+        }
+    } finally {
+        busy = false;
+    }
+}
+
+#[implements(equatable, ordered, key, printable)]
+class K {
+    public const n : int;
+
+    fun init(n : int) {
+        this.n = n;
+    }
+
+    fun equals(other : K) : bool {
+        mischief();
+        return this.n == other.n;
+    }
+
+    fun compare(other : K) : int {
+        mischief();
+        return this.n - other.n;
+    }
+
+    fun hash() : int {
+        mischief();
+        return this.n % 2;
+    }
+
+    fun toString() : string {
+        mischief();
+        return $"{this.n}";
+    }
+}
+
+for (n in [5, 3, 1, 4, 2, 3]) {
+    other.push(K(n));
+}
+
+// A line for the operation: the result when the code does nothing, then the actions with another one.
+fun report(name : string, f : () -> string) {
+    var expected = "";
+    var line = name;
+
+    for (now in ACTIONS) {
+        busy = true;
+        xs.clear();
+
+        for (x in other) {
+            xs.push(x);
+        }
+
+        junk.clear();
+        calls = 0;
+        action = now;
+        busy = false;
+        var text = "";
+
+        try {
+            text = f();
+        } catch (e) {
+            text = e.code;
+        }
+
+        if (now == "nothing") {
+            expected = text;
+            line += $" = {text}";
+        } else if (text != expected) {
+            line += $"; {now}: {text}";
+        }
+    }
+
+    io::println(line);
+}
+
+report("xs.pop()", () => $"{xs.pop()}");
+report("xs.peek()", () => $"{xs.peek()}");
+report("xs.toList()", () => $"{xs.toList()}");
+report("xs.length()", () => $"{xs.length()}");
+report("xs.pop().n + xs.pop().n", () => $"{xs.pop().n + xs.pop().n}");
+report("xs.isEmpty()", () => $"{xs.isEmpty()}");
+report("xs.push(K(0))", fun () : string {
+    xs.push(K(0));
+    return "done";
+});
+report("xs.push(K(9))", fun () : string {
+    xs.push(K(9));
+    return "done";
+});
+report("while (!xs.isEmpty()) ( xs.pop(); )", fun () : string {
+    while (!xs.isEmpty()) {
+        xs.pop();
+    }
+    return "done";
+});

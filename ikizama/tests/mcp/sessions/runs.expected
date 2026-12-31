@@ -1,0 +1,187 @@
+> server --timeout=2 --max-memory=16M
+
+> call run {"file": "main.iki", "arguments": ["a", "--b"]}
+["a", "--b"]: 7.5
+
+[exit code 0]
+
+> call run {"code": "import io;\nio::println(io::readAll().length());", "input": "日本\n"}
+3
+
+[exit code 0]
+
+> call run {"code": "const xs = [1];\nxs[1];"}
+[stderr]
+error[E0509]: index 1 out of range for a list of length 1
+ --> main.iki:2:1
+  |
+2 | xs[1];
+  | ^^^^^
+  |
+  = note: stack trace (innermost call first):
+            at <script> (main.iki:2)
+
+[exit code 2]
+
+> call run {"code": "import io;\nio::printn(1);"}
+[stderr]
+error[E0207]: library `io` has no member `printn`
+ --> main.iki:2:1
+  |
+2 | io::printn(1);
+  | ^^^^^^^^^^ not found in `io`
+  |
+  = help: did you mean `io::print`?
+  = fix: change to `io::print` (to review)
+  |
+2 - io::printn(1);
+2 + io::print(1);
+
+error: could not compile `main.iki` due to 1 previous error
+
+[exit code 1]
+
+> call run {"code": "import os;\nos::exit(7);"}
+(no output)
+
+[exit code 7]
+
+> call run {"code": "while (true) {}", "timeout": 0.2}
+[stderr]
+error[E0507]: time limit exceeded: the program ran for more than 0.2 seconds
+ --> main.iki:1
+  |
+1 | while (true) {}
+  |
+  = note: stack trace (innermost call first):
+            at <script> (main.iki:1)
+
+[exit code 5]
+
+> call run {"code": "const xs : list<string> = [];\nwhile (true) { xs.push($\"{xs.length()}\"); }"}
+[stderr]
+error[E0506]: memory limit exceeded: more than 16777216 bytes in use
+ --> main.iki:2:16
+  |
+2 | while (true) { xs.push($"{xs.length()}"); }
+  |                ^^^^^^^^^^^^^^^^^^^^^^^^^
+  |
+  = note: stack trace (innermost call first):
+            at <script> (main.iki:2)
+
+[exit code 5]
+
+> call run {"code": "1;", "timeout": 60}
+failed:
+error: `timeout` is a number of seconds above 0 and at most 2, the limit of this server
+
+> call run {"code": "import io;\nimport uuid;\nio::println($\"{uuid::v4()}\");", "deterministic": true}
+99ec5f36-cb75-42b4-bf6e-1f784956452a
+
+[exit code 0]
+
+> call test {"file": "tests"}
+tests/geometrytests.iki
+  ok      areaOfARectangle
+  FAILED  nothingHasNoArea
+  FAILED  written
+
+  --- nothingHasNoArea (tests/geometrytests.iki:10)
+  error[E0527]: assertion `geometry::total([]) == 1.0` failed
+    left: 0
+    right: 1
+    --> tests/geometrytests.iki:11:5
+     |
+  11 |     assert(geometry::total([]) == 1.0);
+     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+     |
+     = note: stack trace (innermost call first):
+               at nothingHasNoArea (tests/geometrytests.iki:11)
+               at <host> (native)
+
+  --- written (tests/geometrytests.iki:15)
+  error[E0527]: the snapshot `total` is new (tests/geometrytests.snapshots/total.txt): check the value, then write it with `ikizama-dev test --bless`
+    + 6
+    --> tests/geometrytests.iki:16:5
+     |
+  16 |     test::snapshot("total", $"{geometry::total([geometry::Rectangle(2.0, 3.0)])}");
+     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+     |
+     = note: stack trace (innermost call first):
+               at test::snapshot (native)
+               at written (tests/geometrytests.iki:16)
+               at <host> (native)
+
+FAILED: 3 tests: 1 passed, 2 failed, 0 errors
+[here the snapshots are written by the argument `update_snapshots`]
+
+> call test {"file": "tests/geometrytests.iki", "filter": "written", "update_snapshots": true}
+tests/geometrytests.iki
+  ok      written  (snapshot `total` written)
+
+ok: 1 test: 1 passed, 0 failed, 0 errors
+
+> show tests/geometrytests.snapshots/total.txt
+6
+
+> call test {"code": "#[test]\nfun one() { assert(1 + 1 == 2); }"}
+main.iki
+  ok      one
+
+ok: 1 test: 1 passed, 0 failed, 0 errors
+
+> call test {"file": "main.iki"}
+main.iki
+  no tests
+
+ok: 0 tests: 0 passed, 0 failed, 0 errors
+
+> call debug {"file": "main.iki", "breaks": ["geometry.iki:22:sum > 0.0"], "prints": ["geometry.iki:13=this.width"], "trace": ["total"], "limit": 1}
+[]: 7.5
+
+[debugger]
+[call] total(shapes: [Rectangle {…}, Rectangle {…}]) from main.iki:6:30
+[print] geometry.iki:13: this.width = 2
+[break] geometry.iki:22 (hit 1): sum += shape.area();
+  shapes: list<Rectangle> = [Rectangle {…}, Rectangle {…}]
+  sum: real = 6
+  shape: Rectangle = Rectangle {width: 1, height: 1.5}
+  at geometry.iki:22:9 in total
+  at main.iki:6:30 in <script>
+[return] total = 7.5
+[print] geometry.iki:13 was reached 2 times: only the first 1 are written (--debug-limit)
+
+[exit code 0]
+
+> call debug {"code": "fun f(n : int) : int {\n    return 10 / n;\n}\nf(0);"}
+[debugger]
+[error] E0500: integer division by 0
+  at main.iki:2:12 in f
+    n: int = 0
+  at main.iki:4:1 in <script>
+error[E0500]: integer division by 0
+ --> main.iki:2:12
+  |
+2 |     return 10 / n;
+  |            ^^^^^^
+  |
+  = note: stack trace (innermost call first):
+            at f (main.iki:2)
+            at <script> (main.iki:4)
+
+[exit code 2]
+
+> call debug {"code": "fun f(n : int) : int {\n    return n;\n}\nf(1);", "trace": []}
+[debugger]
+[call] f(n: 1) from main.iki:4:1
+[return] f = 1
+
+[exit code 0]
+
+> call debug {"file": "main.iki", "breaks": ["99"]}
+failed:
+[debugger]
+error: main.iki:99: no code at this line or after it
+
+[exit code 64]
+

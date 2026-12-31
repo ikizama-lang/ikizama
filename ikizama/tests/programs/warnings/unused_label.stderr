@@ -1,0 +1,13 @@
+warning[W0008]: unused label `@counting`
+ --> warnings/unused_label.iki:5:1
+  |
+5 | @counting: while (n < 3) {
+  | ^^^^^^^^^
+  |
+  = help: remove it, or prefix it with an underscore: `@_counting`
+  = fix: remove the label
+  |
+5 - @counting: while (n < 3) {
+5 + while (n < 3) {
+
+warning: `warnings/unused_label.iki` generated 1 warning

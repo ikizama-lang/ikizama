@@ -1,0 +1,58 @@
+// expect-output: <ann>\ntrue\nfalse\n-3\ntrue\n100\n99\nfalse\n7\n<b>, <a>\n
+// T34c: `#[implements(...)]` uses the methods the class writes (public by default). A `hash` that gives every key the
+// same value only makes the map slower: the keys are told apart by `equals`.
+import io;
+import strings;
+use io::println;
+
+#[implements(printable, equatable)]
+class Name {
+    const text : string;
+    fun init(text : string) {
+        this.text = text;
+    }
+    fun toString() : string {
+        return "<" + this.text.toLower() + ">";
+    }
+    fun equals(other : Name) : bool {
+        return this.text.toLower() == other.text.toLower();
+    }
+}
+
+// Ordered backwards, every key colliding.
+#[implements(ordered, key)]
+class Score {
+    const value : int;
+    fun init(value : int) {
+        this.value = value;
+    }
+    fun equals(other : Score) : bool {
+        return this.value == other.value;
+    }
+    fun compare(other : Score) : int {
+        return other.value - this.value;
+    }
+    fun hash() : int {
+        return 0;
+    }
+}
+
+println(Name("Ann"));
+println(Name("Ann") == Name("ANN"));
+println(Name("Ann") != Name("ann"));
+println(Score(1).compare(Score(2)) * -1 - 2);
+println(Score(5) < Score(1));
+
+const scores : map<Score, int> = {};
+var i = 0;
+while (i < 100) {
+    scores[Score(i)] = i;
+    i += 1;
+}
+println(scores.length());
+println(scores[Score(99)]);
+scores.remove(Score(50));
+println(scores.contains(Score(50)));
+scores[Score(50)] = 7;
+println(scores[Score(50)]);
+println(strings::join([Name("b"), Name("A")], ", "));

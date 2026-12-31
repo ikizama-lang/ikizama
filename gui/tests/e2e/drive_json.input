@@ -1,0 +1,9 @@
+{"id": 1, "command": "tree", "interactive": true}
+{"id": 2, "command": "click", "selector": "\"+\""}
+{"id": "three", "line": "get Column > Text text"}
+click "+"
+{"id": 4, "command": "click", "selector": "#missing"}
+{"id": 5, "command": "nonsense"}
+{"id": 6
+{"id": 7, "command": "check", "ignore": ["tab"]}
+{"id": 8, "command": "quit"}

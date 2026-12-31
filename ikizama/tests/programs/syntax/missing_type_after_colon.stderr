@@ -1,0 +1,9 @@
+error[E0100]: expected type after `:`, found `=`
+ --> syntax/missing_type_after_colon.iki:3:9
+  |
+3 | var x : = 1;
+  |         ^ expected type
+  |
+  = help: to infer the type, remove the `:`: `var x = ...`
+
+error: could not compile `syntax/missing_type_after_colon.iki` due to 1 previous error

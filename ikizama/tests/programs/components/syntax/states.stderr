@@ -1,0 +1,86 @@
+error[E0263]: two states are named `open`
+ --> components/syntax/states.ikui:9:9
+  |
+7 |         open when (ready) { opacity: 1.0; }
+  |         ---- the first one is here
+...
+9 |         open { opacity: 0.5; }
+  |         ^^^^ the same name again
+
+error[E0100]: expected `{` after its name, found identifier `when`
+  --> components/syntax/states.ikui:10:15
+   |
+10 |         wrong when ready { opacity: 0.5; }
+   |               ^^^^ expected `{`
+   |
+   = help: a state is written `pressed when (area.pressed) { scale: 0.97; }`
+
+error[E0127]: expected a property and its value in a state, found identifier `onClicked`
+  --> components/syntax/states.ikui:11:16
+   |
+11 |         half { onClicked { } opacity = 1.0; width: 3.0; ui::Text { } }
+   |                ^^^^^^^^^ expected a property and its value
+   |
+   = note: a state gives values to properties: `opacity: 0.5;`, or `label.color: accent;` for another object
+
+error[E0127]: expected a property and its value in a state, found identifier `ui`
+  --> components/syntax/states.ikui:11:57
+   |
+11 |         half { onClicked { } opacity = 1.0; width: 3.0; ui::Text { } }
+   |                                                         ^^ expected a property and its value
+   |
+   = note: a state gives values to properties: `opacity: 0.5;`, or `label.color: accent;` for another object
+
+error[E0100]: expected the name of a state, found `:`
+  --> components/syntax/states.ikui:11:71
+   |
+11 |         half { onClicked { } opacity = 1.0; width: 3.0; ui::Text { } }
+   |                                                                       ^ expected the name of a state
+12 |         : { }
+   |         - unexpected `:`
+
+error[E0263]: an object has one `states`
+  --> components/syntax/states.ikui:15:5
+   |
+ 6 |     states {
+   |     ------ the first one is here
+...
+15 |     states { more { } }
+   |     ^^^^^^ a second one
+   |
+   = help: write all its states in the first one
+
+error[E0263]: two transitions are `* -> open`
+  --> components/syntax/states.ikui:18:9
+   |
+17 |         * -> open { opacity: ui::Ease(150); }
+   |         --------- the first one is here
+18 |         * -> open { width: ui::Ease(150); }
+   |         ^^^^^^^^^ the same states again
+
+error[E0100]: expected `->` after the state it comes from, found identifier `closed`
+  --> components/syntax/states.ikui:19:14
+   |
+19 |         open closed { opacity: ui::Ease(150); }
+   |              ^^^^^^ expected `->`
+   |
+   = help: a transition is written `* -> pressed { scale: ui::Ease(80); }`
+
+error[E0100]: expected the name of a state, or `*`, found `{`
+  --> components/syntax/states.ikui:20:19
+   |
+20 |         closed -> { opacity: ui::Ease(150); }
+   |                   ^ expected the name of a state, or `*`
+
+error[E0263]: an object has one `transitions`
+  --> components/syntax/states.ikui:22:5
+   |
+16 |     transitions {
+   |     ----------- the first one is here
+...
+22 |     transitions { }
+   |     ^^^^^^^^^^^ a second one
+   |
+   = help: write all its transitions in the first one
+
+error: could not compile `components/syntax/states.ikui` due to 10 previous errors

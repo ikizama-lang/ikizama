@@ -1,0 +1,278 @@
+// A converter of units (U29): two fields that follow each other (what is written in one is converted into the other),
+// the units of a quantity chosen in two combo boxes, a text that is not a number told under its field. The field written
+// last keeps its text as it is: a unit or the digits changed compute the other one again from it, never from a number
+// already rounded.
+//
+//     ikizama-gui gui/examples/converter.ikui
+import controls;
+import ui;
+
+use controls::ComboBox;
+use controls::Label;
+use controls::SpinBox;
+use controls::TabBar;
+use controls::TextField;
+use controls::TextStyle;
+use controls::ToolButton;
+use controls::theme;
+
+// A unit: a value of it is `value * scale + offset` in the base unit of its quantity (offsets for the temperatures).
+export class Unit {
+    public const name : string;
+    public const symbol : string;
+    public const scale : real;
+    public const offset : real;
+
+    fun init(name : string, symbol : string, scale : real, offset : real = 0.0) {
+        this.name = name;
+        this.symbol = symbol;
+        this.scale = scale;
+        this.offset = offset;
+    }
+}
+
+export const quantities = ["Length", "Mass", "Temperature", "Volume"];
+
+export fun unitsOf(quantity : int) : list<Unit> {
+    return match (quantity) {
+        0 => [
+            Unit("metre", "m", 1.0),
+            Unit("kilometre", "km", 1000.0),
+            Unit("centimetre", "cm", 0.01),
+            Unit("millimetre", "mm", 0.001),
+            Unit("mile", "mi", 1609.344),
+            Unit("yard", "yd", 0.9144),
+            Unit("foot", "ft", 0.3048),
+            Unit("inch", "in", 0.0254)
+        ],
+        1 => [
+            Unit("kilogram", "kg", 1.0),
+            Unit("gram", "g", 0.001),
+            Unit("tonne", "t", 1000.0),
+            Unit("pound", "lb", 0.45359237),
+            Unit("ounce", "oz", 0.028349523125)
+        ],
+        2 => [
+            Unit("degree Celsius", "°C", 1.0),
+            Unit("degree Fahrenheit", "°F", 5.0 / 9.0, -160.0 / 9.0),
+            Unit("kelvin", "K", 1.0, -273.15)
+        ],
+        _ => [
+            Unit("litre", "L", 1.0),
+            Unit("millilitre", "mL", 0.001),
+            Unit("cubic metre", "m³", 1000.0),
+            Unit("US gallon", "gal", 3.785411784),
+            Unit("US cup", "cup", 0.2365882365)
+        ],
+    };
+}
+
+export fun convert(value : real, from : Unit, to : Unit) : real {
+    return (value * from.scale + from.offset - to.offset) / to.scale;
+}
+
+// The number written, none when the text is not one (a comma is a decimal point too).
+export fun numberOf(text : string) : real? {
+    const written = text.trim().replace(",", ".");
+
+    if (written == "") {
+        return none;
+    }
+
+    try {
+        return written.toReal();
+    }
+    catch (_e) {
+        return none;
+    }
+}
+
+// With the digits asked, without the zeros at the end.
+export fun shown(value : real, digits : int) : string {
+    var text = match (digits) {
+        0 => $"{value:.0}",
+        1 => $"{value:.1}",
+        2 => $"{value:.2}",
+        3 => $"{value:.3}",
+        4 => $"{value:.4}",
+        5 => $"{value:.5}",
+        _ => $"{value:.6}",
+    };
+
+    if (text.contains(".")) {
+        while (text.endsWith("0")) {
+            text = text.substring(0, text.length() - 1);
+        }
+
+        if (text.endsWith(".")) {
+            text = text.substring(0, text.length() - 1);
+        }
+    }
+
+    return if (text == "-0") "0" else text;
+}
+
+fun problemOf(text : string) : string? {
+    return if (text.trim() != "" && numberOf(text) == none) "Not a number" else none;
+}
+
+export component Main : controls::Window {
+    property quantity : int = 0;
+    property units : list<Unit> = unitsOf(quantity);
+    property names : list<string> = units.map((unit) => unit.name);
+    property from : int = 4;
+    property to : int = 1;
+    property digits : int = 4;
+    // What the two fields show; the one the user wrote in last (0 the first, 1 the second) decides the other.
+    property fromText : string = "1";
+    property toText : string = "";
+    property source : int = 0;
+
+    title: "Converter";
+    width: 460.0;
+    height: 340.0;
+    minimumWidth: 380.0;
+    minimumHeight: 340.0;
+    remember: "main";
+
+    onCompleted { refresh(); }
+
+    // The field that the user did not write in last, from the one written (a text that is not a number leaves it as it
+    // is, an empty one empties it).
+    fun refresh() {
+        const written = if (source == 0) fromText else toText;
+        const value = numberOf(written);
+        var other = if (source == 0) toText else fromText;
+
+        if (value is real) {
+            const converted =
+                if (source == 0) convert(value, units[from], units[to]) else convert(value, units[to], units[from]);
+            other = shown(converted, digits);
+        }
+        elif (written.trim() == "") {
+            other = "";
+        }
+
+        if (source == 0) {
+            toText = other;
+        }
+        else {
+            fromText = other;
+        }
+    }
+
+    fun swap() {
+        const unit = from;
+        from = to;
+        to = unit;
+        const text = fromText;
+        fromText = toText;
+        toText = text;
+        source = 1 - source;
+    }
+
+    fun choose(index : int) {
+        quantity = index;
+        from = 0;
+        to = 1;
+        fromText = "1";
+        source = 0;
+        refresh();
+    }
+
+    ui::ColumnLayout {
+        anchors.fill: parent;
+        anchors.margins: theme.pagePadding;
+        spacing: theme.spacing;
+
+        Label { text: "Converter"; style: TextStyle::Title; }
+        TabBar {
+            id: kinds;
+            layout.fillWidth: true;
+            tabs: quantities;
+            onCurrentIndexChanged { choose(kinds.currentIndex); }
+        }
+        ui::GridLayout {
+            layout.fillWidth: true;
+            columns: 2;
+            columnSpacing: theme.spacing;
+            rowSpacing: theme.spacingSmall;
+
+            TextField {
+                id: fromField;
+                layout.fillWidth: true;
+                text: fromText;
+                validator: problemOf;
+                purpose: ui::TextPurpose::Number;
+                accessibleName: "Value";
+                onEdited(t) { fromText = t; source = 0; refresh(); }
+            }
+            ComboBox {
+                id: fromUnit;
+                options: names;
+                current: from;
+                accessibleName: "Unit";
+                onActivated(index) { from = index; refresh(); }
+            }
+            Label {
+                id: fromError;
+                text: fromField.error;
+                color: theme.error;
+                style: TextStyle::Caption;
+                visible: fromField.error != "";
+            }
+            ui::Item { }
+            ToolButton {
+                id: swapButton;
+                layout.columnSpan: 2;
+                layout.horizontalAlignment: ui::Alignment::Center;
+                text: "";
+                icon: "arrow-up-down";
+                accessibleName: "Swap the units";
+                toolTip: "Swap the units";
+                onClicked { swap(); }
+            }
+            TextField {
+                id: toField;
+                layout.fillWidth: true;
+                text: toText;
+                validator: problemOf;
+                purpose: ui::TextPurpose::Number;
+                accessibleName: "Converted value";
+                onEdited(t) { toText = t; source = 1; refresh(); }
+            }
+            ComboBox {
+                id: toUnit;
+                options: names;
+                current: to;
+                accessibleName: "Converted unit";
+                onActivated(index) { to = index; refresh(); }
+            }
+            Label {
+                id: toError;
+                text: toField.error;
+                color: theme.error;
+                style: TextStyle::Caption;
+                visible: toField.error != "";
+            }
+        }
+        Label {
+            id: rule;
+            text: $"1 {units[from].symbol} = {shown(convert(1.0, units[from], units[to]), 6)} {units[to].symbol}";
+            style: TextStyle::Caption;
+        }
+        ui::RowLayout {
+            spacing: theme.spacing;
+            Label { text: "Digits"; }
+            SpinBox {
+                id: digitsBox;
+                minimum: 0;
+                maximum: 6;
+                value: digits;
+                accessibleName: "Digits";
+                onModified(n) { digits = n; refresh(); }
+            }
+        }
+        ui::Item { layout.fillHeight: true; }
+    }
+}

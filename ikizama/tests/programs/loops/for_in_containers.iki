@@ -1,0 +1,36 @@
+// expect-output: 0:a 1:b 2:c\nx=1 y=2\n3\nempty\n6\n
+// `for ... in` over lists (with the index), maps (keys in the order of insertion) and an empty list; the `else` of a
+// loop that ends normally; the elements are read once, at the start of each iteration.
+import io;
+
+for (index, letter in ["a", "b", "c"]) {
+    io::print($"{index}:{letter}");
+    io::print(if (index < 2) " " else "\n");
+}
+
+const point : map<string, int> = {"x": 1, "y": 2};
+var text = "";
+for (key in point.keys()) {
+    text += $"{key}={point[key]}" + (if (key == "x") " " else "");
+}
+io::println(text);
+
+var count = 0;
+for (_ in point.values()) {
+    count += 1;
+}
+io::println(count + 1);
+
+const none_ : list<int> = [];
+for (n in none_) {
+    io::println(n);
+}
+else {
+    io::println("empty");
+}
+
+var total = 0;
+for (n in [1, 2, 3]) {
+    total += n;
+}
+io::println(total);

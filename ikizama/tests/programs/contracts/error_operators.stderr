@@ -1,0 +1,71 @@
+error[E0302]: cannot compare `Plain` with `Plain` using `<`
+ --> contracts/error_operators.iki:9:20
+  |
+9 | const _x = Plain() < Plain();
+  |            ------- ^ ------- Plain
+  |            |
+  |            Plain
+  |
+  = note: the instances of a class are ordered when the class is declared `ordered`
+  = help: declare the class `#[derive(ordered)]` (field by field), or write `compare` and `#[implements(ordered)]`
+
+error[E0311]: the keys of a map cannot be of type `Plain`
+  --> contracts/error_operators.iki:10:12
+   |
+10 | const _m : map<Plain, int> = {};
+   |            ^^^^^^^^^^^^^^^ in `map<Plain, int>`
+   |
+   = note: the keys of a map are `int`, `string`, `bool`, an enum, a tuple of them or a class declared `key`
+   = help: declare the class `#[derive(key)]` (its fields `const`) or `#[implements(key)]`
+
+error[E0316]: a value of type `Plain` cannot be interpolated
+  --> contracts/error_operators.iki:11:16
+   |
+11 | io::println($"{Plain()}");
+   |                ^^^^^^^ of type `Plain`
+   |
+   = note: the placeholders take a `none`, `bool`, `int`, `real`, `string`, `bytes`, an enum, a tuple, a class declared `printable`, their lists, maps, sets, deques and unions, and a `T : printable`
+   = help: for any value, to look for a mistake: `debug::inspect(value)`
+   = help: declare the class `#[derive(printable)]`, or write `toString` and `#[implements(printable)]`
+
+error[E0302]: cannot compare `int` with `int` using `===`
+  --> contracts/error_operators.iki:12:15
+   |
+12 | io::println(1 === 1);
+   |             - ^^^ - int
+   |             |
+   |             int
+   |
+   = note: `===` tells whether two values are the same object: instances of classes, lists and maps (or `none`)
+   = help: compare the values with `==`
+   = fix: change to `==`
+   |
+12 - io::println(1 === 1);
+12 + io::println(1 == 1);
+
+error[E0302]: cannot compare `string` with `string` using `!==`
+  --> contracts/error_operators.iki:13:17
+   |
+13 | io::println("a" !== "b");
+   |             --- ^^^ --- string
+   |             |
+   |             string
+   |
+   = note: `!==` tells whether two values are the same object: instances of classes, lists and maps (or `none`)
+   = help: compare the values with `!=`
+   = fix: change to `!=`
+   |
+13 - io::println("a" !== "b");
+13 + io::println("a" != "b");
+
+error[E0302]: cannot compare `Plain` with `none` using `===`
+  --> contracts/error_operators.iki:14:21
+   |
+14 | io::println(Plain() === none);
+   |             ------- ^^^ ---- none
+   |             |
+   |             Plain
+   |
+   = note: a value of `Plain` is never `none`
+
+error: could not compile `contracts/error_operators.iki` due to 6 previous errors

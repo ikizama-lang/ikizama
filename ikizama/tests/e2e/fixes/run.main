@@ -1,0 +1,24 @@
+// T66: problems with a safe fix, some of them seen only after another is solved, and some to review.
+import io;
+import "shapes.iki";
+
+enum Color { Red, Green, Blue }
+
+fun half(n : real) : real {
+    return n / 2.0;
+}
+
+fun name(color : Color) : string {
+    return match (color) {
+        Color::Red => "red",
+        Color::Green => "green",
+        Color::Blue => /* TODO */ "",
+    };
+}
+
+const width = 3;
+const wide : real = width.toReal();
+const total = half(wide) + 1.0;
+io::println(total);
+io::println(name(Color::Blue));
+io::println(shapes::side());

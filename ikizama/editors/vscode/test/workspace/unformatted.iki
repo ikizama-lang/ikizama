@@ -1,0 +1,3 @@
+// Formatting (T54): this file is not formatted on purpose (the test formats it in the editor, without saving).
+fun   twice(x:int):int{return x*2;}
+twice(1);

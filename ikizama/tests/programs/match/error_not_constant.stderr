@@ -1,0 +1,39 @@
+warning[W0001]: unused variable `limits::high`
+ --> match/error_not_constant.iki:4:9
+  |
+4 |     var high = 10;
+  |         ^^^^
+  |
+  = help: if this is intentional, prefix it with an underscore: `limits::_high`
+  = fix: prefix it with an underscore (intentionally unused) (to review)
+  |
+4 -     var high = 10;
+4 +     var _high = 10;
+
+warning[W0003]: function `f` is never used
+ --> match/error_not_constant.iki:8:5
+  |
+8 | fun f(n : int) : string {
+  |     ^
+  |
+  = help: if this is intentional, prefix it with an underscore: `_f`
+  = fix: prefix it with an underscore (intentionally unused) (to review)
+  |
+8 - fun f(n : int) : string {
+8 + fun _f(n : int) : string {
+
+error[E0345]: `limits::high` is not a type nor a constant
+  --> match/error_not_constant.iki:12:9
+   |
+12 |         limits::high => "high",
+   |         ^^^^^^^^^^^^ a pattern compares with constants, or tests a type
+   |
+   = help: compare with a guard: `x if x == limits::high => ...`
+
+error[E0207]: namespace `limits` has no member `nothing`
+  --> match/error_not_constant.iki:13:9
+   |
+13 |         limits::nothing => "nothing",
+   |         ^^^^^^^^^^^^^^^ not found in `limits`
+
+error: could not compile `match/error_not_constant.iki` due to 2 previous errors; 2 warnings emitted

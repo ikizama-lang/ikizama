@@ -1,0 +1,5 @@
+// expect-error: parse 5:24 E0100 expected expression after `=>`, found `{`
+
+// T56: the body of the short form is a value; a block is written with `fun`.
+
+const f = (x : int) => { return x; };

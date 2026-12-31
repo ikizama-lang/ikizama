@@ -1,0 +1,6 @@
+chain 0.2.0
+  library core 1.0.0: core/core.iki
+  library text 0.0.0: text/text.iki (uses core)
+  executable app: app.iki (uses text)
+  executable fails: fails.iki (uses core)
+  test tests: tests/text_tests.iki (uses text)

@@ -1,0 +1,11 @@
+// expect-error: compile 7:5 E0233 the method `speek` of `Derived` overrides nothing
+// T34: `override` without a method to override (E0233), with a suggestion.
+class Base {
+    fun speak() : string { return "base"; }
+}
+class Derived : Base {
+    override fun speek() : string { return "derived"; }
+}
+class Alone {
+    override fun f() { }
+}

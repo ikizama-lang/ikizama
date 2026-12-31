@@ -1,0 +1,7 @@
+// T70: a module whose examples run with the ones of the file that imports it.
+
+// How many units are in a thousand.
+// ```
+// units::KILO; // => 1000
+// ```
+export const KILO = 1000;

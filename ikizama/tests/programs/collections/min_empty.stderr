@@ -1,0 +1,8 @@
+error[E0509]: min of an empty list
+ --> collections/min_empty.iki:6:13
+  |
+6 | io::println(empty.min());
+  |             ^^^^^^^^^^^
+  |
+  = note: stack trace (innermost call first):
+            at <script> (collections/min_empty.iki:6)

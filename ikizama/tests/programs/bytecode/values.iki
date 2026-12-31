@@ -1,0 +1,11 @@
+// expect-value: true
+// expect-output: 0.30000000000000004 -9223372036854775808 日本 😀 none true\n
+// compile-flags: -A W0007
+// T18: reference .ikb file: constants of every type (reals bit by bit, the smallest int, UTF-8 strings, none,
+// bool) loaded on every platform. Variables, not constants: the arithmetic runs in the VM, not in the compiler.
+
+import io; use io::println; var tenth : real = 0.1;
+var smallest : int = -9223372036854775807;
+smallest = smallest - 1;
+println((tenth + 0.2 + ' ' + smallest + ' ' + '日本 😀' + ' ' + none + ' ' + true));
+tenth * 3.0 > 0.3;

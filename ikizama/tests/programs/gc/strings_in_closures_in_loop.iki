@@ -1,0 +1,15 @@
+// expect-value: "hi n0, hi n1, hi n2, hi n3, "
+
+// Strings built at run time, captured by closures created in a loop.
+fun makeGreeter(name : string) : () -> string
+{
+    fun greet() : string { return 'hi ' + name + ', '; }
+    return greet;
+}
+
+var all : string = '';
+for (var i : int = 0; i < 4; i = i + 1) {
+    const greeter : () -> string = makeGreeter('n' + i);
+    all = all + greeter();
+}
+all;

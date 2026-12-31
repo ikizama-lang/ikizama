@@ -1,0 +1,41 @@
+// header comment
+
+
+// second header
+
+import io; // trailing import
+use io::println;
+/* block */ const a = 1;
+const b = /* inline */ 2;
+fun f(x : int, // the x
+      y : int /* the y */) : int {
+    // inside first
+
+    return x + // plus
+        y;
+    // last in block
+}
+var list = [
+    1, // one
+    // own line
+    2,
+];
+var m = {"a": 1, /* c */ "b": 2};
+if (a > 0) { // after brace
+    println("x");
+} // after close
+else {
+}
+class P {
+    // a comment in class
+    var x : int = 0; // field
+
+    fun get() : int { return this.x; }
+    // end of class
+}
+enum E { A, /* mid */ B }
+println(match (a) {
+    1 => "one", // one
+    _ => "other"
+});
+// end of file

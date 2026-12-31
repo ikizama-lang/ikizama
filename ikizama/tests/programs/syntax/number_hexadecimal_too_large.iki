@@ -1,0 +1,3 @@
+// expect-error: scan 3:14 E0003 integer literal `0xffffffffffffffff` does not fit in `int`
+// T89.
+const mask = 0xffffffffffffffff;

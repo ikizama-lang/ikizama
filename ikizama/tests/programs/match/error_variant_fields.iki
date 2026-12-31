@@ -1,0 +1,18 @@
+// expect-error: compile 8:9 E0344 `Shape::Circle` has 1 field, the pattern matches 2
+// T32a: the fields of a variant in a pattern: as many as declared, by position or by name as declared, names of fields
+// of the variant, each once; a variant without data has none; only a variant has fields.
+enum Shape { Empty, Circle(real), Rect { width : real, height : real } }
+
+fun f(s : Shape) : int {
+    match (s) {
+        Shape::Circle(a, b) => {}
+        Shape::Circle { radius } => {}
+        Shape::Rect(w, h) => {}
+        Shape::Rect { w } => {}
+        Shape::Rect { width, width: w } => {}
+        Shape::Empty(x) => {}
+        Shape(x) => {}
+        _ => {}
+    }
+    return 0;
+}

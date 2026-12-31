@@ -1,0 +1,7 @@
+error[E0100]: expected an int literal after `=` (the value of an enum is an int), found string literal
+ --> census/errors_enum_values.iki:3:9
+  |
+3 |     A = "a"
+  |         ^^^ expected an int literal
+
+error: could not compile `census/errors_enum_values.iki` due to 1 previous error

@@ -1,0 +1,66 @@
+// U23b: a TreeView of 110,100 rows, everything open: 100 folders of 100 folders of 10 files, scrolled each frame by more than a
+// row; a folder in sight is closed at a frame and opened again at the next one, every ten frames.
+import controls;
+import ui;
+
+class Entry {
+    public const name : string;
+    public const entries : list<Entry>;
+
+    fun init(name : string, entries : list<Entry>) {
+        this.name = name;
+        this.entries = entries;
+    }
+}
+
+fun make(name : string, counts : list<int>) : Entry {
+    return Entry(
+        name,
+        if (counts.length() == 0) []
+        else range(0, counts[0]).map((i) => make($"{name}.{i}", counts.slice(1, counts.length())))
+    );
+}
+
+export component Tree : controls::Window {
+    const tree : ui::TreeModel<Entry> = ui::TreeModel(
+        range(0, 100).map((i) => make($"{i}", [100, 10])),
+        (entry) => entry.entries
+    );
+    var step : real = 40.0;
+    var frame : int = 0;
+    var folder : int = -1;
+
+    title: "tree";
+    width: 1920.0;
+    height: 1080.0;
+
+    controls::TreeView {
+        id: view;
+        anchors.fill: parent;
+        for (index, entry in tree) controls::ListItem {
+            text: $"Entry {entry.name}";
+            icon: if (tree.isExpanded(index)) "folder-open" else "file";
+        }
+    }
+
+    onCompleted {
+        tree.expandAll();
+        ui::every(0, fun () {
+            if (view.contentY + step < 0.0 || view.contentY + step > 3000000.0) {
+                step = -step;
+            }
+            view.contentY += step;
+            frame += 1;
+            if (frame % 10 == 0) {
+                folder = view.indexAt(10.0, 500.0);
+                while (!tree.isExpanded(folder)) {
+                    folder += 1;
+                }
+                tree.collapse(folder);
+            }
+            elif (frame % 10 == 1 && folder >= 0) {
+                tree.expand(folder);
+            }
+        });
+    }
+}

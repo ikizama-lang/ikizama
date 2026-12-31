@@ -1,0 +1,6 @@
+// The smallest program: run it with `ikizama-dev run examples/hello.iki`, or compile it with `ikizamac` and run the
+// .ikb file with `ikizama`.
+import io;
+use io::println;
+
+println("hello, world");

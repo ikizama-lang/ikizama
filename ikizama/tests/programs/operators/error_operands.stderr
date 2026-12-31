@@ -1,0 +1,59 @@
+error[E0302]: cannot add `Plain` to `Plain`
+  --> operators/error_operands.iki:34:21
+   |
+34 | io::println(Plain() + Plain());
+   |             ------- ^ ------- Plain
+   |             |
+   |             Plain
+   |
+   = note: the instances of a class take `+` when the class implements `add`: `a + b` calls `a.add(b)`, `x + a` calls `a.addRight(x)`
+   = help: write the method and `#[implements(add)]` in the class `Plain`
+
+error[E0302]: cannot multiply `Vector` by `string`
+  --> operators/error_operands.iki:35:25
+   |
+35 | io::println(Vector(1.0) * "x");
+   |             ----------- ^ --- string
+   |             |
+   |             Vector
+   |
+   = note: `Vector` takes `*` with `real` and `Vector` on its right (`multiply`)
+
+error[E0302]: cannot multiply `real` by `Vector`
+  --> operators/error_operands.iki:36:17
+   |
+36 | io::println(2.0 * Vector(1.0));
+   |             --- ^ ----------- Vector
+   |             |
+   |             real
+   |
+   = note: an operand on the left of `Vector` needs its method `multiplyRight`, which it does not have
+
+error[E0302]: cannot apply unary operator `-` to type `Vector`
+  --> operators/error_operands.iki:37:13
+   |
+37 | io::println(-Vector(1.0));
+   |             ^----------- Vector
+   |
+   = note: `-v` calls `v.negate()` when the class of `v` implements `negate`
+   = help: write `fun negate() : Vector { ... }` and `#[implements(negate)]` in the class
+
+error[E0307]: no overload of the method `multiply` of `Vector` takes `bool`
+  --> operators/error_operands.iki:38:34
+   |
+38 | io::println(Vector(1.0).multiply(true));
+   |                                  ^^^^ of type `bool`
+   |
+   = note: its overloads take `real`, `Vector`
+
+error[E0302]: cannot add `int` to `Either`
+  --> operators/error_operands.iki:39:22
+   |
+39 | io::println(Either() + 1);
+   |             -------- ^ - int
+   |             |
+   |             Either
+   |
+   = note: several overloads of `add` take `int`, none more specific: they take `int | string` and `bool | int`
+
+error: could not compile `operators/error_operands.iki` due to 6 previous errors

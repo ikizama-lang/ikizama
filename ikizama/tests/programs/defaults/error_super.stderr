@@ -1,0 +1,13 @@
+error[E0338]: a call through `super` must give every argument
+  --> defaults/error_super.iki:13:16
+   |
+ 5 |     fun scaled(factor : real = 2.0) : real {
+   |         ---------------------------------- declared here
+...
+13 |         return super.scaled() * factor;
+   |                ^^^^^^^^^^^^^^ some arguments are left to their default values
+   |
+   = note: the default values are computed by the calls through the instance (`this.scaled(...)`)
+   = help: give the missing arguments
+
+error: could not compile `defaults/error_super.iki` due to 1 previous error

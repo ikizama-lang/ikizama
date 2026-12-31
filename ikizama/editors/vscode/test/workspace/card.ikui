@@ -1,0 +1,14 @@
+import ui;
+
+component Card : ui::Item {
+    // The title of the card.
+    property title : string = "Card";
+    signal opened(times : int);
+
+    ui::Text {id:caption;  text: title; }
+    ui::Area { onClicked(times, _what) { opened(times); } }
+}
+
+export component Main : ui::Item {
+    Card { title: "One"; onOpened(n) { self.title = $"{n}"; } }
+}

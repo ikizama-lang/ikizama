@@ -1,0 +1,7 @@
+import build;
+
+const chain = build::path("../chain", version: ">=0.2, <1");
+
+const uses = build::executable(name: "uses", main: "main.iki", libraries: [chain.library("text")]);
+
+build::project(name: "uses", version: "0.1.0", targets: [uses], files: ["data/word.txt"]);

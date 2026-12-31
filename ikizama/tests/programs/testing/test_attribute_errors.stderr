@@ -1,0 +1,83 @@
+error[E0253]: the test `params` has parameters
+ --> testing/test_attribute_errors.iki:6:5
+  |
+6 | fun params(x : int) {
+  |     ^^^^^^^^^^^^^^^ called without arguments by the test runner
+
+error[E0253]: the test `returns` returns `int`, not `none` or `error?`
+  --> testing/test_attribute_errors.iki:11:17
+   |
+11 | fun returns() : int {
+   |                 ^^^ a test returns nothing, or an error when it fails
+
+error[E0253]: the test `generic` is generic
+  --> testing/test_attribute_errors.iki:16:5
+   |
+16 | fun generic<T>() {
+   |     ^^^^^^^^^^^^ a test has no type parameters
+
+error[E0253]: the test `inner` is not declared at the top level
+  --> testing/test_attribute_errors.iki:21:9
+   |
+21 |     fun inner() {
+   |         ^^^^^ declared inside a function or a block
+   |
+   = note: a test is a function of the file or of one of its namespaces
+
+error[E0253]: the test `C::s` is a function of a class
+  --> testing/test_attribute_errors.iki:29:16
+   |
+29 |     static fun s() {
+   |                ^ not at the top level or in a namespace
+   |
+   = note: a test is a function of the file or of one of its namespaces
+
+error[E0253]: the test `inBlock` is not declared at the top level
+  --> testing/test_attribute_errors.iki:35:9
+   |
+35 |     fun inBlock() {
+   |         ^^^^^^^ declared inside a function or a block
+   |
+   = note: a test is a function of the file or of one of its namespaces
+
+error[E0244]: the argument `name` of `#[test]` is a string
+  --> testing/test_attribute_errors.iki:40:8
+   |
+40 | #[test(3)]
+   |        ^ expected a string
+   |
+   = note: the arguments of `#[test]` (all optional): `name = "..."`
+
+warning[W0003]: function `wrongName` is never used
+  --> testing/test_attribute_errors.iki:41:5
+   |
+41 | fun wrongName() {
+   |     ^^^^^^^^^
+   |
+   = help: if this is intentional, prefix it with an underscore: `_wrongName`
+   = fix: prefix it with an underscore (intentionally unused) (to review)
+   |
+41 - fun wrongName() {
+41 + fun _wrongName() {
+
+error[E0243]: the attribute `#[test]` cannot be written before a variable
+  --> testing/test_attribute_errors.iki:44:1
+   |
+44 | #[test]
+   | ^^^^^^^ not allowed here
+   |
+   = note: `#[test]` can be written before a function
+
+warning[W0001]: unused variable `notAFunction`
+  --> testing/test_attribute_errors.iki:45:5
+   |
+45 | var notAFunction = 1;
+   |     ^^^^^^^^^^^^
+   |
+   = help: if this is intentional, prefix it with an underscore: `_notAFunction`
+   = fix: prefix it with an underscore (intentionally unused) (to review)
+   |
+45 - var notAFunction = 1;
+45 + var _notAFunction = 1;
+
+error: could not compile `testing/test_attribute_errors.iki` due to 8 previous errors; 2 warnings emitted

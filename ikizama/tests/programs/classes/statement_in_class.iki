@@ -1,0 +1,5 @@
+// expect-error: parse 4:5 E0115 only fields and methods are allowed in a class
+class Point {
+    public var x : int;
+    x = 2;
+}

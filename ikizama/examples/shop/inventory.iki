@@ -1,0 +1,28 @@
+// The products of the shop. A product is a closure: it keeps its own stock, and every call takes some items.
+
+import "lib/money.iki";
+import io;
+use io::println;
+
+// Operations of all the products (state of the module, shared by everyone who imports it).
+export var operations = 0;
+
+// Returns a function that takes `quantity` items and gives their price in cents, or -1 when the stock is not enough.
+export fun makeProduct(name : string, price : int, stock : int) : (int) -> int {
+    var left = stock;
+
+    fun take(quantity : int) : int {
+        operations = operations + 1;
+        if (quantity > left) {
+            println("  not enough " + name + ": " + left + " left, " + quantity + " asked");
+            return -1;
+        }
+        left = left - quantity;
+        println("  " + quantity + " x " + name + " at " + money::format(price));
+        return quantity * price;
+    }
+
+    return take;
+}
+
+println("inventory module ready");

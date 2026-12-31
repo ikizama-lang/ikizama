@@ -1,0 +1,7 @@
+error[E0114]: a class can be declared only at the top level or inside a namespace
+ --> classes/class_in_function.iki:3:5
+  |
+3 |     class Local {}
+  |     ^^^^^^^^^^^ not allowed here
+
+error: could not compile `classes/class_in_function.iki` due to 1 previous error

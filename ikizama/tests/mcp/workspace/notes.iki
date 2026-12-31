@@ -1,0 +1,11 @@
+import fs;
+import io;
+
+const text = fs::readFile("data/notes.txt");
+
+if (text is error) {
+    io::println($"cannot read: {text.message}");
+}
+else {
+    io::println(text.trim());
+}

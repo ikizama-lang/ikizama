@@ -1,0 +1,9 @@
+error[E0210]: cannot find the module `nowhere.iki`
+ --> modules/missing_file/main.iki:4:8
+  |
+4 | import "nowhere.iki";
+  |        ^^^^^^^^^^^^^ file not found
+  |
+  = note: the path is relative to the importing file: looked for `nowhere.iki`
+
+error: could not compile `modules/missing_file/main.iki` due to 1 previous error

@@ -1,0 +1,4 @@
+// expect-error: runtime 4:1 E0505 strings::format: no value for the placeholder `{name}`: the map has no key "name"
+// T44a: the names of a template are the keys of the map.
+import strings;
+strings::format("Hello, {name}!", {"nome": "Hana"});

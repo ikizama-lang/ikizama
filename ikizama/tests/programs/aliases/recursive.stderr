@@ -1,0 +1,21 @@
+error[E0226]: the type alias `Tree` names itself
+ --> aliases/recursive.iki:4:17
+  |
+4 | typename Tree = list<Tree>;
+  |          ----   ^^^^^^^^^^ uses `Tree`
+  |          |
+  |          `Tree` is declared here
+  |
+  = note: an alias is another name of a type: it cannot contain itself (a recursive type is a class, whose fields can be of the class)
+
+error[E0226]: the type alias `A` names itself
+ --> aliases/recursive.iki:6:14
+  |
+5 | typename A = B;
+  |          - `A` is declared here
+6 | typename B = map<string, A>;
+  |              ^^^^^^^^^^^^^^ uses `A`
+  |
+  = note: an alias is another name of a type: it cannot contain itself (a recursive type is a class, whose fields can be of the class)
+
+error: could not compile `aliases/recursive.iki` due to 2 previous errors

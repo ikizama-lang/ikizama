@@ -1,0 +1,12 @@
+# U21b: the gallery in a window as narrow as it allows: its tabs scroll. A click on a tab out of view brings it into view
+# first; the arrows show where tabs are hidden and scroll a page; the wheel turns sideways; the layout has no problem.
+resize 640 720
+tree #pages --visible
+click Tab "Motion"
+check
+click #pages >> #previous
+settle
+tree #pages --visible
+scroll #pages >> Flickable 0 -1000
+settle
+check

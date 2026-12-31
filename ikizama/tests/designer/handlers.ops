@@ -1,0 +1,14 @@
+// Several values: changed in place and given, together, in a one-line object and in one on several lines.
+{"kind": "setProperty", "object": "Card/Area", "values": {"label": "\"moved\"", "visible": "false"}}
+{"kind": "setProperty", "object": "Card/Area", "values": {"label": "\"moved\"", "width": "8.0"}}
+{"kind": "setProperty", "object": "Card/Text", "values": {"width": "1.0", "label": "\"b\""}}
+{"kind": "setProperty", "object": "Main/Card", "values": {"label": "\"card\"", "visible": "true"}}
+{"kind": "setProperty", "object": "Card/Area", "values": {"width": "1.0", "width": "2.0"}}
+{"kind": "setProperty", "object": "Card/Area", "values": {"width": ""}}
+{"kind": "setProperty", "object": "Card/Area", "name": "width", "values": {"label": "\"a\""}}
+// The handlers: of a signal with its parameters, of a method of the host, in the component; one already there.
+{"kind": "addHandler", "object": "Main/Card", "name": "onOpened"}
+{"kind": "addHandler", "object": "Card/Text", "name": "onCompleted"}
+{"kind": "addHandler", "object": "Card", "name": "onOpened"}
+{"kind": "addHandler", "object": "Card/Area", "name": "onClicked"}
+{"kind": "addHandler", "object": "Card/Area", "name": "clicked"}

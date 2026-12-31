@@ -1,0 +1,94 @@
+// wordcount: counts the lines, words and characters of files or of the standard input, and the most frequent words.
+// The options of the command line with `args`, the files with `fs`, the input with `io`, the exit code with `os`.
+//
+//     ikizama-dev run --allow-read examples/wordcount.iki -- --top 3 notes.txt todo.txt
+//     echo "to be or not to be" | ikizama-dev run examples/wordcount.iki -- -t 2
+//     ikizama-dev run examples/wordcount.iki -- --help
+
+import args;
+import fs;
+import io;
+import math;
+import os;
+
+const parser = args::Parser(
+    "wordcount",
+    description: "Counts the lines, words and characters of files or of the standard input."
+);
+parser.flag("lines", short: "l", help: "print only the number of lines");
+parser.intOption("top", short: "t", help: "also print the <int> most frequent words");
+parser.rest("files", help: "the files to read (the standard input without one)");
+// `--help` prints the help, a wrong command line its error: both end the program.
+const options = parser.parseOrExit(os::args());
+
+class Count {
+    public var lines : int = 0;
+    public var words : int = 0;
+    public var characters : int = 0;
+    public var frequencies : map<string, int> = {};
+
+    fun add(text : string) {
+        for (line in text.split("\n")) {
+            this.lines += 1;
+            this.characters += line.length() + 1;
+            for (word in line.replace("\t", " ").split(" ")) {
+                if (word != "") {
+                    this.words += 1;
+                    const key = word.toLower();
+                    this.frequencies[key] = this.frequencies.get(key, 0) + 1;
+                }
+            }
+        }
+        // The text after the last end of line is not a line.
+        if (text.endsWith("\n") || text == "") {
+            this.lines -= 1;
+            this.characters -= 1;
+        }
+    }
+
+    fun print(name : string) {
+        if (options.getFlag("lines")) {
+            io::println($"{this.lines} {name}");
+        }
+        else {
+            io::println($"{this.lines} {this.words} {this.characters} {name}");
+        }
+    }
+}
+
+const total = Count();
+const files = options.getList("files");
+var failed = false;
+if (files.length() == 0) {
+    total.add(io::readAll());
+    total.print("(input)");
+}
+for (file in files) {
+    const text = fs::readFile(file);
+    if (text is error) {
+        io::eprintln($"wordcount: {text.message}");
+        failed = true;
+        continue;
+    }
+    const count = Count();
+    count.add(text);
+    count.print(file);
+    total.add(text);
+}
+if (files.length() > 1) {
+    total.print("total");
+}
+
+const top = options.getInt("top");
+if (top is int) {
+    const pairs = total.frequencies.items();
+    // The most frequent first, then in alphabetical order.
+    pairs.sort((a : (string, int), b : (string, int)) => if (a.1 != b.1) b.1 - a.1 else a.0.compare(b.0));
+    for (i in range(0, math::min(top, pairs.length()))) {
+        const (word, times) = pairs[i];
+        io::println($"{times} {word}");
+    }
+}
+if (failed) {
+    os::exit(1);
+}

@@ -1,0 +1,20 @@
+// The base class and one subclass.
+export abstract class Animal {
+    protected var name : string;
+
+    fun init(name : string) {
+        this.name = name;
+    }
+
+    abstract fun sound() : string;
+
+    fun describe() : string {
+        return this.name + ": " + this.sound();
+    }
+}
+
+export class Dog : Animal {
+    override fun sound() : string {
+        return "woof";
+    }
+}

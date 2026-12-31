@@ -1,0 +1,3 @@
+// expect-error: scan 3:17 E0011 invalid digit `g` in the hexadecimal literal `0xfg`
+// T89.
+const mask = 0xfg;

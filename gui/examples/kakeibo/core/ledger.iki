@@ -1,0 +1,234 @@
+// The ledger: its entries, the budgets of the categories, the changes that the user makes, the file it is kept in.
+import json;
+import "dates.iki";
+import "money.iki";
+
+use dates::Date;
+use money::Money;
+
+export enum Category {
+    Food,
+    Home,
+    Transport,
+    Health,
+    Leisure,
+    Shopping,
+    Travel,
+    Income,
+}
+
+// Those that have a budget.
+export const spending = Category::values().filter((category) => category != Category::Income);
+
+export fun categoryOf(name : string) : Category | error {
+    const wanted = name.trim().toLower();
+    return
+        Category::values().find((category) => category.name().toLower() == wanted) ??
+        error($"no category `{name}`: {Category::values().map((c) => c.name().toLower()).join(", ")}");
+}
+
+// A value: an entry changed is another one with the same id. What is spent is negative.
+export class Entry {
+    public const id : int;
+    public const date : Date;
+    public const payee : string;
+    public const category : Category;
+    public const amount : Money;
+    public const note : string;
+    // What a search looks for: a search reads all the entries at each letter.
+    public const words : string;
+
+    fun init(id : int, date : Date, payee : string, category : Category, amount : Money, note : string = "") {
+        this.id = id;
+        this.date = date;
+        this.payee = payee;
+        this.category = category;
+        this.amount = amount;
+        this.note = note;
+        this.words = $"{payee}\n{note}".toLower();
+    }
+
+    fun inCategory(category : Category) : Entry {
+        return Entry(this.id, this.date, this.payee, category, this.amount, this.note);
+    }
+
+    fun withId(id : int) : Entry {
+        return Entry(id, this.date, this.payee, this.category, this.amount, this.note);
+    }
+
+    fun toJson() : json::Value {
+        const value = json::object();
+        value.set("id", json::of(this.id));
+        value.set("date", json::of(this.date.toString()));
+        value.set("payee", json::of(this.payee));
+        value.set("category", json::of(this.category));
+        value.set("amount", json::of(this.amount.plain()));
+
+        if (this.note != "") {
+            value.set("note", json::of(this.note));
+        }
+
+        return value;
+    }
+
+    static fun fromJson(value : json::Value, texts : Texts = Texts()) : Entry | error {
+        fun text(name : string) : string | error {
+            return value.get(name)?.asString() ?? error($"an entry has no `{name}`");
+        }
+
+        const date = texts.dates.get(text("date")?)?;
+        const category = texts.categories.get(text("category")?)?;
+        const amount = texts.amounts.get(text("amount")?)?;
+        const id = value.get("id")?.asInt() ?? 0;
+        return Entry(id, date, text("payee")?, category, amount, value.get("note")?.asString() ?? "");
+    }
+}
+
+// The values of the texts already read: a long ledger writes the same days and amounts many times.
+class Known<T> {
+    const values : map<string, T> = {};
+    const read : (string) -> T | error;
+
+    fun init(read : (string) -> T | error) {
+        this.read = read;
+    }
+
+    fun get(text : string) : T | error {
+        if (!this.values.contains(text)) {
+            this.values[text] = this.read(text)?;
+        }
+
+        return this.values[text];
+    }
+}
+
+export class Texts {
+    public const dates : Known<Date> = Known<Date>((text) => Date::parse(text));
+    public const categories : Known<Category> = Known<Category>((text) => categoryOf(text));
+    public const amounts : Known<Money> = Known<Money>((text) => Money::parse(text));
+}
+
+// What the user did, with all that it takes to undo it.
+export enum Change {
+    Add(list<Entry>),
+    Remove(list<Entry>),
+    // The same entries (by id) before and after.
+    Edit { before : list<Entry>, after : list<Entry> },
+    Budget { category : Category, before : Money, after : Money },
+}
+
+// The change that takes the change back.
+export fun inverse(change : Change) : Change {
+    return match (change) {
+        Change::Add(entries) => Change::Remove(entries),
+        Change::Remove(entries) => Change::Add(entries),
+        Change::Edit { before, after } => Change::Edit(before: after, after: before),
+        Change::Budget { category, before, after } => Change::Budget(category: category, before: after, after: before),
+    };
+}
+
+export fun counted(count : int) : string {
+    return if (count == 1) "1 entry" else $"{money::grouped(count)} entries";
+}
+
+export fun describe(change : Change) : string {
+    return match (change) {
+        Change::Add(entries) => $"{counted(entries.length())} added",
+        Change::Remove(entries) => $"{counted(entries.length())} removed",
+        Change::Edit { after } => $"{counted(after.length())} changed",
+        Change::Budget { category, after } => $"{category.name()}: a budget of {after.short()}",
+    };
+}
+
+export class Ledger {
+    public var entries : list<Entry>;
+    public var budgets : map<Category, Money>;
+
+    fun init(entries : list<Entry> = [], budgets : map<Category, Money> = {}) {
+        this.entries = entries;
+        this.budgets = budgets;
+    }
+
+    fun toText() : string {
+        const budgets = json::object();
+
+        for (category, budget in this.budgets) {
+            budgets.set(category.name(), json::of(budget.plain()));
+        }
+
+        const value = json::object();
+        value.set("version", json::of(1));
+        value.set("budgets", budgets);
+        value.set("entries", json::of(this.entries));
+        return json::stringify(value, indent: 1) + "\n";
+    }
+
+    static fun parse(text : string) : Ledger | error {
+        return finished(parsing(text));
+    }
+
+    // All but the entries, and these still to be read.
+    static fun outline(text : string) : (Ledger, list<json::Value>) | error {
+        const value = json::parse(text)?;
+
+        if (value.get("version")?.asInt() != 1) {
+            return error("this is not a ledger that this version can read");
+        }
+
+        const ledger = Ledger();
+
+        for (name, budget in value.get("budgets")?.asMap() ?? {}) {
+            ledger.budgets[categoryOf(name)?] = Money::parse(budget.asString() ?? "")?;
+        }
+
+        return (ledger, value.get("entries")?.asList() ?? []);
+    }
+}
+
+// A long work done a little at a time, by a generator: how much of it is done, from 0 to 1, now and then, and at last the
+// ledger, or what is wrong. Who asks for the steps may do something else between them.
+export typename Step = real | Ledger | error;
+
+// So many entries are a step.
+export const entriesOfAStep = 200;
+
+// All the steps, at once.
+export fun finished(steps : generator<Step>) : Ledger | error {
+    for (step in steps) {
+        if (!(step is real)) {
+            return step;
+        }
+    }
+
+    return error("there is no ledger");
+}
+
+export fun parsing(text : string) : generator<Step> {
+    const outline = Ledger::outline(text);
+
+    if (outline is error) {
+        yield outline;
+        return;
+    }
+
+    const (ledger, items) = outline;
+    const texts = Texts();
+
+    for (index, item in items) {
+        const entry = Entry::fromJson(item, texts);
+
+        if (entry is error) {
+            yield entry;
+            return;
+        }
+
+        ledger.entries.push(entry);
+
+        if (index % entriesOfAStep == 0) {
+            // The JSON was read before the first one.
+            yield 0.2 + 0.8 * index.toReal() / items.length().toReal();
+        }
+    }
+
+    yield ledger;
+}

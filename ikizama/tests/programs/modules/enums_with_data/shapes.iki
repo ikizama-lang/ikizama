@@ -1,0 +1,11 @@
+export enum Shape { Empty, Circle(real), Rect { width : real, height : real } }
+
+export fun area(s : Shape) : real {
+    if (s is Shape::Circle) {
+        return 3.0 * s.0 * s.0;
+    }
+    if (s is Shape::Rect) {
+        return s.width * s.height;
+    }
+    return 0.0;
+}

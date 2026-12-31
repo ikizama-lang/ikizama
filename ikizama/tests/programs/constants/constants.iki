@@ -1,0 +1,23 @@
+// expect-value: 42
+// expect-output: 7\nhello world\n3\n
+// T36: constants, with an inferred or declared type, known at compile time or computed at run time,
+// captured by closures and shadowed in inner scopes like variables.
+
+import io; use io::println; fun twice(x : int) : int { return 2 * x; }
+
+const base = 3;
+const greeting : string = 'hello';
+const computed = twice(base) + 1;
+println((computed));
+
+fun greet(name : string) : string { return greeting + ' ' + name; }
+println((greet('world')));
+
+{
+    var base : int = 0;
+    base = base + 1;
+}
+println((base));
+
+const answer : int = computed * 6;
+answer;

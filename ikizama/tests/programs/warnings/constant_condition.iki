@@ -1,0 +1,8 @@
+// expect-value: none
+// T17: conditions known at compile time (W0006). `while (true)` is the idiom of an infinite loop and is not
+// reported.
+
+import io; use io::print; if (false) { print('never'); }
+if (1 > 2) { print('never'); } else { print('always'); }
+while (false) { }
+while (1 < 2) { return; }

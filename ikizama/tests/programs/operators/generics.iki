@@ -1,0 +1,60 @@
+// expect-output: Money(cents: 600)\n6\n2.5\nabc\nMoney(cents: -300)\n-3\nMoney(cents: 150)\nMoney(cents: 1000)\n1.5\n
+// T34d: a type parameter with the constraint of an operator (`'T : add`) takes `int`, `real` (and `string` for `add`)
+// and the classes whose method of the operator takes and returns an instance; several constraints are joined by `+`.
+import io;
+use io::println;
+
+#[derive(printable)]
+#[implements(add, subtract, divide, negate)]
+class Money {
+    const cents : int;
+    fun init(cents : int) {
+        this.cents = cents;
+    }
+    fun add(other : Money) : Money {
+        return Money(this.cents + other.cents);
+    }
+    // Another overload: not the one of the type parameters.
+    fun add(cents : int) : Money {
+        return Money(this.cents + cents);
+    }
+    fun subtract(other : Money) : Money {
+        return Money(this.cents - other.cents);
+    }
+    fun divide(other : Money) : Money {
+        return Money(this.cents / other.cents);
+    }
+    fun negate() : Money {
+        return Money(-this.cents);
+    }
+}
+
+fun sum<T : add>(values : list<T>, zero : T) : T {
+    var total = zero;
+    for (value in values) {
+        total += value;
+    }
+    return total;
+}
+
+fun opposite<T : negate + add>(x : T) : T {
+    return -(x + x + x);
+}
+
+fun average<T : add + divide>(a : T, b : T, two : T) : T {
+    return (a + b) / two;
+}
+
+fun gap<T : subtract + printable>(a : T, b : T) : string {
+    return $"{a - b}";
+}
+
+println(sum([Money(100), Money(200), Money(300)], Money(0)));
+println(sum([1, 2, 3], 0));
+println(sum([1.0, 1.5], 0.0));
+println(sum(["a", "b", "c"], ""));
+println(opposite(Money(100)));
+println(opposite(1));
+println(average(Money(100), Money(200), Money(2)));
+println(Money(900).add(100));
+println(gap(2.5, 1.0));

@@ -1,0 +1,553 @@
+error[E0302]: the left operand of `or` must be of type `bool`, found `int`
+ --> operators/logical_type_errors.iki:6:3
+  |
+6 | { 42 or 1.1; } // the left operand of `or` must be of type `bool`, found `int`
+  |   ^^ -- `or` takes `bool` operands
+  |   |
+  |   expected `bool`, found `int`
+  |
+  = help: there is no truthiness: compare the value explicitly, for example `n != 0`
+
+error[E0302]: the right operand of `or` must be of type `bool`, found `real`
+ --> operators/logical_type_errors.iki:6:9
+  |
+6 | { 42 or 1.1; } // the left operand of `or` must be of type `bool`, found `int`
+  |      -- ^^^ expected `bool`, found `real`
+  |      |
+  |      `or` takes `bool` operands
+  |
+  = help: there is no truthiness: compare the value explicitly, for example `x != 0.0`
+
+error[E0302]: the left operand of `or` must be of type `bool`, found `int`
+ --> operators/logical_type_errors.iki:7:3
+  |
+7 | { 42 or true; } // the left operand of `or` must be of type `bool`, found `int`
+  |   ^^ -- `or` takes `bool` operands
+  |   |
+  |   expected `bool`, found `int`
+  |
+  = help: there is no truthiness: compare the value explicitly, for example `n != 0`
+
+error[E0302]: the left operand of `or` must be of type `bool`, found `int`
+ --> operators/logical_type_errors.iki:8:3
+  |
+8 | { 42 or false; } // the left operand of `or` must be of type `bool`, found `int`
+  |   ^^ -- `or` takes `bool` operands
+  |   |
+  |   expected `bool`, found `int`
+  |
+  = help: there is no truthiness: compare the value explicitly, for example `n != 0`
+
+error[E0302]: the left operand of `or` must be of type `bool`, found `real`
+ --> operators/logical_type_errors.iki:9:3
+  |
+9 | { 42.1 or 1; } // the left operand of `or` must be of type `bool`, found `real`
+  |   ^^^^ -- `or` takes `bool` operands
+  |   |
+  |   expected `bool`, found `real`
+  |
+  = help: there is no truthiness: compare the value explicitly, for example `x != 0.0`
+
+error[E0302]: the right operand of `or` must be of type `bool`, found `int`
+ --> operators/logical_type_errors.iki:9:11
+  |
+9 | { 42.1 or 1; } // the left operand of `or` must be of type `bool`, found `real`
+  |        -- ^ expected `bool`, found `int`
+  |        |
+  |        `or` takes `bool` operands
+  |
+  = help: there is no truthiness: compare the value explicitly, for example `n != 0`
+
+error[E0302]: the left operand of `or` must be of type `bool`, found `real`
+  --> operators/logical_type_errors.iki:10:3
+   |
+10 | { 42.1 or true; } // the left operand of `or` must be of type `bool`, found `real`
+   |   ^^^^ -- `or` takes `bool` operands
+   |   |
+   |   expected `bool`, found `real`
+   |
+   = help: there is no truthiness: compare the value explicitly, for example `x != 0.0`
+
+error[E0302]: the right operand of `or` must be of type `bool`, found `int`
+  --> operators/logical_type_errors.iki:11:11
+   |
+11 | { true or 2; } // the right operand of `or` must be of type `bool`, found `int`
+   |        -- ^ expected `bool`, found `int`
+   |        |
+   |        `or` takes `bool` operands
+   |
+   = help: there is no truthiness: compare the value explicitly, for example `n != 0`
+
+error[E0302]: the right operand of `or` must be of type `bool`, found `real`
+  --> operators/logical_type_errors.iki:12:11
+   |
+12 | { true or 1.1; } // the right operand of `or` must be of type `bool`, found `real`
+   |        -- ^^^ expected `bool`, found `real`
+   |        |
+   |        `or` takes `bool` operands
+   |
+   = help: there is no truthiness: compare the value explicitly, for example `x != 0.0`
+
+error[E0302]: the left operand of `or` must be of type `bool`, found `int`
+  --> operators/logical_type_errors.iki:13:3
+   |
+13 | { 42 or none; } // the left operand of `or` must be of type `bool`, found `int`
+   |   ^^ -- `or` takes `bool` operands
+   |   |
+   |   expected `bool`, found `int`
+   |
+   = help: there is no truthiness: compare the value explicitly, for example `n != 0`
+
+error[E0302]: the right operand of `or` must be of type `bool`, found `none`
+  --> operators/logical_type_errors.iki:13:9
+   |
+13 | { 42 or none; } // the left operand of `or` must be of type `bool`, found `int`
+   |      -- ^^^^ expected `bool`, found `none`
+   |      |
+   |      `or` takes `bool` operands
+
+error[E0302]: the left operand of `or` must be of type `bool`, found `real`
+  --> operators/logical_type_errors.iki:14:3
+   |
+14 | { 42.2 or none; } // the left operand of `or` must be of type `bool`, found `real`
+   |   ^^^^ -- `or` takes `bool` operands
+   |   |
+   |   expected `bool`, found `real`
+   |
+   = help: there is no truthiness: compare the value explicitly, for example `x != 0.0`
+
+error[E0302]: the right operand of `or` must be of type `bool`, found `none`
+  --> operators/logical_type_errors.iki:14:11
+   |
+14 | { 42.2 or none; } // the left operand of `or` must be of type `bool`, found `real`
+   |        -- ^^^^ expected `bool`, found `none`
+   |        |
+   |        `or` takes `bool` operands
+
+error[E0302]: the right operand of `or` must be of type `bool`, found `none`
+  --> operators/logical_type_errors.iki:15:11
+   |
+15 | { true or none; } // the right operand of `or` must be of type `bool`, found `none`
+   |        -- ^^^^ expected `bool`, found `none`
+   |        |
+   |        `or` takes `bool` operands
+
+error[E0302]: the left operand of `or` must be of type `bool`, found `string`
+  --> operators/logical_type_errors.iki:16:3
+   |
+16 | { 'test' or none; } // the left operand of `or` must be of type `bool`, found `string`
+   |   ^^^^^^ -- `or` takes `bool` operands
+   |   |
+   |   expected `bool`, found `string`
+   |
+   = help: there is no truthiness: compare the value explicitly, for example `s != ''`
+
+error[E0302]: the right operand of `or` must be of type `bool`, found `none`
+  --> operators/logical_type_errors.iki:16:13
+   |
+16 | { 'test' or none; } // the left operand of `or` must be of type `bool`, found `string`
+   |          -- ^^^^ expected `bool`, found `none`
+   |          |
+   |          `or` takes `bool` operands
+
+error[E0302]: the left operand of `or` must be of type `bool`, found `none`
+  --> operators/logical_type_errors.iki:17:3
+   |
+17 | { none or none; } // the left operand of `or` must be of type `bool`, found `none`
+   |   ^^^^ -- `or` takes `bool` operands
+   |   |
+   |   expected `bool`, found `none`
+
+error[E0302]: the right operand of `or` must be of type `bool`, found `none`
+  --> operators/logical_type_errors.iki:17:11
+   |
+17 | { none or none; } // the left operand of `or` must be of type `bool`, found `none`
+   |        -- ^^^^ expected `bool`, found `none`
+   |        |
+   |        `or` takes `bool` operands
+
+error[E0302]: the left operand of `or` must be of type `bool`, found `int`
+  --> operators/logical_type_errors.iki:18:3
+   |
+18 | { 42 or 'test'; } // the left operand of `or` must be of type `bool`, found `int`
+   |   ^^ -- `or` takes `bool` operands
+   |   |
+   |   expected `bool`, found `int`
+   |
+   = help: there is no truthiness: compare the value explicitly, for example `n != 0`
+
+error[E0302]: the right operand of `or` must be of type `bool`, found `string`
+  --> operators/logical_type_errors.iki:18:9
+   |
+18 | { 42 or 'test'; } // the left operand of `or` must be of type `bool`, found `int`
+   |      -- ^^^^^^ expected `bool`, found `string`
+   |      |
+   |      `or` takes `bool` operands
+   |
+   = help: there is no truthiness: compare the value explicitly, for example `s != ''`
+
+error[E0302]: the left operand of `or` must be of type `bool`, found `real`
+  --> operators/logical_type_errors.iki:19:3
+   |
+19 | { 42.2 or 'test'; } // the left operand of `or` must be of type `bool`, found `real`
+   |   ^^^^ -- `or` takes `bool` operands
+   |   |
+   |   expected `bool`, found `real`
+   |
+   = help: there is no truthiness: compare the value explicitly, for example `x != 0.0`
+
+error[E0302]: the right operand of `or` must be of type `bool`, found `string`
+  --> operators/logical_type_errors.iki:19:11
+   |
+19 | { 42.2 or 'test'; } // the left operand of `or` must be of type `bool`, found `real`
+   |        -- ^^^^^^ expected `bool`, found `string`
+   |        |
+   |        `or` takes `bool` operands
+   |
+   = help: there is no truthiness: compare the value explicitly, for example `s != ''`
+
+error[E0302]: the right operand of `or` must be of type `bool`, found `string`
+  --> operators/logical_type_errors.iki:20:11
+   |
+20 | { true or 'test'; } // the right operand of `or` must be of type `bool`, found `string`
+   |        -- ^^^^^^ expected `bool`, found `string`
+   |        |
+   |        `or` takes `bool` operands
+   |
+   = help: there is no truthiness: compare the value explicitly, for example `s != ''`
+
+error[E0302]: the left operand of `or` must be of type `bool`, found `string`
+  --> operators/logical_type_errors.iki:21:3
+   |
+21 | { 'test' or 'test'; } // the left operand of `or` must be of type `bool`, found `string`
+   |   ^^^^^^ -- `or` takes `bool` operands
+   |   |
+   |   expected `bool`, found `string`
+   |
+   = help: there is no truthiness: compare the value explicitly, for example `s != ''`
+
+error[E0302]: the right operand of `or` must be of type `bool`, found `string`
+  --> operators/logical_type_errors.iki:21:13
+   |
+21 | { 'test' or 'test'; } // the left operand of `or` must be of type `bool`, found `string`
+   |          -- ^^^^^^ expected `bool`, found `string`
+   |          |
+   |          `or` takes `bool` operands
+   |
+   = help: there is no truthiness: compare the value explicitly, for example `s != ''`
+
+error[E0302]: the left operand of `or` must be of type `bool`, found `none`
+  --> operators/logical_type_errors.iki:22:3
+   |
+22 | { none or 'test'; } // the left operand of `or` must be of type `bool`, found `none`
+   |   ^^^^ -- `or` takes `bool` operands
+   |   |
+   |   expected `bool`, found `none`
+
+error[E0302]: the right operand of `or` must be of type `bool`, found `string`
+  --> operators/logical_type_errors.iki:22:11
+   |
+22 | { none or 'test'; } // the left operand of `or` must be of type `bool`, found `none`
+   |        -- ^^^^^^ expected `bool`, found `string`
+   |        |
+   |        `or` takes `bool` operands
+   |
+   = help: there is no truthiness: compare the value explicitly, for example `s != ''`
+
+error[E0302]: the left operand of `and` must be of type `bool`, found `int`
+  --> operators/logical_type_errors.iki:25:3
+   |
+25 | { 42 and 1.1; } // the left operand of `and` must be of type `bool`, found `int`
+   |   ^^ --- `and` takes `bool` operands
+   |   |
+   |   expected `bool`, found `int`
+   |
+   = help: there is no truthiness: compare the value explicitly, for example `n != 0`
+
+error[E0302]: the right operand of `and` must be of type `bool`, found `real`
+  --> operators/logical_type_errors.iki:25:10
+   |
+25 | { 42 and 1.1; } // the left operand of `and` must be of type `bool`, found `int`
+   |      --- ^^^ expected `bool`, found `real`
+   |      |
+   |      `and` takes `bool` operands
+   |
+   = help: there is no truthiness: compare the value explicitly, for example `x != 0.0`
+
+error[E0302]: the left operand of `and` must be of type `bool`, found `int`
+  --> operators/logical_type_errors.iki:26:3
+   |
+26 | { 42 and true; } // the left operand of `and` must be of type `bool`, found `int`
+   |   ^^ --- `and` takes `bool` operands
+   |   |
+   |   expected `bool`, found `int`
+   |
+   = help: there is no truthiness: compare the value explicitly, for example `n != 0`
+
+error[E0302]: the left operand of `and` must be of type `bool`, found `int`
+  --> operators/logical_type_errors.iki:27:3
+   |
+27 | { 42 and false; } // the left operand of `and` must be of type `bool`, found `int`
+   |   ^^ --- `and` takes `bool` operands
+   |   |
+   |   expected `bool`, found `int`
+   |
+   = help: there is no truthiness: compare the value explicitly, for example `n != 0`
+
+error[E0302]: the left operand of `and` must be of type `bool`, found `real`
+  --> operators/logical_type_errors.iki:28:3
+   |
+28 | { 42.1 and 1; } // the left operand of `and` must be of type `bool`, found `real`
+   |   ^^^^ --- `and` takes `bool` operands
+   |   |
+   |   expected `bool`, found `real`
+   |
+   = help: there is no truthiness: compare the value explicitly, for example `x != 0.0`
+
+error[E0302]: the right operand of `and` must be of type `bool`, found `int`
+  --> operators/logical_type_errors.iki:28:12
+   |
+28 | { 42.1 and 1; } // the left operand of `and` must be of type `bool`, found `real`
+   |        --- ^ expected `bool`, found `int`
+   |        |
+   |        `and` takes `bool` operands
+   |
+   = help: there is no truthiness: compare the value explicitly, for example `n != 0`
+
+error[E0302]: the left operand of `and` must be of type `bool`, found `real`
+  --> operators/logical_type_errors.iki:29:3
+   |
+29 | { 42.1 and true; } // the left operand of `and` must be of type `bool`, found `real`
+   |   ^^^^ --- `and` takes `bool` operands
+   |   |
+   |   expected `bool`, found `real`
+   |
+   = help: there is no truthiness: compare the value explicitly, for example `x != 0.0`
+
+error[E0302]: the right operand of `and` must be of type `bool`, found `int`
+  --> operators/logical_type_errors.iki:30:12
+   |
+30 | { true and 2; } // the right operand of `and` must be of type `bool`, found `int`
+   |        --- ^ expected `bool`, found `int`
+   |        |
+   |        `and` takes `bool` operands
+   |
+   = help: there is no truthiness: compare the value explicitly, for example `n != 0`
+
+error[E0302]: the right operand of `and` must be of type `bool`, found `real`
+  --> operators/logical_type_errors.iki:31:12
+   |
+31 | { true and 1.1; } // the right operand of `and` must be of type `bool`, found `real`
+   |        --- ^^^ expected `bool`, found `real`
+   |        |
+   |        `and` takes `bool` operands
+   |
+   = help: there is no truthiness: compare the value explicitly, for example `x != 0.0`
+
+error[E0302]: the left operand of `and` must be of type `bool`, found `int`
+  --> operators/logical_type_errors.iki:32:3
+   |
+32 | { 42 and none; } // the left operand of `and` must be of type `bool`, found `int`
+   |   ^^ --- `and` takes `bool` operands
+   |   |
+   |   expected `bool`, found `int`
+   |
+   = help: there is no truthiness: compare the value explicitly, for example `n != 0`
+
+error[E0302]: the right operand of `and` must be of type `bool`, found `none`
+  --> operators/logical_type_errors.iki:32:10
+   |
+32 | { 42 and none; } // the left operand of `and` must be of type `bool`, found `int`
+   |      --- ^^^^ expected `bool`, found `none`
+   |      |
+   |      `and` takes `bool` operands
+
+error[E0302]: the left operand of `and` must be of type `bool`, found `real`
+  --> operators/logical_type_errors.iki:33:3
+   |
+33 | { 42.2 and none; } // the left operand of `and` must be of type `bool`, found `real`
+   |   ^^^^ --- `and` takes `bool` operands
+   |   |
+   |   expected `bool`, found `real`
+   |
+   = help: there is no truthiness: compare the value explicitly, for example `x != 0.0`
+
+error[E0302]: the right operand of `and` must be of type `bool`, found `none`
+  --> operators/logical_type_errors.iki:33:12
+   |
+33 | { 42.2 and none; } // the left operand of `and` must be of type `bool`, found `real`
+   |        --- ^^^^ expected `bool`, found `none`
+   |        |
+   |        `and` takes `bool` operands
+
+error[E0302]: the right operand of `and` must be of type `bool`, found `none`
+  --> operators/logical_type_errors.iki:34:12
+   |
+34 | { true and none; } // the right operand of `and` must be of type `bool`, found `none`
+   |        --- ^^^^ expected `bool`, found `none`
+   |        |
+   |        `and` takes `bool` operands
+
+error[E0302]: the left operand of `and` must be of type `bool`, found `string`
+  --> operators/logical_type_errors.iki:35:3
+   |
+35 | { 'test' and none; } // the left operand of `and` must be of type `bool`, found `string`
+   |   ^^^^^^ --- `and` takes `bool` operands
+   |   |
+   |   expected `bool`, found `string`
+   |
+   = help: there is no truthiness: compare the value explicitly, for example `s != ''`
+
+error[E0302]: the right operand of `and` must be of type `bool`, found `none`
+  --> operators/logical_type_errors.iki:35:14
+   |
+35 | { 'test' and none; } // the left operand of `and` must be of type `bool`, found `string`
+   |          --- ^^^^ expected `bool`, found `none`
+   |          |
+   |          `and` takes `bool` operands
+
+error[E0302]: the left operand of `and` must be of type `bool`, found `none`
+  --> operators/logical_type_errors.iki:36:3
+   |
+36 | { none and none; } // the left operand of `and` must be of type `bool`, found `none`
+   |   ^^^^ --- `and` takes `bool` operands
+   |   |
+   |   expected `bool`, found `none`
+
+error[E0302]: the right operand of `and` must be of type `bool`, found `none`
+  --> operators/logical_type_errors.iki:36:12
+   |
+36 | { none and none; } // the left operand of `and` must be of type `bool`, found `none`
+   |        --- ^^^^ expected `bool`, found `none`
+   |        |
+   |        `and` takes `bool` operands
+
+error[E0302]: the left operand of `and` must be of type `bool`, found `int`
+  --> operators/logical_type_errors.iki:37:3
+   |
+37 | { 42 and 'test'; } // the left operand of `and` must be of type `bool`, found `int`
+   |   ^^ --- `and` takes `bool` operands
+   |   |
+   |   expected `bool`, found `int`
+   |
+   = help: there is no truthiness: compare the value explicitly, for example `n != 0`
+
+error[E0302]: the right operand of `and` must be of type `bool`, found `string`
+  --> operators/logical_type_errors.iki:37:10
+   |
+37 | { 42 and 'test'; } // the left operand of `and` must be of type `bool`, found `int`
+   |      --- ^^^^^^ expected `bool`, found `string`
+   |      |
+   |      `and` takes `bool` operands
+   |
+   = help: there is no truthiness: compare the value explicitly, for example `s != ''`
+
+error[E0302]: the left operand of `and` must be of type `bool`, found `real`
+  --> operators/logical_type_errors.iki:38:3
+   |
+38 | { 42.2 and 'test'; } // the left operand of `and` must be of type `bool`, found `real`
+   |   ^^^^ --- `and` takes `bool` operands
+   |   |
+   |   expected `bool`, found `real`
+   |
+   = help: there is no truthiness: compare the value explicitly, for example `x != 0.0`
+
+error[E0302]: the right operand of `and` must be of type `bool`, found `string`
+  --> operators/logical_type_errors.iki:38:12
+   |
+38 | { 42.2 and 'test'; } // the left operand of `and` must be of type `bool`, found `real`
+   |        --- ^^^^^^ expected `bool`, found `string`
+   |        |
+   |        `and` takes `bool` operands
+   |
+   = help: there is no truthiness: compare the value explicitly, for example `s != ''`
+
+error[E0302]: the right operand of `and` must be of type `bool`, found `string`
+  --> operators/logical_type_errors.iki:39:12
+   |
+39 | { true and 'test'; } // the right operand of `and` must be of type `bool`, found `string`
+   |        --- ^^^^^^ expected `bool`, found `string`
+   |        |
+   |        `and` takes `bool` operands
+   |
+   = help: there is no truthiness: compare the value explicitly, for example `s != ''`
+
+error[E0302]: the left operand of `and` must be of type `bool`, found `string`
+  --> operators/logical_type_errors.iki:40:3
+   |
+40 | { 'test' and 'test'; } // the left operand of `and` must be of type `bool`, found `string`
+   |   ^^^^^^ --- `and` takes `bool` operands
+   |   |
+   |   expected `bool`, found `string`
+   |
+   = help: there is no truthiness: compare the value explicitly, for example `s != ''`
+
+error[E0302]: the right operand of `and` must be of type `bool`, found `string`
+  --> operators/logical_type_errors.iki:40:14
+   |
+40 | { 'test' and 'test'; } // the left operand of `and` must be of type `bool`, found `string`
+   |          --- ^^^^^^ expected `bool`, found `string`
+   |          |
+   |          `and` takes `bool` operands
+   |
+   = help: there is no truthiness: compare the value explicitly, for example `s != ''`
+
+error[E0302]: the left operand of `and` must be of type `bool`, found `none`
+  --> operators/logical_type_errors.iki:41:3
+   |
+41 | { none and 'test'; } // the left operand of `and` must be of type `bool`, found `none`
+   |   ^^^^ --- `and` takes `bool` operands
+   |   |
+   |   expected `bool`, found `none`
+
+error[E0302]: the right operand of `and` must be of type `bool`, found `string`
+  --> operators/logical_type_errors.iki:41:12
+   |
+41 | { none and 'test'; } // the left operand of `and` must be of type `bool`, found `none`
+   |        --- ^^^^^^ expected `bool`, found `string`
+   |        |
+   |        `and` takes `bool` operands
+   |
+   = help: there is no truthiness: compare the value explicitly, for example `s != ''`
+
+error[E0302]: the left operand of `and` must be of type `bool`, found `() -> bool`
+  --> operators/logical_type_errors.iki:44:35
+   |
+44 | { fun f() : bool { return true; } f and true; } // the left operand of `and` must be of type `bool`, found `() -> bool`
+   |                                   ^ --- `and` takes `bool` operands
+   |                                   |
+   |                                   expected `bool`, found `() -> bool`
+
+error[E0302]: the right operand of `or` must be of type `bool`, found `int`
+  --> operators/logical_type_errors.iki:45:11
+   |
+45 | { true || 0; } // the right operand of `or` must be of type `bool`, found `int`
+   |        -- ^ expected `bool`, found `int`
+   |        |
+   |        `or` takes `bool` operands
+   |
+   = help: there is no truthiness: compare the value explicitly, for example `n != 0`
+
+warning[W0007]: variable `x` is never reassigned
+  --> operators/logical_type_errors.iki:46:7
+   |
+46 | { var x : bool = true;
+   |       ^
+   |
+   = help: declare it with `const`: `const x = ...`
+   = fix: declare it with `const`
+   |
+46 - { var x : bool = true;
+46 + { const x : bool = true;
+
+error[E0302]: the right operand of `and` must be of type `bool`, found `int`
+  --> operators/logical_type_errors.iki:48:1
+   |
+47 | x and
+   |   --- `and` takes `bool` operands
+48 | 42; } // the right operand of `and` must be of type `bool`, found `int`
+   | ^^ expected `bool`, found `int`
+   |
+   = help: there is no truthiness: compare the value explicitly, for example `n != 0`
+
+error: could not compile `operators/logical_type_errors.iki` due to 57 previous errors; 1 warning emitted

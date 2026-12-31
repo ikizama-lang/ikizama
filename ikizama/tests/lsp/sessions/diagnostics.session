@@ -1,0 +1,26 @@
+# Diagnostics: of the open documents and of the modules they import, updated by the changes, removed
+# when a document is closed (T51).
+{"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {"processId": null, "rootUri": "${ROOT}", "capabilities": {}}}
+{"jsonrpc": "2.0", "method": "initialized", "params": {}}
+
+# main.iki: a warning in it and one in geo.iki (not open: published by main.iki).
+open main.iki
+
+# errors.iki: an undefined name (with a suggestion) and an unused variable.
+open errors.iki
+
+# Fix the name with an incremental change.
+{"jsonrpc": "2.0", "method": "textDocument/didChange", "params": {"textDocument": {"uri": "${ROOT}/errors.iki", "version": 2}, "contentChanges": [{"range": {"start": {"line": 5, "character": 8}, "end": {"line": 5, "character": 13}}, "text": "count"}]}}
+
+# A syntax error (the whole text replaced), then a scanner error.
+{"jsonrpc": "2.0", "method": "textDocument/didChange", "params": {"textDocument": {"uri": "${ROOT}/errors.iki", "version": 3}, "contentChanges": [{"text": "var a = (1 +;\n"}]}}
+{"jsonrpc": "2.0", "method": "textDocument/didChange", "params": {"textDocument": {"uri": "${ROOT}/errors.iki", "version": 4}, "contentChanges": [{"text": "var a = \"open\n"}]}}
+
+# geo.iki opened and changed: its own diagnostics; main.iki is compiled again and no longer publishes them.
+open geo.iki
+{"jsonrpc": "2.0", "method": "textDocument/didChange", "params": {"textDocument": {"uri": "${ROOT}/geo.iki", "version": 2}, "contentChanges": [{"range": {"start": {"line": 4, "character": 11}, "end": {"line": 4, "character": 16}}, "text": "w * 2"}]}}
+
+# Closed: no diagnostics.
+{"jsonrpc": "2.0", "method": "textDocument/didClose", "params": {"textDocument": {"uri": "${ROOT}/errors.iki"}}}
+{"jsonrpc": "2.0", "id": 2, "method": "shutdown", "params": null}
+{"jsonrpc": "2.0", "method": "exit", "params": null}

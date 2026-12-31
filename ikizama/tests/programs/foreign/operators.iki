@@ -1,0 +1,18 @@
+// T84: the operators of other languages.
+var i = 0;
+i++;
+i--;
+++i;
+const x : int | string | none = 1;
+const n : int | none = 1;
+const a = n ?: 2;
+const b = x instanceof int;
+const xs = [1, 2];
+const c = 1 in xs;
+const d = 1 not in xs;
+const e = not true;
+const f = typeof x == "int";
+const g = &xs;
+
+// expect-error: parse 3:2 E0134 a variable is incremented with `x += 1`
+// expect-fixed: safe

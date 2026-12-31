@@ -1,0 +1,33 @@
+error[E0230]: the class `A` cannot extend `int`
+ --> inheritance/error_cannot_extend.iki:5:11
+  |
+5 | class A : int { }
+  |           ^^^ not a class
+  |
+  = note: a class extends another class: `class Circle : Shape { ... }`
+
+error[E0230]: the class `B` cannot extend `Color`
+ --> inheritance/error_cannot_extend.iki:6:11
+  |
+6 | class B : Color { }
+  |           ^^^^^ not a class
+  |
+  = note: a class extends another class: `class Circle : Shape { ... }`
+
+error[E0230]: the class `C` cannot extend `Number`
+ --> inheritance/error_cannot_extend.iki:7:11
+  |
+7 | class C : Number { }
+  |           ^^^^^^ not a class
+  |
+  = note: a class extends another class: `class Circle : Shape { ... }`
+
+error[E0200]: undefined type `Missing`
+ --> inheritance/error_cannot_extend.iki:8:11
+  |
+8 | class D : Missing { }
+  |           ^^^^^^^ not found in this scope
+  |
+  = note: the types are `none`, `bool`, `int`, `real`, `string`, function types, `list`, `map`, classes, enums and the aliases declared with `typename`
+
+error: could not compile `inheritance/error_cannot_extend.iki` due to 4 previous errors

@@ -1,0 +1,8 @@
+// expect-error: parse 8:1 E0127 only the component has declarations
+import io;
+
+component Panel : io::Item {
+    io::Text {
+        text: "a";
+
+fun f() { }

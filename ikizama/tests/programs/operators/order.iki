@@ -1,0 +1,35 @@
+// expect-output: right\nleft\n8\nleft\nright\n9\nVector(x: 9)\n
+// T34d: the operands are evaluated from left to right, also when the method is the one of the right operand
+// (`x * v` is `v.multiplyRight(x)`).
+import io;
+use io::println;
+
+#[derive(printable)]
+#[implements(multiply)]
+class Vector {
+    public const x : int;
+    fun init(x : int) {
+        this.x = x;
+    }
+    fun multiply(k : int) : int {
+        return this.x * k;
+    }
+    fun multiplyRight(k : int) : int {
+        return k * this.x + 1;
+    }
+}
+
+fun left(value : int) : int {
+    println("left");
+    return value;
+}
+
+fun right(v : Vector) : Vector {
+    println("right");
+    return v;
+}
+
+println(right(Vector(2)) * left(4) - 0);
+println(left(4) * right(Vector(2)));
+const list = [Vector(3)];
+println(Vector(list[0].x * 3));

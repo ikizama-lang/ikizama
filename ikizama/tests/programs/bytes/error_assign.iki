@@ -1,0 +1,6 @@
+// expect-error: compile 5:5 E0202 cannot assign to a byte of a `bytes` value
+// T65: bytes never change: their bytes cannot be assigned.
+var data = b"abc";
+data = b"xyz";
+data[0] = 65;
+data[1] += 1;

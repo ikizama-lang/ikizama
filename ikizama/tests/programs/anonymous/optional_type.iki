@@ -1,0 +1,22 @@
+// U23: where a function or none is expected, the types of the parameters come from the function.
+// expect-output: 1: one\nnone\n4\n
+import io;
+
+class Labels {
+    public var make : ((int) -> string)?;
+    fun init(make : ((int) -> string)? = none) {
+        this.make = make;
+    }
+    fun of(index : int) : string {
+        const make = this.make;
+        return if (make != none) make(index) else "none";
+    }
+}
+
+io::println(Labels((index) => $"{index}: one").of(1));
+io::println(Labels().of(2));
+var twice : ((int) -> int)? = none;
+twice = fun (x) { return x * 2; };
+if (twice != none) {
+    io::println(twice(2));
+}

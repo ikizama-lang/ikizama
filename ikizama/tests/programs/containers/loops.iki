@@ -1,0 +1,38 @@
+// expect-value: "0:a 1:b 2:c | a c | x | 20 | else"
+// `for (... in ...)` with positions, break, continue, labels, else, and closures keeping their iteration.
+const letters = ["a", "b", "c"];
+var text = "";
+for (i, letter in letters) {
+    text = text + i + ":" + letter + " ";
+}
+text = text + "|";
+for (letter in letters) {
+    if (letter == "b") {
+        continue;
+    }
+    text = text + " " + letter;
+}
+text = text + " |";
+@outer: for (a in ["x", "y"]) {
+    for (_b in [1, 2]) {
+        text = text + " " + a;
+        break @outer;
+    }
+}
+const functions : list<() -> int> = [];
+for (n in [10, 20, 30]) {
+    fun get() : int {
+        return n;
+    }
+    functions.push(get);
+}
+text = text + " | " + functions[1]();
+for (x in letters) {
+    if (x == "z") {
+        break;
+    }
+}
+else {
+    text = text + " | else";
+}
+text;

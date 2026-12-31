@@ -1,0 +1,296 @@
+error[E0200]: undefined variable `test`
+ --> errors/compile_names.iki:6:3
+  |
+6 | { test = 42; } // undefined variable `test`
+  |   ^^^^ not found in this scope
+  |
+  = help: a variable is declared before it is assigned: `var test = ...;`
+
+warning[W0001]: unused variable `test`
+ --> errors/compile_names.iki:7:7
+  |
+7 | { var test : int = 42; var test : int = 43; } // the name `test` is defined multiple times
+  |       ^^^^
+  |
+  = help: if this is intentional, prefix it with an underscore: `_test`
+
+error[E0201]: the name `test` is defined multiple times
+ --> errors/compile_names.iki:7:28
+  |
+7 | { var test : int = 42; var test : int = 43; } // the name `test` is defined multiple times
+  |       ----                 ^^^^ `test` redefined here
+  |       |
+  |       previous definition of the variable `test`
+  |
+  = note: variables, parameters and functions share one namespace in each scope
+
+warning[W0001]: unused variable `test`
+ --> errors/compile_names.iki:8:8
+  |
+8 | { {var test : int = 34;} test = 12; } // undefined variable `test`
+  |        ^^^^
+  |
+  = help: if this is intentional, prefix it with an underscore: `_test`
+  = fix: prefix it with an underscore (intentionally unused) (to review)
+  |
+8 - { {var test : int = 34;} test = 12; } // undefined variable `test`
+8 + { {var _test : int = 34;} test = 12; } // undefined variable `test`
+
+error[E0200]: undefined variable `test`
+ --> errors/compile_names.iki:8:26
+  |
+8 | { {var test : int = 34;} test = 12; } // undefined variable `test`
+  |                          ^^^^ not found in this scope
+  |
+  = help: a variable is declared before it is assigned: `var test = ...;`
+
+error[E0200]: undefined variable `test`
+ --> errors/compile_names.iki:9:8
+  |
+9 | { 12 + test; } // undefined variable `test`
+  |        ^^^^ not found in this scope
+
+error[E0200]: undefined variable `test`
+  --> errors/compile_names.iki:10:3
+   |
+10 | { test; } // undefined variable `test`
+   |   ^^^^ not found in this scope
+
+error[E0200]: undefined variable `i`
+  --> errors/compile_names.iki:13:46
+   |
+13 | { for (var i : int = 0; i < 1; i = i + 1) {} i; } // undefined variable `i`
+   |                                              ^ not found in this scope
+
+error[E0200]: undefined variable `x`
+  --> errors/compile_names.iki:14:3
+   |
+14 | { x; 42; } // undefined variable `x`
+   |   ^ not found in this scope
+
+error[E0200]: undefined variable `x`
+  --> errors/compile_names.iki:15:10
+   |
+15 | { 1 + 1; x; 42; } // undefined variable `x`
+   |          ^ not found in this scope
+
+error[E0202]: cannot assign to function `f`
+  --> errors/compile_names.iki:18:14
+   |
+18 | { fun f() {} f = f; } // cannot assign to function `f`
+   |       -      ^ cannot assign to a function
+   |       |
+   |       `f` is declared as a function here
+   |
+   = help: to reassign it, declare a variable of function type: `var f : () -> none = ...;`
+
+warning[W0003]: function `f` is never used
+  --> errors/compile_names.iki:19:7
+   |
+19 | { fun f() : int { return 1; } fun g() { f = g; } } // cannot assign to function `f`
+   |       ^
+   |
+   = help: if this is intentional, prefix it with an underscore: `_f`
+
+warning[W0003]: function `g` is never used
+  --> errors/compile_names.iki:19:35
+   |
+19 | { fun f() : int { return 1; } fun g() { f = g; } } // cannot assign to function `f`
+   |                                   ^
+   |
+   = note: calls inside the function itself (recursion) do not count
+   = help: if this is intentional, prefix it with an underscore: `_g`
+
+error[E0202]: cannot assign to function `f`
+  --> errors/compile_names.iki:19:41
+   |
+19 | { fun f() : int { return 1; } fun g() { f = g; } } // cannot assign to function `f`
+   |       -                                 ^ cannot assign to a function
+   |       |
+   |       `f` is declared as a function here
+   |
+   = help: to reassign it, declare a variable of function type: `var f : () -> int = ...;`
+
+warning[W0007]: variable `x` is never reassigned
+  --> errors/compile_names.iki:20:7
+   |
+20 | { var x : int = 1; x(); } // expected function, found `int`
+   |       ^
+   |
+   = help: declare it with `const`: `const x = ...`
+   = fix: declare it with `const`
+   |
+20 - { var x : int = 1; x(); } // expected function, found `int`
+20 + { const x : int = 1; x(); } // expected function, found `int`
+
+error[E0303]: expected function, found `int`
+  --> errors/compile_names.iki:20:20
+   |
+20 | { var x : int = 1; x(); } // expected function, found `int`
+   |       -            ^ call expression requires a function
+   |       |
+   |       `x` is declared here with type `int`
+
+warning[W0003]: function `f` is never used
+  --> errors/compile_names.iki:21:7
+   |
+21 | { fun f() {} fun f() {} } // the name `f` is defined multiple times
+   |       ^
+   |
+   = help: if this is intentional, prefix it with an underscore: `_f`
+
+error[E0201]: the name `f` is defined multiple times
+  --> errors/compile_names.iki:21:18
+   |
+21 | { fun f() {} fun f() {} } // the name `f` is defined multiple times
+   |       -          ^ `f` redefined here
+   |       |
+   |       previous definition of the function `f`
+   |
+   = note: variables, parameters and functions share one namespace in each scope
+
+warning[W0003]: function `f` is never used
+  --> errors/compile_names.iki:22:7
+   |
+22 | { fun f() {} var f : int = 1; } // the name `f` is defined multiple times
+   |       ^
+   |
+   = help: if this is intentional, prefix it with an underscore: `_f`
+
+error[E0201]: the name `f` is defined multiple times
+  --> errors/compile_names.iki:22:18
+   |
+22 | { fun f() {} var f : int = 1; } // the name `f` is defined multiple times
+   |       -          ^ `f` redefined here
+   |       |
+   |       previous definition of the function `f`
+   |
+   = note: variables, parameters and functions share one namespace in each scope
+
+error[E0201]: the name `f` is defined multiple times
+  --> errors/compile_names.iki:23:7
+   |
+23 | { var f : int = 1; fun f() {} } // the name `f` is defined multiple times
+   |       ^                - previous definition of the function `f`
+   |       |
+   |       `f` redefined here
+   |
+   = note: variables, parameters and functions share one namespace in each scope
+
+warning[W0003]: function `f` is never used
+  --> errors/compile_names.iki:23:24
+   |
+23 | { var f : int = 1; fun f() {} } // the name `f` is defined multiple times
+   |                        ^
+   |
+   = help: if this is intentional, prefix it with an underscore: `_f`
+
+warning[W0003]: function `f` is never used
+  --> errors/compile_names.iki:24:7
+   |
+24 | { fun f(a : int, a : int) {} } // the name `a` is defined multiple times
+   |       ^
+   |
+   = help: if this is intentional, prefix it with an underscore: `_f`
+   = fix: prefix it with an underscore (intentionally unused) (to review)
+   |
+24 - { fun f(a : int, a : int) {} } // the name `a` is defined multiple times
+24 + { fun _f(a : int, a : int) {} } // the name `a` is defined multiple times
+
+warning[W0002]: unused parameter `a`
+  --> errors/compile_names.iki:24:9
+   |
+24 | { fun f(a : int, a : int) {} } // the name `a` is defined multiple times
+   |         ^
+   |
+   = help: if this is intentional, prefix it with an underscore: `_a`
+
+error[E0201]: the name `a` is defined multiple times
+  --> errors/compile_names.iki:24:18
+   |
+24 | { fun f(a : int, a : int) {} } // the name `a` is defined multiple times
+   |         -        ^ `a` redefined here
+   |         |
+   |         previous definition of the parameter `a`
+   |
+   = note: the parameters and the body of a function are the same scope
+
+warning[W0003]: function `f` is never used
+  --> errors/compile_names.iki:25:7
+   |
+25 | { fun f(a : int) { var a : int = 2; } } // the name `a` is defined multiple times
+   |       ^
+   |
+   = help: if this is intentional, prefix it with an underscore: `_f`
+   = fix: prefix it with an underscore (intentionally unused) (to review)
+   |
+25 - { fun f(a : int) { var a : int = 2; } } // the name `a` is defined multiple times
+25 + { fun _f(a : int) { var a : int = 2; } } // the name `a` is defined multiple times
+
+warning[W0002]: unused parameter `a`
+  --> errors/compile_names.iki:25:9
+   |
+25 | { fun f(a : int) { var a : int = 2; } } // the name `a` is defined multiple times
+   |         ^
+   |
+   = help: if this is intentional, prefix it with an underscore: `_a`
+
+error[E0201]: the name `a` is defined multiple times
+  --> errors/compile_names.iki:25:24
+   |
+25 | { fun f(a : int) { var a : int = 2; } } // the name `a` is defined multiple times
+   |         -              ^ `a` redefined here
+   |         |
+   |         previous definition of the parameter `a`
+   |
+   = note: the parameters and the body of a function are the same scope
+
+warning[W0001]: unused variable `a`
+  --> errors/compile_names.iki:26:9
+   |
+26 | { { var a : int = 1; var a : int = 2; } } // the name `a` is defined multiple times
+   |         ^
+   |
+   = help: if this is intentional, prefix it with an underscore: `_a`
+
+error[E0201]: the name `a` is defined multiple times
+  --> errors/compile_names.iki:26:26
+   |
+26 | { { var a : int = 1; var a : int = 2; } } // the name `a` is defined multiple times
+   |         -                ^ `a` redefined here
+   |         |
+   |         previous definition of the variable `a`
+   |
+   = note: variables, parameters and functions share one namespace in each scope
+
+warning[W0003]: function `f` is never used
+  --> errors/compile_names.iki:27:7
+   |
+27 | { fun f() { var hidden : int = 1; } hidden; } // undefined variable `hidden`
+   |       ^
+   |
+   = help: if this is intentional, prefix it with an underscore: `_f`
+   = fix: prefix it with an underscore (intentionally unused) (to review)
+   |
+27 - { fun f() { var hidden : int = 1; } hidden; } // undefined variable `hidden`
+27 + { fun _f() { var hidden : int = 1; } hidden; } // undefined variable `hidden`
+
+warning[W0001]: unused variable `hidden`
+  --> errors/compile_names.iki:27:17
+   |
+27 | { fun f() { var hidden : int = 1; } hidden; } // undefined variable `hidden`
+   |                 ^^^^^^
+   |
+   = help: if this is intentional, prefix it with an underscore: `_hidden`
+   = fix: prefix it with an underscore (intentionally unused) (to review)
+   |
+27 - { fun f() { var hidden : int = 1; } hidden; } // undefined variable `hidden`
+27 + { fun f() { var _hidden : int = 1; } hidden; } // undefined variable `hidden`
+
+error[E0200]: undefined variable `hidden`
+  --> errors/compile_names.iki:27:37
+   |
+27 | { fun f() { var hidden : int = 1; } hidden; } // undefined variable `hidden`
+   |                                     ^^^^^^ not found in this scope
+
+error: could not compile `errors/compile_names.iki` due to 18 previous errors; 15 warnings emitted

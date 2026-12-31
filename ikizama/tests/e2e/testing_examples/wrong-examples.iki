@@ -1,0 +1,60 @@
+// T70: examples that are wrong, one for each way. The name of the file is not the one of a module: `wrong_examples`.
+
+// A wrong value, on its line.
+// ```
+// const n = 4;
+// wrong_examples::double(n); // => 9
+// ```
+// A wrong type:
+// ```
+// wrong_examples::double("4"); // => 8
+// ```
+// A syntax error:
+// ```
+// wrong_examples::double(4;
+// ```
+// Another output:
+// ```
+// import io;
+// io::println("one");
+// // prints: one
+// io::println("two"); // prints: three
+// ```
+// Too much output:
+// ```
+// import io;
+// io::println("one"); // prints: one
+// io::println("two");
+// ```
+export fun double(n : int) : int {
+    return n * 2;
+}
+
+// An error at run time, with its trace.
+// ```
+// wrong_examples::half(1); // => 0
+// ```
+// Values with nothing to compare:
+// ```
+// const x = 1; // => 1
+// ```
+// ```
+// wrong_examples::half(2); // =>
+// ```
+// ```
+// const y = 1; wrong_examples::half(2); // => 1
+// ```
+export fun half(n : int) : int {
+    if (n % 2 != 0) {
+        panic "odd";
+    }
+    return n / 2;
+}
+
+// Not exported: the example cannot use it.
+// ```
+// wrong_examples::hidden(); // => 1
+// ```
+fun hidden() : int {
+    return 1;
+}

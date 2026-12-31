@@ -1,0 +1,4 @@
+// expect-error: compile 1:8 E0211 import cycle: a.iki -> b.iki -> a.iki
+// T26: modules cannot import each other (the error is in the file that closes the cycle).
+
+import "a.iki";

@@ -1,0 +1,42 @@
+// T44d: #[derive(json)] needs fields that JSON holds, and a class that fromJson can make (E0249).
+import json;
+
+#[derive(json)]
+class WithFunction {
+    var callback : (int) -> int = (x) => x;
+}
+
+#[derive(json)]
+class WithUnion {
+    var value : int | string = 0;
+}
+
+#[derive(json)]
+class WithIntKeys {
+    var table : map<int, string> = {};
+}
+
+class Plain {
+    var x : int = 0;
+}
+
+#[derive(json)]
+class WithPlain {
+    var plain : Plain = Plain();
+}
+
+#[derive(json)]
+class Box<T> {
+    var value : T;
+
+    fun init(value : T) {
+        this.value = value;
+    }
+}
+
+#[derive(json)]
+abstract class Shape {
+    abstract fun area() : real;
+}
+
+// expect-error: compile 6:9 E0249 cannot derive `json` for `WithFunction`: its field `callback`

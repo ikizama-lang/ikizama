@@ -1,0 +1,10 @@
+// expect-error: parse 4:12 E0119 `public` is written twice
+// T34: modifiers that are not allowed (E0119): repeated, two visibilities, outside a class, on a field.
+class A {
+    public public var x : int;
+    public private fun f() { }
+    abstract var y : int;
+    override fun init() { }
+}
+public fun g() { }
+abstract fun h() { }

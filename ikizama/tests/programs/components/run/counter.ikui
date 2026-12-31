@@ -1,0 +1,17 @@
+// The component of a program is made and shown; the members of the component by their names.
+// expect-output: shown: Content [Item [Text "clicks: 0", Area #area "click"]]\n
+import ui;
+
+component Counter : ui::Window {
+    property count : int = 0;
+    title: "Counter";
+    ui::Item {
+        ui::Text { text: $"clicks: {count}"; }
+        ui::Area {
+            id: area;
+            label: "click";
+            onClicked(x) { add(x); }
+        }
+    }
+    fun add(n : int) { count += n; }
+}

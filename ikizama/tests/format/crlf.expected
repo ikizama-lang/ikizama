@@ -1,0 +1,4 @@
+import io;
+fun f() {
+    io::println("crlf");
+}

@@ -1,0 +1,71 @@
+// expect-output: 2026-12-27 2026-W52\n2026-12-28 2026-W53\n2027-01-03 2026-W53\n2027-01-04 2027-W1\n2024-12-30 2025-W1\n2021-01-01 2020-W53\n2020-12-31 2020-W53\n0001-01-01 1-W1\n9999-12-31 9999-W52\n2027-01-03\n2024-12-26\n2026-04-04T14:30:00+02:00\n(0, 0, 0, 0)\n(0, 0, 0, 0)\n(1, -1, 0, 0)\n(0, 0, 0, 0)\n(1, -1, 0, 0)\n(431, -431, 35, -35)\n(432, -432, 36, -36)\n(263, -263, 21, -21)\n(264, -264, 22, -22)\n(119987, -119987, 9998, -9998)\n1h 5m: 0 1 5 0 0\n1d 2h 3m 4s 5ms: 1 2 3 4 5\n-1d 2h 3m 4s 5ms: -1 -2 -3 -4 -5\n0s: 0 0 0 0 0\n-106751991167d 7h 12m 55s 808ms: -106751991167 -7 -12 -55 -808\ntrue\ntrue\nE0505 time::Date.plusWeeks: the result is out of the calendar (the years 1 to 9999)\nE0505 time::Date.plusWeeks: the result is out of the calendar (the years 1 to 9999)\nE0505 time::DateTime.plusWeeks: the result is out of the calendar (the years 1 to 9999)\n
+// T82: the weeks, the whole months and years between two days, the parts of a duration, `time::sleep`.
+import debug;
+import io;
+import time;
+use io::println;
+
+fun week(year : int, month : int, day : int) {
+    const date = time::Date(year, month, day);
+    println($"{date} {date.weekYear}-W{date.weekOfYear}");
+}
+
+week(2026, 12, 27);
+week(2026, 12, 28);
+week(2027, 1, 3);
+week(2027, 1, 4);
+week(2024, 12, 30);
+week(2021, 1, 1);
+week(2020, 12, 31);
+week(1, 1, 1);
+week(9999, 12, 31);
+
+println(time::Date(2026, 12, 27).plusWeeks(1));
+println(time::Date(2026, 1, 1).plusWeeks(-53));
+println(time::DateTime(2026, 3, 28, 14, 30, zone: "Europe/Rome").plusWeeks(1));
+
+fun between(from : time::Date, to : time::Date) {
+    println(debug::inspect((from.monthsUntil(to), to.monthsUntil(from), from.yearsUntil(to), to.yearsUntil(from))));
+}
+
+between(time::Date(2026, 1, 15), time::Date(2026, 1, 15));
+between(time::Date(2026, 1, 15), time::Date(2026, 2, 14));
+between(time::Date(2026, 1, 15), time::Date(2026, 2, 15));
+between(time::Date(2026, 1, 31), time::Date(2026, 2, 28));
+between(time::Date(2026, 1, 31), time::Date(2026, 3, 1));
+between(time::Date(1990, 5, 20), time::Date(2026, 5, 19));
+between(time::Date(1990, 5, 20), time::Date(2026, 5, 20));
+between(time::Date(2004, 2, 29), time::Date(2026, 2, 28));
+between(time::Date(2004, 2, 29), time::Date(2026, 3, 1));
+between(time::Date(1, 1, 1), time::Date(9999, 12, 31));
+
+fun parts(duration : time::Duration) {
+    println($"{duration}: {duration.daysPart} {duration.hoursPart} {duration.minutesPart} {duration.secondsPart} {duration.millisecondsPart}");
+}
+
+parts(time::Duration::minutes(65));
+parts(time::Duration::milliseconds(93784005));
+parts(-time::Duration::milliseconds(93784005));
+parts(time::Duration::milliseconds(0));
+parts(time::Duration::milliseconds(-9223372036854775807 - 1));
+
+const start = time::clock();
+time::sleep(time::Duration::milliseconds(30));
+const taken = time::clock() - start;
+println(taken >= 0.03);
+// Nothing to wait for.
+time::sleep(time::Duration::milliseconds(0));
+time::sleep(time::Duration::days(-1));
+println(time::clock() - start < 60.0);
+
+fun attempt(action : () -> none) {
+    try {
+        action();
+    } catch (e) {
+        println($"{e.code} {e.message}");
+    }
+}
+
+attempt(fun () { time::Date(9999, 12, 31).plusWeeks(1); });
+attempt(fun () { time::Date(2026, 1, 1).plusWeeks(9223372036854775807); });
+attempt(fun () { time::DateTime(1, 1, 1, zone: "UTC").plusWeeks(-1); });

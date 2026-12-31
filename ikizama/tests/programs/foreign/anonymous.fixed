@@ -1,0 +1,13 @@
+// T84: the anonymous functions of other languages.
+const xs = [1, 2];
+const a = xs.map((x) => x * 2);
+const b = xs.map((x) => x * 2);
+const c = xs.map((x) => x * 2);
+const d = xs.reduce(0, (sum, x) => sum + x);
+const e = xs.map((x) => x * 2);
+const f = xs.map((x: int) => x * 2);
+const g : () -> int = () => 1;
+const h : (int) -> none = fun (x) { if (x > 1) { panic "no"; } };
+
+// expect-error: parse 3:18 E0134 the parameters of an anonymous function are in parentheses
+// expect-fixed: safe

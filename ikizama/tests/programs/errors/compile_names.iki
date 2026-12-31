@@ -1,0 +1,27 @@
+// expect-error: compile 6 undefined variable `test`
+// Undefined names, names defined twice in the same scope, names out of their scope; functions cannot be assigned.
+// Each block is one case: the errors do not interfere with each other.
+
+// Names
+{ test = 42; } // undefined variable `test`
+{ var test : int = 42; var test : int = 43; } // the name `test` is defined multiple times
+{ {var test : int = 34;} test = 12; } // undefined variable `test`
+{ 12 + test; } // undefined variable `test`
+{ test; } // undefined variable `test`
+
+// StackDisciplineErrors
+{ for (var i : int = 0; i < 1; i = i + 1) {} i; } // undefined variable `i`
+{ x; 42; } // undefined variable `x`
+{ 1 + 1; x; 42; } // undefined variable `x`
+
+// NameResolutionErrors
+{ fun f() {} f = f; } // cannot assign to function `f`
+{ fun f() : int { return 1; } fun g() { f = g; } } // cannot assign to function `f`
+{ var x : int = 1; x(); } // expected function, found `int`
+{ fun f() {} fun f() {} } // the name `f` is defined multiple times
+{ fun f() {} var f : int = 1; } // the name `f` is defined multiple times
+{ var f : int = 1; fun f() {} } // the name `f` is defined multiple times
+{ fun f(a : int, a : int) {} } // the name `a` is defined multiple times
+{ fun f(a : int) { var a : int = 2; } } // the name `a` is defined multiple times
+{ { var a : int = 1; var a : int = 2; } } // the name `a` is defined multiple times
+{ fun f() { var hidden : int = 1; } hidden; } // undefined variable `hidden`

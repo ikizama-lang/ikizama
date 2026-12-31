@@ -1,0 +1,6 @@
+import ui;
+
+// A window with the background of the theme.
+export component Window : ui::Window {
+    color: theme.background;
+}

@@ -1,0 +1,7 @@
+// expect-error: compile 5:14 E0216 the type `error` has no field `mesage`
+// T42: an error has the read-only fields `message`, `code` and `trace`.
+
+const e = error("failed");
+const _m = e.mesage;
+e.code = "other";
+e.message += "!";

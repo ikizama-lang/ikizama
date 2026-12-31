@@ -1,0 +1,24 @@
+warning[W0001]: unused variable `a`
+ --> errors/hoisting_use_before_captured_variable_transitive.iki:4:5
+  |
+4 | var a : int = f();
+  |     ^
+  |
+  = help: if this is intentional, prefix it with an underscore: `_a`
+  = fix: prefix it with an underscore (intentionally unused) (to review)
+  |
+4 - var a : int = f();
+4 + var _a : int = f();
+
+error[E0203]: function `f` cannot be used before the declaration of variable `x`
+ --> errors/hoisting_use_before_captured_variable_transitive.iki:4:15
+  |
+4 | var a : int = f();
+  |               ^ `f` used here
+5 | var x : int = 1;
+  |     - `x` is declared here
+  |
+  = note: `f` uses `g`, which captures `x`: their closures can be created only after that declaration
+  = help: move the use after the declaration of `x`, or the declaration before the use
+
+error: could not compile `errors/hoisting_use_before_captured_variable_transitive.iki` due to 1 previous error; 1 warning emitted

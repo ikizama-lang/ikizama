@@ -1,0 +1,29 @@
+// expect-output: 8\nb\"GIF\"\nb\"\\x00\\x01\"\nb\"\"\n3\n-1\n-1\ntrue\ntrue\ntrue\n71,73,70,56,57,97,0,1\nb\"GIF89a\\x00\\x01\"\nb\"ababab\"\nb\"\"\nb\"GIF\\x00\\xff\"\nb\"\"\nb\"a, b, c\"\nb\"ab\"\nb\"\"\ntrue\n
+// T65: the methods of bytes (functions of the module `bytes`) and the functions that make them.
+import io;
+import bytes;
+use io::println;
+
+const data = b"GIF89a\x00\x01";
+println(data.length());
+println(data.slice(0, 3));
+println(data.slice(6));
+println(data.slice(3, 3));
+println(data.find(b"89"));
+println(data.find(b"zz"));
+println(data.find(b"\x00", from: 7));
+println(data.contains(b"F8"));
+println(data.startsWith(b"GIF"));
+println(data.endsWith(b"\x01"));
+println(data.toList().join(","));
+println(data.toString());
+println(b"ab".repeat(3));
+println(b"ab".repeat(0));
+println(bytes::fromList([71, 73, 70, 0, 255]));
+println(bytes::fromList([]));
+println(bytes::join([b"a", b"b", b"c"], b", "));
+println(bytes::join([b"a", b"b"]));
+const nothing : list<bytes> = [];
+println(bytes::join(nothing));
+// The functions of the module are the methods.
+println(bytes::length(data) == data.length());

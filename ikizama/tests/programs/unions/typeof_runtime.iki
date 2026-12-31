@@ -1,0 +1,15 @@
+// expect-output: int\nstring\nnone\nPoint\nlist<int>\n(int) -> int\n
+// T32: typeof of a value of a union is the type of the value (the expression is evaluated); of the other types it
+// stays the constant of T30.
+import io;
+
+class Point {
+    public var x : int = 0;
+}
+fun twice(x : int) : int {
+    return x * 2;
+}
+const all : list<int | string | none | Point | list<int> | ((int) -> int)> = [1, "s", none, Point(), [1], twice];
+for (value in all) {
+    io::println(typeof(value));
+}

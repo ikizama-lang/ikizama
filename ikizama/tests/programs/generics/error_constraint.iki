@@ -1,0 +1,17 @@
+// expect-error: compile 12:20 E0324 `list<int>` is not ordered: it cannot be the type parameter `T` of `max`
+// T33: the type given to a type parameter must satisfy its constraint, inferred or written.
+fun max<T : ordered>(a : T, b : T) : T {
+    if (a > b) {
+        return a;
+    }
+    return b;
+}
+
+fun noop(_x : int) {}
+
+const _lists = max([1], [2]);
+const _flags = max<bool>(true, false);
+fun same<T : equatable>(a : T, b : T) : bool {
+    return a == b;
+}
+const _functions = same(noop, noop);

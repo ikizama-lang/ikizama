@@ -1,0 +1,3 @@
+// expect-error: parse 3:19 E0100 expected expression
+// T44a: `{}` is a placeholder without its expression (a brace is written `{{`).
+const text = $"a {} b";

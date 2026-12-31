@@ -1,0 +1,132 @@
+// T90: an int literal where a real is expected is a real, in every place that has an expected type.
+// The operator `/ 2.0` compiles only for a real.
+import io;
+import math;
+use io::println;
+
+// Declarations, assignments, negative and hexadecimal literals, parentheses.
+// expect-output: 0.5 -1.5 127.5 500\n
+{
+    const a : real = 1;
+    var b : real = 0;
+    b = -3;
+    const c : real = 0xff;
+    const d : real = (1_000);
+    println($"{a / 2.0} {b / 2.0} {c / 2.0} {d / 2.0}");
+}
+
+// A union with `real` and without `int`; with `int` the literal is an int.
+// expect-output: real real real int\n
+{
+    const a : real? = 1;
+    const b : string | real = 2;
+    var c : real? = none;
+    c = 3;
+    const d : int | real = 4;
+    println($"{typeof(a)} {typeof(b)} {typeof(c)} {typeof(d)}");
+}
+
+// Arguments by position and by name, default values, return values, fields.
+fun half(x : real = 5) : real {
+    return x / 2.0;
+}
+
+fun zero() : real {
+    return 0;
+}
+
+class Point {
+    public var x : real = 1;
+    public var y : real;
+
+    fun init(y : real = 2) {
+        this.y = y;
+    }
+
+    fun set(x : real, y : real) : none {
+        this.x = x;
+        this.y = y;
+    }
+}
+
+// expect-output: 2.5 1.5 3.5 0\n
+println($"{half()} {half(3)} {half(x: 7)} {zero()}");
+
+// expect-output: 0.5 1 2 2.5 4.5\n
+{
+    const p = Point();
+    const q = Point(y: 4);
+    const first = p.x / 2.0;
+    const second = p.y / 2.0;
+    p.set(5, 0);
+    p.y = 9;
+    println($"{first} {second} {q.y / 2.0} {p.x / 2.0} {p.y / 2.0}");
+}
+
+// Elements of the containers and of the tuples, also nested and assigned by index.
+// expect-output: 0.5 1.5 2.5 3.5 4.5 5.5 6.5 7.5\n
+{
+    const xs : list<real> = [1, 2];
+    xs[1] = 3;
+    const m : map<string, real> = {"a": 5};
+    m["b"] = 7;
+    const t : (real, string) = (9, "nine");
+    const nested : list<list<real>> = [[11], []];
+    var a = 0.0;
+    var b = 0.0;
+    (a, b) = (13, 15);
+    println($"{xs[0] / 2.0} {xs[1] / 2.0} {m["a"] / 2.0} {m["b"] / 2.0} {t.0 / 2.0} {nested[0][0] / 2.0} {a / 2.0} {b / 2.0}");
+}
+
+// The values of an `if` and of a `match`, `??`, anonymous functions, generators.
+fun halves() : generator<real> {
+    yield 1;
+    yield 3;
+}
+
+// expect-output: 0.5 1.5 2.5 3.5 4\n
+{
+    const yes = half(1) < 1.0;
+    const a : real = if (yes) 1 else 2;
+    const b : real = match (yes) { true => 3, false => 4 };
+    const missing : real? = if (yes) none else 1.5;
+    const c = missing ?? 5;
+    const f : (int) -> real = (_n) => 7;
+    var sum = 0.0;
+
+    for (h in halves()) {
+        sum += h;
+    }
+
+    println($"{a / 2.0} {b / 2.0} {c / 2.0} {f(0) / 2.0} {sum}");
+}
+
+// Generic functions and classes: the type arguments, or the expected type, make it a real; else it is an int.
+fun same<T>(x : T) : T {
+    return x;
+}
+
+class Box<T> {
+    public var value : T;
+
+    fun init(value : T) {
+        this.value = value;
+    }
+}
+
+// expect-output: 0.5 1.5 int 2.5\n
+{
+    const box : Box<real> = Box(3);
+    const variant : Option<real> = Option::Some(5);
+    const value = match (variant) { Option::Some(x) => x / 2.0, Option::None => 0.0 };
+    println($"{same<real>(1) / 2.0} {box.value / 2.0} {typeof(same(1))} {value}");
+}
+
+enum Option<T> {
+    Some(T),
+    None
+}
+
+// The overloads: an exact one wins, else the literals are reals.
+// expect-output: int real 8 2.5\n
+println($"{typeof(math::abs(-5))} {typeof(math::max(1, 0.5))} {math::pow(2, 3.0)} {math::clamp(2.5, 0, 10)}");

@@ -1,0 +1,11 @@
+error[E0103]: invalid left-hand side of assignment
+ --> syntax/invalid_assignment_target.iki:4:7
+  |
+4 | a + 1 = 3;
+  | ----- ^
+  | |
+  | cannot assign to this expression
+  |
+  = help: only variables can be assigned; to compare two values use `==`
+
+error: could not compile `syntax/invalid_assignment_target.iki` due to 1 previous error

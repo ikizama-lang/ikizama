@@ -1,0 +1,9 @@
+error[E0339]: a parameter with a default value must be one of the first 32 parameters
+ --> defaults/error_too_many_parameters.iki:5:381
+  |
+5 | fun f(_p0 : int, _p1 : int, _p2 : int, _p3 : int, _p4 : int, _p5 : int, _p6 : int, _p7 : int, _p8 : int, _p9 : int, _p10 : int, _p11 : int, _p12 : int, _p13 : int, _p14 : int, _p15 : int, _p16 : int, _p17 : int, _p18 : int, _p19 : int, _p20 : int, _p21 : int, _p22 : int, _p23 : int, _p24 : int, _p25 : int, _p26 : int, _p27 : int, _p28 : int, _p29 : int, _p30 : int, _p31 : int, last : int = 0) : int {
+  |                                                                                                                                                                                                                                                                                                                                                                                             ^^^^ parameter 33
+  |
+  = help: pass the values of the other parameters in a class or a list
+
+error: could not compile `defaults/error_too_many_parameters.iki` due to 1 previous error

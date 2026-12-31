@@ -1,0 +1,71 @@
+// expect-output: done\n
+// T91: the laws of the dates, of the instants and of the durations, on random values.
+import io;
+import math;
+import time;
+
+const random = math::Random(7);
+const ZONES = ["UTC", "Europe/Rome", "America/New_York", "Asia/Tokyo", "Australia/Lord_Howe", "Asia/Kathmandu", "Pacific/Apia"];
+
+fun check(what : string, ok : bool, value : string) {
+    if (!ok) {
+        io::println($"{what} failed: {value}");
+    }
+}
+
+fun leap(year : int) : bool {
+    return year % 4 == 0 and (year % 100 != 0 or year % 400 == 0);
+}
+
+for (_ in range(0, 1500)) {
+    const year = random.nextInt(1, 9998);
+    const month = random.nextInt(1, 12);
+    const day = random.nextInt(1, 28);
+    const date = time::Date(year, month, day);
+    const n = random.nextInt(-300, 300);
+    const inRange = year > 60 and year < 9900;
+
+    if (inRange) {
+        const other = date.plusDays(n);
+        check("daysUntil", date.daysUntil(other) == n and other.daysUntil(date) == -n, $"{date} {n}");
+        check("plusDays back", other.plusDays(-n) == date, $"{date} {n}");
+        check("the order", (date < other) == (n > 0) and (date == other) == (n == 0), $"{date} {n}");
+        check("the weekday", (other.weekday.toInt() - date.weekday.toInt() - n) % 7 == 0, $"{date} {n}");
+        // The 28th at most: every month has it.
+        const months = random.nextInt(-600, 600);
+        const later = date.plusMonths(months);
+        check("monthsUntil", date.monthsUntil(later) == months and later.day == day, $"{date} {months}");
+        check("plusMonths back", later.plusMonths(-months) == date, $"{date} {months}");
+        check("plusYears", date.plusYears(n / 10) == date.plusMonths(n / 10 * 12), $"{date} {n}");
+        check("plusWeeks", date.plusWeeks(n / 10) == date.plusDays(n / 10 * 7), $"{date} {n}");
+    }
+
+    check("isLeapYear", date.isLeapYear == leap(year), $"{year}");
+    check("dayOfYear", time::Date(year, 1, 1).plusDays(date.dayOfYear - 1) == date, $"{date}");
+    check("daysInMonth", time::Date(year, month, 1).plusDays(date.daysInMonth - 1).month == month, $"{date}");
+    check("the last day of the month", time::Date(year, month, date.daysInMonth).plusDays(1).day == 1, $"{date}");
+    check("the week", date.weekOfYear >= 1 and date.weekOfYear <= 53 and math::abs(date.weekYear - year) <= 1, $"{date}");
+    check("the text of a date", time::Date::parse(date.toString()) == date, $"{date}");
+    check("a pattern", time::Date::parse(date.format("dd/MM/uuuu"), "dd/MM/uuuu") == date, $"{date}");
+
+    const zone = random.choice(ZONES);
+    // From 1900 to 2100.
+    const stamp = random.nextInt(-2208988800000, 4102444800000);
+    const at = time::DateTime::fromTimestamp(stamp, zone);
+    check("the timestamp", at.timestamp == stamp, $"{at}");
+    check("the zones", at.inZone(random.choice(ZONES)) == at, $"{at}");
+    check("the text of an instant", time::DateTime::parse(at.toString()) == at, $"{at} {stamp} {zone}");
+    const duration = time::Duration::milliseconds(random.nextInt(-100000000000, 100000000000));
+    check("a duration added", (at + duration) - at == duration and (at + duration) - duration == at, $"{at} {duration}");
+    check("the text of a duration", time::Duration::parse(duration.toString()) == duration, $"{duration}");
+    check("the parts", duration.abs() == time::Duration::days(math::abs(duration.daysPart)) +
+        time::Duration::hours(math::abs(duration.hoursPart)) + time::Duration::minutes(math::abs(duration.minutesPart)) +
+        time::Duration::seconds(math::abs(duration.secondsPart)) +
+        time::Duration::milliseconds(math::abs(duration.millisecondsPart)), $"{duration}");
+    check("multiply", duration * 3 == duration + duration + duration and duration * 3 / 3 == duration, $"{duration}");
+    check("the date of an instant", at.date.year == at.year and at.date.day == at.day, $"{at}");
+    // The wall clock of the same day, a day later (the hours that do not exist move).
+    check("plusDays", math::abs((at.plusDays(1) - at).totalHours - 24.0) <= 24.0, $"{at}");
+}
+
+io::println("done");

@@ -1,0 +1,5 @@
+// The arguments after the program are os::args(); a program without windows ends with its top level.
+import io;
+import os;
+
+io::println(os::args().join(" | "));

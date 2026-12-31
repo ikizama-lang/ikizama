@@ -1,0 +1,62 @@
+error[E0302]: cannot add `bool` to `int`
+ --> errors/compile_errors_in_different_functions.iki:5:14
+  |
+5 |     return 1 + true;
+  |            - ^ ---- bool
+  |            |
+  |            int
+  |
+  = note: there are no implicit conversions between `int` and `bool`
+
+error[E0401]: mismatched types
+  --> errors/compile_errors_in_different_functions.iki:10:16
+   |
+ 9 |     fun inner(x : int) : bool {
+   |                          ---- expected `bool` because of the return type
+10 |         return x;
+   |                ^ expected `bool`, found `int`
+
+error[E0300]: mismatched types
+  --> errors/compile_errors_in_different_functions.iki:12:11
+   |
+ 9 |     fun inner(x : int) : bool {
+   |               - parameter `x` declared here
+...
+12 |     inner('one');
+   |           ^^^^^ expected `int`, found `string`
+   |
+   = note: argument 1 of the call
+
+warning[W0003]: function `third` is never used
+  --> errors/compile_errors_in_different_functions.iki:15:5
+   |
+15 | fun third() : int {
+   |     ^^^^^
+   |
+   = help: if this is intentional, prefix it with an underscore: `_third`
+   = fix: prefix it with an underscore (intentionally unused) (to review)
+   |
+15 - fun third() : int {
+15 + fun _third() : int {
+
+error[E0302]: cannot add `none` to `int`
+  --> errors/compile_errors_in_different_functions.iki:16:19
+   |
+16 |     print(first() + second());
+   |           ------- ^ -------- none
+   |           |
+   |           int
+
+error[E0400]: function `third` must return a value of type `int` on all paths
+  --> errors/compile_errors_in_different_functions.iki:17:1
+   |
+15 | fun third() : int {
+   |               --- expected `int` because of the return type
+...
+17 | }
+   | ^ the end of the function can be reached without a `return`
+   |
+   = note: the check is conservative: an `if` counts only with an `else`, a loop only when its condition is always `true` and it has no `break`
+   = help: add a `return` at the end of the function
+
+error: could not compile `errors/compile_errors_in_different_functions.iki` due to 5 previous errors; 1 warning emitted

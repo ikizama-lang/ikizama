@@ -1,0 +1,9 @@
+error[E0100]: expected `}` to close the placeholder, found number `2`
+ --> interpolation/unclosed_placeholder.iki:3:21
+  |
+3 | const text = $"a {1 2} b";
+  |              -----  ^ expected `}`
+  |              |
+  |              unclosed delimiter
+
+error: could not compile `interpolation/unclosed_placeholder.iki` due to 1 previous error

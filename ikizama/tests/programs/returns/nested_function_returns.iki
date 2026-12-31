@@ -1,0 +1,13 @@
+// expect-value: none
+// expect-output: 1
+
+import io; use io::print; fun outer()
+{
+    fun inner() : int
+    {
+        return 1;
+    }
+    print(inner());
+}
+
+outer();

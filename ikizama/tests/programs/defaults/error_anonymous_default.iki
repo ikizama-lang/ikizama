@@ -1,0 +1,4 @@
+// expect-error: parse 4:20 E0123 an anonymous function cannot have default values
+
+// T63: a function value is called with all its arguments.
+const f = (x : int = 1) => x * 2;

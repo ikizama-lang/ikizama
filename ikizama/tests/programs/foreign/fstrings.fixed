@@ -1,0 +1,6 @@
+// T84: the interpolated strings of Python.
+const x = 1;
+const a = $"x = {x}";
+
+// expect-error: parse 3:11 E0134 an interpolated string is written `$"...{x}..."`
+// expect-fixed: safe

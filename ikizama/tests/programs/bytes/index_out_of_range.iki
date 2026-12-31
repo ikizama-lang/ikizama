@@ -1,0 +1,4 @@
+// expect-error: runtime 4:15 E0509 index 3 out of range for a bytes value of length 3
+// T65: `b[i]` outside of the bytes.
+const data = b"abc";
+const _byte = data[3];

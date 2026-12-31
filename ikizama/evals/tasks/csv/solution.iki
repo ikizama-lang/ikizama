@@ -1,0 +1,72 @@
+export fun parseCsv(text : string) : list<list<string>> | error {
+    const rows : list<list<string>> = [];
+    const characters = text.characters();
+    var row : list<string> = [];
+    var field = "";
+    var quoted = false;
+    var started = false;
+    var i = 0;
+
+    while (i < characters.length()) {
+        const c = characters[i];
+        i += 1;
+
+        if (quoted) {
+            if (c != "\"") {
+                field += c;
+            }
+            elif (i < characters.length() and characters[i] == "\"") {
+                field += "\"";
+                i += 1;
+            }
+            else {
+                quoted = false;
+            }
+        }
+        elif (c == ",") {
+            row.push(field);
+            field = "";
+            started = true;
+        }
+        elif (c == "\n") {
+            row.push(field);
+            rows.push(row);
+            row = [];
+            field = "";
+            started = false;
+        }
+        elif (c == "\"" and field == "") {
+            quoted = true;
+            started = true;
+        }
+        else {
+            field += c;
+            started = true;
+        }
+    }
+
+    if (quoted) {
+        return error("a quoted field never ends");
+    }
+
+    if (started) {
+        row.push(field);
+        rows.push(row);
+    }
+
+    return rows;
+}
+
+export fun records(rows : list<list<string>>) : list<map<string, string>> | error {
+    const found : list<map<string, string>> = [];
+
+    for (row in rows.drop(1)) {
+        if (row.length() != rows[0].length()) {
+            return error($"{row.length()} fields instead of {rows[0].length()}");
+        }
+
+        found.push(rows[0].zip(row).toMap());
+    }
+
+    return found;
+}

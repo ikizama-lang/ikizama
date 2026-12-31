@@ -1,0 +1,4 @@
+// expect-error: runtime 4:1 E0509 pop from an empty heap
+// T35: `pop` and `peek` of an empty heap, `pop` and `popFront` of an empty deque are runtime errors.
+var numbers : heap<int>;
+numbers.pop();

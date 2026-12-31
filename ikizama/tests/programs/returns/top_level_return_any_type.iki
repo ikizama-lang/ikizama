@@ -1,0 +1,5 @@
+// expect-value: "any type at top level"
+// T09: `return` at the top level ends the script with a value of any type.
+
+var x : int = 1;
+return 'any type at top level';

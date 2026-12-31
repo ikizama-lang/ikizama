@@ -1,0 +1,16 @@
+name: Idea
+description: Something missing, or that could be done better.
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What you want to do
+      description: The program or the application you are writing, and what gets in the way today.
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: How it could be
+      description: If you have an idea. The code you would like to write says a lot.

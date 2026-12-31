@@ -1,0 +1,9 @@
+// expect-error: compile 5:8 E0300 mismatched types
+// T44f: `assert` takes a bool condition and a string message.
+
+assert(true);
+assert(1);
+assert(true, 2);
+assert();
+assert(true, "a", "b");
+const _f = assert;

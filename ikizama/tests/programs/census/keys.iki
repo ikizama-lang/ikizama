@@ -1,0 +1,52 @@
+// expect-output: [true, false]\n
+// expect-output: [(1, \"a\"), (2, \"a\")]\n
+// expect-output: {(1, \"a\"): 2, (2, \"a\"): 1}\n
+// expect-output: {Color::Green, Color::Red}\n
+// expect-output: 3\n
+// expect-output: {-9223372036854775808: 2, 9223372036854775807: 1, 0: 1}\n
+// expect-output: {0: [\"\", \"\"], 1: [\"a\"]}\n
+// expect-output: {Point(place: (0, false), label: \"\"): 3, Point(place: (1, true), label: \"a\"): 2, Point(place: (1, true), label: \"\"): 4}\n
+// expect-output: true\n
+// expect-output: false\n
+// expect-output: true\n
+// expect-output: false\n
+// expect-output: true\n
+// expect-output: false\n
+// T91, from the census of the coverage: the values that are searched among others by their hash (`distinct`, `counts`,
+// `toSet`): not only the ones that can be the key of a map.
+import io;
+import math;
+
+enum Color { Red, Green }
+
+io::println([true, false, true].distinct());
+io::println([(1, "a"), (2, "a"), (1, "a")].distinct());
+io::println([(1, "a"), (2, "a"), (1, "a")].counts());
+io::println([Color::Green, Color::Red, Color::Green].toSet());
+io::println(["è", "e\u{301}", "é", "e\u{301}"].distinct().length());
+io::println([math::MIN_INT, math::MAX_INT, 0, math::MIN_INT].counts());
+io::println(["", "a", ""].groupBy((s) => s.length()));
+
+#[derive(equatable, key, printable)]
+class Point {
+    public const place : (int, bool);
+    public const label : string;
+
+    fun init(x : int, label : string = "") {
+        this.place = (x, x > 0);
+        this.label = label;
+    }
+}
+
+const points = {Point(0): 1, Point(1, "a"): 2};
+points[Point(0)] = 3;
+points[Point(1)] = 4;
+io::println(points);
+io::println(points.contains(Point(1, "a")));
+io::println(points.contains(Point(-1)));
+
+const seen : set<(bool, Color)> = {};
+io::println(seen.add((true, Color::Red)));
+io::println(seen.add((true, Color::Red)));
+io::println(seen.add((false, Color::Red)));
+io::println(seen.contains((false, Color::Green)));

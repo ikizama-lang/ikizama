@@ -1,0 +1,105 @@
+error: unknown option --allow-disk (the permissions are --allow-read, --allow-write, --allow-env, --allow-net, --allow-run and --allow-all)
+
+Usage: ikizama-dev <command> [options] <file> [-- arguments...]
+
+Development tool of Ikizama.
+
+Commands:
+  run <file.iki>              compile and run in memory; the arguments after `--` are the program's (os::args())
+  disasm <file.iki|.ikb|.ikl> print the bytecode of every function (a .ikb or .ikl file is recognized by its
+                              content; with its exports, classes and imported libraries)
+  ast <file.iki|.ikui>        print the syntax tree
+  components <file.ikui>      print the catalog of the components of the file and of the files it imports, as JSON
+                              (their properties, signals and documentation, for the tools)
+  test <file.iki|dir>         run the `#[test]` functions of the file, or of every .iki file of the directory (and
+                              of its subdirectories) that has some (T44f)
+  fmt <file.iki|.ikui|dir|->...
+                              format the files in place (a directory: its .iki and .ikui files and those of its
+                              subdirectories; `-`: stdin to stdout); a file with syntax errors is not changed
+  query <question> <file>...  the type of an expression, where a name is declared and used, the interface of a module or
+                              of a library, ... (`ikizama-dev query --help`)
+  reference                   the language and its library in a few pages, for an AI assistant that has never seen it
+  compile [options] <file>    ikizamac, with its options (`ikizama-dev compile --help`)
+  check [options] <file>...   ikizamac --check: the errors and the warnings of the programs, without writing anything
+  lsp [options]               ikizama-lsp, the language server, with its options
+  dap [options]               ikizama-dap, the debug adapter, with its options
+  mcp [options]               ikizama-mcp, the server of the tools for an AI assistant, with its options
+  project <command> [options] ikizama-build, with its commands and options (`ikizama-dev project --help`)
+
+Options:
+  --lib-path <dir>      look for the compiled libraries (.ikl) in <dir> (repeatable), as ikizamac and ikizama
+  --natives <path>      the declarations of native modules of an application (a .json file or a directory of
+                        them; repeatable), as ikizamac: compiled against, a call of one of their functions fails (E0516)
+  --time                print the compilation and run times on stderr
+  --gc-stats            run: print what the garbage collector did on stderr (cycles, steps, the longest step)
+  --debug-info          disasm: also the debug information of every function (its id, locals, upvalues and
+                        statements)
+  --bless               test: write the snapshots that are new or different (also IKIZAMA_BLESS=1)
+  --filter <text>       test: only the tests whose name contains the text
+  --only <function>     test: only the test of this function (with its namespaces, as `--list` shows it; repeatable)
+  --format <format>     test: text (default) or json
+  --list                test: list the tests without running them
+  --components          fmt: what `-` reads is a file of components (.ikui)
+  --check               fmt: change nothing, list the files that are not formatted (exit code 1 if any)
+  --width <columns>     fmt: the longest line (default 120)
+  --indent <spaces>     fmt: the spaces of a level of indentation (default 4)
+  --fix                 run: apply the safe fixes of the diagnostics to the files of the program (and of the modules it
+                        imports), then compile what they are now
+  --fix-unsafe          run: also the fixes to review: look at the changes
+  --color <when>        colors of the diagnostics: auto (default), always, never
+  -W error, -W <code>, -A <code>
+                        warnings, as for ikizamac
+  --errors-format <format>
+                        how an error that ends the program is written on stderr: text (default) or json, one line for
+                        the tools (see docs/tools.md)
+                        (run: also the errors and the warnings of the compilation)
+  -h, --help            print this help and exit
+  --version             print the version and exit
+
+Permissions (none by default; the console is always allowed; lists separated by commas):
+  --allow-read[=<paths>]   read the files, or only these files and folders (with everything below them)
+  --allow-write[=<paths>]  write, create and remove files, or only in these files and folders
+  --allow-env[=<names>]    read the environment variables, or only these
+  --allow-net[=<hosts>]    use the network, or only these hosts (`host` or `host:port`)
+  --allow-run[=<programs>] start other programs, or only these
+  --allow-all              all of them
+
+Debugging (run: the program never waits; what is asked for is written on stderr while it runs):
+  --break [<file>:]<line>[:<condition>]
+                        each time the line is reached (and the condition, an expression, is true): the variables and
+                        the stack (repeatable; without a file, the one given)
+  --print [<file>:]<line>=<expression>
+                        each time the line is reached: the value of the expression (repeatable)
+  --trace-calls[=<f,g>] the calls of the functions named (`area`, `Point::length`), or of all: arguments and value
+  --trace-depth <n>     the calls written inside one another (default 10)
+  --on-error            at the error that ends the program: the variables of every function on the stack
+  --debug-limit <n>     how many times each point and each function is written (default 20)
+  --debug-format <f>    text (default) or json: an object for each line
+
+Deterministic runs (the same input gives the same output, every time):
+  --deterministic          the time starts from a fixed instant and moves with the steps of the program, the local zone is
+                           UTC, the random numbers come from a seed, the only environment variables are the ones named by
+                           --allow-env=<names>
+  --now <instant>          with --deterministic: when the program starts (default 2026-01-01T00:00:00Z)
+  --seed <n>               with --deterministic: the seed of the random numbers of the system (default 0)
+
+Limits (none by default; a program that goes above one stops with a runtime error and the exit code 5):
+  --max-steps <n>          the loop iterations and calls of the program
+  --max-memory <size>      the memory of its objects: bytes, or with K, M or G (64M)
+  --timeout <seconds>      how long it runs, in real time (also 0.5)
+
+Profile (where the program spends its time; also when it stops with an error or goes above a limit):
+  --profile <file>         write the profile, a .cpuprofile that VS Code opens, and a summary on stderr
+  --profile-calls          measure every call instead of taking samples: exact counts, but slower, and the small
+                           functions look slower than they are
+  --profile-interval <ms>  the time between two samples (default 1; also 0.1)
+  --profile-memory <file>  write who allocates the memory, how much is in use in the time and the garbage collector, a
+                           .heapprofile that VS Code opens, and a summary on stderr; also without --profile
+  --profile-live <file>    while the program runs, append the profile so far, a line of JSON (for the editors)
+
+Exit codes: as ikizamac and ikizama (0 ok or the code of os::exit, 1 compilation errors, 2 runtime error, 3 invalid
+.ikb file, 4 a library is missing or incompatible, 5 the program went above a limit, 64 wrong command line, 66 file
+not readable, 73 the profile cannot be written, 101 internal compiler error); test: 0 every test passed, 1 a file does
+not compile, 2 a test failed or a program stopped before its tests (a limit is for each test);
+fmt: 0 done, 1 syntax errors (or, with --check, a file not formatted), 66 a file not readable or writable, 101 a bug
+of the formatter.

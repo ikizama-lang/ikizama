@@ -1,0 +1,3 @@
+// expect-error: scan 3:20 E0009 a Unicode escape in a bytes literal
+// T65: `\u{...}` writes a character, not a byte.
+const unicode = b"a\u{41}";

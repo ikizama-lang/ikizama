@@ -1,0 +1,5 @@
+// End-to-end test (T26): a program made of two files, compiled into one .ikb file.
+import "stats.iki"; import io; use io::println;
+
+println("mean: " + stats::mean(30, 2));
+stats::mean(1, 0);

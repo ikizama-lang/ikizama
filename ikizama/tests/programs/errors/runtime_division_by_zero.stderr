@@ -1,0 +1,8 @@
+error[E0500]: integer division by 0
+ --> errors/runtime_division_by_zero.iki:6:15
+  |
+6 | var x : int = 42 / zero;
+  |               ^^^^^^^^^
+  |
+  = note: stack trace (innermost call first):
+            at <script> (errors/runtime_division_by_zero.iki:6)

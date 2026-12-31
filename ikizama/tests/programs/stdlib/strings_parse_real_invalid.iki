@@ -1,0 +1,6 @@
+// expect-output: true\n
+// expect-error: runtime 6:1 E0505 strings::parseReal: "1.5x" is not a number
+// T44a: a real as written in the source, nothing else (spaces, `inf` and `nan` are not numbers).
+import io; import strings;
+io::println(strings::parseReal(".5") == 0.5);
+strings::parseReal("1.5x");

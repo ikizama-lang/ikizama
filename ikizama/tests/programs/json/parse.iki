@@ -1,0 +1,91 @@
+// T44d: json::parse: valid texts (Unicode, escapes, numbers) and invalid ones, each error with its position (E0525).
+import io;
+import json;
+import strings;
+use io::println;
+
+fun show(text : string) {
+    const value = json::parse(text);
+    if (value is error) {
+        println(value.code + " " + value.message);
+    }
+    else {
+        println(value);
+    }
+}
+
+// Valid.
+show("  [1, -2, 3.25, -0.5, 1e3, 2E-2, 0, -0]  ");
+show("9223372036854775807");
+show("-9223372036854775808");
+show("9223372036854775808");
+show("123456789012345678901234567890");
+show("\"\\u00e9\\u3053\\ud83c\\udf38 \\\" \\\\ \\/ \\b\\f\\n\\r\\t\"");
+show("\"日本語 🌸\"");
+show("\"\\ud800 lone\"");
+show("{\"a\": 1, \"a\": 2}");
+show("{}");
+show("[[], [[]], {\"\": {}}]");
+show("true");
+show("null");
+show("\"\\u0000\"");
+
+// Invalid.
+show("");
+show("   ");
+show("[1, 2");
+show("[1 2]");
+show("[1, 2,]");
+show("{\"a\" 1}");
+show("{\"a\": 1,}");
+show("{a: 1}");
+show("{\n  \"name\": \"Mio\",\n  \"age\": 17\n  \"club\": null\n}");
+show("\"日本\" x");
+show("tru");
+show("nul");
+show("01");
+show("-");
+show("1.");
+show(".5");
+show("1e");
+show("+1");
+show("1e999");
+show("\"abc");
+show("\"a\nb\"");
+show("\"\\x\"");
+show("\"\\u12\"");
+show("\"\\uzzzz\"");
+show("'a'");
+show("NaN");
+show(strings::repeat("[", 600) + strings::repeat("]", 600));
+
+// expect-output: [1,-2,3.25,-0.5,1000.0,0.02,0,0]\n9223372036854775807\n-9223372036854775808\n9223372036854775808.0\n
+// expect-output: 1.2345678901234568e+29\n\"éこ🌸 \\\" \\\\ / \\u0008\\u000c\\n\\r\\t\"\n\"日本語 🌸\"\n\"� lone\"\n
+// expect-output: {\"a\":2}\n{}\n[[],[[]],{\"\":{}}]\ntrue\nnull\n\"\\u0000\"\n
+// expect-output: E0525 invalid JSON at line 1, column 1: unexpected end of the text\n
+// expect-output: E0525 invalid JSON at line 1, column 4: unexpected end of the text\n
+// expect-output: E0525 invalid JSON at line 1, column 6: expected ',' or ']'\n
+// expect-output: E0525 invalid JSON at line 1, column 4: expected ',' or ']'\n
+// expect-output: E0525 invalid JSON at line 1, column 7: unexpected character ']'\n
+// expect-output: E0525 invalid JSON at line 1, column 6: expected ':'\n
+// expect-output: E0525 invalid JSON at line 1, column 9: expected a member name\n
+// expect-output: E0525 invalid JSON at line 1, column 2: expected a member name\n
+// expect-output: E0525 invalid JSON at line 4, column 3: expected ',' or '}'\n
+// expect-output: E0525 invalid JSON at line 1, column 6: unexpected text after the value\n
+// expect-output: E0525 invalid JSON at line 1, column 1: unexpected character 't'\n
+// expect-output: E0525 invalid JSON at line 1, column 1: unexpected character 'n'\n
+// expect-output: E0525 invalid JSON at line 1, column 1: invalid number (a leading zero)\n
+// expect-output: E0525 invalid JSON at line 1, column 2: invalid number\n
+// expect-output: E0525 invalid JSON at line 1, column 3: invalid number\n
+// expect-output: E0525 invalid JSON at line 1, column 1: unexpected character '.'\n
+// expect-output: E0525 invalid JSON at line 1, column 3: invalid number\n
+// expect-output: E0525 invalid JSON at line 1, column 1: unexpected character '+'\n
+// expect-output: E0525 invalid JSON at line 1, column 1: number out of range\n
+// expect-output: E0525 invalid JSON at line 1, column 5: unterminated string\n
+// expect-output: E0525 invalid JSON at line 1, column 3: control character in a string\n
+// expect-output: E0525 invalid JSON at line 1, column 2: invalid escape\n
+// expect-output: E0525 invalid JSON at line 1, column 4: incomplete \\u escape\n
+// expect-output: E0525 invalid JSON at line 1, column 4: invalid \\u escape\n
+// expect-output: E0525 invalid JSON at line 1, column 1: unexpected character '''\n
+// expect-output: E0525 invalid JSON at line 1, column 1: unexpected character 'N'\n
+// expect-output: E0525 invalid JSON at line 1, column 514: nested too deeply\n

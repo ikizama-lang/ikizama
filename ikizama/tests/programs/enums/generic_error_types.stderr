@@ -1,0 +1,48 @@
+error[E0325]: the enum `Option` takes 1 type argument but 0 type arguments were supplied
+  --> enums/generic_error_types.iki:13:13
+   |
+ 4 | enum Option<T> {
+   |      ------ declared here
+...
+13 | var _bare : Option = Option::Some(1);
+   |             ^^^^^^ expected 1 type argument
+   |
+   = help: write the types after the name of the enum: `Option<...>`
+
+error[E0324]: `list<int>` is not ordered: it cannot be the type parameter `T` of `Sorted`
+  --> enums/generic_error_types.iki:14:18
+   |
+ 8 | enum Sorted<T : ordered> {
+   |             - `T : ordered` declared here
+...
+14 | var _unordered : Sorted<list<int>>? = none;
+   |                  ^^^^^^^^^^^^^^^^^^ `T` is `list<int>` here
+
+error[E0322]: cannot infer the type parameters of `Option::None`
+  --> enums/generic_error_types.iki:15:18
+   |
+15 | const _unknown = Option::None;
+   |                  ^^^^^^^^^^^^ a value of the generic enum `Option`
+   |
+   = note: the type of `Option::None` is `Option<T>`
+   = help: use it where a value of a type such as `Option<int>` is expected: `const x : Option<int> = Option::None;`
+
+error[E0322]: cannot infer the type parameters of `Option::None`
+  --> enums/generic_error_types.iki:16:44
+   |
+16 | var _both : Option<int> | Option<string> = Option::None;
+   |                                            ^^^^^^^^^^^^ of which type of `Option<int> | Option<string>`?
+   |
+   = note: the type of `Option::None` is `Option<T>`
+   = help: give it one of them first: `const x : Option<string> = Option::None;`
+
+error[E0348]: the enum `Flag` has type parameters but no data
+  --> enums/generic_error_types.iki:17:11
+   |
+17 | enum Flag<T> {
+   |           ^ a type parameter
+   |
+   = note: the type parameters of an enum are the types of the fields of its variants: `enum Option<T> { None, Some(T) }`
+   = help: remove the type parameters
+
+error: could not compile `enums/generic_error_types.iki` due to 5 previous errors

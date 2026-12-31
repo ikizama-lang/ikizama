@@ -1,0 +1,41 @@
+// expect-output: Color::Green\n[Color::Green] [ Color::Blue] Color::Green\n5 Green Color::Green\nColor::Blue\ntrue false true\nRed=0 Green=5 Blue=6\nrosso\nColor::Blue\nColor\n
+// T31: `enum Color { Red, Green = 5, Blue }`: values with explicit ints or the previous one + 1, printed by name, as
+// parameter, return value, field and map key, compared and listed.
+import io;
+import strings;
+
+enum Color {
+    Red,
+    Green = 5,
+    Blue,
+}
+
+fun next(c : Color) : Color {
+    if (c == Color::Red) {
+        return Color::Green;
+    }
+    return Color::Blue;
+}
+
+class Pixel {
+    public var color : Color;
+    fun init(color : Color) {
+        this.color = color;
+    }
+}
+
+const c = Color::Green;
+io::println(c);
+io::println($"[{c}] [{Color::Blue:>12}] {next(Color::Red)}");
+io::println($"{c.toInt()} {c.name()} {c.toString()}");
+io::println(Color::fromInt(6));
+io::println($"{c < Color::Blue} {c == Color::Red} {Color::Red <= Color::Red}");
+const parts : list<string> = [];
+for (v in Color::values()) {
+    parts.push($"{v.name()}={v.toInt()}");
+}
+io::println(strings::join(parts, " "));
+const names : map<Color, string> = {Color::Red: "rosso"};
+io::println(names[Color::Red]);
+io::println(Pixel(Color::Blue).color);
+io::println(typeof(c));

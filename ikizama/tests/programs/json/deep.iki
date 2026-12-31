@@ -1,0 +1,62 @@
+// expect-output: written: 1000\n
+// expect-output: too deep to write: E0505 json::Value: the value is nested too deeply (more than 512 levels)\n
+// expect-output: too deep to copy: E0505 json::Value: the value is nested too deeply (more than 512 levels)\n
+// expect-output: too deep to compare: E0505 json::Value: the value is nested too deeply (more than 512 levels)\n
+// expect-output: objects: E0505 json::Value: the value is nested too deeply (more than 512 levels)\n
+// expect-output: 2\n
+// T91: a json::Value nested deeper than its functions go: an error, and no end of the native stack when it is freed.
+import io;
+import json;
+
+fun nested(levels : int) : json::Value {
+    const value = json::array();
+    var last = value;
+
+    for (_ in range(1, levels)) {
+        const inside = json::array();
+        last.push(inside);
+        last = inside;
+    }
+
+    return value;
+}
+
+fun nestedObjects(levels : int) : json::Value {
+    const value = json::object();
+    var last = value;
+
+    for (_ in range(1, levels)) {
+        const inside = json::object();
+        last.set("in", inside);
+        last = inside;
+    }
+
+    return value;
+}
+
+fun attempt(what : string, f : () -> string) {
+    try {
+        io::println($"{what}: {f()}");
+    }
+    catch (e) {
+        io::println($"{what}: {e.code} {e.message}");
+    }
+}
+
+attempt("written", () => json::stringify(nested(500)).length().toString());
+attempt("too deep to write", () => json::stringify(nested(20000)));
+attempt("too deep to copy", () => nested(20000).copy().toString());
+attempt("too deep to compare", () => (nested(20000) == nested(20000)).toString());
+attempt("objects", () => nestedObjects(20000).toString());
+
+// The same value in two places at every level: looked into once.
+var twice = json::array();
+
+for (_ in range(0, 200)) {
+    const around = json::array();
+    around.push(twice);
+    around.push(twice);
+    twice = around;
+}
+
+io::println(twice.length());

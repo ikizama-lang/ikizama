@@ -1,0 +1,5 @@
+// expect-error: parse 5:1 E0111 `import` must come before the other declarations of the file
+// T26: the imports come before every other declaration or statement of the file.
+
+var x = 1;
+import io;

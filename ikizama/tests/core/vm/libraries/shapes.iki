@@ -1,0 +1,23 @@
+// A library compiled into shapes.ikl (reference file of the tests, T28).
+import io;
+
+export var created = 0;
+
+export class Circle {
+    public var radius : real;
+    fun init(radius : real) {
+        this.radius = radius;
+        created = created + 1;
+    }
+    fun area() : real {
+        return 3.0 * this.radius * this.radius;
+    }
+}
+
+export namespace text {
+    fun describe(c : Circle) : string {
+        return "circle of radius " + c.radius;
+    }
+}
+
+io::println("shapes ready");

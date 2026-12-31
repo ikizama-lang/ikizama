@@ -1,0 +1,9 @@
+error[E0124]: a tuple of names needs at least two of them
+ --> tuples/error_syntax_names.iki:3:7
+  |
+3 | const (a) = 1;
+  |       ^^^ one name
+  |
+  = help: a single name is written without parentheses
+
+error: could not compile `tuples/error_syntax_names.iki` due to 1 previous error

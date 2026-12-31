@@ -1,0 +1,11 @@
+// expect-error: runtime 11:9 E0511 the list changed during a loop over it
+// T44e: the functions of `map`, `filter`, `any`... must not add or remove elements of the container they go over.
+import io;
+use io::println;
+
+const numbers = [1, 2, 3];
+const twice = fun (x : int) : int {
+    numbers.push(x);
+    return x * 2;
+};
+println(numbers.map(twice).length());

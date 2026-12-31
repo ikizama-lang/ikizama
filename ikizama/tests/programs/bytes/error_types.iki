@@ -1,0 +1,9 @@
+// expect-error: compile 5:20 E0302 cannot add `bytes` to `string`
+// T65: bytes are not text: no `+` or comparison with a string, indexes are ints, no methods of the strings.
+import io;
+
+const _mixed = "a" + b"b";
+const _compared = b"a" < "a";
+const _byte = b"abc"["x"];
+const _upper = b"abc".toUpper();
+io::println(b"abc".lenght());

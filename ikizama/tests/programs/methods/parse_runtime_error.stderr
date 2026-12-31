@@ -1,0 +1,10 @@
+error[E0505]: strings::parseInt: "12x" is not an integer
+ --> methods/parse_runtime_error.iki:5:12
+  |
+5 |     return text.toInt();
+  |            ^^^^^^^^^^^^
+  |
+  = note: stack trace (innermost call first):
+            at strings::parseInt (native)
+            at number (methods/parse_runtime_error.iki:5)
+            at <script> (methods/parse_runtime_error.iki:8)

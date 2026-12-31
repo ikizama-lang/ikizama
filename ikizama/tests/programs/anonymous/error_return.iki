@@ -1,0 +1,9 @@
+// expect-error: compile 7:18 E0401 mismatched types
+
+// T56: the value of the short form and the returns of the long form are checked against the expected return type.
+
+fun apply(x : int, f : (int) -> int) : int { return f(x); }
+
+apply(1, (_x) => "text");
+apply(1, fun (_x) { });
+apply(1, fun (_x) : string { return "a"; });

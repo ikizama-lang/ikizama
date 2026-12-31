@@ -1,0 +1,14 @@
+error[E0304]: method `get` takes 2 arguments but 1 argument was supplied
+ --> foreign/map_get.iki:3:12
+  |
+3 | const _a = ages.get("Ren");
+  |            ^^^^^^^^^^^^^^^ expected 2 arguments
+  |
+  = note: the type of the function is `(string, int) -> int`
+  = help: `get(key, default)` gives another value for a missing key, `getOrNone(key)` gives `none`
+  = fix: change to `getOrNone` (to review)
+  |
+3 - const _a = ages.get("Ren");
+3 + const _a = ages.getOrNone("Ren");
+
+error: could not compile `foreign/map_get.iki` due to 1 previous error

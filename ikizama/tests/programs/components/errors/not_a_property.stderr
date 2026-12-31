@@ -1,0 +1,52 @@
+error[E0254]: `hits` is a field of `Shown`, not a property
+ --> components/errors/not_a_property.ikui:8:5
+  |
+8 |     hits: 3;
+  |     ^^^^ not a property
+  |
+  = note: the tree of a component gives values to properties: `name: value;`
+  = help: declare it `property hits : ...;`, or assign it in a handler
+
+error[E0254]: `moved` is a signal of `Shown`, not a property
+ --> components/errors/not_a_property.ikui:9:5
+  |
+9 |     moved: none;
+  |     ^^^^^ not a property
+  |
+  = note: the tree of a component gives values to properties: `name: value;`
+  = help: connect a handler to it: `onMoved { ... }`
+
+error[E0254]: `describe` is a method of `Shown`, not a property
+  --> components/errors/not_a_property.ikui:10:5
+   |
+10 |     describe: none;
+   |     ^^^^^^^^ not a property
+   |
+   = note: the tree of a component gives values to properties: `name: value;`
+
+warning[W0012]: the binding does not follow `hits`
+  --> components/errors/not_a_property.ikui:11:23
+   |
+11 |     ui::Text { width: hits.toReal(); depth: 3; }
+   |                       ^^^^ read, but not followed
+   |
+   = note: a binding follows the properties of the components and of the items: when a variable or a field changes, the value is not computed again
+   = help: declare it as a property of the component (`property hits : ...;`)
+
+error[E0251]: cannot assign to the read-only property `depth`
+  --> components/errors/not_a_property.ikui:11:38
+   |
+11 |     ui::Text { width: hits.toReal(); depth: 3; }
+   |                                      ^^^^^ a read-only property
+   |
+   = note: the property `depth` of `ui::Item` is given by the host (the application that runs the script), which does not let the scripts change it
+
+error[E0251]: cannot assign to the read-only property `depth`
+  --> components/errors/not_a_property.ikui:12:5
+   |
+12 |     depth: count;
+   |     ^^^^^ a read-only property
+   |
+   = note: the property `depth` of `ui::Item` is given by the host (the application that runs the script), which does not let the scripts change it
+
+error: could not compile `components/errors/not_a_property.ikui` due to 5 previous errors; 1 warning emitted

@@ -1,0 +1,9 @@
+warning[W0001]: variable `y` is assigned to, but never used
+ --> output/print_assignment.iki:6:5
+  |
+6 | var y : int = 0;
+  |     ^
+  |
+  = help: if this is intentional, prefix it with an underscore: `_y`
+
+warning: `output/print_assignment.iki` generated 1 warning

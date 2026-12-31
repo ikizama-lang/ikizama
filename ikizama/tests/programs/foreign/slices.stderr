@@ -1,0 +1,56 @@
+error[E0134]: a part of a list is `values.slice(start, end)`, of a string `s.substring(start, count)`
+ --> foreign/slices.iki:3:13
+  |
+3 | const a = xs[0:2];
+  |             ^^^^^ a slice of another language
+  |
+  = fix: write `.slice(start, end)` (to review)
+  |
+3 - const a = xs[0:2];
+3 + const a = xs.slice(0, 2);
+
+error[E0134]: a part of a list is `values.slice(start, end)`, of a string `s.substring(start, count)`
+ --> foreign/slices.iki:4:13
+  |
+4 | const b = xs[1..3];
+  |             ^^^^^^ a slice of another language
+  |
+  = fix: write `.slice(start, end)` (to review)
+  |
+4 - const b = xs[1..3];
+4 + const b = xs.slice(1, 3);
+
+error[E0134]: a part of a list is `values.slice(start, end)`, of a string `s.substring(start, count)`
+ --> foreign/slices.iki:5:13
+  |
+5 | const c = xs[1..=2];
+  |             ^^^^^^^ a slice of another language
+  |
+  = fix: write `.slice(start, end)` (to review)
+  |
+5 - const c = xs[1..=2];
+5 + const c = xs.slice(1, 2 + 1);
+
+error[E0134]: a part of a list is `values.slice(start, end)`, of a string `s.substring(start, count)`
+ --> foreign/slices.iki:6:13
+  |
+6 | const d = xs[:2];
+  |             ^^^^ a slice of another language
+  |
+  = fix: write `.slice(start, end)` (to review)
+  |
+6 - const d = xs[:2];
+6 + const d = xs.slice(0, 2);
+
+error[E0134]: a part of a list is `values.slice(start, end)`, of a string `s.substring(start, count)`
+ --> foreign/slices.iki:7:13
+  |
+7 | const e = xs[1:];
+  |             ^^^^ a slice of another language
+  |
+  = fix: write `.slice(start, end)` (to review)
+  |
+7 - const e = xs[1:];
+7 + const e = xs.slice(1);
+
+error: could not compile `foreign/slices.iki` due to 5 previous errors

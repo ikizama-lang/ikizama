@@ -1,0 +1,18 @@
+// A window with every problem `check` finds (U12b): the transcript is layout_wrong.transcript.
+import ui;
+
+const window = ui::Window(title: "Wrong", width: 300.0, height: 200.0);
+
+fun area(name : string, x : real, y : real, size : real) : ui::MouseArea {
+    return ui::MouseArea(name: name, x: x, y: y, width: size, height: size, focusPolicy: ui::FocusPolicy::Strong);
+}
+
+const content = window.content;
+content.add(ui::Text("much too long for it", name: "cut", x: 0.0, y: 0.0, width: 40.0));
+content.add(ui::Text("much too long for it", name: "elided", x: 0.0, y: 30.0, width: 40.0, elide: ui::TextElide::End));
+content.add(area("first", 100.0, 0.0, 40.0));
+content.add(area("second", 120.0, 20.0, 40.0));
+content.add(area("outside", 280.0, 100.0, 40.0));
+content.add(area("small", 200.0, 0.0, 16.0));
+content.add(ui::MouseArea(name: "untabbable", x: 200.0, y: 100.0, width: 40.0, height: 40.0));
+content.add(ui::Item(name: "empty", x: 0.0, y: 150.0, children: [ui::Rectangle(width: 20.0, height: 20.0)]));

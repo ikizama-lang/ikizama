@@ -1,0 +1,12 @@
+error[E0015]: a comment starts with `//`, not with `#`
+ --> attributes/error_hash.iki:5:12
+  |
+5 | var x = 2; # 1
+  |            ^ the comment starts here
+  |
+  = fix: write `//`
+  |
+5 - var x = 2; # 1
+5 + var x = 2; // 1
+
+error: could not compile `attributes/error_hash.iki` due to 1 previous error

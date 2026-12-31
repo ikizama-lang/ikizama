@@ -1,0 +1,9 @@
+// expect-error: compile 7:13 E0200 undefined function `Q`
+// A member of a value whose declaration has an error: nothing more is reported (it was an internal error, found by
+// the fuzzing of the semantic model, T50).
+class P {
+    public var x : int = 0;
+}
+const ada = Q(1);
+var _n = 1 + ada.x;
+ada.x;

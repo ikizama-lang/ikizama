@@ -1,0 +1,243 @@
+error[E0132]: a type with fields is declared with `class`: `class Point { var x : int; }`
+ --> foreign/classes.iki:2:1
+  |
+2 | struct Point { x: int; y: int = 0; }
+  | ^^^^^^ a keyword of another language
+  |
+  = fix: change to `class`
+  |
+2 - struct Point { x: int; y: int = 0; }
+2 + class Point { x: int; y: int = 0; }
+
+error[E0132]: a field is declared with `var`: `var x : ...;`
+ --> foreign/classes.iki:2:16
+  |
+2 | struct Point { x: int; y: int = 0; }
+  |                ^ declared without `var`
+  |
+  = fix: declare it with `var`
+  |
+2 - struct Point { x: int; y: int = 0; }
+2 + struct Point { var x: int; y: int = 0; }
+
+error[E0132]: a field is declared with `var`: `var y : ...;`
+ --> foreign/classes.iki:2:24
+  |
+2 | struct Point { x: int; y: int = 0; }
+  |                        ^ declared without `var`
+  |
+  = fix: declare it with `var`
+  |
+2 - struct Point { x: int; y: int = 0; }
+2 + struct Point { x: int; var y: int = 0; }
+
+error[E0132]: a field is declared with `var`: `var name : ...;`
+ --> foreign/classes.iki:5:5
+  |
+5 |     name: string;
+  |     ^^^^ declared without `var`
+  |
+  = fix: declare it with `var`
+  |
+5 -     name: string;
+5 +     var name: string;
+
+error[E0132]: a variable is declared with its type after the name: `var sides : int`
+ --> foreign/classes.iki:6:5
+  |
+6 |     int sides = 0;
+  |     ^^^^^^^^^ the type comes after the name
+  |
+  = fix: write `var sides : int`
+  |
+6 -     int sides = 0;
+6 +     var sides : int = 0;
+
+error[E0132]: a variable is declared with `var`, not with `let`
+ --> foreign/classes.iki:7:5
+  |
+7 |     let color : string = "red";
+  |     ^^^ a keyword of another language
+  |
+  = fix: change to `var`
+  |
+7 -     let color : string = "red";
+7 +     var color : string = "red";
+
+error[E0132]: a field is declared with `var`: `var readonly : ...;`
+ --> foreign/classes.iki:8:5
+  |
+8 |     readonly : bool = true;
+  |     ^^^^^^^^ declared without `var`
+  |
+  = fix: declare it with `var`
+  |
+8 -     readonly : bool = true;
+8 +     var readonly : bool = true;
+
+error[E0132]: the constructor of a class is `fun init(...)`
+  --> foreign/classes.iki:10:5
+   |
+10 |     constructor(name: string) { this.name = name; }
+   |     ^^^^^^^^^^^ the constructor
+   |
+   = fix: change to `fun init`
+   |
+10 -     constructor(name: string) { this.name = name; }
+10 +     fun init(name: string) { this.name = name; }
+
+error[E0132]: a method is declared with `fun`: `fun area(...)`
+  --> foreign/classes.iki:11:5
+   |
+11 |     area(): real { return 0.0; }
+   |     ^^^^ declared without `fun`
+   |
+   = fix: declare it with `fun`
+   |
+11 -     area(): real { return 0.0; }
+11 +     fun area(): real { return 0.0; }
+
+error[E0132]: a function is declared with `fun`, not with `fn`
+  --> foreign/classes.iki:12:5
+   |
+12 |     fn scale(&self, by: real) -> real { return this.area() * by; }
+   |     ^^ a keyword of another language
+   |
+   = fix: change to `fun`
+   |
+12 -     fn scale(&self, by: real) -> real { return this.area() * by; }
+12 +     fun scale(&self, by: real) -> real { return this.area() * by; }
+
+error[E0132]: the instance is `this` in a method, and it is not a parameter
+  --> foreign/classes.iki:12:14
+   |
+12 |     fn scale(&self, by: real) -> real { return this.area() * by; }
+   |              ^^^^^ not a parameter
+   |
+   = fix: remove the parameter
+   |
+12 -     fn scale(&self, by: real) -> real { return this.area() * by; }
+12 +     fn scale(by: real) -> real { return this.area() * by; }
+
+error[E0132]: the type of the result is written after a `:`, not after `->`
+  --> foreign/classes.iki:12:31
+   |
+12 |     fn scale(&self, by: real) -> real { return this.area() * by; }
+   |                               ^^ write `:`
+   |
+   = fix: change to `:`
+   |
+12 -     fn scale(&self, by: real) -> real { return this.area() * by; }
+12 +     fn scale(&self, by: real) : real { return this.area() * by; }
+
+error[E0132]: a function is declared with `fun`, not with `def`
+  --> foreign/classes.iki:13:5
+   |
+13 |     def sides_of(self) : int { return self.sides; }
+   |     ^^^ a keyword of another language
+   |
+   = fix: change to `fun`
+   |
+13 -     def sides_of(self) : int { return self.sides; }
+13 +     fun sides_of(self) : int { return self.sides; }
+
+error[E0132]: the instance is `this` in a method, and it is not a parameter
+  --> foreign/classes.iki:13:18
+   |
+13 |     def sides_of(self) : int { return self.sides; }
+   |                  ^^^^ not a parameter
+   |
+   = fix: remove the parameter
+   |
+13 -     def sides_of(self) : int { return self.sides; }
+13 +     def sides_of() : int { return self.sides; }
+
+error[E0132]: a function is declared with `fun`, the type of its result after the parameters: `fun corners(...) : int`
+  --> foreign/classes.iki:14:5
+   |
+14 |     int corners() { return this.sides; }
+   |     ^^^ the type comes after the parameters
+   |
+   = fix: write `fun corners(...) : int`
+   |
+14 -     int corners() { return this.sides; }
+14 +     fun corners() : int { return this.sides; }
+
+error[E0132]: the base of a class is written after a `:`: `class B : Shape`
+  --> foreign/classes.iki:17:14
+   |
+17 | class Circle extends Shape {
+   |              ^^^^^^^ a keyword of another language
+   |
+   = fix: change to `:`
+   |
+17 - class Circle extends Shape {
+17 + class Circle : Shape {
+
+error[E0132]: the base of a class is written after a `:`: `class B : Shape`
+  --> foreign/classes.iki:21:13
+   |
+21 | class Square(Shape) {
+   |             ^^^^^^^ the base class
+   |
+   = fix: write it after a `:`
+   |
+21 - class Square(Shape) {
+21 + class Square : Shape {
+
+error[E0132]: a function is declared with `fun`, not with `def`
+  --> foreign/classes.iki:22:5
+   |
+22 |     def __init__(self) { super.init("square"); }
+   |     ^^^ a keyword of another language
+   |
+   = fix: change to `fun`
+   |
+22 -     def __init__(self) { super.init("square"); }
+22 +     fun __init__(self) { super.init("square"); }
+
+error[E0132]: the constructor of a class is `fun init(...)`
+  --> foreign/classes.iki:22:9
+   |
+22 |     def __init__(self) { super.init("square"); }
+   |         ^^^^^^^^ the constructor
+   |
+   = fix: change to `init`
+   |
+22 -     def __init__(self) { super.init("square"); }
+22 +     def init(self) { super.init("square"); }
+
+error[E0132]: the instance is `this` in a method, and it is not a parameter
+  --> foreign/classes.iki:22:18
+   |
+22 |     def __init__(self) { super.init("square"); }
+   |                  ^^^^ not a parameter
+   |
+   = fix: remove the parameter
+   |
+22 -     def __init__(self) { super.init("square"); }
+22 +     def __init__() { super.init("square"); }
+
+error[E0132]: another name for a type is declared with `typename`: `typename Names = ...;`
+  --> foreign/classes.iki:25:1
+   |
+25 | type Names = list<string>;
+   | ^^^^ a keyword of another language
+   |
+   = fix: change to `typename`
+   |
+25 - type Names = list<string>;
+25 + typename Names = list<string>;
+
+error[E0132]: an enum is declared with `enum` alone: `enum Color { Red, Green }`
+  --> foreign/classes.iki:26:6
+   |
+26 | enum class Color { Red, Green }
+   |      ^^^^^ not needed
+   |
+   = fix: remove `class`
+   |
+26 - enum class Color { Red, Green }
+26 + enum Color { Red, Green }
+
+error: could not compile `foreign/classes.iki` due to 22 previous errors

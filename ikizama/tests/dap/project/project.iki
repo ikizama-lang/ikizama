@@ -1,0 +1,13 @@
+import build;
+
+const shapes = build::library(name: "shapes", sources: ["shapes/shapes.iki"]);
+
+const broken = build::library(name: "broken", sources: ["shapes/broken.iki"]);
+
+build::project(
+    name: "drawing",
+    targets: [
+        build::executable(name: "app", main: "main.iki", libraries: [shapes]),
+        build::executable(name: "wrong", main: "main.iki", libraries: [broken])
+    ]
+);

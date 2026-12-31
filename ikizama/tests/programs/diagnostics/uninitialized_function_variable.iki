@@ -1,0 +1,4 @@
+// expect-error: compile 4:5 E0205 variable `callback` of type `(int) -> bool` must be initialized
+// T16d: function types have no default value.
+
+var callback : (int) -> bool;

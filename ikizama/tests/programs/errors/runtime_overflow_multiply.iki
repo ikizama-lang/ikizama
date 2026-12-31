@@ -1,0 +1,4 @@
+// expect-error: runtime 4 integer overflow: 4611686018427387904 * 2 does not fit in `int`
+
+var half : int = 4611686018427387904;
+var x : int = half * 2;

@@ -1,0 +1,50 @@
+// T23: `break` and `continue` leave the scopes inside the loop: the variables captured by closures there keep
+// their value (the upvalues are closed), and each iteration of a `for` has its own loop variable, also after
+// `continue`.
+// compile-flags: -A W0007
+// expect-output: 10 11 12\n
+// expect-output: 0 1 2\n
+// expect-value: none
+
+import io; use io::println; fun minusOne() : int {
+    return -1;
+}
+
+var first = minusOne;
+var second = minusOne;
+var third = minusOne;
+var k = 0;
+while (true) {
+    var captured = 10 + k;
+    fun get() : int {
+        return captured;
+    }
+    if (k == 0) {
+        first = get;
+    }
+    elif (k == 1) {
+        second = get;
+    }
+    else {
+        third = get;
+        break;
+    }
+    k = k + 1;
+}
+println(first() + " " + second() + " " + third());
+
+for (var i = 0; i < 3; i = i + 1) {
+    fun loopVariable() : int {
+        return i;
+    }
+    if (i == 0) {
+        first = loopVariable;
+        continue;
+    }
+    if (i == 1) {
+        second = loopVariable;
+        continue;
+    }
+    third = loopVariable;
+}
+println(first() + " " + second() + " " + third());

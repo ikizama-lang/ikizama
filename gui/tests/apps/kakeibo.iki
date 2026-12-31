@@ -1,0 +1,354 @@
+// The showcase (gui/examples/kakeibo): its pages, the search, the changes and their undo, the drag onto a category, the
+// files, what is kept for the next run, its looks. The tests of its core are in gui/examples/kakeibo/core/tests.iki.
+import fs;
+import path;
+import ui;
+import controls;
+import "../../examples/kakeibo/core/files.iki" as store;
+import "../../examples/kakeibo/core/sample.iki";
+import "../../examples/kakeibo/kakeibo.ikui" as app;
+
+use ui::test::click;
+use ui::test::exists;
+use ui::test::has;
+use ui::test::pressKey;
+use ui::test::settle;
+use ui::test::text;
+use ui::test::typeText;
+
+// A year of a person, kept from another time: what the application makes the first time has more than 100,000 entries.
+assert(store::write(path::join(ui::applicationFolder(), "ledger.json"), sample::ledgerOf()) is none);
+const page = app::Main();
+
+fun search(query : string) {
+    pressKey("Ctrl+F");
+    typeText(query);
+    settle();
+}
+
+fun write(payee : string, amount : string) {
+    pressKey("Ctrl+N");
+    settle();
+    typeText(payee);
+    pressKey("Tab");
+    typeText(amount);
+    pressKey("Return");
+    settle();
+}
+
+#[test]
+fun months() {
+    settle();
+    assert(text("#month") == "December 2026" && text("#spent >> #amount") == "€2,003");
+    ui::test::checkLayout();
+    click("button ~\"August 2026\"");
+    settle();
+    assert(text("#month") == "August 2026" && text("#spent >> #amount") == "€2,041");
+    assert(exists("\"Travel is €162.00 over its budget\""));
+    pressKey("Alt+Left");
+    settle();
+    assert(text("#month") == "July 2026");
+}
+
+#[test]
+fun searching() {
+    search("category:food month:2026-12");
+    assert(text("#found") == "14 entries, -€180.49", text("#found"));
+    // While it is being written the last search that means something holds.
+    search("(market");
+    assert(text("#found") == "a `(` is not closed" && exists("TableRow:nth(1)"));
+    search("nobody");
+    assert(exists("\"No entry is like this.\""));
+    // A part of the ring, and a category at the side, show their entries.
+    click("#toHealth");
+    settle();
+    assert(text("#found").startsWith("3 entries, -€81.71"), text("#found"));
+    ui::test::checkLayout();
+}
+
+#[test]
+fun changing() {
+    write("Kiosk", "12.5");
+    assert(text("#toFood") == "Food €193", text("#toFood"));
+    search("kiosk");
+    assert(text("#found") == "1 entry, -€12.50", text("#found"));
+    ui::test::doubleClick("TableRow:nth(1) >> \"Kiosk\"");
+    settle();
+    typeText("Newsagent");
+    pressKey("Return");
+    ui::test::advance(500);
+    assert(exists("\"No entry is like this.\"") && text("#toast >> Label#toast") == "1 entry changed");
+    click("#undo");
+    settle();
+    assert(exists("TableRow >> \"Kiosk\""));
+    pressKey("Ctrl+Z");
+    settle();
+    assert(!exists("TableRow >> \"Kiosk\"") && text("#toFood") == "Food €180");
+    pressKey("Ctrl+Y");
+    settle();
+    assert(exists("TableRow >> \"Kiosk\""));
+}
+
+// An amount or a day that is not one is not taken.
+#[test]
+fun writingWrong() {
+    pressKey("Ctrl+N");
+    settle();
+    typeText("Kiosk");
+    pressKey("Tab");
+    typeText("a lot");
+    pressKey("Tab");
+    settle();
+    assert(exists("\"`a lot` is not an amount\"") && has("Button \"Save\"", "disabled"));
+    ui::test::checkLayout();
+}
+
+#[test]
+fun manyAtOnce() {
+    click("#toFood");
+    settle();
+    click("TableRow:nth(1)");
+    click("TableRow:nth(3)", modifiers: "Shift");
+    settle();
+    assert(text("#selection") == "3 selected, -€17.18", text("#selection"));
+    // Dropped on a category, all those selected go there.
+    ui::test::dragTo("TableRow:nth(2) >> Badge", "#toLeisure");
+    settle();
+    assert(text("#toFood") == "Food €163" && text("#toLeisure") == "Leisure €106", text("#toLeisure"));
+    // From the menu, and with the keyboard.
+    click("TableRow:nth(1) >> Label:first", button: ui::MouseButton::Right);
+    click("MenuItem \"Travel\"");
+    settle();
+    assert(text("#toTravel") == "Travel €29", text("#toTravel"));
+    click("TableRow:nth(1)");
+    pressKey("Delete");
+    settle();
+    assert(text("#found").startsWith("9 entries"), text("#found"));
+}
+
+#[test]
+fun budgets() {
+    click("#page3");
+    settle();
+    ui::test::checkLayout();
+    assert(exists("Budget:state=over >> \"Shopping\"") && !exists("Budget:state=over >> \"Food\""));
+    // Told also out of the window, once: when the budget is passed.
+    write("Wedding present", "200");
+    assert(ui::test::notifications().length() == 1);
+    assert(ui::test::notifications()[0].startsWith("\"Food is over its budget\""), ui::test::notifications()[0]);
+    write("Another", "10");
+    assert(ui::test::notifications().length() == 1);
+}
+
+#[test]
+fun files() {
+    const file = path::join(ui::applicationFolder(), "bank.csv");
+    fs::writeFile(file, "date,payee,amount\n2026-12-30,Refund,20\n2026-12-31,Fireworks,-35.90\n");
+    ui::test::drop("#months", ui::MimeData(files: [file]));
+    settle();
+    search("fireworks or refund");
+    assert(text("#found") == "2 entries, -€15.90", text("#found"));
+    const written = path::join(ui::applicationFolder(), "out.csv");
+    ui::test::answerDialog([written]);
+    pressKey("Ctrl+E");
+    settle();
+    assert(
+        fs::readFile(written) ==
+            "date,payee,category,amount,note\n2026-12-31,Fireworks,Shopping,-35.90,\n" +
+                "2026-12-30,Refund,Income,20.00,\n"
+    );
+    click("\"OK\"");
+    settle();
+    // A file that is not one says where it is wrong, and changes nothing.
+    fs::writeFile(file, "date,payee,amount\n2026-12-30,Refund,much\n");
+    ui::test::drop("#table", ui::MimeData(files: [file]));
+    settle();
+    assert(exists("\"bank.csv: line 2: `much` is not an amount\""));
+}
+
+#[test]
+fun keptForTheNextRun() {
+    write("Kiosk", "12.5");
+    pressKey("Ctrl+,");
+    settle();
+    click("button \"Teal\"");
+    settle();
+    pressKey("Escape");
+    settle();
+    click("#toFood");
+    click("TableRow:nth(1)");
+    pressKey("Delete");
+    page.close();
+    // The changes are lines added next to the ledger.
+    const changes = fs::readFile(path::join(ui::applicationFolder(), "ledger.json.changes"));
+    assert(changes is string && changes.trim().split("\n").length() == 2);
+    ui::appearance().accent = none;
+    const next = app::Main();
+    settle();
+    assert(ui::appearance().accent == ui::color("#0f766e"));
+    assert(text("#toFood") == "Food €180", text("#toFood"));
+    next.close();
+}
+
+// A large ledger is read while the window shows how much of it is done; nothing is written meanwhile.
+#[test]
+fun loading() {
+    page.close();
+    const file = path::join(ui::applicationFolder(), "ledger.json");
+    fs::remove(file);
+    const first = app::Main();
+    ui::test::advance(100);
+    assert(text("#loading") == "Making a sample ledger..." && exists("ProgressBar") && !exists("#new"));
+    ui::test::checkLayout();
+    pressKey("Ctrl+N");
+    settle();
+    assert(!exists("ProgressBar \"Making a sample ledger\"") && !exists("#loading"));
+    assert(text("#month") == "December 2026" && text("#toFood") == "Food €2,438", text("#toFood"));
+    first.close();
+    // One that is not a ledger is put aside.
+    fs::writeFile(file, "{}");
+    const second = app::Main();
+    settle();
+    assert(exists("Label ~\"was put aside: this is not a ledger\"") && fs::exists(file + ".broken"));
+    click("\"OK\"");
+    settle();
+    assert(text("#toFood") == "Food €2,438" && !fs::exists(file));
+    second.close();
+}
+
+#[test]
+fun emptyLedger() {
+    click("MenuBarItem \"File\"");
+    click("MenuItem \"Empty ledger\"");
+    settle();
+    click("\"Replace\"");
+    settle();
+    assert(text("#spent >> #amount") == "€0");
+    ui::test::checkLayout();
+}
+
+#[test]
+fun looks() {
+    settle();
+    ui::test::snapshot("overview_light");
+    ui::appearance().scheme = ui::ColorScheme::Dark;
+    click("#page3");
+    settle();
+    ui::test::checkLayout();
+    ui::test::snapshot("budgets_dark");
+    click("#toFood");
+    settle();
+    ui::test::checkLayout();
+    ui::test::resize(760.0, 520.0);
+    ui::appearance().density = ui::Density::Touch;
+
+    for (index in range(0, 4)) {
+        click($"#page{index}");
+        settle();
+        // The table scrolls sideways, with its bar over the rows.
+        ui::test::checkLayout(ignore: "elided, overlap, covered");
+    }
+}
+
+// A ledger of one year says so, and shows its months rather than one column.
+#[test]
+fun yearsOfAShortLedger() {
+    pressKey("Ctrl+3");
+    settle();
+    assert(text("#month") == "2022–2026" && text("#since").startsWith("The ledger starts in January 2026"));
+    click("\"All\"");
+    settle();
+    ui::test::checkLayout();
+    assert(text("#month") == "2026" && exists("#since") && exists("button ~\"March 2026:\""));
+    click("\"Year\"");
+    settle();
+    assert(!exists("#since"));
+    // As many budgets as the months.
+    click("#page3");
+    settle();
+    ui::test::checkLayout();
+    assert(exists("Budget >> \"€300.00 left\"") == false && text("#toTravel") == "Travel €1,167", text("#toTravel"));
+}
+
+// A time chosen holds in every page: a month, a year, five, all; a column opens its year, then its month.
+#[test]
+fun times() {
+    house();
+
+    for ((key, title) in [
+        ("Ctrl+2", "2026"),
+        ("Ctrl+3", "2022–2026"),
+        ("Ctrl+4", "2001–2026"),
+        ("Ctrl+1", "December 2026")
+    ]) {
+        pressKey(key);
+
+        for (index in range(0, 4)) {
+            click($"#page{index}");
+            settle();
+            assert(text("#month") == title, text("#month"));
+            ui::test::checkLayout();
+        }
+    }
+
+    click("#page1");
+    click("\"Year\"");
+    settle();
+    assert(text("#change").endsWith(" on 2025"), text("#change"));
+    pressKey("Alt+Left");
+    click("\"5 years\"");
+    settle();
+    assert(text("#month") == "2021–2025" && exists("button ~\"Q3 2023\""));
+    click("\"All\"");
+    settle();
+    assert(text("#change") == "in 312 months" && has("ToolButton:nth(1)", "disabled"), text("#change"));
+    ui::test::snapshot("trends_all");
+    click("#toTravel");
+    settle();
+    assert(text("#found").startsWith("936 entries"), text("#found"));
+    click("#page0");
+    settle();
+    ui::test::snapshot("overview_all");
+    click("button ~\"2010:\"");
+    settle();
+    assert(text("#month") == "2010" && exists("\"Month by month\""));
+    click("#page2");
+    settle();
+    assert(text("#found").startsWith("36 entries"), text("#found"));
+    click("#page0");
+    click("button ~\"August 2010\"");
+    settle();
+    assert(text("#month") == "August 2010" && text("#toTravel").startsWith("Travel €"));
+    // What is not in the time shown is looked for in all of it.
+    search("osaka");
+    assert(exists("\"No entry is like this.\""));
+    ui::test::checkLayout();
+    click("#widen");
+    settle();
+    assert(text("#month") == "2001–2026" && text("#found").startsWith("312 entries"), text("#found"));
+}
+
+fun house() {
+    click("MenuBarItem \"File\"");
+    click("MenuItem \"Sample ledger\"");
+    settle();
+    click("\"Replace\"");
+    settle();
+}
+
+// What the application starts with the first time, or from the menu.
+#[test]
+fun aLotOfEntries() {
+    house();
+    pressKey("Ctrl+4");
+    search("-category:income");
+    assert(rowsFound() > 90000, text("#found"));
+    ui::test::snapshot("entries_house");
+    search("aiko category:travel month:2026-10");
+    assert(text("#found") == "1 entry, -€618.00", text("#found"));
+    ui::test::checkLayout();
+}
+
+fun rowsFound() : int {
+    return text("#found").split(" ")[0].replace(",", "").toInt();
+}

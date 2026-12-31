@@ -1,0 +1,45 @@
+# Hover, definition, references, highlights, the symbols of a document and of the workspace (T51).
+{"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {"processId": null, "rootUri": "${ROOT}", "capabilities": {}}}
+{"jsonrpc": "2.0", "method": "initialized", "params": {}}
+open main.iki
+
+# Hover: a class with its documentation, a field, a native function, a function of a module, a constant, an
+# expression, nothing.
+{"jsonrpc": "2.0", "id": 2, "method": "textDocument/hover", "params": {"textDocument": {"uri": "${ROOT}/main.iki"}, "position": {"line": 5, "character": 8}}}
+{"jsonrpc": "2.0", "id": 3, "method": "textDocument/hover", "params": {"textDocument": {"uri": "${ROOT}/main.iki"}, "position": {"line": 20, "character": 26}}}
+{"jsonrpc": "2.0", "id": 4, "method": "textDocument/hover", "params": {"textDocument": {"uri": "${ROOT}/main.iki"}, "position": {"line": 26, "character": 3}}}
+{"jsonrpc": "2.0", "id": 5, "method": "textDocument/hover", "params": {"textDocument": {"uri": "${ROOT}/main.iki"}, "position": {"line": 20, "character": 20}}}
+{"jsonrpc": "2.0", "id": 6, "method": "textDocument/hover", "params": {"textDocument": {"uri": "${ROOT}/main.iki"}, "position": {"line": 20, "character": 7}}}
+{"jsonrpc": "2.0", "id": 7, "method": "textDocument/hover", "params": {"textDocument": {"uri": "${ROOT}/main.iki"}, "position": {"line": 20, "character": 30}}}
+{"jsonrpc": "2.0", "id": 8, "method": "textDocument/hover", "params": {"textDocument": {"uri": "${ROOT}/main.iki"}, "position": {"line": 3, "character": 0}}}
+
+# An int literal in another base: its decimal value (T89).
+{"jsonrpc": "2.0", "method": "textDocument/didOpen", "params": {"textDocument": {"uri": "${ROOT}/numbers.iki", "languageId": "ikizama", "version": 1, "text": "const mask = 0xff_ff + 10;\n"}}}
+{"jsonrpc": "2.0", "id": 9, "method": "textDocument/hover", "params": {"textDocument": {"uri": "${ROOT}/numbers.iki"}, "position": {"line": 0, "character": 15}}}
+{"jsonrpc": "2.0", "id": 10, "method": "textDocument/hover", "params": {"textDocument": {"uri": "${ROOT}/numbers.iki"}, "position": {"line": 0, "character": 24}}}
+
+# An int literal where a real is expected, also given to an overload (T90).
+{"jsonrpc": "2.0", "method": "textDocument/didOpen", "params": {"textDocument": {"uri": "${ROOT}/reals.iki", "languageId": "ikizama", "version": 1, "text": "import math;\nconst half : real = 0x10;\nconst most = math::max(0.5, -2);\n"}}}
+{"jsonrpc": "2.0", "id": 11, "method": "textDocument/hover", "params": {"textDocument": {"uri": "${ROOT}/reals.iki"}, "position": {"line": 1, "character": 21}}}
+{"jsonrpc": "2.0", "id": 12, "method": "textDocument/hover", "params": {"textDocument": {"uri": "${ROOT}/reals.iki"}, "position": {"line": 2, "character": 29}}}
+
+# The examples of a documentation say their language, another block stays as it is (T70).
+{"jsonrpc": "2.0", "method": "textDocument/didOpen", "params": {"textDocument": {"uri": "${ROOT}/examples.iki", "languageId": "ikizama", "version": 1, "text": "// Twice.\n// ```\n// twice(2); // => 4\n// ```\n// ```text\n// n + n\n// ```\nfun twice(n : int) : int {\n    return n * 2;\n}\ntwice(1);\n"}}}
+{"jsonrpc": "2.0", "id": 70, "method": "textDocument/hover", "params": {"textDocument": {"uri": "${ROOT}/examples.iki"}, "position": {"line": 10, "character": 1}}}
+
+# Definition: in another file, a module (its file), a label, a class in a type.
+{"jsonrpc": "2.0", "id": 13, "method": "textDocument/definition", "params": {"textDocument": {"uri": "${ROOT}/main.iki"}, "position": {"line": 20, "character": 20}}}
+{"jsonrpc": "2.0", "id": 14, "method": "textDocument/definition", "params": {"textDocument": {"uri": "${ROOT}/main.iki"}, "position": {"line": 20, "character": 15}}}
+{"jsonrpc": "2.0", "id": 15, "method": "textDocument/definition", "params": {"textDocument": {"uri": "${ROOT}/main.iki"}, "position": {"line": 23, "character": 16}}}
+{"jsonrpc": "2.0", "id": 16, "method": "textDocument/definition", "params": {"textDocument": {"uri": "${ROOT}/main.iki"}, "position": {"line": 19, "character": 10}}}
+
+# References of the field `x`, with and without the declaration; the highlights of `i`.
+{"jsonrpc": "2.0", "id": 17, "method": "textDocument/references", "params": {"textDocument": {"uri": "${ROOT}/main.iki"}, "position": {"line": 6, "character": 15}, "context": {"includeDeclaration": true}}}
+{"jsonrpc": "2.0", "id": 18, "method": "textDocument/references", "params": {"textDocument": {"uri": "${ROOT}/main.iki"}, "position": {"line": 6, "character": 15}, "context": {"includeDeclaration": false}}}
+{"jsonrpc": "2.0", "id": 19, "method": "textDocument/documentHighlight", "params": {"textDocument": {"uri": "${ROOT}/main.iki"}, "position": {"line": 21, "character": 24}}}
+
+# The structure of main.iki; the symbols of the workspace that match `ar`.
+{"jsonrpc": "2.0", "id": 20, "method": "textDocument/documentSymbol", "params": {"textDocument": {"uri": "${ROOT}/main.iki"}}}
+{"jsonrpc": "2.0", "id": 21, "method": "workspace/symbol", "params": {"query": "ar"}}
+{"jsonrpc": "2.0", "id": 22, "method": "shutdown", "params": null}
+{"jsonrpc": "2.0", "method": "exit", "params": null}

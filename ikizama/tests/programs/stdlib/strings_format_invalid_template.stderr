@@ -1,0 +1,9 @@
+error[E0505]: strings::format: a `{` without its `}` at byte 2 of the template (write `{{`)
+ --> stdlib/strings_format_invalid_template.iki:4:1
+  |
+4 | strings::format("a { b", ["x"]);
+  | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |
+  = note: stack trace (innermost call first):
+            at strings::format (native)
+            at <script> (stdlib/strings_format_invalid_template.iki:4)

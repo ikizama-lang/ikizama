@@ -1,0 +1,12 @@
+error[E0200]: undefined namespace `io`
+ --> stdlib/not_imported.iki:2:1
+  |
+2 | io::println("the library is not imported");
+  | ^^ not found in this scope
+  |
+  = help: `io` is a library: write `import io;` at the start of the file
+  = fix: import `io`
+  |
+1 + import io;
+
+error: could not compile `stdlib/not_imported.iki` due to 1 previous error

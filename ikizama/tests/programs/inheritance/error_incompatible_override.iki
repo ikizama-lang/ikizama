@@ -1,0 +1,12 @@
+// expect-error: compile 9:18 E0234 the method `size` of `Derived` does not have the type of the method it overrides
+// T34: an override of another type, less visible, of a private method (E0234).
+class Base {
+    fun size(scale : int) : int { return scale; }
+    protected fun name() : string { return "base"; }
+    private fun secret() { }
+}
+class Derived : Base {
+    override fun size(_scale : real) : int { return 1; }
+    private override fun name() : string { return "derived"; }
+    fun secret() { }
+}

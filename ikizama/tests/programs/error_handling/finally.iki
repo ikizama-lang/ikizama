@@ -1,0 +1,114 @@
+// expect-output: body\nfinally 1\nreturn 7\nfinally 2\nseven 7\nfinally 3\ncaught boom\nloop 0\nend 0\nend 1\nloop 2\nend 2\nend 3\ninner 0 0\nclean inner\nclean outer\nafter the loops\nfinally of propagate\npropagated: bad\nfinally after catch\nhandled oops\nreplaced by the finally\nreturns 1 then 2\n
+// T42: `finally` runs however the block ends: at its end, with an error (which goes on after it), with `return` (the
+// value is computed before), `break`, `continue` (also to an outer loop, through several finally blocks) and `?`.
+import io;
+use io::println;
+
+try {
+    println("body");
+} finally {
+    println("finally 1");
+}
+
+fun seven() : int {
+    try {
+        println("return 7");
+        return 7;
+    } finally {
+        println("finally 2");
+    }
+}
+println($"seven {seven()}");
+
+try {
+    try {
+        panic("boom");
+    } finally {
+        println("finally 3");
+    }
+} catch (e) {
+    println("caught " + e.message);
+}
+
+for (var i = 0; i < 5; i += 1) {
+    try {
+        if (i == 1) {
+            continue;
+        }
+        if (i == 3) {
+            break;
+        }
+        println($"loop {i}");
+    } finally {
+        println($"end {i}");
+    }
+}
+
+@outer: for (var i = 0; i < 3; i += 1) {
+    try {
+        for (var j = 0; j < 3; j += 1) {
+            try {
+                println($"inner {i} {j}");
+                break @outer;
+            } finally {
+                println("clean inner");
+            }
+        }
+    } finally {
+        println("clean outer");
+    }
+}
+println("after the loops");
+
+fun check(text : string) : string | error {
+    if (text == "bad") {
+        return error("bad");
+    }
+    return text;
+}
+fun propagate(text : string) : string | error {
+    try {
+        return "ok " + check(text)?;
+    } finally {
+        println("finally of propagate");
+    }
+}
+const result = propagate("bad");
+if (result is error) {
+    println("propagated: " + result.message);
+}
+
+// catch and finally together: the finally block runs after the catch.
+try {
+    panic("oops");
+} catch (e) {
+    println("finally after catch");
+    println("handled " + e.message);
+} finally {
+}
+
+// An error in the finally block replaces the one that was leaving.
+try {
+    try {
+        panic("lost");
+    } finally {
+        panic("replaced by the finally");
+    }
+} catch (e) {
+    println(e.message);
+}
+
+// The value is returned after the finally block, which changes a variable.
+var order = "";
+fun returns() : int {
+    var x = 1;
+    try {
+        order = "returns 1";
+        return x;
+    } finally {
+        x = 2;
+        order = order + $" then {x}";
+    }
+}
+const _ignored = returns();
+println(order);

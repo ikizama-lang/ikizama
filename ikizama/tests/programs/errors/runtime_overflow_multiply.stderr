@@ -1,0 +1,8 @@
+error[E0501]: integer overflow: 4611686018427387904 * 2 does not fit in `int`
+ --> errors/runtime_overflow_multiply.iki:4:15
+  |
+4 | var x : int = half * 2;
+  |               ^^^^^^^^
+  |
+  = note: stack trace (innermost call first):
+            at <script> (errors/runtime_overflow_multiply.iki:4)

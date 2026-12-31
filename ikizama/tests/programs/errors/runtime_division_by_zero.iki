@@ -1,0 +1,7 @@
+// expect-output: before\n
+// expect-error: runtime 6 integer division by 0
+
+import io; use io::println; println(('before'));
+var zero : int = 0;
+var x : int = 42 / zero;
+println(('after'));

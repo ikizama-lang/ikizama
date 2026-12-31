@@ -1,0 +1,46 @@
+// T44h: a `toString` that changes the container being printed: what is left is printed, nothing removed is read.
+// expect-output: [one]\n{one: 1}\n[[one]]\n
+import io;
+
+const items : list<Item> = [];
+const scores : map<Item, int> = {};
+const rows : list<list<Item>> = [];
+
+#[implements(printable, key)]
+class Item {
+    const name : string;
+
+    fun init(name : string) {
+        this.name = name;
+    }
+
+    fun equals(other : Item) : bool {
+        return this.name == other.name;
+    }
+
+    fun hash() : int {
+        return 1;
+    }
+
+    fun toString() : string {
+        items.clear();
+        rows.clear();
+
+        if (scores.length() > 1) {
+            scores.remove(Item("two"));
+        }
+
+        // Makes garbage: what was removed can be collected now.
+        return ["o", "ne"].join("");
+    }
+}
+
+items.push(Item("one"));
+items.push(Item("two"));
+io::println(items);
+scores[Item("one")] = 1;
+scores[Item("two")] = 2;
+io::println(scores);
+rows.push([Item("one")]);
+rows.push([Item("two")]);
+io::println(rows);

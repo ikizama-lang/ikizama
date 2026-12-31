@@ -1,0 +1,10 @@
+// expect-error: parse 6:9 E0127 only the component has declarations, not its objects
+import io;
+
+component Panel : io::Item {
+    io::Text {
+        property size : int = 1;
+        fun f() { }
+        text: "still read";
+    }
+}

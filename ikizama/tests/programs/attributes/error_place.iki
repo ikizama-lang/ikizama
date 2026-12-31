@@ -1,0 +1,29 @@
+// expect-error: compile 9:1 E0243 the attribute `#[deprecated]` cannot be written before a statement
+
+// T34b: an attribute is written before a declaration with a name.
+
+import io;
+
+var x = 1;
+
+#[deprecated]
+if (x > 0) {
+    x = 2;
+}
+
+#[deprecated]
+x = 3;
+
+#[deprecated]
+namespace geo {
+    const y = 1;
+}
+
+fun f() {
+    #[deprecated] while (x > 0) {
+        x = x - 1;
+    }
+}
+
+f();
+io::println(geo::y);

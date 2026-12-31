@@ -1,0 +1,8 @@
+error[E0500]: floating point division by 0.0
+ --> errors/runtime_real_division_by_zero.iki:5:1
+  |
+5 | 42.2 / zero;
+  | ^^^^^^^^^^^
+  |
+  = note: stack trace (innermost call first):
+            at <script> (errors/runtime_real_division_by_zero.iki:5)

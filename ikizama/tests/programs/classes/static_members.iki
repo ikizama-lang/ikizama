@@ -1,0 +1,69 @@
+// T61: static members: variables, constants and functions of a class (not of its instances), reached through the
+// name of the class (also in the class itself), computed where the class is declared, in order.
+// expect-output: 1\n2\n0\n2\nP(2, 2)\n2\n120\n11\n15\nlimit\n(int, int) -> int\n3\n4\n
+import io;
+use io::println;
+
+class Point {
+    public var x : real;
+    public var y : real;
+    static var created = 0;
+    public static const ORIGIN : Point = Point(0.0, 0.0);
+    public static const DIMENSIONS = 2;
+    // A function in the value of a static member sees the private members of the class.
+    static const describe : (Point) -> string = (p) => $"P({p.x}, {p.y})";
+
+    fun init(x : real, y : real) {
+        this.x = x;
+        this.y = y;
+        Point::created += 1;
+    }
+    static fun count() : int { return Point::created; }
+    static fun diagonal<T>(_tag : T, side : real) : Point { return Point(side, side); }
+    static fun show(p : Point) : string { return Point::describe(p); }
+}
+
+class Counter {
+    static fun total(start : int = 10, step : int = 1) : int { return start + step; }
+    static fun factorial(n : int) : int {
+        if (n <= 1) {
+            return 1;
+        }
+        return n * Counter::factorial(n - 1);
+    }
+    public static const LIMIT = 3;
+}
+
+namespace shapes {
+    class Square {
+        static var made = 0;
+        static fun make() : Square {
+            shapes::Square::made += 1;
+            return Square();
+        }
+        static fun count() : int { return Square::made; }
+    }
+}
+
+use shapes::Square::make;
+use Counter::LIMIT as limit;
+
+println(Point::count());
+const _p = Point(1.0, 2.0);
+println(Point::count());
+println(Point::ORIGIN.x);
+const count = Point::count;
+println(count());
+println(Point::show(Point::diagonal("a", 2.0)));
+println(Point::DIMENSIONS);
+println(Counter::factorial(5));
+println(Counter::total());
+println(Counter::total(step: 5));
+const n = 3;
+println(match (n) { Counter::LIMIT => "limit", _ => "other" });
+println(typeof(Counter::total));
+make();
+shapes::Square::make();
+make();
+println(shapes::Square::count());
+println(limit + 1);

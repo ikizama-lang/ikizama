@@ -1,0 +1,64 @@
+// expect-output: 7\n2.5\nb\nColor::Green\ntrue\nfalse\ntrue\n2 1\n1\ntrue\n
+// T33: the constraints of the type parameters: `equatable` (`==`, `!=`), `ordered` (also `<`, `<=`, `>`, `>=`) and
+// `key` (the keys of a map). The types given to the parameter must allow them.
+import io;
+use io::println;
+
+enum Color {
+    Red,
+    Green,
+    Blue
+}
+
+class Point {
+    public var x : int;
+
+    fun init(x : int) {
+        this.x = x;
+    }
+}
+
+fun max<T : ordered>(a : T, b : T) : T {
+    if (a > b) {
+        return a;
+    }
+    return b;
+}
+
+fun contains<T : equatable>(items : list<T>, item : T) : bool {
+    for (x in items) {
+        if (x == item) {
+            return true;
+        }
+    }
+    return false;
+}
+
+fun count<T : key>(items : list<T>) : map<T, int> {
+    const counts : map<T, int> = {};
+    for (x in items) {
+        counts[x] = counts.get(x, 0) + 1;
+    }
+    return counts;
+}
+
+// `ordered` and `key` are `equatable` too.
+fun same<T : key>(a : T, b : T) : bool {
+    return a == b;
+}
+
+println($"{max(3, 7)}");
+println($"{max(2.5, 1.0)}");
+println(max("a", "b"));
+println($"{max(Color::Green, Color::Red)}");
+
+const p = Point(1);
+println($"{contains([p, Point(1)], p)}");
+println($"{contains([Point(1)], p)}");
+println($"{contains<int?>([1, none], none)}");
+
+const counts = count(["a", "b", "a"]);
+println($"{counts["a"]} {counts["b"]}");
+const colors = count([Color::Blue]);
+println($"{colors[Color::Blue]}");
+println($"{same(true, true)}");

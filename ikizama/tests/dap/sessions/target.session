@@ -1,0 +1,20 @@
+# T77c: an executable of a project, named by `target`: the library it uses is built before the launch; a breakpoint in
+# the source of the library, then a runtime error in it, at its place.
+project
+{"command": "initialize", "arguments": {"clientID": "tests", "adapterID": "ikizama", "linesStartAt1": true, "columnsStartAt1": true}}
+# Not launched: no executable with this name, a library, a library with an error, no project there, both the ways.
+{"command": "launch", "arguments": {"project": "${WORK}/project", "target": "ap"}}
+{"command": "launch", "arguments": {"project": "${WORK}/project", "target": "shapes"}}
+{"command": "launch", "arguments": {"project": "${WORK}/project", "target": "wrong"}}
+{"command": "launch", "arguments": {"project": "${WORK}/missing", "target": "app"}}
+{"command": "launch", "arguments": {"program": "${ROOT}/main.iki", "target": "app"}}
+{"command": "launch", "arguments": {"project": "${WORK}/project/project.iki", "target": "app"}}
+{"command": "setBreakpoints", "arguments": {"source": {"path": "${WORK}/project/shapes/shapes.iki"}, "breakpoints": [{"line": 3}]}}
+{"command": "setExceptionBreakpoints", "arguments": {"filters": ["uncaught"]}}
+{"command": "configurationDone"}
+{"command": "stackTrace", "arguments": {"threadId": 1}}
+{"command": "evaluate", "arguments": {"expression": "area + side", "frameId": 0}}
+{"command": "continue", "arguments": {"threadId": 1}}
+{"command": "stackTrace", "arguments": {"threadId": 1}}
+{"command": "continue", "arguments": {"threadId": 1}}
+{"command": "disconnect", "arguments": {}}

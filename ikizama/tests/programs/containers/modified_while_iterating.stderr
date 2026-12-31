@@ -1,0 +1,8 @@
+error[E0511]: the list changed during a loop over it
+ --> containers/modified_while_iterating.iki:4:11
+  |
+4 | for (x in items) {
+  |           ^^^^^
+  |
+  = note: stack trace (innermost call first):
+            at <script> (containers/modified_while_iterating.iki:4)

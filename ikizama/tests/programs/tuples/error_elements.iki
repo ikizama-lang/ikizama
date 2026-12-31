@@ -1,0 +1,5 @@
+// expect-error: compile 4:14 E0216 the tuple `(int, string)` has no element 5
+// T62: the elements of a tuple are `.0`, `.1`...
+const t = (1, "x");
+const _e = t.5;
+const _f = t.name;

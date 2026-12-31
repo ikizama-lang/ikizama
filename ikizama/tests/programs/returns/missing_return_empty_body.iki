@@ -1,0 +1,3 @@
+// expect-error: compile 3:18 function `f` must return a value of type `bool` on all paths
+
+fun f() : bool { }

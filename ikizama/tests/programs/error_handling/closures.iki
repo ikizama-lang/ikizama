@@ -1,0 +1,60 @@
+// expect-output: 3\n2\n1\ncaught 3\nlast boom\n10\n
+// T42: the closures that capture the variables of a block or of the frames that an error leaves keep their values (the
+// upvalues are closed when the error drops the slots); a closure can capture the error of a catch.
+import io;
+use io::println;
+
+const saved : list<() -> int> = [];
+
+fun keep(n : int) : int {
+    const local = n;
+    fun get() : int {
+        return local;
+    }
+    saved.push(get);
+    if (n == 3) {
+        panic($"caught {n}");
+    }
+    return keep(n + 1);
+}
+
+try {
+    keep(1);
+} catch (e) {
+    for (var i = saved.length() - 1; i >= 0; i -= 1) {
+        println($"{saved[i]()}");
+    }
+    println(e.message);
+}
+
+var message : () -> string = describe;
+fun describe() : string {
+    return "none yet";
+}
+try {
+    var inBlock = 0;
+    inBlock += 1;
+    panic("boom");
+} catch (e) {
+    fun last() : string {
+        return "last " + e.message;
+    }
+    message = last;
+}
+println(message());
+
+// A variable captured inside the try block, read after the block.
+var counter : () -> int = describeCount;
+fun describeCount() : int {
+    return 0;
+}
+try {
+    const count = 10;
+    fun read() : int {
+        return count;
+    }
+    counter = read;
+    panic("leave");
+} catch (_e) {
+}
+println($"{counter()}");

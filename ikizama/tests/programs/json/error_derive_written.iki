@@ -1,0 +1,17 @@
+// T44d: a method `toJson` or a static function `fromJson` written by a class that derives `json` (E0248).
+import json;
+
+#[derive(json)]
+class Written {
+    var x : int = 0;
+
+    fun toJson() : json::Value {
+        return json::of(this.x);
+    }
+
+    static fun fromJson(_value : json::Value) : Written | error {
+        return Written();
+    }
+}
+
+// expect-error: compile 8:9 E0248 the method `toJson` of `Written` is both written and derived

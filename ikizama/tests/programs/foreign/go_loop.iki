@@ -1,0 +1,6 @@
+// T84: the header of a `for` of Go.
+var n = 0;
+for i := 0; i < 3; i++ { n += i; }
+for _, x := range [1, 2] { n += x; }
+
+// expect-error: parse 3:5 E0133 the header of a `for` is in parentheses

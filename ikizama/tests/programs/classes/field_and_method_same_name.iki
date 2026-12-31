@@ -1,0 +1,17 @@
+// expect-error: compile 7:17 E0201 the name `found` is defined multiple times
+// U29: a field and a method with the same name are one error, and the code that would use the method is not written
+// (no internal error).
+
+class Search {
+    private const found : int = 1;
+    private fun found() : int {
+        return 2;
+    }
+
+    fun count() : int {
+        return this.found();
+    }
+}
+
+const search = Search();
+search.count();

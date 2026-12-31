@@ -1,0 +1,53 @@
+// T57: `a ?? b`, the value of a or, when it is none, the value of b (evaluated only then).
+// expect-output: 7\n4\nanonymous\nHana\nright\n1\n2\n0\n2\n12\ntrue\nx = 0\n3\n5\n
+import io;
+use io::println;
+
+const missing : int? = none;
+const four : int? = 4;
+println(missing ?? 7);
+println(four ?? 7);
+
+fun nameOf(name : string?) : string {
+    return name ?? "anonymous";
+}
+println(nameOf(none));
+println(nameOf("Hana"));
+
+// The right operand only when the left one is none; the left one once.
+var calls = 0;
+fun noisy(value : int?) : int? {
+    calls += 1;
+    return value;
+}
+fun right() : int {
+    println("right");
+    return 1;
+}
+println(noisy(none) ?? right());
+// `??` binds less than the arithmetic: the alternative is `right() - 2`, not evaluated.
+println(noisy(2) ?? right() - 2);
+calls = 0;
+
+// The expected type reaches the right operand.
+const empty : list<int>? = none;
+const items : list<int> = empty ?? [];
+println(items.length());
+const some : list<int>? = [1, 2];
+println((some ?? []).length());
+
+// A chain, from the left: the first value that is not none.
+const a : int? = none;
+const b : int? = none;
+const c : int? = 12;
+println(a ?? b ?? c ?? 0);
+
+// Between the comparisons and the bitwise operators: `a ?? 0 < 10` compares the value.
+println(a ?? 0 < 10);
+println($"x = {a ?? 0}");
+
+// A union: the type without none, with the type of the alternative.
+const mixed : int | string | none = 3;
+const value : int | string = mixed ?? "none";
+println(value);
+println(missing ?? 5);

@@ -1,0 +1,17 @@
+// expect-value: 1500
+// T35: sets, deques and heaps are collected; their elements stay alive while they are reachable (also the ones of a
+// heap being ordered and of a set being made).
+const words : set<string> = {};
+const queue : deque<string> = [];
+const sorted : heap<string> = [];
+for (var i = 0; i < 500; i = i + 1) {
+    const text = "w" + i;
+    const garbage : set<string> = {text, text + "!"};
+    garbage.clear();
+    words.add(text);
+    queue.pushFront(text);
+    sorted.push(text);
+}
+const merged = words.union({"x"});
+const list = sorted.toList();
+words.length() + queue.length() + list.length() + merged.length() - 501 + (if (sorted.peek() == "w0") 0 else 1);

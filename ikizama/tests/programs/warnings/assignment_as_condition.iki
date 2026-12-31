@@ -1,0 +1,9 @@
+// expect-value: true
+// T17: an assignment used as a condition (W0005) is almost always a mistake for `==`; parentheses mark it as
+// intended.
+
+import io; use io::print; var ok : bool = false;
+if (ok = true) { print('assigned'); }
+while ((ok = false)) { }
+if ((ok = true)) { }
+ok;

@@ -1,0 +1,27 @@
+import "solution.iki";
+
+#[test]
+fun plainRows() {
+    assert(solution::parseCsv("a,b\n1,\n") == [["a", "b"], ["1", ""]]);
+    const nothing : list<list<string>> = [];
+    assert(solution::parseCsv("") == nothing);
+    assert(solution::parseCsv("x") == [["x"]]);
+}
+
+#[test]
+fun quotedFields() {
+    assert(solution::parseCsv("\"a,b\",\"say \"\"hi\"\"\"\n\"two\nlines\",\"\"") == [
+        ["a,b", "say \"hi\""],
+        ["two\nlines", ""],
+    ]);
+    assert(solution::parseCsv("a,\"b") is error);
+}
+
+#[test]
+fun namedFields() {
+    assert(solution::records([["name", "age"], ["Hana", "17"], ["Ren", "18"]]) == [
+        {"name": "Hana", "age": "17"},
+        {"name": "Ren", "age": "18"},
+    ]);
+    assert(solution::records([["name", "age"], ["Hana"]]) is error);
+}

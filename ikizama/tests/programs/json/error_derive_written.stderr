@@ -1,0 +1,23 @@
+error[E0248]: the method `toJson` of `Written` is both written and derived
+ --> json/error_derive_written.iki:8:9
+  |
+4 | #[derive(json)]
+  |          ---- derived by `json`
+...
+8 |     fun toJson() : json::Value {
+  |         ^^^^^^ written here
+  |
+  = help: remove the method, or `json` from `#[derive(...)]`
+
+error[E0248]: the static function `fromJson` of `Written` is both written and derived
+  --> json/error_derive_written.iki:12:16
+   |
+ 4 | #[derive(json)]
+   |          ---- derived by `json`
+...
+12 |     static fun fromJson(_value : json::Value) : Written | error {
+   |                ^^^^^^^^ written here
+   |
+   = help: remove the function, or `json` from `#[derive(...)]`
+
+error: could not compile `json/error_derive_written.iki` due to 2 previous errors

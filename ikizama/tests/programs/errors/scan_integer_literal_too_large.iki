@@ -1,0 +1,3 @@
+// expect-error: scan 3 integer literal `9223372036854775808` does not fit in `int`
+
+var x : int = 9223372036854775808;

@@ -1,0 +1,20 @@
+// expect-error: parse 6:3 E0100 expected attribute name after `#[`, found `]`
+
+// T34b: the syntax of the attributes: `#[name]`, `#[name(value, name = value)]`, before a declaration. `#` alone is
+// not a token.
+
+#[]
+fun a() {}
+
+#[deprecated("old"]
+fun b() {}
+
+#[deprecated(1 + 2)]
+fun c() {}
+
+#[deprecated
+fun d() {}
+
+fun e() {
+    #[deprecated]
+}

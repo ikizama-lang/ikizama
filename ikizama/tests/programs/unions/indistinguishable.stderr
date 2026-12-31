@@ -1,0 +1,103 @@
+warning[W0003]: function `f` is never used
+ --> unions/indistinguishable.iki:4:5
+  |
+4 | fun f<T>(x : list<T> | list<int>, y : ((T) -> int) | ((int) -> int)) {}
+  |     ^
+  |
+  = help: if this is intentional, prefix it with an underscore: `_f`
+  = fix: prefix it with an underscore (intentionally unused) (to review)
+  |
+4 - fun f<T>(x : list<T> | list<int>, y : ((T) -> int) | ((int) -> int)) {}
+4 + fun _f<T>(x : list<T> | list<int>, y : ((T) -> int) | ((int) -> int)) {}
+
+error[E0317]: the types `list<T>` and `list<int>` of a union cannot be told apart at run time
+ --> unions/indistinguishable.iki:4:10
+  |
+4 | fun f<T>(x : list<T> | list<int>, y : ((T) -> int) | ((int) -> int)) {}
+  |          ^ in `list<T> | list<int>`
+  |
+  = note: a type parameter can be any type: `list<T>` and `list<int>` can be the same type
+  = help: wrap one of them in a class
+
+warning[W0002]: unused parameter `x`
+ --> unions/indistinguishable.iki:4:10
+  |
+4 | fun f<T>(x : list<T> | list<int>, y : ((T) -> int) | ((int) -> int)) {}
+  |          ^
+  |
+  = help: if this is intentional, prefix it with an underscore: `_x`
+  = fix: prefix it with an underscore (intentionally unused) (to review)
+  |
+4 - fun f<T>(x : list<T> | list<int>, y : ((T) -> int) | ((int) -> int)) {}
+4 + fun f<T>(_x : list<T> | list<int>, y : ((T) -> int) | ((int) -> int)) {}
+
+error[E0317]: the types `(T) -> int` and `(int) -> int` of a union cannot be told apart at run time
+ --> unions/indistinguishable.iki:4:35
+  |
+4 | fun f<T>(x : list<T> | list<int>, y : ((T) -> int) | ((int) -> int)) {}
+  |                                   ^ in `((T) -> int) | ((int) -> int)`
+  |
+  = note: a type parameter can be any type: `(T) -> int` and `(int) -> int` can be the same type
+  = help: wrap one of them in a class
+
+warning[W0002]: unused parameter `y`
+ --> unions/indistinguishable.iki:4:35
+  |
+4 | fun f<T>(x : list<T> | list<int>, y : ((T) -> int) | ((int) -> int)) {}
+  |                                   ^
+  |
+  = help: if this is intentional, prefix it with an underscore: `_y`
+  = fix: prefix it with an underscore (intentionally unused) (to review)
+  |
+4 - fun f<T>(x : list<T> | list<int>, y : ((T) -> int) | ((int) -> int)) {}
+4 + fun f<T>(x : list<T> | list<int>, _y : ((T) -> int) | ((int) -> int)) {}
+
+warning[W0003]: function `fine` is never used
+ --> unions/indistinguishable.iki:5:5
+  |
+5 | fun fine(x : int | Color, y : list<int> | list<string>, z : ((int) -> int) | ((string) -> int)) {}
+  |     ^^^^
+  |
+  = help: if this is intentional, prefix it with an underscore: `_fine`
+  = fix: prefix it with an underscore (intentionally unused) (to review)
+  |
+5 - fun fine(x : int | Color, y : list<int> | list<string>, z : ((int) -> int) | ((string) -> int)) {}
+5 + fun _fine(x : int | Color, y : list<int> | list<string>, z : ((int) -> int) | ((string) -> int)) {}
+
+warning[W0002]: unused parameter `x`
+ --> unions/indistinguishable.iki:5:10
+  |
+5 | fun fine(x : int | Color, y : list<int> | list<string>, z : ((int) -> int) | ((string) -> int)) {}
+  |          ^
+  |
+  = help: if this is intentional, prefix it with an underscore: `_x`
+  = fix: prefix it with an underscore (intentionally unused) (to review)
+  |
+5 - fun fine(x : int | Color, y : list<int> | list<string>, z : ((int) -> int) | ((string) -> int)) {}
+5 + fun fine(_x : int | Color, y : list<int> | list<string>, z : ((int) -> int) | ((string) -> int)) {}
+
+warning[W0002]: unused parameter `y`
+ --> unions/indistinguishable.iki:5:27
+  |
+5 | fun fine(x : int | Color, y : list<int> | list<string>, z : ((int) -> int) | ((string) -> int)) {}
+  |                           ^
+  |
+  = help: if this is intentional, prefix it with an underscore: `_y`
+  = fix: prefix it with an underscore (intentionally unused) (to review)
+  |
+5 - fun fine(x : int | Color, y : list<int> | list<string>, z : ((int) -> int) | ((string) -> int)) {}
+5 + fun fine(x : int | Color, _y : list<int> | list<string>, z : ((int) -> int) | ((string) -> int)) {}
+
+warning[W0002]: unused parameter `z`
+ --> unions/indistinguishable.iki:5:57
+  |
+5 | fun fine(x : int | Color, y : list<int> | list<string>, z : ((int) -> int) | ((string) -> int)) {}
+  |                                                         ^
+  |
+  = help: if this is intentional, prefix it with an underscore: `_z`
+  = fix: prefix it with an underscore (intentionally unused) (to review)
+  |
+5 - fun fine(x : int | Color, y : list<int> | list<string>, z : ((int) -> int) | ((string) -> int)) {}
+5 + fun fine(x : int | Color, y : list<int> | list<string>, _z : ((int) -> int) | ((string) -> int)) {}
+
+error: could not compile `unions/indistinguishable.iki` due to 2 previous errors; 7 warnings emitted

@@ -1,0 +1,9 @@
+// expect-error: compile 8:17 E0336 named arguments need a function declared with its parameters
+
+fun f(a : int, b : int = 2) : int {
+    return a + b;
+}
+// The type of a function value has neither names nor default values.
+const g = f;
+const _x = g(1, b: 2);
+const _y = g(1);

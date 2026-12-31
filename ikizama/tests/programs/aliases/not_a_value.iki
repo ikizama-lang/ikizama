@@ -1,0 +1,4 @@
+// expect-error: compile 4:11 E0225 expected a value, found the type `Id`
+// T30: a type is not a value (typeof gives its name: `typeof(x)` of a value of the type).
+typename Id = int;
+const x = Id;

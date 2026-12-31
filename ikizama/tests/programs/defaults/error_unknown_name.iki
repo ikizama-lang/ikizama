@@ -1,0 +1,9 @@
+// expect-error: compile 8:25 E0333 function `greet` has no parameter `greting`
+
+fun greet(name : string, greeting : string = "hi") : string {
+    return greeting + " " + name;
+}
+
+const _a = greet("Ana", greeting: "yo");
+const _b = greet("Ana", greting: "yo");
+const _c = greet("Ana", other: "yo");

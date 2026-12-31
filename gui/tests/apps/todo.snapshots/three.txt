@@ -1,0 +1,131 @@
+Item [0,0 420x520]
+  ColumnLayout [20,20 380x480]
+    Label "Tasks" [20,20 57.04x24.2]
+    RowLayout [20,52.2 380x32]
+      TextField #newTask [20,52.2 293.27x32]
+        FieldBox [20,52.2 293.27x32]
+        FieldText #edit [30.5,59.73 272.27x16.94]
+      Button #addButton [321.27,52.2 78.73x32] disabled
+        FocusRing [317.27,48.2 86.73x40] hidden disabled
+        Rectangle [321.27,52.2 78.73x32] disabled
+        Text #label "Add" [358.88,59.73 27.12x16.94] disabled
+        Icon "plus" [335.27,59.2 18x18] disabled
+    TabBar #filter [20,92.2 380x36] focused value=All
+      Rectangle [20,127.2 380x1]
+      Flickable #view [20,92.2 380x36]
+        Item [20,92.2 380x36]
+          Row #row [20,92.2 178.38x36]
+            Tab [20,92.2 44.98x36] hovered selected
+              Rectangle [23,95.2 38.98x30]
+                FocusRing [23,95.2 38.98x30] hidden
+              Text #caption "All" [34,101.73 16.98x16.94]
+              Rectangle [28,126.2 28.98x2]
+            Tab [64.98,92.2 70.19x36]
+              Rectangle [67.98,95.2 64.19x30]
+                FocusRing [67.98,95.2 64.19x30] hidden
+              Text #caption "Active" [78.98,101.73 42.19x16.94]
+              Rectangle [72.98,126.2 54.19x2] hidden
+            Tab [135.17,92.2 63.21x36]
+              Rectangle [138.17,95.2 57.21x30]
+                FocusRing [138.17,95.2 57.21x30] hidden
+              Text #caption "Done" [149.17,101.73 35.21x16.94]
+              Rectangle [143.17,126.2 47.21x2] hidden
+      TabArrow #previous [20,92.2 26x35] hidden
+        Rectangle [20,92.2 26x35] hidden
+        Rectangle [46,92.2 2x35] hidden
+        Rectangle [48,92.2 2x35] hidden
+        Rectangle [50,92.2 2x35] hidden
+        Rectangle [52,92.2 2x35] hidden
+        Rectangle [18,92.2 2x35] hidden
+        Rectangle [16,92.2 2x35] hidden
+        Rectangle [14,92.2 2x35] hidden
+        Rectangle [12,92.2 2x35] hidden
+        Rectangle [23,95.2 20x29] hidden
+        Icon "chevron-left" [24,100.7 18x18] hidden
+      TabArrow #next [374,92.2 26x35] hidden
+        Rectangle [374,92.2 26x35] hidden
+        Rectangle [400,92.2 2x35] hidden
+        Rectangle [402,92.2 2x35] hidden
+        Rectangle [404,92.2 2x35] hidden
+        Rectangle [406,92.2 2x35] hidden
+        Rectangle [372,92.2 2x35] hidden
+        Rectangle [370,92.2 2x35] hidden
+        Rectangle [368,92.2 2x35] hidden
+        Rectangle [366,92.2 2x35] hidden
+        Rectangle [377,95.2 20x29] hidden
+        Icon "chevron-right" [378,100.7 18x18] hidden
+    ListView #list [20,136.2 380x323.8]
+      Item [20,136.2 380x108]
+        ListRow [20,136.2 366x36]
+          TaskRow [20,136.2 366x36]
+            RowLayout [24,136.2 358x36]
+              CheckBox #check [24,138.2 272.4x32] checked
+                FocusRing [20,134.2 280.4x40] hidden
+                Label #caption "Buy milk" [50,145.73 55.97x16.94]
+                Indicator [24,145.2 18x18]
+                  Path [24,145.2 15x14]
+                  Rectangle [28.5,153.2 9x2] hidden
+              TextField #edit [24,136.2 196x32] hidden
+                FieldBox [24,136.2 196x32] hidden
+                FieldText #edit [34.5,143.73 175x16.94] hidden
+              ToolButton #renameButton [304.4,138.2 34.8x32]
+                FocusRing [300.4,134.2 42.8x40] hidden
+                Rectangle [304.4,138.2 34.8x32]
+                Text #label [330.8,145.73 0x16.94]
+                Icon "pencil" [312.8,145.2 18x18]
+              ToolButton #removeButton [347.2,138.2 34.8x32]
+                FocusRing [343.2,134.2 42.8x40] hidden
+                Rectangle [347.2,138.2 34.8x32]
+                Text #label [373.6,145.73 0x16.94]
+                Icon "trash-2" [355.6,145.2 18x18]
+        ListRow [20,172.2 366x36]
+          TaskRow [20,172.2 366x36]
+            RowLayout [24,172.2 358x36]
+              CheckBox #check [24,174.2 272.4x32]
+                FocusRing [20,170.2 280.4x40] hidden
+                Label #caption "Call the bank" [50,181.73 86.29x16.94]
+                Indicator [24,181.2 18x18]
+                  Path [24,181.2 15x14] hidden
+                  Rectangle [28.5,189.2 9x2] hidden
+              TextField #edit [24,172.2 196x32] hidden
+                FieldBox [24,172.2 196x32] hidden
+                FieldText #edit [34.5,179.73 175x16.94] hidden
+              ToolButton #renameButton [304.4,174.2 34.8x32]
+                FocusRing [300.4,170.2 42.8x40] hidden
+                Rectangle [304.4,174.2 34.8x32]
+                Text #label [330.8,181.73 0x16.94]
+                Icon "pencil" [312.8,181.2 18x18]
+              ToolButton #removeButton [347.2,174.2 34.8x32]
+                FocusRing [343.2,170.2 42.8x40] hidden
+                Rectangle [347.2,174.2 34.8x32]
+                Text #label [373.6,181.73 0x16.94]
+                Icon "trash-2" [355.6,181.2 18x18]
+        ListRow [20,208.2 366x36]
+          TaskRow [20,208.2 366x36]
+            RowLayout [24,208.2 358x36]
+              CheckBox #check [24,210.2 272.4x32]
+                FocusRing [20,206.2 280.4x40] hidden
+                Label #caption "Write the report" [50,217.73 103.85x16.94]
+                Indicator [24,217.2 18x18]
+                  Path [24,217.2 15x14] hidden
+                  Rectangle [28.5,225.2 9x2] hidden
+              TextField #edit [24,208.2 196x32] hidden
+                FieldBox [24,208.2 196x32] hidden
+                FieldText #edit [34.5,215.73 175x16.94] hidden
+              ToolButton #renameButton [304.4,210.2 34.8x32]
+                FocusRing [300.4,206.2 42.8x40] hidden
+                Rectangle [304.4,210.2 34.8x32]
+                Text #label [330.8,217.73 0x16.94]
+                Icon "pencil" [312.8,217.2 18x18]
+              ToolButton #removeButton [347.2,210.2 34.8x32]
+                FocusRing [343.2,206.2 42.8x40] hidden
+                Rectangle [347.2,210.2 34.8x32]
+                Text #label [373.6,217.73 0x16.94]
+                Icon "trash-2" [355.6,217.2 18x18]
+      ScrollBar [390,136.2 10x323.8] hidden
+    RowLayout [20,468 380x32]
+      Label #summary "2 tasks left" [20,476.74 253.84x14.52]
+      Button #clearButton [273.84,468 126.16x32]
+        FocusRing [269.84,464 134.16x40] hidden
+        Rectangle [273.84,468 126.16x32]
+        Text #label "Clear the done" [287.84,475.53 98.16x16.94]

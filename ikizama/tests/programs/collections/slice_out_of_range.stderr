@@ -1,0 +1,8 @@
+error[E0509]: a slice from 2 to 1: the start is after the end
+ --> collections/slice_out_of_range.iki:6:13
+  |
+6 | io::println([1, 2, 3].slice(2, 1).length());
+  |             ^^^^^^^^^^^^^^^^^^^^^
+  |
+  = note: stack trace (innermost call first):
+            at <script> (collections/slice_out_of_range.iki:6)

@@ -1,0 +1,5 @@
+// expect-error: parse 5:28 E0100 expected `else` after the value of the `if`, found `;`
+
+// T56: an `if` that gives a value needs an `else`.
+
+const missing = if (true) 1;

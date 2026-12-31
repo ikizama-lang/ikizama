@@ -1,0 +1,17 @@
+error[E0120]: an abstract method cannot have a body
+ --> inheritance/error_abstract_body.iki:4:22
+  |
+4 |     abstract fun f() { }
+  |                      ^ a body
+  |
+  = help: end the declaration with `;`, or remove `abstract` to implement it here
+
+error[E0120]: a method without a body must be abstract
+ --> inheritance/error_abstract_body.iki:5:12
+  |
+5 |     fun g();
+  |            ^ no body
+  |
+  = help: declare it `abstract fun g(...);` in an abstract class, or give it a body
+
+error: could not compile `inheritance/error_abstract_body.iki` due to 2 previous errors

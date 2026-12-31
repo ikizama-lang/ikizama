@@ -1,0 +1,3 @@
+// expect-error: runtime 3:9 E0505 strings::parseInt: "9223372036854775808" is not in the range of `int`
+import strings;
+var x = strings::parseInt("9223372036854775808");

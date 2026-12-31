@@ -1,0 +1,21 @@
+warning[W0001]: unused constant `add`
+ --> containers/method_as_value.iki:3:7
+  |
+3 | const add = items.push;
+  |       ^^^
+  |
+  = help: if this is intentional, prefix it with an underscore: `_add`
+  = fix: prefix it with an underscore (intentionally unused) (to review)
+  |
+3 - const add = items.push;
+3 + const _add = items.push;
+
+error[E0313]: the methods of lists and maps can only be called
+ --> containers/method_as_value.iki:3:19
+  |
+3 | const add = items.push;
+  |                   ^^^^ not called
+  |
+  = help: call it: `push(...)`, or wrap the call in a function
+
+error: could not compile `containers/method_as_value.iki` due to 1 previous error; 1 warning emitted

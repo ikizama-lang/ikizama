@@ -1,0 +1,13 @@
+// expect-output: 3\nnone\nHEY\n
+// T58: the methods of the basic types after `?.`.
+import io;
+use io::println;
+
+fun size(text : string?) : int? {
+    return text?.length();
+}
+
+println(size("hey"));
+println(size(none));
+const maybe : string? = "hey";
+println(maybe?.toUpper() ?? "");

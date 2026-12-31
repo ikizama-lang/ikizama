@@ -1,0 +1,25 @@
+// U20: the method of the base class that `super.init()` runs counts as used.
+// expect-error: compile 20:15 E0203 function `Current::init` cannot be used before the declaration of variable `scale`
+class Base {
+    public var size : int = 0;
+
+    fun init() {
+        this.size = factor();
+    }
+}
+
+class Current : Base {
+    fun init() {
+        super.init();
+    }
+}
+
+const one = 1;
+
+// `Base::init` needs `scale`, through `factor`.
+const early = Current();
+var scale = one + 1;
+
+fun factor() : int {
+    return scale;
+}

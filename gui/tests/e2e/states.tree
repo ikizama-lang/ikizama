@@ -1,0 +1,14 @@
+@1 Item [0,0 520x300]
+  @2 Card #first [24,56 220x52]
+    @3 Label #heading "First" [40,73 28.9x16.94]
+    @4 Label #body "A state is a name and the values it gives." [40,106 188x33.88] hidden
+    @5 Icon #arrow "chevron-down" [212,74 16x16]
+    @6 Control #area [24,56 220x52] collapsed
+      @7 FocusRing [20,52 228x60] hidden
+  @8 Card #second [268,56 220x52]
+    @9 Label #heading "Second" [284,73 50.38x16.94]
+    @10 Label #body "Its own values come back when it ends." [284,106 188x33.88] hidden
+    @11 Icon #arrow "chevron-down" [456,74 16x16]
+    @12 Control #area [268,56 220x52] collapsed
+      @13 FocusRing [264,52 228x60] hidden
+  @14 Label #status "Two columns" [24,20 87.68x16.94]

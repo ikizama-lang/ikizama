@@ -1,0 +1,7 @@
+error[E0100]: expected expression, found `+`
+ --> syntax/unary_plus.iki:4:33
+  |
+4 | fun a() : bool { return true; } +a;
+  |                                 ^ expected expression
+
+error: could not compile `syntax/unary_plus.iki` due to 1 previous error

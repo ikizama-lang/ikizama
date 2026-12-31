@@ -1,0 +1,7 @@
+error[E0003]: integer literal `9223372036854775808` does not fit in `int` (maximum 9223372036854775807)
+ --> errors/scan_integer_literal_too_large.iki:3:15
+  |
+3 | var x : int = 9223372036854775808;
+  |               ^^^^^^^^^^^^^^^^^^^
+
+error: could not compile `errors/scan_integer_literal_too_large.iki` due to 1 previous error

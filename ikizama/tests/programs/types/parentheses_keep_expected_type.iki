@@ -1,0 +1,22 @@
+// expect-output: 1 none\n[] {} [none, 1]\n4 5\n2\n
+// T91: what is expected of a value is expected of it also inside parentheses.
+import io;
+
+fun first(found : bool) : int? {
+    return (if (found) 1 else none);
+}
+
+fun apply(f : (int) -> int, n : int) : int {
+    return f(n);
+}
+
+const empty : list<int> = ([]);
+const ages : map<string, int> = (({}));
+const some : list<int?> = [(if (empty.isEmpty()) none else 1), (1)];
+const double : (int) -> int = ((x) => x * 2);
+const ratio : real = ((2));
+
+io::println($"{first(true)} {first(false)}");
+io::println($"{empty} {ages} {some}");
+io::println($"{double(2)} {apply(((x) => x + 1), 4)}");
+io::println(ratio);

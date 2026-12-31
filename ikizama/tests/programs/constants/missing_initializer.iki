@@ -1,0 +1,4 @@
+// expect-error: parse 4:18 E0100 expected `=` after the type of the constant
+// T36: a constant must be initialized.
+
+const limit : int;

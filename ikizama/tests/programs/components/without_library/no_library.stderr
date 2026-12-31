@@ -1,0 +1,9 @@
+error[E0259]: no library of items for the component `Settings`
+ --> components/without_library/no_library.ikui:2:11
+  |
+2 | component Settings { property dark : bool; }
+  |           ^^^^^^^^ a component is made of the items of a library
+  |
+  = note: the components are compiled with the declarations of the application that runs them: `ikizama-gui` does, the other tools take them with `--natives`
+
+error: could not compile `components/without_library/no_library.ikui` due to 1 previous error

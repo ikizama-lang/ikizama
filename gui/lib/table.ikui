@@ -1,0 +1,140 @@
+import ui;
+
+// The title of a column: a click sorts the rows by it, its edge changes its width.
+component ColumnTitle : Control {
+    property column : ui::TableColumn = ui::TableColumn();
+    // The rows are sorted by it.
+    property sorted : bool = false;
+    property descending : bool = false;
+    // The room at the sides of the cells.
+    property padding : real = theme.spacing;
+
+    private var from : real = 0.0;
+    private var width0 : real = 0.0;
+
+    x: column.x;
+    width: column.actualWidth;
+    visible: column.visible;
+    radius: 0.0;
+    clip: true;
+    focusPolicy: if (column.sortable) ui::FocusPolicy::Tab else ui::FocusPolicy::None;
+    acceptedButtons: if (column.sortable) [ui::MouseButton::Left] else [];
+    accessibleRole: ui::Role::ColumnHeader;
+    accessibleState: if (!sorted) "" else if (descending) "descending" else "ascending";
+
+    ui::Rectangle {
+        anchors.fill: parent;
+        color:
+            if (!column.sortable) ui::color("transparent")
+            else if (this.pressed) theme.controlPressed
+            else if (this.containsMouse) theme.controlHover
+            else ui::color("transparent");
+    }
+    ui::RowLayout {
+        anchors.fill: parent;
+        anchors.leftMargin: padding;
+        anchors.rightMargin: padding;
+        spacing: theme.spacingSmall;
+
+        Label {
+            layout.fillWidth: true;
+            text: column.title;
+            elide: ui::TextElide::End;
+            style: TextStyle::Caption;
+            fontWeight: theme.titleWeight;
+            // At the start of the column or at its end, whatever the direction of the text.
+            alignment: match (column.alignment) {
+                ui::Alignment::Center => ui::TextAlign::Center,
+                ui::Alignment::End => if (this.mirrored) ui::TextAlign::Left else ui::TextAlign::Right,
+                _ => if (this.mirrored) ui::TextAlign::Right else ui::TextAlign::Left,
+            };
+        }
+        ui::Icon {
+            width: 14.0;
+            height: 14.0;
+            visible: sorted;
+            source: if (descending) "chevron-down" else "chevron-up";
+            color: theme.textMuted;
+        }
+    }
+    // The edge that the user drags.
+    if (column.resizable) ui::MouseArea {
+        anchors.right: parent.right;
+        anchors.top: parent.top;
+        anchors.bottom: parent.bottom;
+        width: 8.0;
+        hoverEnabled: true;
+        preventStealing: true;
+        cursor: ui::Cursor::ResizeHorizontal;
+        onPressed(event) {
+            from = event.sceneX;
+            width0 = column.actualWidth;
+        }
+        onPositionChanged(event) {
+            if (self.pressed) {
+                const moved = event.sceneX - from;
+                column.resize(width0 + (if (this.mirrored) 0.0 - moved else moved));
+            }
+        }
+
+        ui::Rectangle {
+            anchors.right: parent.right;
+            anchors.verticalCenter: parent.verticalCenter;
+            width: if (parent.containsMouse || parent.pressed) 2.0 else theme.borderWidth;
+            height: 0.55 * parent.height;
+            color: if (parent.containsMouse || parent.pressed) theme.accent else theme.border;
+        }
+    }
+}
+
+// A table: its columns (`ui::TableColumn`) with a header that sorts the rows and changes their widths, and a `for` whose
+// objects are the cells of a row, in the order of the columns. `onSorted` sorts the model.
+#[ui::palette("Lists", icon = "table")]
+export component TableView : ui::TableView {
+    header: titles;
+    estimatedRowHeight: theme.controlHeight;
+    gutter: scrollGutter;
+    cellPadding: theme.spacing;
+    rowPadding: theme.spacingSmall + 2.0;
+    selectionColor: theme.selection;
+    hoverColor: theme.text.withAlpha(if (this.selectionMode == ui::SelectionMode::None) 0.0 else 0.05);
+    focusColor: theme.focus;
+    arrowColor: theme.textMuted;
+    changeMotion: ui::Ease(theme.duration, theme.curve);
+    sectionHeader: (name) => sectionTitle(name);
+
+    ui::Rectangle {
+        id: titles;
+        implicitHeight: theme.controlHeight;
+        color: theme.background;
+
+        for (index, column in this.columns) ColumnTitle {
+            column: column;
+            height: titles.height;
+            padding: this.cellPadding;
+            sorted: this.sortColumn == index;
+            descending: this.sortDescending;
+            onClicked { if (column.sortable) { this.toggleSort(index); } }
+        }
+        ui::Rectangle {
+            anchors.left: parent.left;
+            anchors.right: parent.right;
+            anchors.bottom: parent.bottom;
+            height: theme.borderWidth;
+            color: theme.border;
+        }
+    }
+    ui::ScrollBar {
+        anchors.margins: 2.0;
+        anchors.topMargin: titles.height + 2.0;
+        anchors.bottomMargin: if (across.visible) scrollGutter else 2.0;
+        color: theme.text;
+    }
+    ui::ScrollBar {
+        id: across;
+        orientation: ui::Orientation::Horizontal;
+        anchors.margins: 2.0;
+        anchors.rightMargin: scrollGutter;
+        color: theme.text;
+    }
+}

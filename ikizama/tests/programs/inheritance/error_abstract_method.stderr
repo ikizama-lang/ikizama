@@ -1,0 +1,27 @@
+error[E0237]: the class `A` does not implement the abstract method `f`
+ --> inheritance/error_abstract_method.iki:3:7
+  |
+3 | class A {
+  |       ^ not abstract
+4 |     abstract fun f() : int;
+  |                  - declared abstract in `A`
+  |
+  = help: implement them with `override fun name(...) { ... }`, or declare the class `abstract`
+
+error[E0236]: the class `A` has the abstract method `f` but is not abstract
+ --> inheritance/error_abstract_method.iki:4:5
+  |
+4 |     abstract fun f() : int;
+  |     ^^^^^^^^ abstract
+  |
+  = help: declare the class `abstract class A`, or give the method a body
+
+error[E0236]: the abstract method `g` is private
+ --> inheritance/error_abstract_method.iki:7:26
+  |
+7 |     private abstract fun g();
+  |                          ^ no subclass could implement it
+  |
+  = help: declare it `protected abstract fun g(...);`, or remove `private`
+
+error: could not compile `inheritance/error_abstract_method.iki` due to 3 previous errors

@@ -1,0 +1,22 @@
+// expect-value: 12
+
+// Each iteration has its own loop variable: every closure sees the value of its iteration.
+fun unset() : int { return -1; }
+var f0 : () -> int = unset;
+var f1 : () -> int = unset;
+var f2 : () -> int = unset;
+
+for (var i : int = 0; i < 3; i = i + 1) {
+    fun get() : int { return i; }
+    if (i == 0) {
+        f0 = get;
+    }
+    elif (i == 1) {
+        f1 = get;
+    }
+    else {
+        f2 = get;
+    }
+}
+
+f0() * 100 + f1() * 10 + f2();

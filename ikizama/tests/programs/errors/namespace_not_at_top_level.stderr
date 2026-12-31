@@ -1,0 +1,15 @@
+error[E0109]: a namespace can be declared only at the top level or inside a namespace
+ --> errors/namespace_not_at_top_level.iki:5:5
+  |
+5 |     namespace inner {
+  |     ^^^^^^^^^^^^^^^ not allowed here
+
+error[E0110]: only declarations are allowed in a namespace
+  --> errors/namespace_not_at_top_level.iki:10:5
+   |
+10 |     println("code");
+   |     ^^^^^^^^^^^^^^^^ not a declaration (`fun`, `var`, `const`, `class`, `enum`, `typename`, `namespace`, `use`)
+   |
+   = help: move it out of the namespace
+
+error: could not compile `errors/namespace_not_at_top_level.iki` due to 2 previous errors

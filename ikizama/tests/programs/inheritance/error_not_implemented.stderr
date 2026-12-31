@@ -1,0 +1,15 @@
+error[E0237]: the class `Triangle` does not implement the abstract methods `area`, `sides`
+  --> inheritance/error_not_implemented.iki:11:7
+   |
+ 4 |     abstract fun area() : real;
+   |                  ---- declared abstract in `Shape`
+...
+ 9 |     abstract fun sides() : int;
+   |                  ----- declared abstract in `Polygon`
+...
+11 | class Triangle : Polygon { }
+   |       ^^^^^^^^ not abstract
+   |
+   = help: implement them with `override fun name(...) { ... }`, or declare the class `abstract`
+
+error: could not compile `inheritance/error_not_implemented.iki` due to 1 previous error

@@ -1,0 +1,8 @@
+error[E0511]: the set changed during a loop over it
+ --> containers/set_modified_while_iterating.iki:4:11
+  |
+4 | for (x in letters) {
+  |           ^^^^^^^
+  |
+  = note: stack trace (innermost call first):
+            at <script> (containers/set_modified_while_iterating.iki:4)

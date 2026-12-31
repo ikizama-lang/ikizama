@@ -1,0 +1,9 @@
+// expect-error: compile 6:16 E0401 mismatched types
+
+fun f() : (int) -> int
+{
+    if (true) {
+        return 1;
+    }
+    return f();
+}

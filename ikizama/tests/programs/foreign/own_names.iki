@@ -1,0 +1,14 @@
+// T84: the names of other languages belong to the program that declares them.
+import io;
+
+class List { fun append(x : int) : int { return x; } }
+typename float = real;
+fun len(x : string) : int { return x.length() + 1; }
+fun println(x : int) { io::println(-x); }
+const null = 5;
+const x : float = 1.5;
+
+println(len("ab") + List().append(null));
+io::println(x);
+
+// expect-output: -8\n1.5\n

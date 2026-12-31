@@ -1,0 +1,23 @@
+# T80: a native module known only by its declarations (`ikizama-lsp --natives`, natives.natives.json): no diagnostics,
+# the hover of its function, class, method and property with their documentation, the completion of its members and
+# of the members of an instance, the signature help of its function.
+{"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {"processId": null, "rootUri": "${ROOT}", "capabilities": {}}}
+{"jsonrpc": "2.0", "method": "initialized", "params": {}}
+{"jsonrpc": "2.0", "method": "textDocument/didOpen", "params": {"textDocument": {"uri": "${ROOT}/natives.iki", "languageId": "ikizama", "version": 1, "text": "import stage;\n\n#[stage::scene(\"Arrival\")]\nfun arrival() {\n    const mio = stage::Actor(\"Mio\");\n    mio.say(\"Hello!\");\n    mio.mood = stage::Mood::Happy;\n    stage::wait(2.0);\n}\narrival();\n"}}}
+
+# The hover of the function, of the class, of the method, of the property, of the enum.
+{"jsonrpc": "2.0", "id": 2, "method": "textDocument/hover", "params": {"textDocument": {"uri": "${ROOT}/natives.iki"}, "position": {"line": 7, "character": 12}}}
+{"jsonrpc": "2.0", "id": 3, "method": "textDocument/hover", "params": {"textDocument": {"uri": "${ROOT}/natives.iki"}, "position": {"line": 4, "character": 23}}}
+{"jsonrpc": "2.0", "id": 4, "method": "textDocument/hover", "params": {"textDocument": {"uri": "${ROOT}/natives.iki"}, "position": {"line": 5, "character": 9}}}
+{"jsonrpc": "2.0", "id": 5, "method": "textDocument/hover", "params": {"textDocument": {"uri": "${ROOT}/natives.iki"}, "position": {"line": 6, "character": 9}}}
+{"jsonrpc": "2.0", "id": 6, "method": "textDocument/hover", "params": {"textDocument": {"uri": "${ROOT}/natives.iki"}, "position": {"line": 6, "character": 23}}}
+{"jsonrpc": "2.0", "id": 7, "method": "textDocument/hover", "params": {"textDocument": {"uri": "${ROOT}/natives.iki"}, "position": {"line": 2, "character": 10}}}
+
+# The signature help inside `stage::wait(`, the completion after `mio.` and after `stage::`.
+{"jsonrpc": "2.0", "id": 8, "method": "textDocument/signatureHelp", "params": {"textDocument": {"uri": "${ROOT}/natives.iki"}, "position": {"line": 7, "character": 16}}}
+{"jsonrpc": "2.0", "method": "textDocument/didChange", "params": {"textDocument": {"uri": "${ROOT}/natives.iki", "version": 2}, "contentChanges": [{"range": {"start": {"line": 8, "character": 0}, "end": {"line": 8, "character": 0}}, "text": "    mio.\n"}]}}
+{"jsonrpc": "2.0", "id": 9, "method": "textDocument/completion", "params": {"textDocument": {"uri": "${ROOT}/natives.iki"}, "position": {"line": 8, "character": 8}}}
+{"jsonrpc": "2.0", "method": "textDocument/didChange", "params": {"textDocument": {"uri": "${ROOT}/natives.iki", "version": 3}, "contentChanges": [{"range": {"start": {"line": 8, "character": 0}, "end": {"line": 8, "character": 8}}, "text": "    stage::"}]}}
+{"jsonrpc": "2.0", "id": 10, "method": "textDocument/completion", "params": {"textDocument": {"uri": "${ROOT}/natives.iki"}, "position": {"line": 8, "character": 11}}}
+{"jsonrpc": "2.0", "id": 11, "method": "shutdown", "params": null}
+{"jsonrpc": "2.0", "method": "exit", "params": null}

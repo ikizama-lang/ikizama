@@ -1,0 +1,130 @@
+// expect-output: the last but one of a list: E0511 the list changed during a loop over it\n
+// expect-output: the last of a list: E0511 the list changed during a loop over it\n
+// expect-output: clear: E0511 the list changed during a loop over it\n
+// expect-output: deque: E0511 the deque changed during a loop over it\n
+// expect-output: set: E0511 the set changed during a loop over it\n
+// expect-output: map: E0511 the map changed during a loop over it\n
+// expect-output: [1, 3]\n
+// expect-output: left with break: no error\n
+// expect-output: map(): E0511 the list changed during a loop over it\n
+// expect-output: filter(): E0511 the list changed during a loop over it\n
+// expect-output: reduce(): E0511 the list changed during a loop over it\n
+// expect-output: sumBy(): E0511 the list changed during a loop over it\n
+// expect-output: all(): E0511 the list changed during a loop over it\n
+// expect-output: any(), which stops there: no error\n
+// T91: a container that becomes shorter than the position of the loop is a change like the others (E0511): the loop
+// must not end in silence, leaving out the elements that it did not reach.
+import io;
+
+fun attempt(name : string, f : () -> none) {
+    try {
+        f();
+        io::println($"{name}: no error");
+    } catch (e) {
+        io::println($"{name}: {e.code} {e.message}");
+    }
+}
+
+attempt("the last but one of a list", fun () : none {
+    const xs = [1, 2, 3, 4];
+
+    for (x in xs) {
+        if (x == 3) {
+            xs.remove(x);
+        }
+    }
+});
+attempt("the last of a list", fun () : none {
+    const xs = [1, 2];
+
+    for (i, _x in xs) {
+        if (i == 1) {
+            xs.pop();
+        }
+    }
+});
+attempt("clear", fun () : none {
+    const xs = [1, 2, 3];
+
+    for (_x in xs) {
+        xs.clear();
+    }
+});
+attempt("deque", fun () : none {
+    const xs : deque<int> = [1, 2, 3];
+
+    for (_x in xs) {
+        xs.popFront();
+        xs.popFront();
+    }
+});
+attempt("set", fun () : none {
+    const xs : set<int> = {1, 2, 3};
+
+    for (x in xs) {
+        if (x == 2) {
+            xs.remove(x);
+        }
+    }
+});
+attempt("map", fun () : none {
+    const ages = {"a": 1, "b": 2, "c": 3};
+
+    for (name, age in ages) {
+        if (age == 2) {
+            ages.remove(name);
+        }
+    }
+});
+attempt("left with break", fun () : none {
+    const xs = [1, 2, 3];
+
+    for (x in xs) {
+        if (x == 2) {
+            xs.remove(x);
+            break;
+        }
+    }
+
+    io::println(xs);
+});
+
+const shared : list<int> = [];
+
+fun emptying(x : int) : int {
+    if (x == 2) {
+        shared.clear();
+    }
+
+    return x;
+}
+
+fun fill() {
+    shared.clear();
+    shared.pushAll([1, 2, 3, 4]);
+}
+
+attempt("map()", fun () : none {
+    fill();
+    shared.map(emptying);
+});
+attempt("filter()", fun () : none {
+    fill();
+    shared.filter((x) => emptying(x) > 0);
+});
+attempt("reduce()", fun () : none {
+    fill();
+    shared.reduce(0, (total, x) => total + emptying(x));
+});
+attempt("sumBy()", fun () : none {
+    fill();
+    shared.sumBy(emptying);
+});
+attempt("all()", fun () : none {
+    fill();
+    shared.all((x) => emptying(x) > 0);
+});
+attempt("any(), which stops there", fun () : none {
+    fill();
+    shared.any((x) => emptying(x) == 2);
+});

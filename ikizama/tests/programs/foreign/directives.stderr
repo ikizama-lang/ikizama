@@ -1,0 +1,17 @@
+error[E0015]: there is no preprocessor: a library is imported with `import io;`
+ --> foreign/directives.iki:1:1
+  |
+1 | #include <iostream>
+  | ^ a directive
+  |
+  = help: a file is imported with `import "file.iki";`
+
+error[E0015]: there is no preprocessor: a library is imported with `import io;`
+ --> foreign/directives.iki:2:1
+  |
+2 | #define SIZE 3
+  | ^ a directive
+  |
+  = help: a file is imported with `import "file.iki";`
+
+error: could not compile `foreign/directives.iki` due to 2 previous errors

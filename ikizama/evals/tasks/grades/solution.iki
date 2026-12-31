@@ -1,0 +1,13 @@
+fun gradeOf(score : int) : string {
+    return if (score >= 90) "A" elif (score >= 75) "B" elif (score >= 60) "C" else "F";
+}
+
+export fun byGrade(scores : map<string, int>) : map<string, list<string>> {
+    const grades : map<string, list<string>> = {};
+
+    for (name in scores.sortedKeys()) {
+        grades.getOrInsert(gradeOf(scores[name]), []).push(name);
+    }
+
+    return grades;
+}

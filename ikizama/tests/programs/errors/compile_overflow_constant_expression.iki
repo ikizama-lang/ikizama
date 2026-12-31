@@ -1,0 +1,4 @@
+// expect-error: compile 4:15 E0501 integer overflow: 9223372036854775807 + 1 does not fit in `int`
+
+// A constant expression that fails is reported when compiling, not when it runs.
+var x : int = 9223372036854775807 + 1;

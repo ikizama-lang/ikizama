@@ -1,0 +1,9 @@
+error[E0100]: expected `;` after the expression, found identifier `Panel`
+ --> components/syntax/in_a_program.iki:4:11
+  |
+4 | component Panel : io::Item { width: 10.0; }
+  |           ^^^^^ expected `;`
+  |
+  = help: the components are declared in files with the extension `.ikui`, which a program imports: `import "counter.ikui";`
+
+error: could not compile `components/syntax/in_a_program.iki` due to 1 previous error

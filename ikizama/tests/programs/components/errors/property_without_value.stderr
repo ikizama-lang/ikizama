@@ -1,0 +1,30 @@
+error[E0257]: the property `target` of type `ui::Item` needs a value
+ --> components/errors/property_without_value.ikui:5:14
+  |
+5 |     property target : ui::Item;
+  |              ^^^^^^   -------- of type `ui::Item`
+  |              |
+  |              no value, and no default value of its type
+  |
+  = help: give it one (`property target : ui::Item = ...;`), or let it be `none`: `ui::Item?`
+
+error[E0257]: the property `color2` of type `ui::Color` needs a value
+ --> components/errors/property_without_value.ikui:7:14
+  |
+7 |     property color2 : ui::Color;
+  |              ^^^^^^   --------- of type `ui::Color`
+  |              |
+  |              no value, and no default value of its type
+  |
+  = help: give it one (`property color2 : ui::Color = ...;`), or let it be `none`: `ui::Color?`
+
+error[E0219]: the field `plain` of type `ui::Color` is not initialized
+ --> components/errors/property_without_value.ikui:9:9
+  |
+9 |     var plain : ui::Color;
+  |         ^^^^^ no value and no default value
+  |
+  = note: the fields of class and function types and of type parameters have no default value: `init` assigns them before any other use of `this`
+  = help: give it a value (a component has no `init`), or let it be `none`: `ui::Color?`
+
+error: could not compile `components/errors/property_without_value.ikui` due to 3 previous errors

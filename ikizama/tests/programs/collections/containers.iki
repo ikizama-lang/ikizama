@@ -1,0 +1,38 @@
+// expect-output: 4 true false\n30,10,40,50,90,20,60\n1,2,3,4,5,6,9 9,6,5,4,3,2,1\n30 30 1 9 4\ntrue false 5\n3 1 4 5 9 2 6\nzcaa caba\na aabc CABA\nabac 3 ac\n2\nal max zoe\nzoe=31\nal=25\nmax=40\n0 0\nto 2\nbe 2\nor 1\nnot 1\n
+// T44e: the collection functions of the sets, deques and maps: `map` gives a list, `filter` the same kind of container,
+// `sorted` a list.
+import io;
+use io::println;
+
+const s = {3, 1, 4, 5, 9, 2, 6};
+const evens = s.filter((x) => x % 2 == 0);
+evens.add(8);
+println($"{evens.length()} {evens.contains(8)} {s.contains(8)}");
+println(s.map((x) => x * 10).join(","));
+println(s.sorted().join(",") + " " + s.sortedBy((x) => -x).join(","));
+println($"{s.reduce(0, (a, x) => a + x)} {s.sum()} {s.min()} {s.max()} {s.count((x) => x > 3)}");
+println($"{s.any((x) => x == 9)} {s.all((x) => x < 9)} {s.find((x) => x > 4)}");
+println(s.join(" "));
+
+const d : deque<string> = ["c", "a", "b", "a"];
+const longer = d.filter((w) => w != "b");
+longer.pushFront("z");
+println(longer.join("") + " " + d.join(""));
+println(d.reversed().popFront() + " " + d.sorted().join("") + " " + d.map((w) => w.toUpper()).join(""));
+d.reverse();
+println(d.join("") + " " + d.findIndex((w) => w == "c").toString() + " " + d.min() + d.max());
+println(d.counts()["a"]);
+
+const ages = {"zoe": 31, "al": 25, "max": 40};
+println(ages.sortedKeys().join(" "));
+for ((name, age) in ages.items()) {
+    println($"{name}={age}");
+}
+const empty : map<string, int> = {};
+println($"{empty.items().length()} {empty.sortedKeys().length()}");
+
+// `counts()`: the Counter of Python.
+const words = ["to", "be", "or", "not", "to", "be"];
+for (word, n in words.counts()) {
+    println($"{word} {n}");
+}

@@ -1,0 +1,130 @@
+failing_tests.iki
+  ok      passes
+  FAILED  the name of the report
+  FAILED  severalItems
+  ERROR   notASelector
+  ERROR   handlerFails
+  FAILED  neverSettles
+  FAILED  newTree
+  FAILED  layoutProblems
+
+  --- the name of the report (failing_tests.iki:21)
+  error[U0006]: no item matches the selector `"Sav"`: the closest are:
+    @4 Text #save "Save" [0,20 32.4x16.94]
+    @5 Text "Save all" [0,36.94 50.98x16.94]
+    --> failing_tests.iki:23:5
+     |
+  23 |     ui::test::click("\"Sav\"");
+     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^
+     |
+     = note: stack trace (innermost call first):
+               at ui::test::click (native)
+               at wrongText (failing_tests.iki:23)
+               at <host> (native)
+  output:
+    clicking
+  artifacts:
+    failing_tests.failures/wrongText/tree.txt
+
+  --- severalItems (failing_tests.iki:27)
+  error[U0006]: the selector `Text` matches 2 items: add a name, a text or `:nth(n)`, or say what they are in (`#card >> ...`)
+    @4 Text #save "Save" [0,20 32.4x16.94]
+    @5 Text "Save all" [0,36.94 50.98x16.94]
+    --> failing_tests.iki:28:5
+     |
+  28 |     ui::test::click("Text");
+     |     ^^^^^^^^^^^^^^^^^^^^^^^
+     |
+     = note: stack trace (innermost call first):
+               at ui::test::click (native)
+               at severalItems (failing_tests.iki:28)
+               at <host> (native)
+  artifacts:
+    failing_tests.failures/severalItems/tree.txt
+
+  --- notASelector (failing_tests.iki:32)
+  error[U0007]: the selector `Text >` is not valid: an item is expected here: a type, `#name`, a "text" or `@reference` (character 7)
+    --> failing_tests.iki:33:5
+     |
+  33 |     ui::test::click("Text >");
+     |     ^^^^^^^^^^^^^^^^^^^^^^^^^
+     |
+     = note: stack trace (innermost call first):
+               at ui::test::click (native)
+               at notASelector (failing_tests.iki:33)
+               at <host> (native)
+  artifacts:
+    failing_tests.failures/notASelector/tree.txt
+
+  --- handlerFails (failing_tests.iki:37)
+  error[E0509]: a handler of the application failed:
+    error[E0509]: index 0 out of range for a list of length 0
+     --> failing_tests.iki:9:20
+      |
+    9 |     io::println($"{empty[0]}");
+      |                    ^^^^^^^^
+      |
+      = note: stack trace (innermost call first):
+                at <lambda> (failing_tests.iki:9)
+                at <host> (native)
+                at handlerFails (failing_tests.iki:38)
+                at <host> (native)
+    --> failing_tests.iki:38:5
+     |
+  38 |     ui::test::click("#broken");
+     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^
+     |
+     = note: stack trace (innermost call first):
+               at ui::test::click (native)
+               at handlerFails (failing_tests.iki:38)
+               at <host> (native)
+  artifacts:
+    failing_tests.failures/handlerFails/tree.txt
+
+  --- neverSettles (failing_tests.iki:46)
+  error[U0006]: the application did not settle in 1000 ms: a timer of `ui::after(100)` is waiting. Use `ui::test::advance()` to let a time pass, or `ui::test::waitFor()` and `waitUntil()`
+    --> failing_tests.iki:48:5
+     |
+  48 |     ui::test::settle(timeout: 1000);
+     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+     |
+     = note: stack trace (innermost call first):
+               at ui::test::settle (native)
+               at neverSettles (failing_tests.iki:48)
+               at <host> (native)
+  artifacts:
+    failing_tests.failures/neverSettles/tree.txt
+
+  --- newTree (failing_tests.iki:52)
+  error[U0006]: the snapshot `new` is new (failing_tests.snapshots/new.txt): check the tree, then write it with `ikizama-gui test --bless`
+    + Text #save "Save" [0,20 32.4x16.94]
+    --> failing_tests.iki:53:5
+     |
+  53 |     ui::test::snapshotTree("new", save);
+     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+     |
+     = note: stack trace (innermost call first):
+               at ui::test::snapshotTree (native)
+               at newTree (failing_tests.iki:53)
+               at <host> (native)
+  artifacts:
+    failing_tests.failures/newTree/tree.txt
+
+  --- layoutProblems (failing_tests.iki:58)
+  error[U0006]: the layout has 2 problems:
+    small @3 MouseArea #broken [0,0 50x20]: 50x20 is smaller than 24x24: hard to hit with the mouse or a finger
+    tab @3 MouseArea #broken [0,0 50x20]: it takes the mouse but cannot be reached with Tab: neither it nor its parent is in the chain of Tab (`focusPolicy`)
+  (`ignore:` leaves kinds out, as in `checkLayout(ignore: "small")`)
+    --> failing_tests.iki:59:5
+     |
+  59 |     ui::test::checkLayout();
+     |     ^^^^^^^^^^^^^^^^^^^^^^^
+     |
+     = note: stack trace (innermost call first):
+               at ui::test::checkLayout (native)
+               at layoutProblems (failing_tests.iki:59)
+               at <host> (native)
+  artifacts:
+    failing_tests.failures/layoutProblems/tree.txt
+
+FAILED: 8 tests: 1 passed, 5 failed, 2 errors

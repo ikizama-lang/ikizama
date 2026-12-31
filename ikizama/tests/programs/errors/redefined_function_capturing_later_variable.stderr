@@ -1,0 +1,20 @@
+warning[W0003]: function `later` is never used
+ --> errors/redefined_function_capturing_later_variable.iki:5:5
+  |
+5 | fun later() {}
+  |     ^^^^^
+  |
+  = help: if this is intentional, prefix it with an underscore: `_later`
+
+error[E0201]: the name `later` is defined multiple times
+ --> errors/redefined_function_capturing_later_variable.iki:7:5
+  |
+5 | fun later() {}
+  |     ----- previous definition of the function `later`
+...
+7 | fun later() {
+  |     ^^^^^ `later` redefined here
+  |
+  = note: variables, parameters and functions share one namespace in each scope
+
+error: could not compile `errors/redefined_function_capturing_later_variable.iki` due to 1 previous error; 1 warning emitted

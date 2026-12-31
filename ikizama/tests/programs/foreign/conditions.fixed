@@ -1,0 +1,17 @@
+// T84: conditions without parentheses, and the words of other languages.
+var x = 1;
+if (x > 0) { x = 2; }
+if (x == 1) { x = 2; } elif (x == 2) { x = 3; } else { x = 4; }
+if (x == 1) { x = 2; } elif (x == 2) { x = 3; }
+if (x == 1) { x = 2; } elif (x == 2) { x = 3; }
+if ((x > 1) and (x < 3)) { x = 4; }
+if (! (x == 1)) { x = 1; }
+if (!(x == 1)) { x = 1; }
+while (x < 10) { x += 1; }
+if (!(x == 10)) { x = 10; }
+while (true) { break; }
+while (true) { break; }
+while (true) { x -= 1;  if (!(x > 0)) { break; } }
+
+// expect-error: parse 3:4 E0133 the condition of `if` is written in parentheses
+// expect-fixed: review

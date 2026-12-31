@@ -1,0 +1,14 @@
+// expect-error: parse 5:1 E0119 `static` can only be written before a member of a class
+// T61: `static` is written before a member of a class (a `var`, a `const` or a `fun`), never with `abstract` or
+// `override`, nor on `init`.
+
+static var top = 1;
+class Bad {
+    static fun init() { }
+    override static fun redo() : int { return 1; }
+    static static var twice = 1;
+    var (u, v) = (1, 2);
+}
+abstract class Base {
+    abstract static fun area() : real;
+}

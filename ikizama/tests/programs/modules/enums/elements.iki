@@ -1,0 +1,6 @@
+export enum Element { Fire, Water, Wind }
+
+export fun beats(a : Element, b : Element) : bool {
+    return (a == Element::Fire and b == Element::Wind) or (a == Element::Water and b == Element::Fire) or
+           (a == Element::Wind and b == Element::Water);
+}

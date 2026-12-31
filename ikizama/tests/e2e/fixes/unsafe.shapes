@@ -1,0 +1,5 @@
+/// The side of a square.
+export fun side() : int {
+    const size = 2;
+    return size;
+}

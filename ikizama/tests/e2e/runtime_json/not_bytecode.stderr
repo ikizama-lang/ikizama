@@ -1,0 +1,1 @@
+{"diagnostics":[{"severity":"error","code":"","message":"'hello.iki' is not a valid Ikizama program: not a .ikb file: wrong magic number (at byte 0)","labels":[],"notes":[],"help":[],"fixes":[]}]}

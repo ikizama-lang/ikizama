@@ -1,0 +1,49 @@
+// T84: the words of other languages are names, and what looks like a construct of one is valid.
+import io;
+
+fun fn(def : int) : int { return def; }
+fun def(function : (int) -> int) : int { return function(2); }
+
+var let = 1;
+let = 2;
+var val = fn(let);
+const func = [val, let];
+const final = {"val": val};
+final["let"] = let;
+val += let;
+var loop = 0;
+const switch = 1;
+const when = 2;
+const do = 3;
+const not = 4;
+const new = 5;
+const from = 6;
+const lambda = 7;
+const throw = 8;
+const foreach = 9;
+const unless = 10;
+const self = 11;
+const local = 12;
+loop = switch + when * do - not;
+loop -= -new;
+io::println(let + val + loop);
+io::println(from + lambda + throw + foreach + unless + self + local);
+
+for (var i : int = 0; i < 1; i += 1) { io::println(i); }
+for (let in func) { io::println(let); }
+
+fun parse(x : int) : int | error { return x; }
+fun chain(x : int) : int | error { return parse(x)? - 1; }
+fun pick(x : int) : int | error { return [parse(x)?, (parse(x)?)][0]; }
+
+const isInt = (x : int | string) => if (x is int) 1 else 2;
+io::println(isInt("a"));
+io::println(match (chain(3)) { n : int if n > 1 => n - -1, _ => 0 });
+io::println(match (pick(1)) { n : (int) => n, _ => 0 });
+io::println(def((x) => x * let));
+io::println(1 - -1);
+const negative = 1;
+io::println(- -negative);
+io::println(- - negative);
+
+// expect-output: 14\n63\n0\n2\n2\n2\n3\n1\n4\n2\n1\n1\n

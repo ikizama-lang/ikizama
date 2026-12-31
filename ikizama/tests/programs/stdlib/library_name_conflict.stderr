@@ -1,0 +1,11 @@
+error[E0201]: the name `io` is defined multiple times
+ --> stdlib/library_name_conflict.iki:3:5
+  |
+2 | import io;
+  |        -- previous definition of the library `io`
+3 | var io = 1;
+  |     ^^ `io` redefined here
+  |
+  = note: variables, parameters and functions share one namespace in each scope
+
+error: could not compile `stdlib/library_name_conflict.iki` due to 1 previous error

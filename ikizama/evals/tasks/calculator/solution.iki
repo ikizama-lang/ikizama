@@ -1,0 +1,120 @@
+class Parser {
+    const characters : list<string>;
+    var position : int = 0;
+
+    fun init(text : string) {
+        this.characters = text.characters();
+    }
+
+    /// The next character that is not a space, `""` at the end.
+    fun next() : string {
+        while (this.position < this.characters.length() and this.characters[this.position].trim().isEmpty()) {
+            this.position += 1;
+        }
+
+        return if (this.position < this.characters.length()) this.characters[this.position] else "";
+    }
+
+    fun wrong(what : string) : error {
+        return error($"{what} at {this.position}", "syntax");
+    }
+
+    fun whole() : real | error {
+        const value = this.sum()?;
+
+        if (this.next() != "") {
+            return this.wrong("unexpected text");
+        }
+
+        return value;
+    }
+
+    fun sum() : real | error {
+        var value = this.product()?;
+
+        while (true) {
+            const sign = this.next();
+
+            if (sign != "+" and sign != "-") {
+                return value;
+            }
+
+            this.position += 1;
+            const right = this.product()?;
+            value = if (sign == "+") value + right else value - right;
+        }
+    }
+
+    fun product() : real | error {
+        var value = this.factor()?;
+
+        while (true) {
+            const sign = this.next();
+
+            if (sign != "*" and sign != "/") {
+                return value;
+            }
+
+            this.position += 1;
+            const right = this.factor()?;
+
+            if (sign == "*") {
+                value *= right;
+            }
+            elif (right == 0.0) {
+                return error("division by zero", "division");
+            }
+            else {
+                value /= right;
+            }
+        }
+    }
+
+    fun factor() : real | error {
+        const first = this.next();
+
+        if (first == "-") {
+            this.position += 1;
+            return -(this.factor()?);
+        }
+
+        if (first == "(") {
+            this.position += 1;
+            const value = this.sum()?;
+
+            if (this.next() != ")") {
+                return this.wrong("missing `)`");
+            }
+
+            this.position += 1;
+            return value;
+        }
+
+        return this.number();
+    }
+
+    fun number() : real | error {
+        const start = this.position;
+
+        while (this.position < this.characters.length() and isDigit(this.characters[this.position])) {
+            this.position += 1;
+        }
+
+        const value = this.characters.slice(start, this.position).join("").toRealOrNone();
+
+        if (value == none) {
+            this.position = start;
+            return this.wrong("a number is needed");
+        }
+
+        return value;
+    }
+}
+
+fun isDigit(c : string) : bool {
+    return (c >= "0" and c <= "9") or c == ".";
+}
+
+export fun evaluate(text : string) : real | error {
+    return Parser(text).whole();
+}

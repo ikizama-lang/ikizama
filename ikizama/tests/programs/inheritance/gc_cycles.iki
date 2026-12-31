@@ -1,0 +1,31 @@
+// expect-output: 1000\n
+// T34: instances of subclasses in cycles (through fields of the base class), collected by the GC; the class objects
+// stay alive while their instances do.
+import io;
+
+class Node {
+    public var next : Node? = none;
+    fun weight() : int {
+        return 1;
+    }
+}
+
+class Heavy : Node {
+    override fun weight() : int {
+        return 2;
+    }
+}
+
+var total = 0;
+for (var i = 0; i < 500; i = i + 1) {
+    const a = Node();
+    const b = Heavy();
+    a.next = b;
+    b.next = a;
+    total += a.weight() + b.weight() - 1;
+    const n : Node? = b.next;
+    if (n != none) {
+        total += n.weight() - 1;
+    }
+}
+io::println(total);

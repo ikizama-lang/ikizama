@@ -1,0 +1,16 @@
+// expect-value: -99
+
+fun sign(x : int) : int
+{
+    if (x < 0) {
+        return -1;
+    }
+    elif (x == 0) {
+        return 0;
+    }
+    else {
+        return 1;
+    }
+}
+
+sign(-5) * 100 + sign(0) * 10 + sign(7);

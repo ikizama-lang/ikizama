@@ -1,0 +1,31 @@
+// expect-error: compile 4:10 E0244 `equatible` is not an argument of `#[derive]`
+// T34c: the arguments of `#[derive]` and `#[implements]` are names of constraints, each once, at least one; only before
+// a class (E0243, E0244).
+#[derive(equatible)]
+class A {
+}
+
+#[implements(printable, printable)]
+class B {
+    fun toString() : string {
+        return "b";
+    }
+}
+
+#[derive()]
+class C {
+}
+
+#[derive(key = true)]
+class D {
+}
+
+#[derive(printable)]
+fun f() {
+}
+
+const _a = A();
+const _b = B();
+const _c = C();
+const _d = D();
+f();

@@ -1,0 +1,15 @@
+// expect-output: E0527 not written yet\nE0505 test::snapshot: "../escape" is not a valid name of a snapshot: letters, digits, `_`, `-` and `.` (not first), at most 100 bytes\n
+// T44f: test::fail fails like a failed assertion; the name of a snapshot is checked first.
+import io;
+import test;
+
+try {
+    test::fail("not written yet");
+} catch (e) {
+    io::println(e.code + " " + e.message);
+}
+try {
+    test::snapshot("../escape", 1);
+} catch (e) {
+    io::println(e.code + " " + e.message);
+}

@@ -1,0 +1,12 @@
+// expect-error: compile 11:22 E0300 mismatched types
+// T33: the arguments are checked against the parameters with the types inferred (`T = int?` from the second
+// argument: a `list<int>` is not a `list<int?>`), and the result has the type of the call.
+fun append<T>(items : list<T>, item : T) : list<T> {
+    items.push(item);
+    return items;
+}
+
+const numbers = [1, 2];
+const maybe : int? = none;
+const _more = append(numbers, maybe);
+const _text : string = append([1], 2)[0];

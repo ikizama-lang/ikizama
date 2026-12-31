@@ -1,0 +1,10 @@
+// expect-error: compile 10:11 E0217 the method `length` needs an instance
+// T34a: a method is called on an instance; its name through the class is not a function.
+
+class Point {
+    public var x : int = 3;
+
+    fun length() : int { return this.x; }
+}
+
+const f = Point::length;

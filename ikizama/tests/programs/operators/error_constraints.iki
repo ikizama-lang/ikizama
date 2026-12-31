@@ -1,0 +1,26 @@
+// expect-error: compile 21:22 E0228 unknown constraint `sorted`
+// T34d: a class takes a type parameter with the constraint of an operator when the method of the operator takes an
+// instance of the class and returns one (E0324); the constraints are joined by `+` (E0228 for an unknown one).
+import io;
+
+#[implements(add)]
+class Money {
+    const cents : int;
+    fun init(cents : int) {
+        this.cents = cents;
+    }
+    fun add(cents : int) : Money {
+        return Money(this.cents + cents);
+    }
+}
+
+fun sum<T : add>(a : T, b : T) : T {
+    return a + b;
+}
+
+fun broken<T : add + sorted>(a : T) : T {
+    return a;
+}
+
+io::println(sum(Money(1), Money(2)) === none);
+io::println(broken(1));

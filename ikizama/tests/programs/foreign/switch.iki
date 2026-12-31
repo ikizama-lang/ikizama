@@ -1,0 +1,17 @@
+// T84: `switch`: said once, the errors in its cases too.
+const x = 1;
+var n = 0;
+switch (x) {
+    case 1:
+        n = 1;
+        break;
+    case 2:
+    case 3:
+        let y = 2;
+        n = y;
+        break;
+    default:
+        n = 3;
+}
+
+// expect-error: parse 4:1 E0133 the choice among values is `match

@@ -1,0 +1,184 @@
+error[E0200]: undefined function `bark`
+ --> census/errors_members.iki:8:28
+  |
+8 |         return this.name + bark();
+  |                            ^^^^ not found in this scope
+  |
+  = help: the members of the class are reached through `this`: `this.bark`
+  = fix: change to `this.bark`
+  |
+8 -         return this.name + bark();
+8 +         return this.name + this.bark();
+
+error[E0403]: `init` cannot declare a return type
+  --> census/errors_members.iki:11:18
+   |
+11 |     fun init() : int {
+   |                  ^^^ the constructor returns the instance
+   |
+   = help: remove the return type: `fun init(...) { ... }`
+
+error[E0216]: the class `Dog` has no method `jump`
+  --> census/errors_members.iki:18:15
+   |
+18 |         super.jump();
+   |               ^^^^ not a method of `Dog`
+
+error[E0240]: `super` only calls the methods of the base class
+  --> census/errors_members.iki:19:9
+   |
+19 |         super.name;
+   |         ^^^^^^^^^^ a field
+   |
+   = help: use `this.name`
+
+error[E0202]: cannot assign to method `bark`
+  --> census/errors_members.iki:34:5
+   |
+34 | dog.bark = () => "x";
+   |     ^^^^ a method, not a field
+
+error[E0300]: mismatched types
+  --> census/errors_members.iki:35:12
+   |
+ 5 |     public var name : string = "";
+   |                       ------ the field `name` is declared here
+...
+35 | dog.name = 3;
+   |            ^ expected `string`, found `int`
+
+error[E0216]: the class `Dog` has no member `init`
+  --> census/errors_members.iki:36:5
+   |
+36 | dog.init();
+   |     ^^^^ not a field or a method of `Dog`
+   |
+   = note: the constructor is called through the class: `Dog(...)`
+
+error[E0217]: the method `bark` needs an instance
+  --> census/errors_members.iki:37:1
+   |
+37 | Dog::bark();
+   | ^^^^^^^^^ a method, not a function
+   |
+   = help: call it on an instance: `this.bark(...)` or `object.bark(...)`
+
+error[E0217]: the method `bark` needs an instance
+  --> census/errors_members.iki:38:11
+   |
+38 | const f = Dog::bark;
+   |           ^^^^^^^^^ a method, not a function
+   |
+   = help: call it on an instance: `this.bark(...)` or `object.bark(...)`
+
+error[E0216]: the enum `Color` has no method `shout`
+  --> census/errors_members.iki:39:12
+   |
+39 | Color::Red.shout();
+   |            ^^^^^ not a method of `Color`
+
+error[E0309]: the type `Color` has no members
+  --> census/errors_members.iki:40:12
+   |
+40 | Color::Red.name = "red";
+   | ---------- ^^^^ no member `name`
+   | |
+   | this is of type `Color`
+   |
+   = note: the instances of classes have fields and methods; `string`, `int`, `real`, `bool`, lists, maps, enums and errors have their own
+
+error[E0202]: cannot assign to a field of an enum value
+  --> census/errors_members.iki:42:3
+   |
+42 | c.0 = 2.0;
+   |   ^ the value of an enum cannot be changed
+   |
+   = help: make another value of the variant
+
+error[E0216]: the variant `Shape::Circle` has no field 1
+  --> census/errors_members.iki:46:7
+   |
+46 |     c.1;
+   |       ^ not a member of `Shape::Circle`
+   |
+   = note: its field is written by position: `.0`
+
+error[E0202]: cannot assign to a field of an enum value
+  --> census/errors_members.iki:47:7
+   |
+47 |     c.0 = 2.0;
+   |       ^ the value of an enum cannot be changed
+   |
+   = help: make another value of the variant
+
+error[E0202]: cannot assign to method `length`
+  --> census/errors_members.iki:51:4
+   |
+51 | xs.length = 3;
+   |    ^^^^^^ the members of `list<int>` are methods
+
+error[E0300]: mismatched types
+  --> census/errors_members.iki:52:9
+   |
+52 | xs[0] = "a";
+   |         ^^^ expected `int`, found `string`
+
+error[E0300]: mismatched types
+  --> census/errors_members.iki:54:13
+   |
+54 | ages["b"] = "c";
+   |             ^^^ expected `int`, found `string`
+
+error[E0300]: mismatched types
+  --> census/errors_members.iki:55:27
+   |
+55 | const _s : set<int> = {1, "b"};
+   |                           ^^^ expected `int`, found `string`
+   |
+   = note: the elements of a set have one type
+
+error[E0349]: the elements of a heap cannot be of type `bool`
+  --> census/errors_members.iki:56:12
+   |
+56 | const _h : heap<bool> = [true];
+   |            ^^^^^^^^^^ in `heap<bool>`
+   |
+   = note: a heap gives its smallest element first: its elements are `ordered` (`int`, `real`, `string`, an enum or a class declared `ordered`)
+
+error[E0310]: the type of an empty map is not known
+  --> census/errors_members.iki:57:18
+   |
+57 | const _nothing = {};
+   |                  ^^ the types of the keys and values are not known
+   |
+   = help: declare it where the map goes: `var scores : map<string, int> = {};`
+
+error[E0202]: cannot assign to the field `message` of an error
+  --> census/errors_members.iki:59:3
+   |
+59 | e.message = "y";
+   |   ^^^^^^^ the fields of an error are read-only
+   |
+   = help: make another error: `error(message, code)`
+
+error[E0325]: the class `Dog` takes no type arguments
+  --> census/errors_members.iki:60:12
+   |
+ 4 | class Dog {
+   |       --- declared here
+...
+60 | const _p : Dog<int> = Dog();
+   |            ^^^^^^^^ not a generic class
+
+error[E0302]: cannot compare `Dog` with `Color` using `===`
+  --> census/errors_members.iki:62:5
+   |
+62 | dog === Color::Red;
+   | --- ^^^ ---------- Color
+   | |
+   | Dog
+   |
+   = note: `===` tells whether two values are the same object: instances of classes, lists and maps (or `none`)
+   = help: compare the values with `==`
+
+error: could not compile `census/errors_members.iki` due to 23 previous errors

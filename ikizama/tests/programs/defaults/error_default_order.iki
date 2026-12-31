@@ -1,0 +1,6 @@
+// expect-error: parse 4:20 E0122 parameter `b` needs a default value
+
+// T63: the parameters with a default value come last.
+fun f(a : int = 1, b : int) : int {
+    return a + b;
+}

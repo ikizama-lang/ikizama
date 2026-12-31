@@ -1,0 +1,9 @@
+// expect-error: parse 5:15 E0100 expected `,` after the arm, found number `1`
+// T32a: the arms of a `match` are separated by commas (optional after a block).
+fun f(n : int) : int {
+    return match (n) {
+        0 => 1
+        1 => 2,
+        _ => 3,
+    };
+}

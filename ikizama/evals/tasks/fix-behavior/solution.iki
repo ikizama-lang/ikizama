@@ -1,0 +1,28 @@
+/// The text without what is before the first `start` nor after the next `end`, both left out; `""` when one is missing.
+/// `between("a[bc]d", "[", "]")` is `"bc"`.
+export fun between(text : string, start : string, end : string) : string {
+    const found = text.find(start);
+
+    if (found < 0) {
+        return "";
+    }
+
+    const from = found + start.length();
+    const to = text.find(end, from);
+
+    if (to < 0) {
+        return "";
+    }
+
+    return text.substring(from, to - from);
+}
+
+/// The numbers without the negative ones; the list given does not change.
+export fun withoutNegatives(numbers : list<int>) : list<int> {
+    return numbers.filter((n) => n >= 0);
+}
+
+/// The pages needed for the items, the last one maybe not full.
+export fun pages(items : int, perPage : int) : int {
+    return (items + perPage - 1) / perPage;
+}

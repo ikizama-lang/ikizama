@@ -1,0 +1,15 @@
+// expect-error: compile 6:23 E0320 `?` on a value of type `int`, which is never an error
+// T42: `?` needs a value that may be an error (a union with `error`) and something else. T57: `??` is the alternative
+// of an optional value, a second propagation is written with parentheses.
+
+fun _count() : int | error {
+    return (_count()?)? + 1;
+}
+
+fun fail() : error {
+    return error("always");
+}
+
+fun _always() : int | error {
+    return fail()?;
+}

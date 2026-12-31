@@ -1,0 +1,10 @@
+// expect-error: compile 5:13 E0246 the variant `Empty` of an enum with data cannot have a value
+// T64: the variants of an enum with data have no int value, two fields of a variant have different names, and the
+// types of the fields are known types (the keys of a map too).
+enum Shape {
+    Empty = 1,
+    Rect { width : real, width : real },
+    Point(Vector),
+    Table(map<real, int>),
+    Empty,
+}

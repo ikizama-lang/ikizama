@@ -1,0 +1,18 @@
+import "solution.iki";
+
+#[test]
+fun mostFrequent() {
+    const words = solution::topWords("The cat and the dog. The dog, the CAT; a bird!", 3);
+    assert(words == [("the", 4), ("cat", 2), ("dog", 2)]);
+}
+
+#[test]
+fun separators() {
+    assert(solution::topWords("don't 2x x2", 10) == [("x", 2), ("don", 1), ("t", 1)]);
+}
+
+#[test]
+fun fewWords() {
+    assert(solution::topWords("", 5).isEmpty());
+    assert(solution::topWords("one", 0).isEmpty());
+}

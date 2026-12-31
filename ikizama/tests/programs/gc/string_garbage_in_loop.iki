@@ -1,0 +1,7 @@
+// expect-value: "x19999"
+
+var s : string = '';
+for (var i : int = 0; i < 20000; i = i + 1) {
+    s = 'x' + i;
+}
+s;

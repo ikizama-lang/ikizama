@@ -1,0 +1,12 @@
+error[E0409]: `yield` in a `finally` block
+ --> generators/error_yield_in_finally.iki:8:13
+  |
+6 |     } finally {
+  |       ------- the `finally` block starts here
+...
+8 |             yield i;
+  |             ^^^^^ the generator cannot stop here
+  |
+  = note: a generator that is closed while it waits at a `yield` runs its `finally` blocks, which must end
+
+error: could not compile `generators/error_yield_in_finally.iki` due to 1 previous error

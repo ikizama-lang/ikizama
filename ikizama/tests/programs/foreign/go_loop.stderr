@@ -1,0 +1,13 @@
+error[E0133]: the header of a `for` is in parentheses: `for (x in values)`, `for (i in range(0, n))`
+ --> foreign/go_loop.iki:3:5
+  |
+3 | for i := 0; i < 3; i++ { n += i; }
+  |     ^^^^^^^^^^^^^^^^^^ a loop of another language
+
+error[E0133]: the header of a `for` is in parentheses: `for (x in values)`, `for (i in range(0, n))`
+ --> foreign/go_loop.iki:4:5
+  |
+4 | for _, x := range [1, 2] { n += x; }
+  |     ^^^^^^^^^^^^^^^^^^^^ a loop of another language
+
+error: could not compile `foreign/go_loop.iki` due to 2 previous errors

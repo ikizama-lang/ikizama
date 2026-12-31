@@ -1,0 +1,60 @@
+// expect-output: 110001\n
+// expect-output: 010110\n
+// expect-output: 001101\n
+// expect-output: 110001\n
+// expect-output: 010110\n
+// expect-output: 000001\n
+// expect-output: 001101\n
+// expect-output: 001101\n
+// expect-output: 110001\n
+// expect-output: 010110\n
+// expect-output: false\n
+// expect-output: true\n
+// expect-output: true\n
+// expect-output: true\n
+// expect-output: false\n
+// expect-output: true\n
+// expect-output: 20\n
+// expect-output: 1.0625\n
+// T91, from the census of the coverage: every comparison of values whose type is a parameter: the operations that do not
+// know the type before the program runs.
+import io;
+import math;
+
+fun compared<T : ordered>(a : T, b : T) : string {
+    return [a < b, a <= b, a > b, a >= b, a == b, a != b].map((x) => if (x) "1" else "0").join("");
+}
+
+fun alike<T : equatable>(a : T, b : T) : bool {
+    return a == b && !(a != b);
+}
+
+io::println(compared(1, 2));
+io::println(compared(2, 2));
+io::println(compared(math::MAX_INT, math::MIN_INT));
+io::println(compared(1.5, 2.0));
+io::println(compared(0.0, -0.0));
+io::println(compared(math::NAN, math::NAN));
+io::println(compared(math::INFINITY, 1.0));
+io::println(compared("a", "B"));
+io::println(compared("è", "é"));
+io::println(compared("", ""));
+io::println(alike(true, false));
+io::println(alike(none, none));
+io::println(alike([1, 2], [1, 2]));
+io::println(alike({"a": [1.0]}, {"a": [1.0]}));
+io::println(alike((1, "x"), (1, "y")));
+io::println(alike(b"\x00", b"\x00"));
+
+fun total<T : numeric>(values : list<T>, zero : T) : T {
+    var sum = zero;
+
+    for (value in values) {
+        sum = sum + value * value - -value;
+    }
+
+    return sum;
+}
+
+io::println(total([1, 2, 3], 0));
+io::println(total([0.5, 0.25], 0.0));

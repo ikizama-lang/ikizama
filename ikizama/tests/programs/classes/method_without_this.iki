@@ -1,0 +1,8 @@
+// expect-error: compile 6:16 E0200 undefined variable `count`
+class Counter {
+    public var count : int;
+
+    fun get() : int {
+        return count;
+    }
+}

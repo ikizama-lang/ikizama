@@ -1,0 +1,24 @@
+// expect-value: true
+// compile-flags: -A W0007
+
+
+fun f(a : int) : int
+{
+    return a + 1;
+}
+
+var a0 = 42;
+var b0 = 4.2;
+var c0 = 'test0';
+var d0 = true;
+var e0 = f;
+var f0 = f(42) == 43;
+
+var a1 : int = a0;
+var b1 : real = b0;
+var c1 : string = c0;
+var d1 : bool = d0;
+var e1 : (int) -> int = f;
+
+
+return a0 == a1 && b0 == b1 && c0 == c1 && d0 == d1 && e0(41) == 42 && e1(41) == 42 && f0 == true;

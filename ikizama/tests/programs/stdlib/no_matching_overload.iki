@@ -1,0 +1,4 @@
+// expect-error: compile 4:9 E0307 no overload of function `math::abs` takes the arguments `(string)`
+import math;
+
+var a = math::abs("minus three");

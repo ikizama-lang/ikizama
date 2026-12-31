@@ -1,0 +1,7 @@
+// expect-value: 2
+// compile-flags: -A W0001 -A W0003
+// T17: `-A <code>` disables a warning: no diagnostics at all here (no golden file).
+
+var unused = 1;
+fun neverCalled() : none { }
+2;

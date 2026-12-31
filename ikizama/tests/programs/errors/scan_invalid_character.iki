@@ -1,0 +1,3 @@
+// expect-error: scan 3:17 invalid character `@`
+
+var x : int = 4 @ 2;

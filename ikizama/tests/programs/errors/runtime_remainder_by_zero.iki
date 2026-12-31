@@ -1,0 +1,4 @@
+// expect-error: runtime 4 integer remainder of a division by 0
+// T41: the remainder of a division by zero is the error of the division (E0500).
+var zero = 0;
+var _r = 5 % zero;

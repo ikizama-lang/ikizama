@@ -1,0 +1,21 @@
+error[E0242]: unknown attribute `deprecatd`
+ --> attributes/error_unknown.iki:5:3
+  |
+5 | #[deprecatd]
+  |   ^^^^^^^^^ not an attribute of the language
+  |
+  = help: did you mean `deprecated`?
+  = fix: change to `deprecated`
+  |
+5 - #[deprecatd]
+5 + #[deprecated]
+
+error[E0242]: unknown attribute `inline`
+ --> attributes/error_unknown.iki:8:3
+  |
+8 | #[inline]
+  |   ^^^^^^ not an attribute of the language
+  |
+  = note: the attributes are: `deprecated`, `derive`, `implements`, `test`, `container`, `input`
+
+error: could not compile `attributes/error_unknown.iki` due to 2 previous errors

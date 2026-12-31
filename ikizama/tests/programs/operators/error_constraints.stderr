@@ -1,0 +1,20 @@
+error[E0228]: unknown constraint `sorted`
+  --> operators/error_constraints.iki:21:22
+   |
+21 | fun broken<T : add + sorted>(a : T) : T {
+   |                      ^^^^^^ not a constraint
+   |
+   = note: the constraints are `equatable` (`==`, `!=`), `ordered` (also `<`, `<=`, `>`, `>=`), `key` (the keys of a map), `printable` (printed and interpolated), `numeric` (`int` or `real`: also `+`, `-`, `*`, `/`, `%`) and one per operator: `add` (`+`), `subtract` (`-`), `multiply` (`*`), `divide` (`/`), `remainder` (`%`), `negate` (the unary `-`)
+   = note: several are joined by `+`: `<T : add + printable>`
+
+error[E0324]: `Money` does not take `+` (`add`): it cannot be the type parameter `T` of `sum`
+  --> operators/error_constraints.iki:25:17
+   |
+25 | io::println(sum(Money(1), Money(2)) === none);
+   |                 ^^^^^^^^ `T` is `Money` here
+   |
+   = note: `sum` declares `T : add`
+   = note: `add` types take `+` between two of their values: `int`, `real`, `string` and the classes that implement `add`
+   = note: a class takes it with `#[implements(add)]` and a method `add` whose operand and result are of its own type
+
+error: could not compile `operators/error_constraints.iki` due to 2 previous errors

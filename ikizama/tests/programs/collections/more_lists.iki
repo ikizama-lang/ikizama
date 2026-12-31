@@ -1,0 +1,73 @@
+// expect-output: false true 5 1 none none\n[5, 3] [5, 3, 8, 3, 1] [] [8, 3, 1] []\n[5, 3] [8, 3, 1] [5, 3, 8, 3, 1] []\n[5, 3, 8, 3, 1, 7, 7, 5, 3, 8, 3, 1, 7, 7] 5\ntrue false 4 [5, 8, 3, 1, 5, 3, 8, 3, 1] 0\n3 -1\n1 -1 -1 -1\n4 0 5 0\n1 1 1\n[3, 2, 1]\n[0, 0, 0]\n[(5, "a"), (3, "b")]\n[0, 1, 0, 1, 0, 1, 0, 1, 0]\n[1, 2, 3]\n[5, 3, 8, 1] ["ab", "c"]\n{"a": ["ann", "al"], "b": ["bo", "bea"]}\n[3, 3, 1] [5, 8]\n[[5, 3], [8, 3], [1]] [] [[5, 3, 8, 3, 1]]\n[[5, 3, 8], [3, 8, 3], [8, 3, 1]] [[5, 3], [8, 3]] [[5, 3]] []\nfig apple\n21 2.5 0 0\n4 0.75 9223372036854775808\n{5, 3, 8, 1} {"a": 3, "b": 2}\nh ["h3", "h1"]\ns ["s9"]\nh1\nh3\n
+// T82: more methods of the lists.
+import io;
+import math;
+use io::println;
+
+const xs = [5, 3, 8, 3, 1];
+const none_ : list<int> = [];
+println($"{xs.isEmpty()} {none_.isEmpty()} {xs.first()} {xs.last()} {none_.first()} {none_.last()}");
+println($"{xs.take(2)} {xs.take(9)} {xs.take(0)} {xs.drop(2)} {xs.drop(9)}");
+println($"{xs.takeWhile((x) => x != 8)} {xs.dropWhile((x) => x != 8)} {xs.takeWhile((x) => x < 9)} {xs.dropWhile((x) => x < 9)}");
+
+// A copy is another list.
+const c = xs.copy();
+c.pushAll([7, 7]);
+c.pushAll(c);
+c.pushAll([]);
+println($"{c} {xs.length()}");
+println($"{c.remove(3)} {c.remove(100)} {c.removeIf((x) => x == 7)} {c} {c.removeIf((x) => x > 100)}");
+println($"{xs.lastIndexOf(3)} {xs.lastIndexOf(4)}");
+
+// A sorted list.
+const sorted = [1, 3, 3, 3, 8];
+println($"{sorted.binarySearch(3)} {sorted.binarySearch(4)} {sorted.binarySearch(9)} {none_.binarySearch(1)}");
+println($"{sorted.insertionIndex(3)} {sorted.insertionIndex(0)} {sorted.insertionIndex(9)} {none_.insertionIndex(1)}");
+const nan = math::INFINITY - math::INFINITY;
+println($"{[1.0, 2.0, nan].insertionIndex(1.5)} {[1.0, nan].binarySearch(nan)} {[1.0, nan].insertionIndex(3.0)}");
+
+const f = [1, 2, 3];
+f.swap(0, 2);
+println(f);
+f.fill(0);
+println(f);
+
+println(xs.zip(["a", "b"]));
+println(xs.flatMap((x) => range(0, x).take(2)));
+println([[1], [], [2, 3]].flatten());
+println($"{xs.distinct()} {["ab", "c", "de"].distinctBy((w) => w.length())}");
+println(["ann", "bo", "al", "bea"].groupBy((w) => w.substring(0, 1)));
+const (small, large) = xs.partition((x) => x < 4);
+println($"{small} {large}");
+println($"{xs.chunked(2)} {none_.chunked(2)} {xs.chunked(100)}");
+println($"{xs.windowed(3)} {xs.windowed(2, step: 2)} {xs.windowed(2, step: 9)} {xs.windowed(6)}");
+const words = ["pear", "fig", "apple", "kiwi", "plums"];
+println($"{words.minBy((w) => w.length())} {words.maxBy((w) => w.length())}");
+println($"{words.sumBy((w) => w.length())} {words.sumBy((_w) => 0.5)} {none_.sumBy((_x) => 1.5)} {none_.sumBy((x) => x)}");
+println($"{xs.average()} {[0.5, 1.0].average()} {[9223372036854775807, 9223372036854775807].average()}");
+println($"{xs.toSet()} {[("a", 1), ("b", 2), ("a", 3)].toMap()}");
+
+// The function sees the elements of any type.
+class Card {
+    const suit : string;
+    const value : int;
+    fun init(suit : string, value : int) {
+        this.suit = suit;
+        this.value = value;
+    }
+    fun name() : string {
+        return $"{this.suit}{this.value}";
+    }
+    fun suitOf() : string {
+        return this.suit;
+    }
+    fun valueOf() : int {
+        return this.value;
+    }
+}
+const cards = [Card("h", 3), Card("s", 9), Card("h", 1)];
+for (suit, group in cards.groupBy((card) => card.suitOf())) {
+    println($"{suit} {group.map((card) => card.name())}");
+}
+println(cards.minBy((card) => card.valueOf()).name());
+println(cards.first()?.name() ?? "nobody");

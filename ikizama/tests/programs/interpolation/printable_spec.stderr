@@ -1,0 +1,9 @@
+error[E0315]: invalid format specification
+ --> interpolation/printable_spec.iki:5:20
+  |
+5 |     return $"{value:.2}";
+  |                    ^^^ `.2` (the precision) does not apply to a value of type `none`
+  |
+  = note: the form is `[[fill]align][+][0][width][.precision][kind]`, e.g. `:>8`, `:.2`, `:+05`, `:x`; see docs/grammar.md
+
+error: could not compile `interpolation/printable_spec.iki` due to 1 previous error

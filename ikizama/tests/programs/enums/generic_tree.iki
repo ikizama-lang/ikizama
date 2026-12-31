@@ -1,0 +1,43 @@
+// expect-output: 1 2 5 8 \n3\n
+// T35: a recursive generic enum, with a constraint on its type parameter.
+import io;
+import math;
+use io::println;
+
+enum Tree<T : ordered> {
+    Leaf,
+    Node { left : Tree<T>, value : T, right : Tree<T> },
+}
+
+fun insert<T : ordered>(tree : Tree<T>, x : T) : Tree<T> {
+    return match (tree) {
+        Tree::Leaf => Tree::Node(left: Tree::Leaf, value: x, right: Tree::Leaf),
+        Tree::Node { left, value, right } => if (x < value) Tree::Node(left: insert(left, x), value: value, right: right)
+                                             else Tree::Node(left: left, value: value, right: insert(right, x)),
+    };
+}
+
+fun walk<T : ordered + printable>(tree : Tree<T>) : string {
+    match (tree) {
+        Tree::Leaf => {
+            return "";
+        }
+        Tree::Node { left, value, right } => {
+            return walk(left) + $"{value} " + walk(right);
+        }
+    }
+}
+
+fun depth<T : ordered>(tree : Tree<T>) : int {
+    if (tree is Tree::Node) {
+        return 1 + math::max(depth(tree.left), depth(tree.right));
+    }
+    return 0;
+}
+
+var tree : Tree<int> = Tree::Leaf;
+for (x in [5, 2, 8, 1]) {
+    tree = insert(tree, x);
+}
+println(walk(tree));
+println(depth(tree));

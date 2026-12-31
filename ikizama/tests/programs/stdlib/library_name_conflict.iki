@@ -1,0 +1,3 @@
+// expect-error: compile 3:5 E0201 the name `io` is defined multiple times
+import io;
+var io = 1;

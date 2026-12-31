@@ -1,0 +1,17 @@
+// A square, given its side.
+export class Square : Shape {
+    var side : real;
+
+    fun init(side : real) {
+        this.side = side;
+    }
+
+    override fun area() : real {
+        return this.side * this.side;
+    }
+}
+
+// The area of a square.
+export fun squareArea(side : real) : real {
+    return Square(side).area();
+}

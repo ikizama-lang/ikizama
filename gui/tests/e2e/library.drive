@@ -1,0 +1,21 @@
+# U23: the lists of the example: found while one types, chosen with the keyboard, sorted by the titles of the columns, some
+# rows taken away. The changes of the tree say which rows are given to other elements.
+click #search
+type "moreau, nobody"
+key Shift+Home
+type "garden"
+settle
+click ListRow:nth(2)
+key Down
+find ListRow:current
+click "Table"
+click ColumnTitle "Pages"
+settle
+find TableRow:nth(1)
+click TableRow:nth(1)
+click TableRow:nth(3) --modifiers Shift
+key Delete
+settle
+find #count
+find TableRow:nth(1)
+check

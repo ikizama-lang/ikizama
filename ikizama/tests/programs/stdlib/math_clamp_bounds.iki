@@ -1,0 +1,4 @@
+// expect-error: runtime 4:1 E0505 math::clamp: the lower bound 5 is greater than the upper bound 1
+// T44a: the bounds of math::clamp are in order.
+import math;
+math::clamp(3, 5, 1);

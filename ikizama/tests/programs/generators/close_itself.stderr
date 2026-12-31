@@ -1,0 +1,9 @@
+error[E0515]: the generator is running: it cannot be closed by its own code
+ --> generators/close_itself.iki:7:5
+  |
+7 |     holder[0].close();
+  |     ^^^^^^^^^^^^^^^^^
+  |
+  = note: stack trace (innermost call first):
+            at selfish (generators/close_itself.iki:7)
+            at <script> (generators/close_itself.iki:11)

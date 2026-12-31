@@ -1,0 +1,34 @@
+// What each binding depends on, as the compiler finds it: `?` when only running it tells.
+// expect-output: value(value) text(value) width(width) color(value) visible(?) label(?) text(?) width(?) label(value) box.margin(width) label(?)\n
+// expect-output: shown: Item [Text #title "1 2", Text "1 2" "2", Item "a", Item "1"]\n
+import io;
+import ui;
+
+const start : int = 2;
+fun twice(n : int) : int { return n * 2; }
+
+component Shown : ui::Item {
+    property names : list<string> = ["a"];
+    property count : int = 1;
+    property flag : bool = true;
+    property total : int = count * start;
+
+    ui::Text {
+        id: title;
+        text: $"{count} {count + 1}";
+        width: parent.width + 1.0;
+        color: if (count > 1) ui::Color("red") else ui::gray(count);
+        // Constants: no binding.
+        visible: start > 1;
+    }
+    ui::Text {
+        visible: flag && title.visible == flag;
+        // A branch reads what the condition does not.
+        label: if (flag) title.text else "no";
+        // A function of the program, a chain of properties.
+        text: twice(count).toString();
+    }
+    ui::Item { width: names.map((n) => n.length().toReal()).sum(); label: names[0].trim(); }
+    ui::Item { box.margin: title.width * 2.0; label: title.depth.toString(); }
+    onCompleted { io::println(ui::bindings()); }
+}

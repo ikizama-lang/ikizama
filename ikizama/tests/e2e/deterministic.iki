@@ -1,0 +1,44 @@
+// T71: what changes from a run to another one, asked by a program: with --deterministic its output is always the same.
+import bytes;
+import io;
+import math;
+import os;
+import time;
+import uuid;
+
+fun describe() {
+    io::println($"now       {time::DateTime::now()}");
+    io::println($"zone      {time::localZone()}");
+    io::println($"clock     {time::clock()}");
+    io::println($"PATH      {os::env("PATH") is none}");
+    io::println($"random    {uuid::v4()}");
+    io::println($"sorted    {uuid::v7()}");
+    io::println($"gregorian {uuid::v1()}");
+    io::println($"dice      {math::Random(time::now()).nextInt(1, 1000)}");
+}
+
+describe();
+
+// The time moves with the program: this loop ends.
+const end = time::now() + 5;
+var turns = 0;
+
+while (time::now() < end) {
+    turns = turns + 1;
+}
+
+io::println($"turns     {turns}");
+io::println($"measured  {time::measure(() => math::max(1, 2))}");
+describe();
+io::println($"bytes     {bytes::random(12)}");
+
+// In the year of --now, at the time that the top level left: also when it runs alone.
+#[test]
+fun first() {
+    assert(time::DateTime::now().year == 2026);
+}
+
+#[test]
+fun second() {
+    assert(time::now() >= end and time::now() < end + 5);
+}

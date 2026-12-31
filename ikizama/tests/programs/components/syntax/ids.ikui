@@ -1,0 +1,14 @@
+// expect-error: parse 5:5 E0128 a component has no `id`
+import io;
+
+component Panel : io::Item {
+    id: root;
+    io::Text {
+        text: "first";
+        id: late;
+    }
+    io::Text {
+        id: one;
+        id: two;
+    }
+}

@@ -1,0 +1,22 @@
+warning[W0001]: unused variable `area`
+ --> errors/namespace_as_type.iki:6:5
+  |
+6 | var area : shapes = 1;
+  |     ^^^^
+  |
+  = help: if this is intentional, prefix it with an underscore: `_area`
+  = fix: prefix it with an underscore (intentionally unused) (to review)
+  |
+6 - var area : shapes = 1;
+6 + var _area : shapes = 1;
+
+error[E0222]: `shapes` is not a type
+ --> errors/namespace_as_type.iki:6:12
+  |
+4 | namespace shapes {}
+  |           ------ `shapes` is declared here
+...
+6 | var area : shapes = 1;
+  |            ^^^^^^ not a class, an enum, a variant or a type alias
+
+error: could not compile `errors/namespace_as_type.iki` due to 1 previous error; 1 warning emitted

@@ -1,0 +1,51 @@
+window "Gallery" [0,0 940x720]
+  tablist #pages [20,8 680x36] value=Dialogs
+    tab "Buttons" [-99.69,8 79.38x36] offscreen
+    tab "Choices" [-20.31,8 82.52x36]
+    tab "Values" [62.2,8 72.84x36]
+    tab "Fields" [135.04,8 67.72x36]
+    tab "Containers" [202.76,8 101.06x36]
+    tab "Lists" [303.82,8 59.17x36]
+    tab "Texts" [362.98,8 64.2x36]
+    tab "Images" [427.18,8 76.64x36]
+    tab "Motion" [503.82,8 74.4x36]
+    tab "Dialogs" [578.22,8 77.78x36] focused selected
+    tab "Menus" [656,8 73.38x36]
+    tab "Drag and drop" [729.38,8 123.48x36] offscreen
+    tab "Desktop" [852.87,8 83.43x36] offscreen
+    button #previous "Previous tabs" [20,8 26x35]
+    button #next "Next tabs" [674,8 26x35]
+  group "ComboBox" [20,64 680x113.88]
+    combobox #cities "City" [36,107.36 182x32] collapsed haspopup value=Bologna
+    combobox #fruit "A fruit, or another" [226,107.36 182x32] collapsed haspopup
+    combobox "Reminders" [416,107.36 182x32] disabled collapsed haspopup value=Never
+    label #cityTold "To Bologna" [36,147.36 63.71x14.52]
+  group "Tooltips and popups" [20,193.88 680x91.36]
+    button #saver "Save the file" [36,237.24 34.8x32]
+    button "Print it" [78.8,237.24 34.8x32]
+    button #more "More" [121.6,237.24 62.6x32]
+  group "Dialogs" [20,301.24 680x116.3]
+    button #renamer "Rename..." [36,344.6 94.87x32]
+    button #deleter "Delete..." [138.87,344.6 83.67x32]
+    button #drawerButton "Drawer" [230.53,344.6 76.42x32]
+    button #opener "Open a file..." [314.95,344.6 112.81x32]
+    button #aboutButton "About" [435.77,344.6 68.22x32]
+    label #answer "Nothing asked yet" [36,384.6 119.62x16.94]
+  heading "Appearance" [736,16 118.75x24.2]
+  label "Scheme" [736,56.2 46.15x14.52]
+  radio #light "Light" [736,78.72 58.75x32] checked
+  radio #dark "Dark" [736,110.72 57.14x32]
+  label "Density" [736,158.72 42.89x14.52]
+  radio "Compact" [736,181.24 86.03x32]
+  radio "Normal" [736,213.24 73.95x32] checked
+  radio "Touch" [736,245.24 66.89x32]
+  label "Accent" [736,293.24 40x14.52]
+  button #accent0 "Indigo" [736,315.76 26x26] checked
+  button #accent1 "Blue" [766,315.76 26x26]
+  button #accent2 "Teal" [796,315.76 26x26]
+  button #accent3 "Green" [826,315.76 26x26]
+  button #accent4 "Amber" [856,315.76 26x26]
+  button #accent5 "Rose" [886,315.76 26x26]
+  switch #paper "Paper theme" [736,357.76 124.59x32]
+  switch #contrast "High contrast" [736,397.76 129.34x32]
+  switch #mirror "Right to left" [736,437.76 115.79x32]

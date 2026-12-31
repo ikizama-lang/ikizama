@@ -1,0 +1,28 @@
+// expect-error: compile 5:14 E0302 cannot compare `T` with `T` using `==`
+// T33: the values of a type parameter can be of any type: without a constraint they are only passed, returned and
+// stored; with `equatable` compared with `==` and `!=`, with `ordered` also ordered; no other operator.
+fun same<T>(a : T, b : T) : bool {
+    return a == b;
+}
+
+fun less<T : equatable>(a : T, b : T) : bool {
+    return a < b;
+}
+
+fun sum<T : ordered>(a : T, b : T) : T {
+    return a + b;
+}
+
+fun mixed<T : ordered, U : ordered>(a : T, b : U) : bool {
+    return a == b;
+}
+
+fun text<T>(x : T) : string {
+    return $"{x}";
+}
+
+const _a = same(1, 2);
+const _b = less(1, 2);
+const _c = sum(1, 2);
+const _d = mixed(1, 2);
+const _e = text(1);

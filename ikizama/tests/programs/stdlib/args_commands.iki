@@ -1,0 +1,105 @@
+// expect-output: verbose=false folder=none color=none help=false command=add title=Tea tags= has-tag=false format=none\nverbose=true folder=add color=none help=false command=add title=Tea tags=a+b+c has-tag=true format=markdown\nverbose=true folder=add color=never help=false command=add title=Tea tags= has-tag=true format=none\nverbose=false folder=add color=none help=false command=add title=-t tags= has-tag=false format=none\nverbose=false folder=none color=none help=false command=add title=Tea tags= has-tag=false format=none\nverbose=false folder=none color=none help=false command=remote list false\nverbose=false folder=none color=none help=false command=none\nverbose=true folder=none color=none help=false command=none\nverbose=false folder=none color=none help=false command=none\nverbose=false folder=none color=none help=true command=none\nverbose=false folder=none color=none help=true command=add title=none tags= has-tag=false format=none\nverbose=false folder=none color=none help=true command=remote remove true\nE0523 unknown command `ad`: expected one of `add`, `remote`\nE0523 add: the argument <title> is missing\nE0523 add: unknown option `-v`\nE0523 unknown option `--tag`\nE0523 add: the option `-f` takes one of `text`, `markdown`, not `html`\nE0523 the option `--color` takes one of `auto`, `never`, not `red`\nE0523 add: the option `-t` needs a value\nE0523 remote remove: the argument <name> is missing\nE0523 remote: unknown command `rename`: expected one of `list`, `remove`\nE0523 the option `--folder` needs a value\nUsage: notes [options] <command> [arguments]\n\nKeeps notes.\n\nCommands:\n  add                       Adds a note.\n  remote                    The other copies of the notes.\n\nOptions:\n  -v, --verbose             print what it does\n  -f, --folder <text>       where the notes are\n      --color <auto|never>  the colors\n  -h, --help                print this help\n\nRun `notes <command> --help` for the options of a command.\nUsage: notes add [options] <title>\n\nAdds a note.\n\nArguments:\n  <title>\n\nOptions:\n  -t, --tag <text>...           a tag of the note\n  -f, --format <text|markdown>  how it is written\n  -h, --help                    print this help\nUsage: notes remote [options] <command> [arguments]\nargs::Arguments.getFlag: `late` is not declared\nverbose=false folder=none color=none help=false command=add title=Tea tags= has-tag=false format=none\ntwice: E0505 args::Parser.command: the command `add` is declared twice\nname: E0505 args::Parser.command: the name "a b" is not made of letters, digits, `-` and `_` (without `-` first)\nan option of the same name: ok\npositional and commands: E0505 args::Parser.positional: `file` is a positional argument of a parser with commands: declare it on a command\ncommands and positional: E0505 args::Parser.command: a parser with the positional argument `title` has no commands\nno choices: E0505 args::Parser.choiceOption: `size` has no choices\nchoice twice: E0505 args::Parser.choiceOption: the choice `s` of `size` is written twice\nempty choice: E0505 args::Parser.choiceOption: a choice of `size` is empty\nnot a list: E0505 args::Arguments.getList: `color` is a choice option\nnot a text: E0505 args::Arguments.getString: `tag` is a list option\n
+// T82: the commands of a program (`git commit -m x`), the options with a choice and the ones given again.
+import args;
+import io;
+use io::println;
+
+const parser = args::Parser("notes", description: "Keeps notes.");
+parser.flag("verbose", short: "v", help: "print what it does");
+parser.stringOption("folder", short: "f", help: "where the notes are");
+parser.choiceOption("color", ["auto", "never"], help: "the colors");
+
+const add = parser.command("add", help: "Adds a note.");
+add.listOption("tag", short: "t", help: "a tag of the note");
+add.choiceOption("format", ["text", "markdown"], short: "f", help: "how it is written");
+add.positional("title");
+
+const remote = parser.command("remote", help: "The other copies of the notes.");
+remote.command("list");
+remote.command("remove", help: "Forgets one.").positional("name");
+
+fun list(result : args::Arguments) : string {
+    return result.getList("tag").join("+");
+}
+
+fun show(line : list<string>) {
+    const result = parser.parse(line);
+    if (result is error) {
+        println($"{result.code} {result.message}");
+        return;
+    }
+    const inner = result.commandArguments();
+    var text = $"verbose={result.getFlag("verbose")} folder={result.getString("folder")} color={result.getString("color")} help={result.helpRequested()} command={result.command()}";
+    if (inner is args::Arguments) {
+        if (result.command() == "add") {
+            text += $" title={inner.getString("title")} tags={list(inner)} has-tag={inner.has("tag")} format={inner.getString("format")}";
+        }
+        else {
+            text += $" {inner.command()} {inner.commandArguments()?.helpRequested()}";
+        }
+    }
+    println(text);
+}
+
+show(["add", "Tea"]);
+show(["-v", "--folder", "add", "add", "-t", "a", "--tag=b", "-tc", "-f", "markdown", "Tea"]);
+show(["-vf", "add", "--color", "never", "add", "--tag", "", "Tea"]);
+show(["-fadd", "add", "--", "-t"]);
+show(["--", "add", "Tea"]);
+show(["remote", "list"]);
+// Without a command: the program decides.
+show([]);
+show(["-v"]);
+show(["--"]);
+// The help of the program or of a command.
+show(["--help", "add"]);
+show(["add", "--help"]);
+show(["remote", "remove", "-h"]);
+// The errors, with the command they are of.
+show(["ad", "Tea"]);
+show(["add"]);
+show(["add", "-v", "Tea"]);
+show(["--tag", "a", "add", "Tea"]);
+show(["add", "-f", "html", "Tea"]);
+show(["--color=red", "add", "Tea"]);
+show(["add", "Tea", "-t"]);
+show(["remote", "remove"]);
+show(["remote", "rename"]);
+show(["--folder"]);
+
+io::print(parser.help());
+io::print(add.help());
+println(remote.usage());
+
+// The declarations of a command count until the line is read.
+const before = parser.parse(["add", "Tea"]);
+add.flag("late");
+if (before is args::Arguments) {
+    try {
+        println(before.commandArguments()?.getFlag("late"));
+    } catch (e) {
+        println(e.message);
+    }
+}
+show(["add", "--late", "Tea"]);
+
+fun attempt(what : string, action : () -> none) {
+    try {
+        action();
+        println($"{what}: ok");
+    } catch (e) {
+        println($"{what}: {e.code} {e.message}");
+    }
+}
+
+attempt("twice", fun () { parser.command("add"); });
+attempt("name", fun () { parser.command("a b"); });
+attempt("an option of the same name", fun () { parser.command("verbose"); });
+attempt("positional and commands", () => parser.positional("file"));
+attempt("commands and positional", fun () { add.command("all"); });
+attempt("no choices", () => add.choiceOption("size", []));
+attempt("choice twice", () => add.choiceOption("size", ["s", "m", "s"]));
+attempt("empty choice", () => add.choiceOption("size", [""]));
+const result = parser.parseOrExit(["--color", "auto", "add", "Tea"]);
+attempt("not a list", fun () { result.getList("color"); });
+attempt("not a text", fun () { result.commandArguments()?.getString("tag"); });

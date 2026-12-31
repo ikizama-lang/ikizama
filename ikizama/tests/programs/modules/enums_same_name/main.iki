@@ -1,0 +1,18 @@
+// expect-output: main Red\npaint Blue\nmain Green\n
+// T32b: two enums with the same name, in two modules, in one union: told apart by their unique names.
+import io;
+import "paint.iki";
+
+enum Color { Red, Green }
+
+fun which(c : Color | paint::Color) : string {
+    if (c is Color) {
+        return "main " + c.name();
+    }
+    return "paint " + c.name();
+}
+
+io::println(which(Color::Red));
+io::println(which(paint::favorite()));
+const values : list<Color | paint::Color> = [Color::Green];
+io::println(which(values[0]));

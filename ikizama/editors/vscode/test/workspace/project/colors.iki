@@ -1,0 +1,2 @@
+// The colors of the shapes.
+export const RED = "red";

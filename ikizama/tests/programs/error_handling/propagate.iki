@@ -1,0 +1,86 @@
+// expect-output: 10\nbad digit\n7\nnone\nbad digit\n11\nsum failed: bad digit\n
+// T42: `x?` gives the value of x when it is not an error; an error is returned at once by the function, which must
+// be able to return it. Also in the middle of an expression (temporaries on the stack), in arguments and in loops.
+import io;
+import strings;
+use io::println;
+
+fun digit(text : string) : int | error {
+    if (text == "x") {
+        return error("bad digit");
+    }
+    return strings::parseInt(text);
+}
+
+fun sum(a : string, b : string) : int | error {
+    return 1 + digit(a)? + digit(b)?;
+}
+
+fun show(result : int | error) {
+    if (result is error) {
+        println(result.message);
+    }
+    else {
+        println($"{result}");
+    }
+}
+
+show(sum("4", "5"));
+show(sum("4", "x"));
+
+// In the arguments of a call, and with `none`.
+fun maybe(text : string) : int? | error {
+    if (text == "") {
+        return none;
+    }
+    return digit(text)?;
+}
+
+fun first(values : list<string>) : int? | error {
+    for (value in values) {
+        const n = maybe(value)?;
+        if (n is int) {
+            return n;
+        }
+    }
+    return none;
+}
+
+const found = first(["", "7"]);
+if (found is int) {
+    println($"{found}");
+}
+const nothing = first(["", ""]);
+if (nothing is none) {
+    println("none");
+}
+const failed = first(["", "x", "7"]);
+if (failed is error) {
+    println(failed.message);
+}
+
+// A method, and a closure.
+class Adder {
+    public var total : int;
+
+    fun add(text : string) : none | error {
+        this.total += digit(text)?;
+        return none;
+    }
+}
+
+const adder = Adder();
+const _r1 = adder.add("5");
+const _r2 = adder.add("6");
+println($"{adder.total}");
+
+fun outer() : string | error {
+    fun wrap(a : string) : string | error {
+        return $"{sum(a, a)?}";
+    }
+    return wrap("x");
+}
+const wrapped = outer();
+if (wrapped is error) {
+    println("sum failed: " + wrapped.message);
+}

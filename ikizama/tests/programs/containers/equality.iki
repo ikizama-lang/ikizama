@@ -1,0 +1,26 @@
+// expect-output: true\nfalse\ntrue\ntrue\nfalse\ntrue\nfalse\ntrue\n
+// T35: `==` compares the containers by content (the maps and the sets whatever their order), the elements as `==`
+// (the instances of a class by `equals` when it is `equatable`); `===` is the identity.
+import io;
+use io::println;
+
+#[derive(equatable)]
+class Point {
+    public const x : int;
+    fun init(x : int) {
+        this.x = x;
+    }
+}
+
+const a = [1, 2, 3];
+println(a == [1, 2, 3]);
+println(a == [3, 2, 1]);
+println({"x": [1], "y": [2]} == {"y": [2], "x": [1]});
+println([Point(1)] == [Point(1)]);
+println(a === [1, 2, 3]);
+println(a === a);
+const nested : list<map<string, int>> = [{"a": 1}];
+println(nested != [{"a": 1}]);
+const xs : deque<Point> = [Point(1)];
+const ys : deque<Point> = [Point(1)];
+println(xs == ys);

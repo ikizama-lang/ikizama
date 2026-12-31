@@ -1,0 +1,9 @@
+error[E0100]: expected `else` after the value of the `if`, found `;`
+ --> control_flow/error_if_expression_else.iki:5:28
+  |
+5 | const missing = if (true) 1;
+  |                            ^ expected `else`
+  |
+  = help: an `if` that gives a value needs an `else`: `if (a > b) a else b`
+
+error: could not compile `control_flow/error_if_expression_else.iki` due to 1 previous error

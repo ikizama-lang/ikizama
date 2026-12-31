@@ -1,0 +1,42 @@
+Item [0,0 400x300]
+  Column [0,0 380x270.94]
+    Row [0,0 256x30]
+      Button #save [0,0 80x30]
+        Text "Save" [23.8,6.53 32.4x16.94]
+        MouseArea [0,0 80x30]
+      Button #disabled [88,0 80x30] disabled
+        Text "Disabled" [99.28,6.53 57.44x16.94] disabled
+        MouseArea [88,0 80x30] disabled
+      Button #close [176,0 80x30]
+        Text "Close" [197.22,6.53 37.56x16.94]
+        MouseArea [176,0 80x30]
+    Text #status "idle" [0,40 23.52x16.94]
+    Rectangle #field [0,66.94 200x24]
+      Text #typed [0,66.94 0x16.94]
+    Rectangle #board [0,100.94 380x100]
+      Rectangle #place [300,150.94 40x40]
+      Rectangle #box [0,100.94 30x30]
+        MouseArea [0,100.94 30x30]
+    Flickable #list [0,210.94 200x60]
+      Item [0,210.94 49.05x338.79]
+        Column [0,210.94 49.05x338.79]
+          Text "Line 1" [0,210.94 37.37x16.94]
+          Text "Line 2" [0,227.88 40.22x16.94]
+          Text "Line 3" [0,244.82 40.33x16.94]
+          Text "Line 4" [0,261.76 40.72x16.94]
+          Text "Line 5" [0,278.7 39.98x16.94] offscreen
+          Text "Line 6" [0,295.64 40.36x16.94] offscreen
+          Text "Line 7" [0,312.58 39.6x16.94] offscreen
+          Text "Line 8" [0,329.52 40.34x16.94] offscreen
+          Text "Line 9" [0,346.46 40.36x16.94] offscreen
+          Text "Line 10" [0,363.39 46.2x16.94] offscreen
+          Text "Line 11" [0,380.33 43.07x16.94] offscreen
+          Text "Line 12" [0,397.27 45.91x16.94] offscreen
+          Text "Line 13" [0,414.21 46.02x16.94] offscreen
+          Text "Line 14" [0,431.15 46.42x16.94] offscreen
+          Text "Line 15" [0,448.09 45.68x16.94] offscreen
+          Text "Line 16" [0,465.03 46.05x16.94] offscreen
+          Text "Line 17" [0,481.97 45.29x16.94] offscreen
+          Text "Line 18" [0,498.91 46.03x16.94] offscreen
+          Text "Line 19" [0,515.85 46.05x16.94] offscreen
+          Text "Line 20" [0,532.79 49.05x16.94] offscreen

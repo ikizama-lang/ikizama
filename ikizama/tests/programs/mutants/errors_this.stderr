@@ -1,0 +1,16 @@
+error[E0218]: `this` is only available in the methods of a class
+ --> mutants/errors_this.iki:9:12
+  |
+9 |     return this.x;
+  |            ^^^^ not in a method
+
+error[E0216]: the enum `Shape` has no field 0
+  --> mutants/errors_this.iki:15:24
+   |
+15 |         other => other.0
+   |                        ^ not a member of `Shape`
+   |
+   = note: only `Shape::Circle` and `Shape::Square` have it
+   = help: test the variant first: `if (x is Shape::Circle) { ... }`
+
+error: could not compile `mutants/errors_this.iki` due to 2 previous errors

@@ -1,0 +1,87 @@
+# The benchmarks of ikizama/benchmarks (T38a), started by hand: the Release build of the chosen branch, and optionally
+# of a base to compare with, built and timed on the same runner (the times of reference.json belong to another
+# machine). The table goes in the summary of the run. Not part of CI: the times of a shared runner vary.
+name: Benchmarks
+
+on:
+  workflow_dispatch:
+    inputs:
+      base:
+        description: "Branch, tag or commit to compare with (empty: no comparison, only the times and Python)"
+        required: false
+        default: main
+      runs:
+        description: "Timed runs of each program"
+        required: false
+        default: "5"
+
+permissions:
+  contents: read
+
+env:
+  VCPKG_BINARY_SOURCES: clear;files,${{ github.workspace }}/.vcpkg-cache,read
+
+jobs:
+  benchmarks:
+    name: Ubuntu GCC Release benchmarks
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Install build tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ninja-build autoconf autoconf-archive automake libtool pkg-config
+
+      - name: Prepare vcpkg cache directory
+        run: mkdir -p "${{ github.workspace }}/.vcpkg-cache"
+
+      - name: Restore vcpkg binary cache
+        uses: actions/cache/restore@v4
+        with:
+          path: .vcpkg-cache
+          key: vcpkg-linux-${{ hashFiles('vcpkg.json', 'vcpkg-configuration.json', 'ikizama/cmake/dependencies/vcpkg.cmake') }}
+          restore-keys: vcpkg-linux-
+
+      - name: Build
+        run: |
+          cmake --preset linux-gcc-release -DIKIZAMA_BUILD_TESTS=OFF
+          cmake --build --preset linux-gcc-release --parallel --target ikizamac ikizama
+
+      - name: Build the base
+        if: inputs.base != ''
+        env:
+          BASE: ${{ inputs.base }}
+        run: |
+          git worktree add ../base "$BASE"
+          cd ../base
+          cmake --preset linux-gcc-release -DIKIZAMA_BUILD_TESTS=OFF
+          cmake --build --preset linux-gcc-release --parallel --target ikizamac ikizama
+
+      # The programs of this branch, timed with the executables of the base.
+      - name: Time the base
+        if: inputs.base != ''
+        env:
+          RUNS: ${{ inputs.runs }}
+        run: >
+          python3 ikizama/benchmarks/run.py --runs "$RUNS"
+          --build-dir ../base/out/build/linux-gcc-release --no-reference --save base.json
+
+      - name: Time the branch
+        shell: bash  # with pipefail: a failure of run.py is not hidden by tee
+        env:
+          RUNS: ${{ inputs.runs }}
+          BASE: ${{ inputs.base }}
+        run: |
+          reference=(--no-reference)
+          if [ -f base.json ]; then reference=(--reference base.json); fi
+          python3 ikizama/benchmarks/run.py --python --runs "$RUNS" "${reference[@]}" | tee benchmarks.txt
+          {
+            echo '### Benchmarks'
+            if [ -f base.json ]; then echo "Compared with \`$BASE\`, on the same runner."; fi
+            echo '```'
+            cat benchmarks.txt
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"

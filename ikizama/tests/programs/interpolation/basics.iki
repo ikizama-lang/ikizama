@@ -1,0 +1,20 @@
+// expect-output: Hana has 7 HP\n{braces} and 'quotes' and "quotes"\nnested <14>\nmap 1, list 2\nnone true -3 2.5\nsingle quotes 7\nx=3\nempty: \n日本語 7\n
+// T44a: interpolated strings, `$"..."`: the placeholders are expressions of any of the types none, bool, int, real
+// and string; `{{` and `}}` are braces.
+import io;
+
+const name = "Hana";
+var hp = 7;
+hp = hp + 0;
+io::println($"{name} has {hp} HP");
+io::println($"{{braces}} and 'quotes' and \"quotes\"");
+io::println($"nested {$"<{hp * 2}>"}");
+io::println($"map { {"a": 1}["a"] }, list {[1, 2][1]}");
+io::println($"{none} {true} {-3} {2.5}");
+io::println($'single quotes {hp}');
+fun show(x : int) : string {
+    return $"x={x}";
+}
+io::println(show(3));
+io::println($"empty: {""}");
+io::println($"日本語 {hp}");

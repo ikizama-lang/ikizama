@@ -1,0 +1,170 @@
+// Drag and drop and the clipboard (U26, docs/dragdrop.md): two lists of tasks, whose rows are reordered and dragged from
+// one list to the other; texts dragged onto a list become tasks; files dragged from the file manager are attached;
+// a task is copied and pasted through the clipboard.
+//
+//     ikizama-gui gui/examples/dragdrop.ikui
+//
+// Drag a row to another place or to the other list (with Ctrl: a copy); drag a text from a field or from another
+// application onto a list; drop files on the box on the right; Copy and Paste use the clipboard of the system.
+import controls;
+import path;
+import ui;
+
+export class Task {
+    public const title : string;
+
+    fun init(title : string) {
+        this.title = title;
+    }
+}
+
+// The format of a task, for the clipboard: other applications take its text.
+const taskFormat = "application/x-ikizama-task";
+
+// A row: the task it shows is the data of a drag that goes to another list (`e.source is TaskRow`).
+export component TaskRow : controls::ListItem {
+    public property task : Task = Task("");
+    text: task.title;
+    icon: "grip-vertical";
+}
+
+// A list of tasks: its rows go to other places in it and to the other list.
+export component TaskList : controls::ListView {
+    public property tasks : ui::ListModel<Task> = ui::ListModel<Task>();
+
+    reorderable: true;
+    dropKeys: ["application/x-ikizama-row", "text/plain"];
+
+    for (task in tasks) {
+        TaskRow { task: task; }
+    }
+
+    // A row of the other list, or a text.
+    onDropped(e, index) {
+        const source = e.source;
+
+        if (source is TaskRow) {
+            tasks.insert(index, source.task);
+        }
+        elif (e.data.text != none) {
+            tasks.insert(index, Task(e.data.text ?? ""));
+        }
+        else {
+            e.ignore();
+        }
+    }
+
+    // Moved to the other list: it goes from here (a copy stays).
+    onDragFinished(index, action) {
+        if (action == ui::DropAction::Move) {
+            tasks.removeAt(index);
+        }
+    }
+}
+
+export component Main : controls::Window {
+    title: "Tasks";
+    width: 680.0;
+    height: 420.0;
+
+    public const todo : ui::ListModel<Task> = ui::ListModel(
+        [Task("Write the report"), Task("Call the bank"), Task("Buy coffee"), Task("Plan the trip")]
+    );
+    public const done : ui::ListModel<Task> = ui::ListModel([Task("Water the plants")]);
+    public const files : ui::ListModel<string> = ui::ListModel<string>();
+
+    ui::ColumnLayout {
+        anchors.fill: parent;
+        anchors.margins: controls::theme.spacingLarge;
+        spacing: controls::theme.spacing;
+
+        ui::RowLayout {
+            layout.fillWidth: true;
+            layout.fillHeight: true;
+            spacing: controls::theme.spacingLarge;
+
+            controls::GroupBox {
+                title: "To do";
+                layout.fillWidth: true;
+                layout.fillHeight: true;
+                TaskList { id: todoList; name: "todo"; layout.fillWidth: true; layout.fillHeight: true; tasks: todo; }
+            }
+            controls::GroupBox {
+                title: "Done";
+                layout.fillWidth: true;
+                layout.fillHeight: true;
+                TaskList { id: doneList; name: "done"; layout.fillWidth: true; layout.fillHeight: true; tasks: done; }
+            }
+            controls::GroupBox {
+                id: attachments;
+                name: "files";
+                title: "Files";
+                layout.fillWidth: true;
+                layout.fillHeight: true;
+                ui::Rectangle {
+                    layout.fillWidth: true;
+                    layout.fillHeight: true;
+                    radius: controls::theme.radius;
+                    color:
+                        if (fileDrop.containsDrag) controls::theme.accent.mix(controls::theme.surface, 0.85)
+                        else controls::theme.surface;
+                    ui::Column {
+                        anchors.fill: parent;
+                        anchors.margins: controls::theme.spacing;
+                        spacing: controls::theme.spacingSmall;
+                        if (files.count == 0) controls::Label {
+                            text: "Drop files here";
+                            style: controls::TextStyle::Caption;
+                        }
+                        for (file in files) controls::Label { text: file; elide: ui::TextElide::Middle; width: 180.0; }
+                    }
+                    ui::DropArea {
+                        id: fileDrop;
+                        anchors.fill: parent;
+                        keys: ["text/uri-list"];
+                        onDropped(e) {
+                            for (file in e.data.files) {
+                                files.append(path::basename(file));
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        ui::RowLayout {
+            layout.fillWidth: true;
+            spacing: controls::theme.spacing;
+
+            controls::TextField { id: entry; name: "entry"; layout.fillWidth: true; placeholder: "A new task"; }
+            controls::Button {
+                text: "Add";
+                icon: "plus";
+                enabled: entry.text != "";
+                onClicked {
+                    todo.append(Task(entry.text));
+                    entry.text = "";
+                }
+            }
+            controls::Button {
+                text: "Copy";
+                icon: "copy";
+                enabled: todoList.currentIndex >= 0;
+                onClicked {
+                    const task = todo.get(todoList.currentIndex);
+                    ui::clipboard().setData(ui::MimeData(text: task.title).withText(taskFormat, task.title));
+                }
+            }
+            controls::Button {
+                text: "Paste";
+                icon: "clipboard-paste";
+                enabled: ui::clipboard().hasText;
+                onClicked {
+                    ui::clipboard().read(fun (data) {
+                        todo.append(Task(data.getText(taskFormat) ?? data.text ?? ""));
+                    });
+                }
+            }
+        }
+    }
+}

@@ -1,0 +1,9 @@
+error[E0002]: unterminated string
+ --> interpolation/unterminated.iki:3:14
+  |
+3 | const text = $"value {1 + 2
+  |              ^^^^^^^^^^^^^^ the string starts here and is not closed on this line
+  |
+  = help: close the string with the quote it starts with; a line break inside a string is written `\n`, or the string is a multi-line one between `"""` lines
+
+error: could not compile `interpolation/unterminated.iki` due to 1 previous error

@@ -1,0 +1,12 @@
+// Each line is recovered on its own.
+// expect-error: parse 6:17 E0100 expected `;` after the value of the property, found identifier `height`
+import io;
+
+component Panel : io::Item {
+    width: 100.0
+    height: 20.0;
+    io::Text { text: "a" }
+    property size : int = 1
+    signal moved(x : int)
+    onMoved(x) { }
+}

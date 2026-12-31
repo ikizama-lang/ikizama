@@ -1,0 +1,4 @@
+// expect-error: runtime 4:9 E0505 strings::parseInt: "12 " is not an integer
+// expect-trace: strings::parseInt <script>:4
+import strings;
+var x = strings::parseInt("12 ");

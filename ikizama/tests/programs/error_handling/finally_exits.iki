@@ -1,0 +1,32 @@
+// expect-error: compile 9:9 E0404 `return` cannot leave a `finally` block
+// T42: a finally block always completes: `return`, `?` and the `break`/`continue` to a loop around it cannot leave it
+// (a loop inside it is fine). A panic can.
+
+fun f() : int | error {
+    try {
+        return 1;
+    } finally {
+        return 2;
+    }
+}
+
+fun _g() : int | error {
+    try {
+        return 1;
+    } finally {
+        const _x = f()?;
+    }
+}
+
+while (true) {
+    try {
+        break;
+    } finally {
+        for (var i = 0; i < 2; i += 1) {
+            if (i == 1) {
+                break;
+            }
+        }
+        continue;
+    }
+}

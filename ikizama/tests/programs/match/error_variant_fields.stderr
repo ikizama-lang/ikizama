@@ -1,0 +1,69 @@
+warning[W0003]: function `f` is never used
+ --> match/error_variant_fields.iki:6:5
+  |
+6 | fun f(s : Shape) : int {
+  |     ^
+  |
+  = help: if this is intentional, prefix it with an underscore: `_f`
+  = fix: prefix it with an underscore (intentionally unused) (to review)
+  |
+6 - fun f(s : Shape) : int {
+6 + fun _f(s : Shape) : int {
+
+error[E0344]: `Shape::Circle` has 1 field, the pattern matches 2
+ --> match/error_variant_fields.iki:8:9
+  |
+8 |         Shape::Circle(a, b) => {}
+  |         ^^^^^^^^^^^^^^^^^^^ 2 fields
+  |
+  = help: its fields are matched as `Shape::Circle(_)`
+
+error[E0344]: the fields of `Shape::Circle` have no names
+ --> match/error_variant_fields.iki:9:9
+  |
+9 |         Shape::Circle { radius } => {}
+  |         ^^^^^^^^^^^^^^^^^^^^^^^^ matched by name
+  |
+  = help: its fields are matched as `Shape::Circle(_)`
+
+error[E0344]: the fields of `Shape::Rect` have names
+  --> match/error_variant_fields.iki:10:9
+   |
+10 |         Shape::Rect(w, h) => {}
+   |         ^^^^^^^^^^^^^^^^^ matched by position
+   |
+   = help: its fields are matched as `Shape::Rect { width, height }`
+
+error[E0344]: `Shape::Rect` has no field `w`
+  --> match/error_variant_fields.iki:11:23
+   |
+11 |         Shape::Rect { w } => {}
+   |                       ^ not a field of `Shape::Rect`
+   |
+   = help: its fields are matched as `Shape::Rect { width, height }`
+
+error[E0344]: the field `width` is matched twice
+  --> match/error_variant_fields.iki:12:30
+   |
+12 |         Shape::Rect { width, width: w } => {}
+   |                       -----  ^^^^^ matched again
+   |                       |
+   |                       first matched here
+
+error[E0344]: `Shape::Empty` has no fields
+  --> match/error_variant_fields.iki:13:9
+   |
+13 |         Shape::Empty(x) => {}
+   |         ^^^^^^^^^^^^^^^ a variant without data
+   |
+   = help: a variant without data is matched by its name: `Shape::Empty`
+
+error[E0344]: `Shape` is not a variant of an enum with data
+  --> match/error_variant_fields.iki:14:9
+   |
+14 |         Shape(x) => {}
+   |         ^^^^^ not a variant
+   |
+   = note: only the variants of an enum with data have fields to match: `Shape::Circle(r)`, `Shape::Rect { width, height }`
+
+error: could not compile `match/error_variant_fields.iki` due to 7 previous errors; 1 warning emitted

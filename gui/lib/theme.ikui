@@ -1,0 +1,266 @@
+// The theme of the controls (U20, gui/docs/controls.md): the colors, the sizes and the texts that every control reads,
+// by what they are for. `theme` is the one in use: it follows `ui::appearance()` (light or dark, the accent, the density),
+// and an application gives its own with `theme.source = MyTheme();`.
+import ui;
+
+const appearance = ui::appearance();
+
+// One of the four looks of a color: light and dark, each with its high contrast.
+fun look(
+    dark : bool,
+    highContrast : bool,
+    light : string,
+    night : string,
+    strongLight : string,
+    strongNight : string
+) : ui::Color {
+    if (highContrast) {
+        return ui::color(if (dark) strongNight else strongLight);
+    }
+    return ui::color(if (dark) night else light);
+}
+
+// The size for the density.
+fun dense(density : ui::Density, compact : real, normal : real, touch : real) : real {
+    return match (density) {
+        ui::Density::Compact => compact,
+        ui::Density::Normal => normal,
+        ui::Density::Touch => touch,
+    };
+}
+
+// White or almost black, the one that reads on the color.
+export fun textOn(color : ui::Color) : ui::Color {
+    const white = ui::color("white");
+    const black = ui::color("#111114");
+    return if (color.contrast(white) >= 4.5 || color.contrast(white) > color.contrast(black)) white else black;
+}
+
+// The color moved toward the text until it reads on the background (a contrast of 4.5): an accent as a text.
+export fun readableOn(color : ui::Color, background : ui::Color, text : ui::Color) : ui::Color {
+    for (step in range(0, 10)) {
+        const candidate = color.mix(text, step.toReal() / 10.0);
+        if (candidate.contrast(background) >= 4.5) {
+            return candidate;
+        }
+    }
+    return text;
+}
+
+// The values that the controls read. A theme of an application extends it and gives the ones it changes; the others
+// follow them (`accentHover` is made from `accent`).
+export component Theme {
+    // The colors are for a dark background: `ui::appearance().dark`.
+    #[ui::metadata("Mode")]
+    property dark : bool = appearance.dark;
+    // Stronger borders and texts: `ui::appearance().highContrast`.
+    #[ui::metadata("Mode")]
+    property highContrast : bool = appearance.highContrast;
+    // How large the controls are: `ui::appearance().density`.
+    #[ui::metadata("Mode")]
+    property density : ui::Density = appearance.density;
+
+    // The background of a window.
+    #[ui::metadata("Colors")]
+    property background : ui::Color = look(dark, highContrast, "#f6f6f8", "#17171a", "white", "black");
+    // What lies on the background: a card, a panel, a list.
+    #[ui::metadata("Colors")]
+    property surface : ui::Color = look(dark, highContrast, "white", "#212126", "white", "black");
+    // What floats over the rest: a menu, a dialog.
+    #[ui::metadata("Colors")]
+    property raised : ui::Color = look(dark, highContrast, "white", "#2a2a31", "white", "black");
+    // The fill of a control, and under the mouse and while it is held.
+    #[ui::metadata("Colors")]
+    property control : ui::Color = look(dark, highContrast, "#ebebef", "#33333b", "white", "black");
+    #[ui::metadata("Colors")]
+    property controlHover : ui::Color = control.mix(text, 0.06);
+    #[ui::metadata("Colors")]
+    property controlPressed : ui::Color = control.mix(text, 0.14);
+    // A line between two parts, the edge of a surface.
+    #[ui::metadata("Colors")]
+    property border : ui::Color = look(dark, highContrast, "#dcdce3", "#3b3b44", "black", "white");
+    // The edge that tells where a control is: the box of a check box, a field (a contrast of 3 with the surface).
+    #[ui::metadata("Colors")]
+    property borderStrong : ui::Color = look(dark, highContrast, "#85858f", "#82828e", "black", "white");
+    // The texts: the main one, what matters less, what cannot be used.
+    #[ui::metadata("Colors")]
+    property text : ui::Color = look(dark, highContrast, "#1b1b1f", "#f2f2f4", "black", "white");
+    #[ui::metadata("Colors")]
+    // U28: readable on the background of what is selected too (a detail of a row).
+    property textMuted : ui::Color = readableOn(
+        look(dark, highContrast, "#5f5f6a", "#a9a9b5", "#1f1f1f", "#e6e6e6"),
+        selection,
+        text
+    );
+    #[ui::metadata("Colors")]
+    property textDisabled : ui::Color = look(dark, highContrast, "#9d9da8", "#6a6a76", "#595959", "#a6a6a6");
+    // The color of the application: the main button, what is selected; `ui::appearance().accent` when it is set.
+    #[ui::metadata("Colors")]
+    property accent : ui::Color = appearance.accent ?? ui::color("#5750d9");
+    #[ui::metadata("Colors")]
+    property accentHover : ui::Color = accent.mix(textOn(accent), 0.12);
+    #[ui::metadata("Colors")]
+    property accentPressed : ui::Color = accent.mix(textOn(accent), 0.22);
+    // A text or an icon on the accent.
+    #[ui::metadata("Colors")]
+    property textOnAccent : ui::Color = textOn(accent);
+    // The accent as a text (a link), as readable as the texts on the background and on what lies on it.
+    #[ui::metadata("Colors")]
+    property accentText : ui::Color = readableOn(
+        readableOn(accent, background, text),
+        if (dark) raised else surface,
+        text
+    );
+    // The background of what is selected among the others.
+    #[ui::metadata("Colors")]
+    property selection : ui::Color = surface.mix(accent, if (dark) 0.35 else 0.16);
+    // The states of a value or of a message.
+    #[ui::metadata("Colors")]
+    property error : ui::Color = look(dark, highContrast, "#c2262c", "#ff6b6f", "#a00000", "#ff9090");
+    #[ui::metadata("Colors")]
+    property warning : ui::Color = look(dark, highContrast, "#8f5600", "#f0a63a", "#6b4000", "#ffc870");
+    #[ui::metadata("Colors")]
+    property success : ui::Color = look(dark, highContrast, "#1a7442", "#4cc38a", "#005c28", "#7ee2b0");
+    // The ring around the control with the focus of the keyboard.
+    #[ui::metadata("Colors")]
+    property focus : ui::Color = if (highContrast) text else accentText;
+    // The shadow of what floats.
+    #[ui::metadata("Colors")]
+    property shadow : ui::Color = ui::color(if (dark) "#00000080" else "#16161d29");
+
+    // The family of the texts (empty: the one of the library, Inter) and the scale of their sizes.
+    #[ui::metadata("Text")]
+    property fontFamily : string = "";
+    // U28: how much larger the texts (and the controls around them) are: the one the user asks of the system.
+    #[ui::metadata("Text", minimum = 0.5, maximum = 4.0)]
+    property textScale : real = appearance.textScale;
+    #[ui::metadata("Text", minimum = 6.0)]
+    property captionSize : real = textScale * dense(density, 11.0, 12.0, 13.0);
+    #[ui::metadata("Text", minimum = 6.0)]
+    property fontSize : real = textScale * dense(density, 13.0, 14.0, 16.0);
+    #[ui::metadata("Text", minimum = 6.0)]
+    property subtitleSize : real = textScale * dense(density, 14.0, 16.0, 18.0);
+    #[ui::metadata("Text", minimum = 6.0)]
+    property titleSize : real = textScale * dense(density, 18.0, 20.0, 23.0);
+    #[ui::metadata("Text", minimum = 6.0)]
+    property headingSize : real = textScale * dense(density, 25.0, 28.0, 32.0);
+    // The weights: of a text, of the label of a control, of a title.
+    #[ui::metadata("Text", minimum = 100.0, maximum = 900.0, step = 100.0)]
+    property fontWeight : int = 400;
+    #[ui::metadata("Text", minimum = 100.0, maximum = 900.0, step = 100.0)]
+    property labelWeight : int = 500;
+    #[ui::metadata("Text", minimum = 100.0, maximum = 900.0, step = 100.0)]
+    property titleWeight : int = 650;
+
+    // The space between two controls, and between what belongs together and what does not.
+    #[ui::metadata("Sizes", minimum = 0.0)]
+    property spacingSmall : real = dense(density, 3.0, 4.0, 6.0);
+    #[ui::metadata("Sizes", minimum = 0.0)]
+    property spacing : real = dense(density, 6.0, 8.0, 12.0);
+    #[ui::metadata("Sizes", minimum = 0.0)]
+    property spacingLarge : real = dense(density, 12.0, 16.0, 24.0);
+    // The space inside a page or a panel, around what it holds.
+    #[ui::metadata("Sizes", minimum = 0.0)]
+    property pagePadding : real = dense(density, 12.0, 20.0, 24.0);
+    // The height of a control with a line of text, and the space between its edge and its text.
+    #[ui::metadata("Sizes", minimum = 0.0)]
+    property controlHeight : real = textScale * dense(density, 26.0, 32.0, 44.0);
+    #[ui::metadata("Sizes", minimum = 0.0)]
+    property controlPadding : real = dense(density, 10.0, 14.0, 20.0);
+    // The box of a check box, the circle of a radio button, the icon of a control.
+    #[ui::metadata("Sizes", minimum = 0.0)]
+    property indicatorSize : real = textScale * dense(density, 16.0, 18.0, 24.0);
+
+    // The corners: of what is inside a control, of a control, of a surface.
+    #[ui::metadata("Shape", minimum = 0.0)]
+    property radiusSmall : real = 4.0;
+    #[ui::metadata("Shape", minimum = 0.0)]
+    property radius : real = 6.0;
+    #[ui::metadata("Shape", minimum = 0.0)]
+    property radiusLarge : real = 10.0;
+    #[ui::metadata("Shape", minimum = 0.0)]
+    property borderWidth : real = 1.0;
+    // The ring of the focus: its width and its distance from the control.
+    #[ui::metadata("Shape", minimum = 0.0)]
+    property focusWidth : real = if (highContrast) 3.0 else 2.0;
+    #[ui::metadata("Shape", minimum = 0.0)]
+    property focusGap : real = 2.0;
+
+    // How long the changes take, in milliseconds (the answer to the mouse, something that appears, a page that moves),
+    // and their curve, for the animations (U15).
+    #[ui::metadata("Motion", minimum = 0.0)]
+    property durationShort : int = 90;
+    #[ui::metadata("Motion", minimum = 0.0)]
+    property duration : int = 180;
+    #[ui::metadata("Motion", minimum = 0.0)]
+    property durationLong : int = 320;
+    #[ui::metadata("Motion")]
+    property curve : string = "out-cubic";
+}
+
+// The theme in use: the values of its `source`. The controls read this one, always the same object, so another source
+// reaches them all as a change of these values.
+export component CurrentTheme : Theme {
+    // Where the values come from: `theme.source = MyTheme();`.
+    property source : Theme = Theme();
+
+    dark: source.dark;
+    highContrast: source.highContrast;
+    density: source.density;
+
+    background: source.background;
+    surface: source.surface;
+    raised: source.raised;
+    control: source.control;
+    controlHover: source.controlHover;
+    controlPressed: source.controlPressed;
+    border: source.border;
+    borderStrong: source.borderStrong;
+    text: source.text;
+    textMuted: source.textMuted;
+    textDisabled: source.textDisabled;
+    accent: source.accent;
+    accentHover: source.accentHover;
+    accentPressed: source.accentPressed;
+    textOnAccent: source.textOnAccent;
+    accentText: source.accentText;
+    selection: source.selection;
+    error: source.error;
+    warning: source.warning;
+    success: source.success;
+    focus: source.focus;
+    shadow: source.shadow;
+
+    fontFamily: source.fontFamily;
+    textScale: source.textScale;
+    captionSize: source.captionSize;
+    fontSize: source.fontSize;
+    subtitleSize: source.subtitleSize;
+    titleSize: source.titleSize;
+    headingSize: source.headingSize;
+    fontWeight: source.fontWeight;
+    labelWeight: source.labelWeight;
+    titleWeight: source.titleWeight;
+
+    spacingSmall: source.spacingSmall;
+    spacing: source.spacing;
+    spacingLarge: source.spacingLarge;
+    pagePadding: source.pagePadding;
+    controlHeight: source.controlHeight;
+    controlPadding: source.controlPadding;
+    indicatorSize: source.indicatorSize;
+
+    radiusSmall: source.radiusSmall;
+    radius: source.radius;
+    radiusLarge: source.radiusLarge;
+    borderWidth: source.borderWidth;
+    focusWidth: source.focusWidth;
+    focusGap: source.focusGap;
+
+    durationShort: source.durationShort;
+    duration: source.duration;
+    durationLong: source.durationLong;
+    curve: source.curve;
+}
+
+export const theme = CurrentTheme();

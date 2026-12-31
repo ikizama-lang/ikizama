@@ -1,0 +1,131 @@
+// A ledger made up to try the application: the same at every run (a generator of random numbers with a seed).
+import math;
+import "dates.iki";
+import "ledger.iki";
+import "money.iki";
+
+use dates::Date;
+use dates::Month;
+use ledger::Category;
+use ledger::Entry;
+use ledger::Ledger;
+use money::Money;
+
+export const lastMonth = Month(2026, 12);
+
+// What comes back every month: the day, the payee, the category, the cents.
+const fixed = [
+    (1, "Rent", Category::Home, -78000),
+    (3, "Fibra Internet", Category::Home, -2990),
+    (5, "Gym", Category::Health, -3900),
+    (8, "Music streaming", Category::Leisure, -1099),
+    (12, "Transit pass", Category::Transport, -3500),
+];
+
+// What comes now and then: the payee, the category, the least and the most, in cents, how many times a month at most.
+const usual = [
+    ("Green market", Category::Food, 900, 4200, 7),
+    ("Bakery Aurora", Category::Food, 250, 900, 9),
+    ("Trattoria da Lina", Category::Food, 1800, 5200, 3),
+    ("Power company", Category::Home, 4200, 9800, 1),
+    ("Fuel station", Category::Transport, 2500, 6000, 2),
+    ("Pharmacy", Category::Health, 600, 3500, 2),
+    ("Cinema Odeon", Category::Leisure, 800, 2600, 2),
+    ("Bookshop", Category::Leisure, 1100, 4800, 2),
+    ("Clothes & co.", Category::Shopping, 2500, 14000, 2),
+    ("Hardware store", Category::Shopping, 700, 6500, 1),
+];
+
+const trips = [(4, "Train to Trieste", 8650), (8, "Hotel on the lake", 46200), (10, "Flight to Osaka", 61800)];
+
+// Those who live in the house of the ledger.
+const people = ["Aiko", "Bruno", "Chiara", "Daniel", "Emi", "Farid", "Greta", "Hugo", "Ines", "Jun", "Kei", "Lena"];
+
+export const housePeople = people.length();
+export const houseMonths = 312;
+
+// With more than one person the notes say who.
+export fun entriesOf(last : Month, months : int, persons : int = 1, seed : int = 7) : generator<Entry> {
+    const random = math::Random(seed);
+    var id = 0;
+
+    fun entry(month : Month, day : int, payee : string, category : Category, cents : int, note : string) : Entry {
+        id += 1;
+        // Before the last year everything was less: the prices by 2% for each year, the wages by 1.5%.
+        const less = (last.year - month.year).toReal() * (if (category == Category::Income) 0.015 else 0.02);
+        const then = Money(cents).times(1.0 - math::min(less, 0.9));
+        return Entry(id, Date(month, math::min(day, month.days())), payee, category, then, note);
+    }
+
+    for (n in range(1 - months, 1)) {
+        const month = last.plus(n);
+
+        for (person in range(0, persons)) {
+            const who = if (persons == 1) "" else people[person % people.length()];
+            yield entry(month, 27, "Studio Kanda", Category::Income, 218000, if (who == "") "Salary" else who);
+
+            if (random.chance(0.4)) {
+                const day = random.nextInt(2, 25);
+                const cents = random.nextInt(120, 480) * 100;
+                yield entry(month, day, "Translations", Category::Income, cents, who);
+            }
+
+            for ((day, payee, category, cents) in fixed) {
+                yield entry(month, day, payee, category, cents, who);
+            }
+
+            for ((payee, category, low, high, times) in usual) {
+                // More presents in December.
+                const more = if (month.number == 12 && category == Category::Shopping) 3 else 0;
+
+                for (_time in range(0, random.nextInt(1, times) + more)) {
+                    yield entry(month, random.nextInt(1, 28), payee, category, -random.nextInt(low, high), who);
+                }
+            }
+
+            for ((number, payee, cents) in trips) {
+                if (month.number == number) {
+                    yield entry(month, 14, payee, Category::Travel, -cents, if (who == "") "Holidays" else who);
+                }
+            }
+        }
+    }
+}
+
+fun budgetsOf(persons : int) : map<Category, Money> {
+    return {
+        Category::Food: Money(35000 * persons),
+        Category::Home: Money(92000 * persons),
+        Category::Transport: Money(12000 * persons),
+        Category::Health: Money(9000 * persons),
+        Category::Leisure: Money(10000 * persons),
+        Category::Shopping: Money(20000 * persons),
+        Category::Travel: Money(30000 * persons),
+    };
+}
+
+// A year of a person: some hundreds of entries.
+export fun ledgerOf(months : int = 12, persons : int = 1) : Ledger {
+    return Ledger(entriesOf(lastMonth, months, persons).toList(), budgetsOf(persons));
+}
+
+// Twenty-six years of a house shared by twelve people: more than 100,000 entries, what the application starts with.
+export fun houseLedger() : Ledger {
+    return ledgerOf(houseMonths, housePeople);
+}
+
+// The same, a step at a time.
+export fun makingHouse() : generator<ledger::Step> {
+    const entries : list<Entry> = [];
+    const first = lastMonth.plus(1 - houseMonths).index();
+
+    for (entry in entriesOf(lastMonth, houseMonths, housePeople)) {
+        entries.push(entry);
+
+        if (entries.length() % ledger::entriesOfAStep == 0) {
+            yield (entry.date.month.index() - first).toReal() / houseMonths.toReal();
+        }
+    }
+
+    yield Ledger(entries, budgetsOf(housePeople));
+}

@@ -1,0 +1,5 @@
+// expect-error: runtime 5 floating point division by 0.0
+// T16a: with a constant 0.0 the division is a compile error; with a variable it fails at run time.
+
+var zero : real = 0.0;
+42.2 / zero;

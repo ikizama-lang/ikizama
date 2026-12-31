@@ -1,0 +1,13 @@
+// expect-error: compile 8:18 E0351 the int literal `9007199254740993` has no exact `real` value
+// compile-flags: -A W0001
+// T90: above 2^53 not every int is a real.
+import math;
+
+const a : real = 9007199254740992;
+const b : real = -9007199254740994;
+const c : real = 9007199254740993;
+const d : real = -9_007_199_254_740_993;
+const e : real? = 0x7fffffffffffffff;
+const f = math::max(0.5, 9007199254740993);
+const g : int | real = 9007199254740993;
+const h : real = 9007199254740993.0;

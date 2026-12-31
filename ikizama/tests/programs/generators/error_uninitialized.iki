@@ -1,0 +1,8 @@
+// expect-error: compile 8:5 E0205 variable `values` of type `generator<int>` must be initialized
+// T43: a generator has no default value.
+fun numbers() : generator<int> {
+    yield 1;
+}
+
+var _later : generator<int>? = numbers();
+var values : generator<int>;

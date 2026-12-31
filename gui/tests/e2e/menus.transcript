@@ -1,0 +1,101 @@
+# U25: the menus of the gallery driven from outside: the bar with the mouse and the keys, a submenu, the shortcuts of the
+# actions, a context menu.
+ok: 1 window
+window "Gallery" 940x720
+
+> click Tab "Menus"
+ok
+- @49 group "Button" (and 6 inside)
+- @74 group "ToolBar and ToolButton" (and 9 inside)
+~ @4 tablist #pages +value=Menus -value=Buttons
+~ @1291 tab "Buttons" -selected
+~ @1341 tab "Menus" +focused +selected
++ @19 button #previous "Previous tabs" [20,8 26x35]
++ @1087 menubar #bar [20,64 680x32] (and 3 inside)
++ @1093 toolbar [20,96 680x41] (and 5 inside)
++ @1114 label "Right-click here, or press the key Menu" [248.79,201.74 222.42x14.52]
++ @1116 label #menusTold "Nothing done yet, zoom 100%" [20,297 199.25x16.94]
++ @1119 textbox #edit "A field has its own menu" [30.5,337.47 175x16.94]
+
+> click MenuBarItem "File"
+ok
+~ @1341 tab "Menus" -focused
+~ @1407 menuitem "File" +expanded -collapsed
++ @1570 menu "File" [24,100 191x152] focused (and 6 inside)
+
+> tree Menu --interactive
+ok
+@1573 menuitem "New" [24,104 191x27.2] shortcut=Ctrl+N
+@1580 menuitem "Open..." [24,131.2 191x27.2] shortcut=Ctrl+O
+@1587 menuitem "Open recent" [24,158.4 191x27.2] collapsed haspopup
+@1597 menuitem "Save" [24,193.6 191x27.2] shortcut=Ctrl+S
+@1604 menuitem "Save as..." [24,220.8 191x27.2] disabled shortcut=Ctrl+Shift+S
+
+> hover MenuItem "Open recent"
+ok
+~ @1570 menu "File" -focused
+~ @1587 menuitem "Open recent" +expanded -collapsed
++ @1610 menu "Open recent" [219,158 140x90] focused (and 3 inside)
+
+> click MenuItem "letters.txt"
+ok
+- @1570 menu "File" (and 6 inside)
+- @1610 menu "Open recent" (and 3 inside)
+~ @1341 tab "Menus" +focused
+~ @1407 menuitem "File" +collapsed -expanded
+~ @1116 label #menusTold "Open letters.txt, zoom 100%" (was "Nothing done yet, zoom 100%")
+
+> get #menusTold text
+ok
+Open letters.txt, zoom 100%
+
+> key Alt+V Down Return
+ok
+~ @1116 label #menusTold "Open letters.txt, zoom 75%" (was "Open letters.txt, zoom 100%")
+
+> get #menusTold text
+ok
+Open letters.txt, zoom 75%
+
+> key Ctrl+S Ctrl+B
+ok
+~ @1104 button #boldButton "Bold" +checked
+~ @1116 label #menusTold "Saved 1, zoom 75%" (was "Open letters.txt, zoom 75%")
+
+> get #menusTold text
+ok
+Saved 1, zoom 75%
+
+> get #boldButton states
+ok
+visible enabled checked
+
+> click #sheet --button right
+ok
+~ @1341 tab "Menus" -focused
++ @1652 menu #sheetMenu [360,209 145x98] focused (and 4 inside)
+
+> tree #sheetMenu --interactive
+ok
+@1655 menuitemcheckbox "Bold" [360,213 145x27.2] checked shortcut=Ctrl+B
+@1662 menuitemcheckbox "Italic" [360,240.2 145x27.2] shortcut=Ctrl+I
+@1671 menuitem "Reset the zoom" [360,275.4 145x27.2]
+
+> key Escape
+ok
+- @1652 menu #sheetMenu (and 4 inside)
+
+> focus #sheet
+ok
+
+> key Shift+F10 R
+ok
+~ @1116 label #menusTold "Saved 1, zoom 100%" (was "Saved 1, zoom 75%")
+
+> get #menusTold text
+ok
+Saved 1, zoom 100%
+
+> check
+ok: no problem
+

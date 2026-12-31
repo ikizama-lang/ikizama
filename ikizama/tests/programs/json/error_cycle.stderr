@@ -1,0 +1,9 @@
+error[E0505]: json::Value.push: the value holds the array or object it is put in
+ --> json/error_cycle.iki:7:1
+  |
+7 | inner.push(outer);
+  | ^^^^^^^^^^^^^^^^^
+  |
+  = note: stack trace (innermost call first):
+            at json::Value::push (native)
+            at <script> (json/error_cycle.iki:7)

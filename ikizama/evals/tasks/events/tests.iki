@@ -1,0 +1,53 @@
+import "solution.iki";
+
+#[test]
+fun sendsInOrder() {
+    const channel = solution::Channel<int>();
+    const seen : list<string> = [];
+    channel.subscribe(fun (n) {
+        seen.push($"a{n}");
+    });
+    const stop = channel.subscribe(fun (n) {
+        seen.push($"b{n}");
+    });
+    assert(channel.send(1) == 2);
+    stop();
+    stop();
+    assert(channel.send(2) == 1);
+    assert(seen == ["a1", "b1", "a2"]);
+}
+
+#[test]
+fun onlyOnce() {
+    const channel = solution::Channel<string>();
+    const seen : list<string> = [];
+    channel.once(fun (text) {
+        seen.push(text);
+    });
+    assert(channel.send("x") == 1);
+    assert(channel.send("y") == 0);
+    assert(seen == ["x"]);
+}
+
+#[test]
+fun changesWhileSending() {
+    const channel = solution::Channel<int>();
+    const seen : list<string> = [];
+    const stops : list<() -> none> = [];
+    channel.subscribe(fun (n) {
+        seen.push($"first{n}");
+
+        if (n == 1) {
+            channel.subscribe(fun (m) {
+                seen.push($"new{m}");
+            });
+            stops[0]();
+        }
+    });
+    stops.push(channel.subscribe(fun (n) {
+        seen.push($"second{n}");
+    }));
+    channel.send(1);
+    channel.send(2);
+    assert(seen == ["first1", "first2", "new2"]);
+}

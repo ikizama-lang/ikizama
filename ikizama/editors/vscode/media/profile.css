@@ -1,0 +1,302 @@
+/* T94: the panel of the profiles (profilepanel.js). The colors of the editor for the surfaces and the texts; the two
+   series have the same hues in the light and in the dark themes, each with its own steps. */
+:root {
+    --series-memory: #257de0;
+    --series-collector: #f47230;
+    --series-slow: #ec4647;
+    --surface: var(--vscode-editor-background);
+    --text: var(--vscode-editor-foreground);
+    --muted: var(--vscode-descriptionForeground);
+    --hairline: color-mix(in srgb, var(--vscode-editor-foreground) 14%, transparent);
+}
+
+body.vscode-dark,
+body.vscode-high-contrast:not(.vscode-high-contrast-light) {
+    --series-memory: #338ced;
+    --series-collector: #e76624;
+    --series-slow: #eb6263;
+}
+
+body {
+    color: var(--text);
+    font-family: var(--vscode-font-family);
+    font-size: var(--vscode-font-size);
+    margin: 0;
+    padding: 12px 20px 24px;
+}
+
+header {
+    align-items: center;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 12px;
+    margin-bottom: 14px;
+}
+
+h1 {
+    font-size: 1.25em;
+    font-weight: 600;
+    margin: 0;
+}
+
+h2 {
+    font-size: 1em;
+    font-weight: 600;
+    margin: 0 0 4px;
+}
+
+#collector-title {
+    margin-top: 10px;
+}
+
+#state {
+    color: var(--muted);
+}
+
+.actions {
+    display: flex;
+    gap: 6px;
+    margin-left: auto;
+}
+
+button {
+    background: var(--vscode-button-secondaryBackground);
+    border: 1px solid var(--vscode-button-border, transparent);
+    border-radius: 3px;
+    color: var(--vscode-button-secondaryForeground);
+    cursor: pointer;
+    font: inherit;
+    padding: 4px 10px;
+}
+
+button:hover {
+    background: var(--vscode-button-secondaryHoverBackground);
+}
+
+button:focus-visible,
+[tabindex]:focus-visible {
+    outline: 1px solid var(--vscode-focusBorder);
+    outline-offset: 1px;
+}
+
+[hidden] {
+    display: none !important;
+}
+
+.tiles {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 32px;
+    margin-bottom: 18px;
+}
+
+.tile .label,
+.tile .note {
+    color: var(--muted);
+}
+
+.tile .value {
+    font-size: 1.7em;
+    font-weight: 600;
+    line-height: 1.3;
+}
+
+.chart {
+    margin-bottom: 14px;
+    position: relative;
+}
+
+.chart svg {
+    display: block;
+    touch-action: none;
+    width: 100%;
+}
+
+.chart text {
+    fill: var(--muted);
+    font-size: 11px;
+    font-variant-numeric: tabular-nums;
+}
+
+.grid {
+    stroke: var(--hairline);
+}
+
+.line {
+    fill: none;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-width: 2;
+}
+
+/* U37: the time that a frame has. */
+.budget {
+    stroke: var(--text);
+    stroke-dasharray: 4 3;
+}
+
+.chosen {
+    fill: var(--text);
+}
+
+#memory-part:not(:first-child) {
+    margin-top: 10px;
+}
+
+.chosen-frame {
+    align-items: center;
+    display: flex;
+    gap: 14px;
+    margin-top: 10px;
+}
+
+.chosen-frame h2,
+#table p {
+    margin: 0 0 4px;
+}
+
+#table h2.calls {
+    margin-top: 16px;
+}
+
+.crosshair {
+    stroke: var(--muted);
+}
+
+.selection {
+    fill: var(--vscode-editor-selectionBackground);
+    opacity: 0.45;
+}
+
+.tooltip {
+    background: var(--vscode-editorHoverWidget-background);
+    border: 1px solid var(--vscode-editorHoverWidget-border);
+    border-radius: 3px;
+    color: var(--vscode-editorHoverWidget-foreground);
+    padding: 5px 8px;
+    pointer-events: none;
+    position: absolute;
+    top: 28px;
+    white-space: nowrap;
+    z-index: 1;
+}
+
+.tooltip div {
+    align-items: center;
+    display: flex;
+    gap: 6px;
+}
+
+.tooltip .key {
+    border-radius: 1px;
+    height: 3px;
+    width: 12px;
+}
+
+.tooltip .name {
+    color: var(--muted);
+}
+
+.scope {
+    align-items: center;
+    color: var(--muted);
+    display: flex;
+    gap: 10px;
+    margin: 4px 0 10px;
+    min-height: 28px;
+}
+
+[role='tablist'] {
+    border-bottom: 1px solid var(--hairline);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 18px;
+    margin-bottom: 6px;
+}
+
+[role='tab'] {
+    background: none;
+    border: 0;
+    border-bottom: 2px solid transparent;
+    border-radius: 0;
+    color: var(--muted);
+    padding: 5px 0;
+}
+
+[role='tab']:hover {
+    background: none;
+    color: var(--text);
+}
+
+[role='tab'][aria-selected='true'] {
+    border-bottom-color: var(--vscode-focusBorder);
+    color: var(--text);
+}
+
+table {
+    border-collapse: collapse;
+    width: 100%;
+}
+
+th {
+    color: var(--muted);
+    font-weight: normal;
+    text-align: right;
+}
+
+th,
+td {
+    padding: 3px 10px 3px 0;
+    white-space: nowrap;
+}
+
+td {
+    border-top: 1px solid var(--hairline);
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+}
+
+th:last-child,
+td:last-child {
+    overflow-wrap: anywhere;
+    padding-right: 0;
+    text-align: left;
+    white-space: normal;
+    width: 99%;
+}
+
+td .bar {
+    background: var(--series-memory);
+    border-radius: 0 3px 3px 0;
+    display: inline-block;
+    height: 8px;
+    vertical-align: middle;
+}
+
+td.slow .bar {
+    background: var(--series-slow);
+}
+
+td.bars {
+    min-width: 90px;
+    text-align: left;
+}
+
+a {
+    color: var(--vscode-textLink-foreground);
+    cursor: pointer;
+    text-decoration: none;
+}
+
+a:hover {
+    text-decoration: underline;
+}
+
+.place,
+.empty {
+    color: var(--muted);
+}
+
+.place {
+    margin-left: 8px;
+}

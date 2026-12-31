@@ -1,0 +1,13 @@
+// expect-output: 1\n2\n3\n
+
+// T56: where a function that returns `none` is expected, the value of the short form is dropped.
+
+import io;
+
+fun each(values : list<int>, f : (int) -> none) {
+    for (value in values) {
+        f(value);
+    }
+}
+
+each([1, 2, 3], (x) => io::println(x));

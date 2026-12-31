@@ -1,0 +1,117 @@
+// U26: the example of drag and drop: rows reordered and dragged to the other list (moved, or copied with Ctrl), a text
+// dragged from a field and from another application, files dropped, a task copied and pasted through the clipboard; the
+// image of a row being dragged, and where it goes.
+import ui;
+import controls;
+import "../../examples/dragdrop.ikui" as app;
+
+use ui::test::click;
+use ui::test::dragTo;
+use ui::test::exists;
+use ui::test::hover;
+use ui::test::press;
+use ui::test::release;
+use ui::test::settle;
+
+const page = app::Main();
+
+fun titles(tasks : ui::ListModel<app::Task>) : string {
+    var text = "";
+
+    for (task in tasks.items) {
+        text += (if (text == "") "" else ", ") + task.title;
+    }
+
+    return text;
+}
+
+#[test]
+fun reorder() {
+    dragTo("TaskRow \"Write the report\"", "TaskRow \"Buy coffee\"");
+    settle();
+    assert(titles(page.todo) == "Call the bank, Buy coffee, Write the report, Plan the trip", titles(page.todo));
+    dragTo("TaskRow \"Plan the trip\"", "TaskRow \"Call the bank\"");
+    settle();
+    assert(titles(page.todo) == "Plan the trip, Call the bank, Buy coffee, Write the report", titles(page.todo));
+    ui::test::snapshotTree("reordered", "#todo");
+}
+
+#[test]
+fun toTheOtherList() {
+    dragTo("TaskRow \"Call the bank\"", "#done");
+    settle();
+    assert(titles(page.todo) == "Write the report, Buy coffee, Plan the trip", titles(page.todo));
+    assert(titles(page.done) == "Water the plants, Call the bank", titles(page.done));
+    // With Ctrl a copy: it stays in its list too.
+    press("TaskRow \"Buy coffee\"");
+    hover("#done", modifiers: "Ctrl");
+    release();
+    settle();
+    assert(page.todo.count == 3 && page.done.count == 3, $"{page.todo.count} {page.done.count}");
+    // Between two rows of the other list: after the one whose lower half it is over.
+    dragTo("TaskRow \"Water the plants\"", "TaskRow \"Write the report\"");
+    settle();
+    assert(titles(page.todo) == "Write the report, Water the plants, Buy coffee, Plan the trip", titles(page.todo));
+}
+
+#[test]
+fun theImageOfTheDrag() {
+    press("TaskRow \"Write the report\"");
+    hover("TaskRow \"Water the plants\"", at: ui::Point(80.0, 28.0));
+    settle();
+    // The copy of the row follows the pointer over the other list, which makes room for it.
+    const done = ui::test::find("#done");
+    assert(done is ui::ItemView && done.dropIndex == 1);
+    ui::test::snapshot("dragging");
+    hover("TaskRow \"Plan the trip\"");
+    settle();
+    ui::test::snapshot("reordering");
+    ui::test::pressKey("Escape");
+    release();
+    settle();
+    assert(page.todo.count == 4 && page.done.count == 1);
+    ui::test::snapshot("cancelled");
+}
+
+#[test]
+fun texts() {
+    ui::test::focus("#entry");
+    ui::test::typeText("Pay the rent");
+    ui::test::pressKey("Ctrl+A");
+    // The text selected, dragged from the field: moved.
+    press("#edit", at: ui::Point(10.0, 8.0));
+    hover("TaskRow \"Plan the trip\"", at: ui::Point(40.0, 28.0));
+    release();
+    settle();
+    assert(titles(page.todo) == "Write the report, Call the bank, Buy coffee, Plan the trip, Pay the rent", titles(page.todo));
+    assert(ui::test::text("#edit") == "");
+    // A text of another application.
+    ui::test::drop("#done", ui::MimeData(text: "Read the mail"));
+    settle();
+    assert(titles(page.done) == "Water the plants, Read the mail", titles(page.done));
+}
+
+#[test]
+fun files() {
+    assert(exists("Label \"Drop files here\""));
+    const action = ui::test::drop("#files", ui::MimeData(files: ["/home/me/notes.txt", "/home/me/photo.png"]));
+    assert(action == ui::DropAction::Copy);
+    settle();
+    assert(exists("Label \"notes.txt\"") && exists("Label \"photo.png\"") && !exists("Label \"Drop files here\""));
+    // Not on a list: they take tasks and texts.
+    assert(ui::test::drop("#todo", ui::MimeData(files: ["/home/me/x.txt"])) == ui::DropAction::None);
+}
+
+#[test]
+fun clipboard() {
+    click("TaskRow \"Buy coffee\"");
+    click("Button \"Copy\"");
+    assert(ui::test::clipboard() == "Buy coffee");
+    click("Button \"Paste\"");
+    settle();
+    assert(titles(page.todo) == "Write the report, Call the bank, Buy coffee, Plan the trip, Buy coffee", titles(page.todo));
+    ui::test::setClipboard("From elsewhere");
+    click("Button \"Paste\"");
+    settle();
+    assert(page.todo.get(5).title == "From elsewhere");
+}

@@ -1,0 +1,3 @@
+// expect-error: compile 3:3 E0309 the type `() -> int` has no members
+fun f() : int { return 1; }
+f.x;

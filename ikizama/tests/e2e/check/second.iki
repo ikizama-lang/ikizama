@@ -1,0 +1,4 @@
+import "shared.iki";
+
+const answer = shared::twice(21);
+missing(answer);

@@ -1,0 +1,13 @@
+// expect-error: compile 8:37 E0240 `super` only calls the methods of the base class
+// T34: `super` outside a method, in a class without a base class, on a field, on an abstract method (E0240).
+abstract class Base {
+    public var n : int;
+    abstract fun f() : int;
+}
+class Derived : Base {
+    override fun f() : int { return super.n + super.f(); }
+}
+class Alone {
+    fun g() { super.g(); }
+}
+fun h() { super.f(); }

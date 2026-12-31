@@ -1,0 +1,8 @@
+// expect-error: runtime 5:12 E0505 strings::parseInt
+// expect-trace: strings::parseInt number:5 <script>:8
+// T58: `s.toInt()` is `strings::parseInt(s)`, with its errors.
+fun number(text : string) : int {
+    return text.toInt();
+}
+
+number("12x");

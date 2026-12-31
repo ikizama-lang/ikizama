@@ -1,0 +1,9 @@
+// expect-error: runtime 7:12 E0505 math::sqrt of a negative number (-4)
+// expect-trace: math::sqrt root:7 <script>:9
+// A native function is the innermost frame of the stack trace; the error points at its call.
+import math;
+
+fun root(x : real) : real {
+    return math::sqrt(x);
+}
+var r = root(-4.0);

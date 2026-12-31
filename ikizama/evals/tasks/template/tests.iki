@@ -1,0 +1,59 @@
+import "solution.iki";
+use solution::Data;
+
+fun text(value : string) : Data {
+    return Data::Text(value);
+}
+
+fun people() : Data {
+    return Data::Fields({
+        "title": text("Guests"),
+        "people": Data::Items([
+            Data::Fields({"name": text("Hana"), "tags": Data::Items([text("a"), text("b")])}),
+            Data::Fields({"name": text("Ren"), "tags": Data::Items([])}),
+        ]),
+        "owner": Data::Fields({"name": text("Mio")}),
+    });
+}
+
+#[test]
+fun names() {
+    assert(solution::render("Hi {{ title }}!", people()) == "Hi Guests!");
+    assert(solution::render("{{.}}{{.}}", text("x")) == "xx");
+    assert(solution::render("a } b { c", people()) == "a } b { c");
+    assert(solution::render("", people()) == "");
+}
+
+#[test]
+fun sections() {
+    assert(
+        solution::render("{{title}}:{{#people}} {{name}}[{{#tags}}{{.}}{{/tags}}]{{/people}}", people()) ==
+            "Guests: Hana[ab] Ren[]"
+    );
+    assert(solution::render("{{#owner}}{{name}} of {{title}}{{/owner}}", people()) == "Mio of Guests");
+    assert(solution::render("<{{#nobody}}{{unknown}}{{/nobody}}>", people()) == "<>");
+    assert(solution::render("{{#title}}-{{.}}-{{/title}}", people()) == "-Guests-");
+}
+
+#[test]
+fun outerNames() {
+    const template = "{{#people}}{{#tags}}{{name}}{{.}} {{/tags}}{{/people}}";
+    assert(solution::render(template, people()) == "Hanaa Hanab ");
+}
+
+#[test]
+fun mistakes() {
+    const templates = [
+        "{{unknown}}",
+        "{{people}}",
+        "{{title",
+        "{{#people}}",
+        "{{/people}}",
+        "{{#people}}{{#tags}}{{/people}}{{/tags}}",
+        "{{#nobody}}{{#x}}{{/nobody}}",
+    ];
+
+    for (template in templates) {
+        assert(solution::render(template, people()) is error, template);
+    }
+}

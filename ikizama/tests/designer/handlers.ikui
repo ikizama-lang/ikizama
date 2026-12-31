@@ -1,0 +1,23 @@
+// U36: several values in one change and the handlers made by the designer (handlers.ops, each one on this file).
+import ui;
+
+component Card : ui::Item {
+    signal opened(times : int, why : string);
+
+    width: 160.0;
+
+    ui::Text { text: "a"; }
+    ui::Area {
+        label: "area";
+        width: 20.0;
+
+        onClicked(times, _what) { opened(times, "click"); }
+    }
+}
+
+export component Main : ui::Item {
+    Card {
+        // The values of the card.
+        width: 80.0;
+    }
+}

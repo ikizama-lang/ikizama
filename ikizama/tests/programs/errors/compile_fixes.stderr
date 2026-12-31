@@ -1,0 +1,115 @@
+error[E0401]: mismatched types
+ --> errors/compile_fixes.iki:6:12
+  |
+5 | fun half(n : int) : real {
+  |                     ---- expected `real` because of the return type
+6 |     return n / 2;
+  |            ^^^^^ expected `real`, found `int`
+  |
+  = help: there are no implicit conversions between `int` and `real`: convert the int, `x.toReal()`
+  = fix: convert it with `.toReal()` (to review)
+  |
+6 -     return n / 2;
+6 +     return (n / 2).toReal();
+
+error[E0401]: mismatched types
+ --> errors/compile_fixes.iki:9:12
+  |
+8 | fun size(x : real) : int {
+  |                      --- expected `int` because of the return type
+9 |     return x * 2.0;
+  |            ^^^^^^^ expected `int`, found `real`
+  |
+  = help: there are no implicit conversions between `int` and `real`: convert the real, `x.round()` or `x.trunc()`
+  = fix: convert it with `.round()` (to review)
+  |
+9 -     return x * 2.0;
+9 +     return (x * 2.0).round();
+  = fix: convert it with `.trunc()` (to review)
+  |
+9 -     return x * 2.0;
+9 +     return (x * 2.0).trunc();
+
+error[E0401]: mismatched types
+  --> errors/compile_fixes.iki:12:12
+   |
+11 | fun wide(n : int) : real {
+   |                     ---- expected `real` because of the return type
+12 |     return n;
+   |            ^ expected `real`, found `int`
+   |
+   = help: there are no implicit conversions between `int` and `real`: convert the int, `x.toReal()`
+   = fix: convert it with `.toReal()`
+   |
+12 -     return n;
+12 +     return n.toReal();
+
+error[E0407]: mismatched types
+  --> errors/compile_fixes.iki:16:11
+   |
+14 | fun steps() : generator<real> {
+   |               --------------- expected `real` because of the return type
+...
+16 |     yield n;
+   |           ^ expected `real`, found `int`
+   |
+   = help: there are no implicit conversions between `int` and `real`: convert the int, `x.toReal()`
+   = fix: convert it with `.toReal()`
+   |
+16 -     yield n;
+16 +     yield n.toReal();
+
+error[E0200]: undefined variable `side`
+  --> errors/compile_fixes.iki:22:16
+   |
+22 |         return side * SIDES;
+   |                ^^^^ not found in this scope
+   |
+   = help: the members of the class are reached through `this`: `this.side`
+   = fix: change to `this.side`
+   |
+22 -         return side * SIDES;
+22 +         return this.side * SIDES;
+
+error[E0200]: undefined variable `SIDES`
+  --> errors/compile_fixes.iki:22:23
+   |
+22 |         return side * SIDES;
+   |                       ^^^^^ not found in this scope
+   |
+   = help: the static members of a class are reached through its name: `Shape::SIDES`
+   = fix: change to `Shape::SIDES`
+   |
+22 -         return side * SIDES;
+22 +         return side * Shape::SIDES;
+
+error[E0341]: the `match` does not cover every value of type `int | string | none`
+  --> errors/compile_fixes.iki:26:12
+   |
+26 |     match (n) { int => { } }
+   |     -----  ^ no arm for `string` and `none`
+   |     |
+   |     a `match` must cover every value
+   |
+   = help: add arms for them, or an arm `_ => ...` for every other value
+   = fix: add the missing arms (to review)
+   |
+26 -     match (n) { int => { } }
+26 +     match (n) { int => { }, string => { }, none => { } }
+
+error[E0341]: the `match` does not cover every value of type `int | string | none`
+  --> errors/compile_fixes.iki:27:12
+   |
+27 |     match (n) {
+   |     -----  ^ no arm for `int`
+   |     |
+   |     a `match` must cover every value
+   |
+   = help: add an arm `int => ...`, or `_ => ...`
+   = fix: add an arm for `int` (to review)
+   |
+29 -         none => { }
+29 +         none => { },
+30 +         int => { },
+
+error: could not compile `errors/compile_fixes.iki` due to 8 previous errors

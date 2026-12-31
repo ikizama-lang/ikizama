@@ -1,0 +1,31 @@
+// expect-output: 3\n5\nlog: a\nlog: b\n2\n
+// A closure made by a method captures `this`: it sees the later changes of the fields. A field can hold a closure.
+import io;
+
+class Counter {
+    public var value : int = 0;
+    public var onChange : (string) -> none = fun (_ : string) {};
+
+    fun incrementer(step : int) : () -> int {
+        return fun () : int {
+            this.value += step;
+            return this.value;
+        };
+    }
+}
+
+const counter = Counter();
+const byThree = counter.incrementer(3);
+io::println(byThree());
+counter.value = 2;
+io::println(counter.incrementer(3)());
+
+const lines : list<string> = [];
+counter.onChange = fun (text : string) {
+    lines.push(text);
+    io::println("log: " + text);
+};
+counter.onChange("a");
+const callback = counter.onChange;
+callback("b");
+io::println(lines.length());

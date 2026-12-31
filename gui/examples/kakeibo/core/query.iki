@@ -1,0 +1,226 @@
+// The language of the search: `category:food amount>50 (market or bakery) -"weekly shop" month:2026-11`.
+//
+//     either = both { "or" both }                  both = term { term }
+//     term   = "-" term | "(" either ")" | word | "words" | field operator value
+//
+// A generator gives the tokens, a parser written by hand makes a tree of them (an enum with data), `matches` walks it.
+import math;
+import "dates.iki";
+import "ledger.iki";
+import "money.iki";
+
+use dates::Date;
+use dates::Month;
+use ledger::Category;
+use ledger::Entry;
+use money::Money;
+
+export enum Order {
+    Below,
+    AtMost,
+    Equal,
+    AtLeast,
+    Above,
+}
+
+export enum Filter {
+    Everything,
+    Text(string),
+    In(Category),
+    // The size of the amount: `amount>50` is of what is spent and of what comes in.
+    Amount(Order, Money),
+    On(Order, Date),
+    During(Month),
+    Not(Filter),
+    Both(Filter, Filter),
+    Either(Filter, Filter),
+}
+
+enum Token {
+    Open,
+    Close,
+    Or,
+    Minus,
+    Word(string),
+    Quoted(string),
+    Test { field : string, order : Order, value : string },
+}
+
+const orders = [
+    (">=", Order::AtLeast),
+    ("<=", Order::AtMost),
+    (">", Order::Above),
+    ("<", Order::Below),
+    ("=", Order::Equal),
+    (":", Order::Equal),
+];
+
+// A word, or a test when it has an operator after a name.
+fun tokenOf(word : string) : Token {
+    if (word.toLower() == "or") {
+        return Token::Or;
+    }
+
+    for ((sign, order) in orders) {
+        const at = word.find(sign);
+
+        if (at > 0) {
+            const from = at + sign.length();
+            return Token::Test(
+                field: word.substring(0, at).toLower(),
+                order: order,
+                value: word.substring(from, word.length() - from)
+            );
+        }
+    }
+
+    return Token::Word(word);
+}
+
+fun tokens(text : string) : generator<Token> {
+    const characters = text.characters();
+    var at = 0;
+
+    while (at < characters.length()) {
+        const c = characters[at];
+        at += 1;
+
+        if (c == " ") {
+            continue;
+        }
+
+        if (c == "(") {
+            yield Token::Open;
+        }
+        elif (c == ")") {
+            yield Token::Close;
+        }
+        elif (c == "-") {
+            yield Token::Minus;
+        }
+        else {
+            const quoted = c == "\"";
+            var word = if (quoted) "" else c;
+
+            // A quote not closed yet goes to the end: the search follows what is being typed.
+            while (at < characters.length() &&
+                (if (quoted) characters[at] != "\"" else !" ()".contains(characters[at]))) {
+                word += characters[at];
+                at += 1;
+            }
+
+            if (quoted) {
+                at += 1;
+                yield Token::Quoted(word);
+            }
+            else {
+                yield tokenOf(word);
+            }
+        }
+    }
+}
+
+class Parser {
+    const tokens : list<Token>;
+    var at : int = 0;
+
+    fun init(tokens : list<Token>) {
+        this.tokens = tokens;
+    }
+
+    fun next() : Token? {
+        return if (this.at < this.tokens.length()) this.tokens[this.at] else none;
+    }
+
+    fun either() : Filter | error {
+        var filter = this.both()?;
+
+        while (this.next() == Token::Or) {
+            this.at += 1;
+            filter = Filter::Either(filter, this.both()?);
+        }
+
+        return filter;
+    }
+
+    private fun both() : Filter | error {
+        var filter = this.term()?;
+
+        while (this.next() != none && this.next() != Token::Or && this.next() != Token::Close) {
+            filter = Filter::Both(filter, this.term()?);
+        }
+
+        return filter;
+    }
+
+    private fun term() : Filter | error {
+        const token = this.next();
+        this.at += 1;
+        return match (token) {
+            Token::Minus => Filter::Not(this.term()?),
+            Token::Open => this.group()?,
+            Token::Word(text) | Token::Quoted(text) => Filter::Text(text.toLower()),
+            Token::Test { field, order, value } => test(field, order, value)?,
+            Token::Or => error("`or` needs something on both sides"),
+            Token::Close => error("a `)` without its `(`"),
+            none => error("something is missing at the end"),
+        };
+    }
+
+    private fun group() : Filter | error {
+        const filter = this.either()?;
+
+        if (this.next() != Token::Close) {
+            return error("a `(` is not closed");
+        }
+
+        this.at += 1;
+        return filter;
+    }
+}
+
+fun test(field : string, order : Order, value : string) : Filter | error {
+    return match (field) {
+        "category" => Filter::In(ledger::categoryOf(value)?),
+        "amount" => Filter::Amount(order, Money::parse(value)?),
+        "date" => Filter::On(order, Date::parse(value)?),
+        "month" => Filter::During(Month::parse(value)?),
+        _ => error($"no field `{field}`: category, amount, date, month"),
+    };
+}
+
+export fun parse(text : string) : Filter | error {
+    const parser = Parser(tokens(text).toList());
+
+    if (parser.next() is none) {
+        return Filter::Everything;
+    }
+
+    const filter = parser.either()?;
+    return if (parser.next() is none) filter else error("a `)` without its `(`");
+}
+
+// Whether `a` is in the order with `b`: of any type that has one.
+fun holds<T : ordered>(order : Order, a : T, b : T) : bool {
+    return match (order) {
+        Order::Below => a < b,
+        Order::AtMost => a <= b,
+        Order::Equal => a == b,
+        Order::AtLeast => a >= b,
+        Order::Above => a > b,
+    };
+}
+
+export fun matches(filter : Filter, entry : Entry) : bool {
+    return match (filter) {
+        Filter::Everything => true,
+        Filter::Text(text) => entry.words.contains(text),
+        Filter::In(category) => entry.category == category,
+        Filter::Amount(order, amount) => holds(order, math::abs(entry.amount.cents), amount.cents),
+        Filter::On(order, date) => holds(order, entry.date.index(), date.index()),
+        Filter::During(month) => entry.date.month.index() == month.index(),
+        Filter::Not(inner) => !matches(inner, entry),
+        Filter::Both(a, b) => matches(a, entry) && matches(b, entry),
+        Filter::Either(a, b) => matches(a, entry) || matches(b, entry),
+    };
+}

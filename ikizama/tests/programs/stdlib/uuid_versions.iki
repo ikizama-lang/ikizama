@@ -1,0 +1,64 @@
+// expect-output: 5df41881-3aed-3515-88a7-2f4a814cf09e\n
+// expect-output: 2ed6657d-e927-568b-95e1-2665a8aea6a2\n
+// expect-output: true\n
+// expect-output: 4047b37a-e07b-5f4e-8ed0-328d6f01c09a\n
+// expect-output: 1447fa61-5277-5fef-a9b3-fbc6e44f4af3\n
+// expect-output: 13d33b5a-2d4b-55dc-adc0-272ac7da4b3a\n
+// expect-output: true\n
+// expect-output: false\n
+// expect-output: b358faf7-4ef9-465a-875c-3d964f482cd2\n
+// expect-output: false\n
+// expect-output: true\n
+// expect-output: 7\n
+// expect-output: v1 300 true true\n
+// expect-output: v4 300 true false\n
+// expect-output: v6 300 true true\n
+// expect-output: v7 300 true true\n
+// T83: the versions of the UUIDs that a program makes: from names, at random (with a seed: always the same), from the time.
+import io;
+import math;
+import time;
+import uuid;
+
+// The vectors of the RFC 9562.
+io::println(uuid::v3(uuid::Namespace::Dns, "www.example.com"));
+io::println(uuid::v5(uuid::Namespace::Dns, "www.example.com"));
+io::println(uuid::v5(uuid::Namespace::Dns, b"www.example.com") == uuid::v5(uuid::Namespace::Dns, "www.example.com"));
+io::println(uuid::v5(uuid::Namespace::Url, "https://example.com/花"));
+io::println(uuid::v5(uuid::Namespace::Oid, "1.3.6.1"));
+io::println(uuid::v5(uuid::Namespace::X500, "CN=Hana"));
+const shop = uuid::v5(uuid::Namespace::Dns, "shop.example.com");
+io::println(uuid::v5(shop, "tea") == uuid::v5(space: shop, name: "tea"));
+io::println(uuid::v5(shop, "tea") == uuid::v5(shop, "rice"));
+
+const random = math::Random(seed: 7);
+const first = uuid::v4(random);
+io::println(first);
+io::println(first == uuid::v4(random));
+io::println(first == uuid::v4(math::Random(seed: 7)));
+io::println(uuid::v7(random).version);
+
+fun check(make : () -> uuid::Uuid, version : int, sorted : bool) : none {
+    const before = time::now();
+    const made : list<uuid::Uuid> = [];
+    for (_i in range(0, 300)) {
+        made.push(make());
+    }
+    const all : set<uuid::Uuid> = {};
+    var grows = true;
+    var recent = true;
+    for (i, id in made) {
+        assert(id.version == version);
+        assert(id.variant == uuid::Variant::Rfc);
+        all.add(id);
+        grows = grows && (i == 0 || made[i - 1] < id);
+        const made = id.timestamp;
+        // The clock can be put back a little while the test runs.
+        recent = recent && made is int && made >= before - 20000 && made <= time::now() + 20000;
+    }
+    io::println($"v{version} {all.length()} {!sorted || grows} {recent}");
+}
+check(() => uuid::v1(), 1, false);
+check(() => uuid::v4(), 4, false);
+check(() => uuid::v6(), 6, true);
+check(() => uuid::v7(), 7, true);

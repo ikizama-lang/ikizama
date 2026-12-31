@@ -1,0 +1,4 @@
+// expect-error: compile 4:25 E0300 mismatched types
+import strings;
+
+var n = strings::length(42);

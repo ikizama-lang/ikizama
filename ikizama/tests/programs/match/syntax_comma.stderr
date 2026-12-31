@@ -1,0 +1,15 @@
+error[E0100]: expected `,` after the arm, found number `1`
+ --> match/syntax_comma.iki:5:15
+  |
+5 |         0 => 1
+  |               ^ expected `,`
+6 |         1 => 2,
+  |         - unexpected number `1`
+  |
+  = help: the arms of a `match` are separated by commas
+  = fix: add `,`
+  |
+5 -         0 => 1
+5 +         0 => 1,
+
+error: could not compile `match/syntax_comma.iki` due to 1 previous error

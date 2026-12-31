@@ -1,0 +1,17 @@
+error[E0202]: cannot assign to a byte of a `bytes` value
+ --> bytes/error_assign.iki:5:5
+  |
+5 | data[0] = 65;
+  |     ^ bytes cannot be changed
+  |
+  = help: make other bytes: `b.slice(0, i) + b"\x00" + b.slice(i + 1)`, or work on a list: `b.toList()`
+
+error[E0202]: cannot assign to a byte of a `bytes` value
+ --> bytes/error_assign.iki:6:5
+  |
+6 | data[1] += 1;
+  |     ^ bytes cannot be changed
+  |
+  = help: work on a list of the bytes: `b.toList()`
+
+error: could not compile `bytes/error_assign.iki` due to 2 previous errors

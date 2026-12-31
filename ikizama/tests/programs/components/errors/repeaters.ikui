@@ -1,0 +1,11 @@
+// expect-error: compile 5:15 E0314 cannot repeat an object over a value of type `int`
+import ui;
+
+component Shown : ui::Item {
+    for (x in 3) ui::Text { }
+    for (x in {"a": 1}) ui::Text { }
+    for (i, x in ["a"]) ui::Text { text: i; width: x; }
+    if (3) ui::Text { }
+    if (this.visible) ui::Text { text: row.text; } else ui::Text { id: row; }
+    ui::Text { text: row.text; }
+}

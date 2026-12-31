@@ -1,0 +1,25 @@
+warning[W0003]: function `f` is never used
+ --> returns/return_value_error_first.iki:3:5
+  |
+3 | fun f() : int
+  |     ^
+  |
+  = help: if this is intentional, prefix it with an underscore: `_f`
+  = fix: prefix it with an underscore (intentionally unused) (to review)
+  |
+3 - fun f() : int
+3 + fun _f() : int
+
+error[E0200]: undefined variable `y`
+ --> returns/return_value_error_first.iki:5:12
+  |
+5 |     return y + 1;
+  |            ^ not found in this scope
+  |
+  = help: did you mean `f`?
+  = fix: change to `f` (to review)
+  |
+5 -     return y + 1;
+5 +     return f + 1;
+
+error: could not compile `returns/return_value_error_first.iki` due to 1 previous error; 1 warning emitted

@@ -1,0 +1,15 @@
+// expect-error: runtime 9:30 E0500 integer division by 0
+// expect-trace: ratio:9 compute:13 <script>:15
+
+// T63: a default value runs in the function, at the line of its parameter; the call that left the argument out is
+// in the trace below.
+import io;
+
+const zero = 0;
+fun ratio(a : int, b : int = a / zero) : int {
+    return a + b;
+}
+fun compute() : int {
+    return ratio(10);
+}
+io::println(compute());

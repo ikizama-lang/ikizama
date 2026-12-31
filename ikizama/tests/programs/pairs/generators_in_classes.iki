@@ -1,0 +1,120 @@
+// expect-output: [\"root\", \"a*\", \"(a*)\", \"b\", \"c*\", \"(c*)\"]\n
+// expect-output: [\"x\", \"y\"]\n
+// expect-output: true\n
+// expect-output: 0=p\n
+// expect-output: 2=r\n
+// expect-output: 6\n
+// expect-output: true\n
+// expect-output: 1 two\n
+// T91: pairs of features. Generators as methods, inherited, overridden, static, of generic and derived classes, in a
+// namespace, with destructuring, propagation and an alias.
+import debug;
+import io;
+import strings;
+
+typename Pair = (int, string);
+
+namespace shapes {
+    #[derive(equatable, printable)]
+    class Node {
+        public var name : string;
+        public var children : list<Node> = [];
+
+        fun init(name : string) {
+            this.name = name;
+        }
+
+        fun walk() : generator<string> {
+            yield this.name;
+
+            for (child in this.children) {
+                yield* child.walk();
+            }
+        }
+
+        static fun chain(names : list<string>) : generator<Node> {
+            for (name in names) {
+                yield Node(name);
+            }
+        }
+    }
+
+    class Leaf : Node {
+        fun init(name : string) {
+            super.init(name + "*");
+        }
+
+        override fun walk() : generator<string> {
+            yield* super.walk();
+            yield "(" + this.name + ")";
+        }
+    }
+}
+
+const root = shapes::Node("root");
+root.children.push(shapes::Leaf("a"));
+root.children.push(shapes::Node("b"));
+root.children[1].children.push(shapes::Leaf("c"));
+io::println(root.walk().toList());
+io::println(shapes::Node::chain(["x", "y"]).map((n) => n.name).toList());
+io::println(shapes::Node::chain(["x", "y"]).toList() == [shapes::Node("x"), shapes::Node("y")]);
+
+class Box<T> {
+    public var items : list<T>;
+
+    fun init(items : list<T>) {
+        this.items = items;
+    }
+
+    fun pairs() : generator<(int, T)> {
+        for (i, item in this.items) {
+            if (i == 1) {
+                continue;
+            }
+
+            yield (i, item);
+        }
+    }
+}
+
+for ((i, text) in Box<string>(["p", "q", "r"]).pairs()) {
+    io::println($"{i}={text}");
+}
+
+fun parse(texts : list<string>) : generator<int | error> {
+    for (text in texts) {
+        const n = strings::parseIntOrNone(text);
+
+        if (n is none) {
+            yield error("not a number: " + text, "E");
+            continue;
+        }
+
+        yield n;
+    }
+}
+
+fun total(texts : list<string>) : int | error {
+    var sum = 0;
+
+    for (n in parse(texts)) {
+        sum += n?;
+    }
+
+    return sum;
+}
+
+io::println(debug::inspect(total(["1", "2", "3"])));
+io::println(total(["1", "x", "3"]) is error);
+
+fun numbered(words : list<string>) : generator<Pair> {
+    var i = 0;
+
+    for (word in words) {
+        yield (i, word);
+        i += 1;
+    }
+}
+
+const (index, word) = numbered(["one", "two"]).toList()[1];
+io::println($"{index} {word}");

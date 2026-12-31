@@ -1,0 +1,32 @@
+// T25: a namespace can be reopened (its members add up) and the functions of different namespaces can call each
+// other, also before their declaration (hoisting, as in a block).
+// expect-output: true false\n
+// expect-value: 6
+
+import io; use io::println; namespace even {
+    fun check(n : int) : bool {
+        if (n == 0) {
+            return true;
+        }
+        return odd::check(n - 1);
+    }
+}
+
+namespace odd {
+    fun check(n : int) : bool {
+        if (n == 0) {
+            return false;
+        }
+        return even::check(n - 1);
+    }
+}
+
+println(even::check(10) + " " + odd::check(10));
+
+namespace even {
+    fun half(n : int) : int {
+        return n / 2;
+    }
+}
+
+even::half(12);

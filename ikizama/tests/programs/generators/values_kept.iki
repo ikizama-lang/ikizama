@@ -1,0 +1,31 @@
+// expect-output: [[1, 10], [2, 20], [3, 30]]\n[[1, 10], [2, 20]]\n
+// T91: the value given to the function of `filter` and of `takeWhile` stays alive also when the function gives another
+// one to its parameter and allocates: it is the value that the generator gives next.
+import io;
+
+const garbage : list<string> = [];
+
+fun pairs() : generator<list<int>> {
+    for (n in range(1, 4)) {
+        yield [n, n * 10];
+    }
+}
+
+fun forgetful(pair : list<int>, limit : int) : bool {
+    const n = pair[0];
+    pair = [];
+    garbage.push($"{n}".repeat(20));
+    garbage.clear();
+    return n < limit;
+}
+
+io::println(pairs().filter((p) => forgetful(p, 9)).toList());
+
+const some = pairs().takeWhile(fun (p : list<int>) : bool {
+    const n = p[0];
+    p = [];
+    garbage.push($"{n}".repeat(20));
+    garbage.clear();
+    return n < 3;
+});
+io::println(some.toList());

@@ -1,0 +1,51 @@
+// U16: the states of an object and the transitions between them. The module of the tests writes what they are:
+// `ui::bindings()` has the states with their conditions, each value (the index of the state, the object, the property,
+// what it reads) and each motion.
+// expect-output: states Item(pressed=false,wide) 0:Item.width=100() 0:Property.value=3(value) 0:Text.text=one() 0:Text.width=20(width) 1:Item.box.margin=4() transitions Item(*->pressed,pressed->*) 0:Item.width=ease80 1:Text.width=none\n
+// expect-output: Item #rows [Text #row, Text #row]\n
+// expect-output: states Text(on=true) 0:Text.width=1() states Text(on=true) 0:Text.width=2()\n
+// expect-output: shown: Item [Item #card [Text #caption, Area #area], Item #rows [Text #row, Text #row]]\n
+import io;
+import ui;
+
+const SPEED = 80;
+
+component Card : ui::Item {
+    property count : int = 3;
+    property states : int = 0; // a name everywhere else
+    property when : bool = false;
+
+    ui::Text { id: caption; }
+    ui::Area { id: area; }
+
+    states {
+        pressed when (area.width > 5.0) {
+            width: 100.0;
+            count: this.count;
+            caption.text: "one";
+            caption.width: area.width + 20.0;
+        }
+        wide { box.margin: 4.0; }
+    }
+    transitions {
+        * -> pressed { width: ui::Ease(SPEED); }
+        pressed -> * { caption.width: none; }
+    }
+}
+
+component Rows : ui::Item {
+    for (n in [1.0, 2.0]) ui::Text {
+        id: row;
+        states { on when (n > 0.0) { row.width: n; } }
+    }
+}
+
+export component Main : ui::Item {
+    Card { id: card; }
+    Rows { id: rows; }
+    onCompleted {
+        io::println(ui::bindings());
+        io::println(rows.describe());
+        io::println(ui::bindings());
+    }
+}

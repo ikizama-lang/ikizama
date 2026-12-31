@@ -1,0 +1,42 @@
+// expect-output: caught E0513: division by a zero fraction\ncaught E0513: division by a zero fraction\nFraction(numerator: 3, denominator: 4)\n
+// expect-error: runtime 20:13 E0513 division by a zero fraction
+// expect-trace: divide:20 halve:27 <script>:42
+// T34d: a runtime error in the method of an operator goes through the operator that called it (also in a generic
+// function, through the class object), and is caught like any other.
+import io;
+use io::println;
+
+#[derive(printable)]
+#[implements(divide)]
+class Fraction {
+    const numerator : int;
+    const denominator : int;
+    fun init(numerator : int, denominator : int) {
+        this.numerator = numerator;
+        this.denominator = denominator;
+    }
+    fun divide(other : Fraction) : Fraction {
+        if (other.numerator == 0) {
+            panic "division by a zero fraction";
+        }
+        return Fraction(this.numerator * other.denominator, this.denominator * other.numerator);
+    }
+}
+
+fun halve<T : divide>(value : T, two : T) : T {
+    return value / two;
+}
+
+const zero = Fraction(0, 1);
+try {
+    println(Fraction(1, 2) / zero);
+} catch (e) {
+    println("caught " + e.code + ": " + e.message);
+}
+try {
+    println(halve(Fraction(1, 2), zero));
+} catch (e) {
+    println("caught " + e.code + ": " + e.message);
+}
+println(halve(Fraction(3, 2), Fraction(2, 1)));
+println(halve(Fraction(1, 2), zero));

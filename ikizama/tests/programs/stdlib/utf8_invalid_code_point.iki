@@ -1,0 +1,4 @@
+// expect-error: runtime 4:1 E0505 utf8::fromCodePoint: 55296 is not a code point
+// T44a: the surrogates (55296-0xDFFF) and the values above 0x10FFFF are not code points.
+import utf8;
+utf8::fromCodePoint(55296);

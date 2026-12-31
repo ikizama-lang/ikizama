@@ -1,0 +1,4 @@
+// expect-error: compile 4:8 E0213 the file name `my-module` is not a valid module name
+// T26: a file name that is not an identifier needs `as`.
+
+import "my-module.iki";

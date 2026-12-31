@@ -1,0 +1,69 @@
+error[E0249]: cannot derive `json` for `WithFunction`: its field `callback` of type `(int) -> int` cannot be read from JSON
+ --> json/error_derive_fields.iki:6:9
+  |
+4 | #[derive(json)]
+  |          ---- derived here
+...
+6 |     var callback : (int) -> int = (x) => x;
+  |         ^^^^^^^^ of type `(int) -> int`
+  |
+  = note: a value of type `(int) -> int` is not one that JSON holds
+  = note: JSON holds `bool`, `int`, `real`, `string`, `json::Value`, `T?`, `list<T>`, `map<string, T>`, the enums without data, the classes that derive `json`, `time::Date`, `time::DateTime`, `time::Duration` and `uuid::Uuid`
+  = help: write `toJson` and `fromJson` by hand, with `json::Value`
+
+error[E0249]: cannot derive `json` for `WithUnion`: its field `value` of type `int | string` cannot be read from JSON
+  --> json/error_derive_fields.iki:11:9
+   |
+ 9 | #[derive(json)]
+   |          ---- derived here
+...
+11 |     var value : int | string = 0;
+   |         ^^^^^ of type `int | string`
+   |
+   = note: of the unions JSON holds only `T?` (`T | none`), not `int | string`
+   = note: JSON holds `bool`, `int`, `real`, `string`, `json::Value`, `T?`, `list<T>`, `map<string, T>`, the enums without data, the classes that derive `json`, `time::Date`, `time::DateTime`, `time::Duration` and `uuid::Uuid`
+   = help: write `toJson` and `fromJson` by hand, with `json::Value`
+
+error[E0249]: cannot derive `json` for `WithIntKeys`: its field `table` of type `map<int, string>` cannot be read from JSON
+  --> json/error_derive_fields.iki:16:9
+   |
+14 | #[derive(json)]
+   |          ---- derived here
+...
+16 |     var table : map<int, string> = {};
+   |         ^^^^^ of type `map<int, string>`
+   |
+   = note: the keys of a map in JSON are strings, not `int`
+   = note: JSON holds `bool`, `int`, `real`, `string`, `json::Value`, `T?`, `list<T>`, `map<string, T>`, the enums without data, the classes that derive `json`, `time::Date`, `time::DateTime`, `time::Duration` and `uuid::Uuid`
+   = help: write `toJson` and `fromJson` by hand, with `json::Value`
+
+error[E0249]: cannot derive `json` for `WithPlain`: its field `plain` of type `Plain` cannot be read from JSON
+  --> json/error_derive_fields.iki:25:9
+   |
+23 | #[derive(json)]
+   |          ---- derived here
+...
+25 |     var plain : Plain = Plain();
+   |         ^^^^^ of type `Plain`
+   |
+   = note: the class `Plain` cannot be read from JSON: it does not derive `json`
+   = note: JSON holds `bool`, `int`, `real`, `string`, `json::Value`, `T?`, `list<T>`, `map<string, T>`, the enums without data, the classes that derive `json`, `time::Date`, `time::DateTime`, `time::Duration` and `uuid::Uuid`
+   = help: write `toJson` and `fromJson` by hand, with `json::Value`
+
+error[E0249]: cannot derive `json` for `Box<T>`: it is generic
+  --> json/error_derive_fields.iki:28:10
+   |
+28 | #[derive(json)]
+   |          ^^^^ derived here
+   |
+   = note: `fromJson` makes an instance of the class from its fields
+
+error[E0249]: cannot derive `json` for `Shape`: it is abstract
+  --> json/error_derive_fields.iki:37:10
+   |
+37 | #[derive(json)]
+   |          ^^^^ derived here
+   |
+   = note: `fromJson` makes an instance of the class from its fields
+
+error: could not compile `json/error_derive_fields.iki` due to 6 previous errors

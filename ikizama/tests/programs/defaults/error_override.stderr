@@ -1,0 +1,10 @@
+error[E0337]: an override cannot declare default values
+  --> defaults/error_override.iki:11:41
+   |
+11 |     override fun scaled(factor : real = 3.0) : real {
+   |                                         ^^^ a default value
+   |
+   = note: an override has the default values of the method it overrides
+   = help: remove the default value: the calls use the one of the base class
+
+error: could not compile `defaults/error_override.iki` due to 1 previous error

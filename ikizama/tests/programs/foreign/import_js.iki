@@ -1,0 +1,7 @@
+import { println } from "io";
+import * as math from "math";
+import strings from "strings";
+import java.util.List;
+using time;
+
+// expect-error: parse 1:8 E0135 a library is imported with `import io;`

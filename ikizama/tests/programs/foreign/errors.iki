@@ -1,0 +1,13 @@
+// T84: the exceptions of other languages.
+fun f(x : int) : int {
+    if (x < 0) { throw new Error("negative"); }
+    if (x > 9) { raise "too big"; }
+    return x;
+}
+
+try { f(1); } catch (e: Error) { }
+try { f(1); } catch (Exception e) { }
+panic!("no");
+
+// expect-error: parse 3:18 E0133 an error is returned with `return error("...");`
+// expect-fixed: review

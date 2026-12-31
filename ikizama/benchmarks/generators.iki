@@ -1,0 +1,29 @@
+// Generators: values made by a suspended function and read by a for loop, through a lazy filter.
+import io;
+
+fun naturals(n : int) : generator<int> {
+    var i = 0;
+    while (i < n) {
+        yield i;
+        i = i + 1;
+    }
+}
+
+fun summing(n : int) : int {
+    var total = 0;
+    for (x in naturals(n)) {
+        total = total + x % 3;
+    }
+    return total;
+}
+
+fun filtering(n : int) : int {
+    var total = 0;
+    for (x in naturals(n).filter((x) => x % 5 == 0)) {
+        total = total + x % 7;
+    }
+    return total;
+}
+
+io::println(summing(2000000));
+io::println(filtering(1000000));

@@ -1,0 +1,4 @@
+// expect-error: compile 4:14 E0200 undefined variable `missing`
+
+// Code that can never run is checked too.
+if (false) { missing; }

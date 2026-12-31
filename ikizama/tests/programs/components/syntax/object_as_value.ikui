@@ -1,0 +1,6 @@
+// expect-error: parse 5:13 E0127 an object is not a value
+import io;
+
+component Panel : io::Item {
+    target: io::Item { }
+}

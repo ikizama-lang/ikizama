@@ -1,0 +1,21 @@
+error[E0205]: variable `callback` of type `(int) -> bool` must be initialized
+ --> diagnostics/uninitialized_function_variable.iki:4:5
+  |
+4 | var callback : (int) -> bool;
+  |     ^^^^^^^^   ------------- function types have no default value
+  |
+  = help: initialize it with a function of type `(int) -> bool`
+
+warning[W0001]: unused variable `callback`
+ --> diagnostics/uninitialized_function_variable.iki:4:5
+  |
+4 | var callback : (int) -> bool;
+  |     ^^^^^^^^
+  |
+  = help: if this is intentional, prefix it with an underscore: `_callback`
+  = fix: prefix it with an underscore (intentionally unused) (to review)
+  |
+4 - var callback : (int) -> bool;
+4 + var _callback : (int) -> bool;
+
+error: could not compile `diagnostics/uninitialized_function_variable.iki` due to 1 previous error; 1 warning emitted

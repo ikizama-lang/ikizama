@@ -1,0 +1,203 @@
+// expect-output: 0 DIET cow eats Plants\n
+// expect-output: 1 <wolf>3 1010\n
+// expect-output: 2 <wolf>0 1010\n
+// expect-output: stopped at meat\n
+// expect-output: stopped at meat\n
+// expect-output: 5\n
+// expect-output: error(\"cow eats Plants\", \"DIET\")\n
+// expect-output: Version(major: 1, minor: 10)\n
+// expect-output: error(\"x\", \"VERSION\")\n
+// expect-output: error(\"1.y\", \"NUMBER\")\n
+// expect-output: second\n
+// expect-output: [Version(major: 1, minor: 2), Version(major: 1, minor: 0)]\n
+// T91: pairs of features. Inheritance in a namespace, with aliases, enums, enums with data, unions, bytes, `?`, `match`,
+// default values, derived methods, operators and loops with `break` and `continue`.
+import debug;
+import io;
+
+namespace zoo {
+    enum Diet {
+        Plants,
+        Meat
+    }
+
+    enum Event {
+        Slept,
+        Ate { what : string, grams : int },
+        Spoke(bytes)
+    }
+
+    typename Events = list<Event>;
+
+    #[implements(printable)]
+    abstract class Animal {
+        protected const events : Events = [];
+        public const name : string;
+
+        fun init(name : string) {
+            this.name = name;
+        }
+
+        abstract fun diet() : Diet;
+
+        fun feed(food : string, grams : int = 10) : Animal | error {
+            if (this.diet() == Diet::Plants && food == "meat") {
+                return error($"{this.name} eats {this.diet().name()}", "DIET");
+            }
+
+            this.events.push(Event::Ate(what: food, grams: grams));
+            return this;
+        }
+
+        fun eaten(until : string = "") : int {
+            var total = 0;
+
+            for (event in this.events) {
+                match (event) {
+                    Event::Ate { what, grams } if what != until => {
+                        total += grams;
+                        continue;
+                    }
+                    Event::Ate { what, grams: _ } => {
+                        io::println($"stopped at {what}");
+                        break;
+                    }
+                    _ => {
+                    }
+                }
+
+                total += 1000;
+            }
+
+            return total;
+        }
+
+        fun toString() : string {
+            return $"<{this.name}>";
+        }
+    }
+
+    class Cow : Animal {
+        fun init() {
+            super.init("cow");
+        }
+
+        override fun diet() : Diet {
+            return Diet::Plants;
+        }
+    }
+
+    class Wolf : Animal {
+        private const voice : bytes;
+
+        fun init(voice : bytes = b"\xff\x00w") {
+            super.init("wolf");
+            this.voice = voice;
+        }
+
+        override fun diet() : Diet {
+            return Diet::Meat;
+        }
+
+        override fun feed(food : string, grams : int) : Animal | error {
+            const fed = super.feed(food, grams)?;
+            this.events.push(Event::Spoke(this.voice));
+            return fed;
+        }
+
+        override fun toString() : string {
+            return super.toString() + $"{this.voice.length()}";
+        }
+    }
+}
+
+typename Beast = zoo::Cow | zoo::Wolf;
+
+fun animalOf(beast : Beast) : zoo::Animal {
+    return if (beast is zoo::Cow) beast else beast;
+}
+
+const beasts : list<Beast> = [zoo::Cow(), zoo::Wolf(), zoo::Wolf(b"")];
+
+for (i, beast in beasts) {
+    const fed = animalOf(beast).feed("meat");
+
+    match (fed) {
+        e : error => {
+            io::println($"{i} {e.code} {e.message}");
+        }
+        animal => {
+            io::println($"{i} {animal} {animal.eaten()}");
+        }
+    }
+}
+
+fun feedAll(beasts : list<Beast>, food : string) : int | error {
+    var grams = 0;
+
+    for (beast in beasts) {
+        const animal : zoo::Animal = animalOf(beast).feed(food, 5)?;
+        grams += animal.eaten(until: "meat");
+    }
+
+    return grams;
+}
+
+io::println(debug::inspect(feedAll(beasts, "grass")));
+io::println(debug::inspect(feedAll(beasts, "meat")));
+
+#[derive(equatable, ordered, key, printable)]
+class Version {
+    public const major : int;
+    public const minor : int;
+
+    fun init(major : int, minor : int = 0) {
+        this.major = major;
+        this.minor = minor;
+    }
+
+    static fun parse(text : string) : Version | error {
+        const parts = text.split(".");
+
+        if (parts.length() != 2) {
+            return error(text, "VERSION");
+        }
+
+        const (major, minor) = (parts[0].toIntOrNone(), parts[1].toIntOrNone());
+
+        if (major is none || minor is none) {
+            return error(text, "NUMBER");
+        }
+
+        return Version(minor: minor, major: major);
+    }
+}
+
+typename Releases = map<Version, string>;
+
+fun newest(texts : list<string>, stop : string = "end") : Version | error {
+    var best = Version(0);
+
+    for (text in texts) {
+        if (text == stop) {
+            break;
+        }
+
+        const version = Version::parse(text)?;
+
+        if (version <= best) {
+            continue;
+        }
+
+        best = version;
+    }
+
+    return best;
+}
+
+io::println(debug::inspect(newest(["1.2", "0.9", "1.10", "end", "x"])));
+io::println(debug::inspect(newest(["1.2", "x"], stop: "z")));
+io::println(debug::inspect(newest(["1.y"])));
+const releases : Releases = {Version(1): "first", Version(1, 2): "second"};
+io::println(releases[Version(minor: 2, major: 1)]);
+io::println(releases.sortedKeys().reversed());

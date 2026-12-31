@@ -1,0 +1,19 @@
+error[E0316]: a value of type `list<Point>` cannot be interpolated
+ --> interpolation/not_formattable.iki:6:16
+  |
+6 | io::println($"{items}");
+  |                ^^^^^ of type `list<Point>`
+  |
+  = note: the placeholders take a `none`, `bool`, `int`, `real`, `string`, `bytes`, an enum, a tuple, a class declared `printable`, their lists, maps, sets, deques and unions, and a `T : printable`
+  = help: for any value, to look for a mistake: `debug::inspect(value)`
+
+error[E0316]: a value of type `() -> none` cannot be interpolated
+ --> interpolation/not_formattable.iki:8:16
+  |
+8 | io::println($"{f}");
+  |                ^ of type `() -> none`
+  |
+  = note: the placeholders take a `none`, `bool`, `int`, `real`, `string`, `bytes`, an enum, a tuple, a class declared `printable`, their lists, maps, sets, deques and unions, and a `T : printable`
+  = help: for any value, to look for a mistake: `debug::inspect(value)`
+
+error: could not compile `interpolation/not_formattable.iki` due to 2 previous errors

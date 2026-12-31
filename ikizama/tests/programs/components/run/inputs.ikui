@@ -1,0 +1,39 @@
+// U21: what a component writes into its property `#[input]` does not break the binding that the property was given; a
+// write from outside does, and so does one to another property.
+// expect-output: input (bound)\n
+// expect-output: input (bound)\n
+// expect-output: true 1\n
+// expect-output: false\n
+// expect-output: input\n
+// expect-output: input\n
+// expect-output: true\n
+// expect-output: shown: Item [Item #bound [Area #area], Item #free [Area #area]]\n
+import io;
+import ui;
+
+component Check : ui::Item {
+    #[input]
+    property checked : bool = false;
+    #[input]
+    property count : int = 0;
+    property other : int = 0;
+    signal toggled(on : bool);
+    ui::Area { id: area; onClicked { checked = !checked; toggled(checked); count += 1; other += 1; } }
+    fun press() { area.click(0, ""); }
+}
+component Main : ui::Item {
+    property on : bool = false;
+    property n : int = 0;
+    Check { id: bound; checked: on; count: n; onToggled { on = true; n = 1; } }
+    Check { id: free; }
+    onCompleted {
+        bound.press();
+        io::println($"{bound.checked} {bound.count}");
+        // From outside the binding breaks.
+        bound.checked = false;
+        io::println(bound.checked);
+        free.checked = false;
+        free.press();
+        io::println(free.checked);
+    }
+}

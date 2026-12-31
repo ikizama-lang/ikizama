@@ -1,0 +1,9 @@
+error[E0003]: integer literal `0xffffffffffffffff` does not fit in `int` (maximum 0x7fffffffffffffff)
+ --> syntax/number_hexadecimal_too_large.iki:3:14
+  |
+3 | const mask = 0xffffffffffffffff;
+  |              ^^^^^^^^^^^^^^^^^^
+  |
+  = help: a literal is never negative: the int with these 64 bits is `-0x1`
+
+error: could not compile `syntax/number_hexadecimal_too_large.iki` due to 1 previous error

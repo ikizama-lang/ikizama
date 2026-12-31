@@ -1,0 +1,53 @@
+warning[W0003]: function `f` is never used
+ --> match/error_pattern_type.iki:6:5
+  |
+6 | fun f(x : int?, t : (int, int), r : real) : int {
+  |     ^
+  |
+  = help: if this is intentional, prefix it with an underscore: `_f`
+  = fix: prefix it with an underscore (intentionally unused) (to review)
+  |
+6 - fun f(x : int?, t : (int, int), r : real) : int {
+6 + fun _f(x : int?, t : (int, int), r : real) : int {
+
+error[E0342]: the pattern `string` never matches a value of type `int?`
+ --> match/error_pattern_type.iki:8:9
+  |
+8 |         string => {}
+  |         ^^^^^^ a value of type `string`
+
+error[E0342]: the pattern `"a"` never matches a value of type `int?`
+ --> match/error_pattern_type.iki:9:9
+  |
+9 |         "a" => {}
+  |         ^^^ a value of type `string`
+
+error[E0342]: the pattern `(a, b)` never matches a value of type `int?`
+  --> match/error_pattern_type.iki:10:9
+   |
+10 |         (a, b) => {}
+   |         ^^^^^^ a tuple of 2 elements
+
+error[E0342]: the pattern `Shape::Circle(c)` never matches a value of type `int?`
+  --> match/error_pattern_type.iki:11:9
+   |
+11 |         Shape::Circle(c) => {}
+   |         ^^^^^^^^^^^^^^^^ a value of `Shape::Circle`
+
+error[E0342]: the pattern `(a, b, c)` never matches a value of type `(int, int)`
+  --> match/error_pattern_type.iki:15:9
+   |
+15 |         (a, b, c) => {}
+   |         ^^^^^^^^^ a tuple of 3 elements
+   |
+   = note: the tuples of `(int, int)` have another number of elements
+
+error[E0342]: the pattern `0` never matches a value of type `real`
+  --> match/error_pattern_type.iki:19:9
+   |
+19 |         0 => {}
+   |         ^ a value of type `int`
+   |
+   = note: a `real` is matched by a `real` value: `0.0`
+
+error: could not compile `match/error_pattern_type.iki` due to 6 previous errors; 1 warning emitted

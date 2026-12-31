@@ -1,0 +1,48 @@
+// expect-error: compile 6 the left operand of `or` must be of type `bool`, found `int`
+// The operands of `and` and `or` are `bool`; the error is on the operand (T16d).
+// Each block is one case: the errors do not interfere with each other.
+
+// BinaryOperatorOr
+{ 42 or 1.1; } // the left operand of `or` must be of type `bool`, found `int`
+{ 42 or true; } // the left operand of `or` must be of type `bool`, found `int`
+{ 42 or false; } // the left operand of `or` must be of type `bool`, found `int`
+{ 42.1 or 1; } // the left operand of `or` must be of type `bool`, found `real`
+{ 42.1 or true; } // the left operand of `or` must be of type `bool`, found `real`
+{ true or 2; } // the right operand of `or` must be of type `bool`, found `int`
+{ true or 1.1; } // the right operand of `or` must be of type `bool`, found `real`
+{ 42 or none; } // the left operand of `or` must be of type `bool`, found `int`
+{ 42.2 or none; } // the left operand of `or` must be of type `bool`, found `real`
+{ true or none; } // the right operand of `or` must be of type `bool`, found `none`
+{ 'test' or none; } // the left operand of `or` must be of type `bool`, found `string`
+{ none or none; } // the left operand of `or` must be of type `bool`, found `none`
+{ 42 or 'test'; } // the left operand of `or` must be of type `bool`, found `int`
+{ 42.2 or 'test'; } // the left operand of `or` must be of type `bool`, found `real`
+{ true or 'test'; } // the right operand of `or` must be of type `bool`, found `string`
+{ 'test' or 'test'; } // the left operand of `or` must be of type `bool`, found `string`
+{ none or 'test'; } // the left operand of `or` must be of type `bool`, found `none`
+
+// BinaryOperatorAnd
+{ 42 and 1.1; } // the left operand of `and` must be of type `bool`, found `int`
+{ 42 and true; } // the left operand of `and` must be of type `bool`, found `int`
+{ 42 and false; } // the left operand of `and` must be of type `bool`, found `int`
+{ 42.1 and 1; } // the left operand of `and` must be of type `bool`, found `real`
+{ 42.1 and true; } // the left operand of `and` must be of type `bool`, found `real`
+{ true and 2; } // the right operand of `and` must be of type `bool`, found `int`
+{ true and 1.1; } // the right operand of `and` must be of type `bool`, found `real`
+{ 42 and none; } // the left operand of `and` must be of type `bool`, found `int`
+{ 42.2 and none; } // the left operand of `and` must be of type `bool`, found `real`
+{ true and none; } // the right operand of `and` must be of type `bool`, found `none`
+{ 'test' and none; } // the left operand of `and` must be of type `bool`, found `string`
+{ none and none; } // the left operand of `and` must be of type `bool`, found `none`
+{ 42 and 'test'; } // the left operand of `and` must be of type `bool`, found `int`
+{ 42.2 and 'test'; } // the left operand of `and` must be of type `bool`, found `real`
+{ true and 'test'; } // the right operand of `and` must be of type `bool`, found `string`
+{ 'test' and 'test'; } // the left operand of `and` must be of type `bool`, found `string`
+{ none and 'test'; } // the left operand of `and` must be of type `bool`, found `none`
+
+// ShortCircuitErrors
+{ fun f() : bool { return true; } f and true; } // the left operand of `and` must be of type `bool`, found `() -> bool`
+{ true || 0; } // the right operand of `or` must be of type `bool`, found `int`
+{ var x : bool = true;
+x and
+42; } // the right operand of `and` must be of type `bool`, found `int`

@@ -1,0 +1,73 @@
+error[E0200]: undefined function `map`
+ --> foreign/containers.iki:4:35
+  |
+4 | const scores : map<string, int> = map<string, int>();
+  |                                   ^^^ not found in this scope
+  |
+  = help: a map is written `{"a": 1}`; an empty one, `{}`, takes its type from where it goes: `var m : map<string, int> = {};`
+  = fix: write `{}`
+  |
+4 - const scores : map<string, int> = map<string, int>();
+4 + const scores : map<string, int> = {};
+
+error[E0200]: undefined function `list`
+ --> foreign/containers.iki:5:30
+  |
+5 | const names : list<string> = list<string>();
+  |                              ^^^^ not found in this scope
+  |
+  = help: a list is written `[1, 2]`; an empty one, `[]`, takes its type from where it goes: `var xs : list<int> = [];`
+  = fix: write `[]`
+  |
+5 - const names : list<string> = list<string>();
+5 + const names : list<string> = [];
+
+error[E0200]: undefined function `Set`
+ --> foreign/containers.iki:6:25
+  |
+6 | const seen : set<int> = Set();
+  |                         ^^^ not found in this scope
+  |
+  = help: a set is written `{1, 2}`, or made from a list with `values.toSet()`; an empty one, `{}`, takes its type from where it goes: `var s : set<int> = {};`
+  = fix: write `{}`
+  |
+6 - const seen : set<int> = Set();
+6 + const seen : set<int> = {};
+
+error[E0200]: undefined function `heap`
+ --> foreign/containers.iki:7:27
+  |
+7 | const tasks : heap<int> = heap<int>();
+  |                           ^^^^ not found in this scope
+  |
+  = help: a heap is written as a list, where its type is: `var tasks : heap<int> = [];`
+  = fix: write `[]`
+  |
+7 - const tasks : heap<int> = heap<int>();
+7 + const tasks : heap<int> = [];
+
+error[E0200]: undefined function `deque`
+ --> foreign/containers.iki:8:27
+  |
+8 | const line : deque<int> = deque();
+  |                           ^^^^^ not found in this scope
+  |
+  = help: a deque is written as a list, where its type is: `var line : deque<int> = [];`
+  = fix: write `[]`
+  |
+8 - const line : deque<int> = deque();
+8 + const line : deque<int> = [];
+
+error[E0200]: undefined function `ArrayList`
+ --> foreign/containers.iki:9:28
+  |
+9 | const others : list<int> = ArrayList<int>();
+  |                            ^^^^^^^^^ not found in this scope
+  |
+  = help: a list is written `[1, 2]`; an empty one, `[]`, takes its type from where it goes: `var xs : list<int> = [];`
+  = fix: write `[]`
+  |
+9 - const others : list<int> = ArrayList<int>();
+9 + const others : list<int> = [];
+
+error: could not compile `foreign/containers.iki` due to 6 previous errors

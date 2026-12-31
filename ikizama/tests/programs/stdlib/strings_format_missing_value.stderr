@@ -1,0 +1,9 @@
+error[E0505]: strings::format: no value for the placeholder `{2}`: the list has 2 value(s)
+ --> stdlib/strings_format_missing_value.iki:5:1
+  |
+5 | strings::format("{0} {1} {2}", ["a", "b"]);
+  | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |
+  = note: stack trace (innermost call first):
+            at strings::format (native)
+            at <script> (stdlib/strings_format_missing_value.iki:5)

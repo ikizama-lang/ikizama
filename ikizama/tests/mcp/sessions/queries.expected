@@ -1,0 +1,140 @@
+> call query {"question": "type", "file": "main.iki", "line": 5, "column": 7}
+main.iki:5:7: list<Rectangle>
+
+> call query {"question": "references", "file": "geometry.iki", "name": "Rectangle.area"}
+geometry.iki:12:9: declaration: fun area() : real {
+geometry.iki:22:22: read: sum += shape.area();
+
+> call query {"question": "definition", "file": "main.iki", "name": "geometry::total"}
+geometry.iki:18:12: fun total(shapes : list<Rectangle>) : real
+    // The sum of the areas.
+
+> call query {"question": "members", "file": "main.iki", "name": "shapes"}
+fun length() : int
+fun push(value : Rectangle)
+fun pop() : Rectangle
+fun insert(index : int, value : Rectangle)
+fun removeAt(index : int) : Rectangle
+fun contains(value : Rectangle) : bool
+fun indexOf(value : Rectangle) : int
+fun clear()
+fun sort(compare : (Rectangle, Rectangle) -> int = ascending)
+fun sortBy<K : ordered>(key : (Rectangle) -> K)
+fun slice(start : int, end : int = length()) : list<Rectangle>
+fun lastIndexOf(value : Rectangle) : int
+fun binarySearch(value : Rectangle) : int
+fun insertionIndex(value : Rectangle) : int
+fun fill(value : Rectangle)
+fun swap(i : int, j : int)
+fun zip<U>(other : list<U>) : list<(Rectangle, U)>
+fun chunked(size : int) : list<list<Rectangle>>
+fun windowed(size : int, step : int = 1) : list<list<Rectangle>>
+fun isEmpty() : bool
+fun copy() : list<Rectangle>
+fun sorted(compare : (Rectangle, Rectangle) -> int = ascending) : list<Rectangle>
+fun sortedBy<K : ordered>(key : (Rectangle) -> K) : list<Rectangle>
+fun reverse()
+fun reversed() : list<Rectangle>
+fun map<U>(transform : (Rectangle) -> U) : list<U>
+fun filter(predicate : (Rectangle) -> bool) : list<Rectangle>
+fun reduce<U>(initial : U, combine : (U, Rectangle) -> U) : U
+fun any(predicate : (Rectangle) -> bool) : bool
+fun all(predicate : (Rectangle) -> bool) : bool
+fun count(predicate : (Rectangle) -> bool) : int
+fun find(predicate : (Rectangle) -> bool) : Rectangle?
+fun findIndex(predicate : (Rectangle) -> bool) : int
+fun min() : Rectangle
+fun max() : Rectangle
+fun sum() : Rectangle
+fun join(separator : string) : string
+fun counts() : map<Rectangle, int>
+fun first() : Rectangle?
+fun last() : Rectangle?
+fun take(count : int) : list<Rectangle>
+fun drop(count : int) : list<Rectangle>
+fun takeWhile(predicate : (Rectangle) -> bool) : list<Rectangle>
+fun dropWhile(predicate : (Rectangle) -> bool) : list<Rectangle>
+fun removeIf(predicate : (Rectangle) -> bool) : int
+fun flatMap<U>(transform : (Rectangle) -> list<U>) : list<U>
+fun groupBy<K : key>(key : (Rectangle) -> K) : map<K, list<Rectangle>>
+fun partition(predicate : (Rectangle) -> bool) : (list<Rectangle>, list<Rectangle>)
+fun minBy<K : ordered>(key : (Rectangle) -> K) : Rectangle
+fun maxBy<K : ordered>(key : (Rectangle) -> K) : Rectangle
+fun sumBy<N : numeric>(value : (Rectangle) -> N) : N
+fun average() : real
+fun pushAll(values : list<Rectangle>)
+fun remove(value : Rectangle) : bool
+fun distinct() : list<Rectangle>
+fun distinctBy<K : key>(key : (Rectangle) -> K) : list<Rectangle>
+fun toSet() : set<Rectangle>
+
+> call query {"question": "symbols", "file": "geometry.iki"}
+geometry.iki:2:14: class Rectangle
+geometry.iki:3:18:   field width : real
+geometry.iki:4:18:   field height : real
+geometry.iki:6:9:   method init : (real, real) -> Rectangle
+geometry.iki:12:9:   method area : () -> real
+geometry.iki:18:12: function total : (list<Rectangle>) -> real
+
+> call query {"question": "type", "file": "main.iki"}
+failed:
+error: `type` needs a place, `line` and `column`, or a `name`
+
+> call query {"question": "type", "file": "main.iki", "line": 5}
+failed:
+error: `line` and `column` go together
+
+> call query {"question": "definition", "file": "main.iki", "name": "nothing"}
+error: no `nothing` in main.iki
+
+> call query {"question": "why", "file": "main.iki"}
+failed:
+error: `question` is one of `type`, `definition`, `references`, `members`, `signature`, `visible`, `symbols`
+
+> call outline {"target": "geometry.iki"}
+// A rectangle with its sides parallel to the axes.
+export class Rectangle {
+    public const width : real;
+    public const height : real;
+    fun init(width : real, height : real);
+
+    // Its surface.
+    fun area() : real;
+}
+
+// The sum of the areas.
+export fun total(shapes : list<Rectangle>) : real;
+
+> call outline {"target": "hash"}
+fun crc32(data : bytes) : int;
+fun crc32(data : string) : int;
+fun hmacSha256(key : bytes, data : bytes) : bytes;
+fun hmacSha256(key : string, data : bytes) : bytes;
+fun hmacSha256(key : bytes, data : string) : bytes;
+fun hmacSha256(key : string, data : string) : bytes;
+fun md5(data : bytes) : bytes;
+fun md5(data : string) : bytes;
+fun sameDigest(a : bytes, b : bytes) : bool;
+fun sha1(data : bytes) : bytes;
+fun sha1(data : string) : bytes;
+fun sha256(data : bytes) : bytes;
+fun sha256(data : string) : bytes;
+fun sha512(data : bytes) : bytes;
+fun sha512(data : string) : bytes;
+
+> call query {"question": "symbols", "file": "main.iki", "name": "shapes"}
+failed:
+error: `symbols` is about the whole file: no place and no name
+
+> call query {"question": "visible", "file": "main.iki", "name": "shapes"}
+failed:
+error: `visible` needs a place, `line` and `column`
+
+> call outline {"target": "--help"}
+failed:
+error: `target` is a file or the name of a library
+
+> call outline {"target": "missing.iki"}
+failed:
+error: cannot read 'missing.iki': no such file
+

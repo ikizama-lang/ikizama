@@ -1,0 +1,122 @@
+// The days and the months of the ledger: values that compare, sort and are keys of maps by their fields, in their order.
+import time;
+
+const names = [
+    "January",
+    "February",
+    "March",
+    "April",
+    "May",
+    "June",
+    "July",
+    "August",
+    "September",
+    "October",
+    "November",
+    "December"
+];
+
+fun isLeap(year : int) : bool {
+    return year % 4 == 0 && (year % 100 != 0 || year % 400 == 0);
+}
+
+// The parts of a text such as `2026-12-24`, each one of digits.
+fun numbers(text : string, count : int) : list<int> | error {
+    const parts = text.trim().split("-");
+
+    if (parts.length() != count ||
+        parts.any((part) => part == "" || !part.characters().all((c) => c >= "0" && c <= "9"))) {
+        return error($"`{text}` is not a date: write {if (count == 3) "2026-12-24" else "2026-12"}");
+    }
+
+    if (parts.any((part) => part.length() > 4)) {
+        return error($"`{text}` is out of the calendar");
+    }
+
+    return parts.map((part) => part.toInt());
+}
+
+#[derive(equatable, ordered, key)]
+#[implements(printable)]
+export class Month {
+    public const year : int;
+    public const number : int;
+
+    fun init(year : int, number : int) {
+        this.year = year;
+        this.number = number;
+    }
+
+    // The month `count` months later (before, when negative).
+    fun plus(count : int) : Month {
+        const months = this.year * 12 + this.number - 1 + count;
+        return Month(months / 12, months % 12 + 1);
+    }
+
+    fun days() : int {
+        return match (this.number) {
+            2 => if (isLeap(this.year)) 29 else 28,
+            4 | 6 | 9 | 11 => 30,
+            _ => 31,
+        };
+    }
+
+    // A number in the order of the months: to sort many of them.
+    fun index() : int {
+        return this.year * 12 + this.number - 1;
+    }
+
+    fun name() : string {
+        return names[this.number - 1];
+    }
+
+    fun shortName() : string {
+        return this.name().substring(0, 3);
+    }
+
+    fun title() : string {
+        return $"{this.name()} {this.year}";
+    }
+
+    fun toString() : string {
+        return $"{this.year:04}-{this.number:02}";
+    }
+
+    static fun parse(text : string) : Month | error {
+        const parts = numbers(text, 2)?;
+        return if (parts[1] < 1 || parts[1] > 12) error($"`{text}` is not a month") else Month(parts[0], parts[1]);
+    }
+}
+
+#[derive(equatable, ordered, key)]
+#[implements(printable)]
+export class Date {
+    public const month : Month;
+    public const day : int;
+
+    fun init(month : Month, day : int) {
+        this.month = month;
+        this.day = day;
+    }
+
+    fun toString() : string {
+        return $"{this.month}-{this.day:02}";
+    }
+
+    static fun parse(text : string) : Date | error {
+        const parts = numbers(text, 3)?;
+        const month = Month::parse($"{parts[0]}-{parts[1]}")?;
+        return if (parts[2] < 1 || parts[2] > month.days()) error($"`{text}` is not a day") else Date(month, parts[2]);
+    }
+
+    // A number in the order of the days: to sort many of them.
+    fun index() : int {
+        return this.month.index() * 32 + this.day;
+    }
+
+    // Today, on the clock of the computer.
+    static fun today() : Date {
+        const now = time::Date::today();
+        return Date(Month(now.year, now.month), now.day);
+    }
+}

@@ -1,0 +1,4 @@
+// expect-error: parse 3:16 E0116 a field needs a type
+class Point {
+    public var x = 1;
+}

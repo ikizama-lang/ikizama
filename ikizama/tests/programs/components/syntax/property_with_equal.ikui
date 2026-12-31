@@ -1,0 +1,7 @@
+// expect-error: parse 5:11 E0127 a property is given its value with `:`
+import io;
+
+component Panel : io::Item {
+    width = 100.0;
+    height: 20.0;
+}

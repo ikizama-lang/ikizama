@@ -1,0 +1,19 @@
+// U15: what a behavior and an animation in a tree cannot be.
+// expect-error: compile 10:18 E0262 the property `label` of type `string` cannot be animated
+import ui;
+
+component Wrong : ui::Item {
+    property count : int = 0;
+    signal moved();
+
+    ui::Text {
+        behavior label: ui::Ease(100);
+        behavior width: 3;
+        behavior widht: ui::Ease(100);
+        behavior depth: ui::Ease(100);
+    }
+    behavior moved: ui::Ease(100);
+    ui::Sequence { ui::Text { } }
+    ui::Animation { target: count; }
+    ui::Text { id: label; ui::Animation { target: label.widht; } }
+}

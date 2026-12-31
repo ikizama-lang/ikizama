@@ -1,0 +1,31 @@
+// expect-error: compile 5:14 E0247 the class `Plain` implements `printable` but has no method `toString`
+// T34c: the methods of `#[implements(...)]` are written with the types of the constraint, public (E0247); `ordered` and
+// `key` need `equals` too.
+import io;
+#[implements(printable)]
+class Plain {
+}
+
+#[implements(equatable, key)]
+class Wrong {
+    fun equals(other : int) : bool {
+        return other == 0;
+    }
+    fun hash() : string {
+        return "";
+    }
+}
+
+#[implements(ordered)]
+class Hidden {
+    fun equals(_other : Hidden) : bool {
+        return true;
+    }
+    private fun compare(_other : Hidden) : int {
+        return 0;
+    }
+}
+
+io::println(Plain() === Plain());
+io::println(Wrong() === Wrong());
+io::println(Hidden() === Hidden());

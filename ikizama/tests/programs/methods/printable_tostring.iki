@@ -1,0 +1,19 @@
+// expect-output: <3>\n<x>\n5\nfive\nnone\nnone\n
+// T58: `toString()` of a value whose type is known only at run time: a `T : printable`, a union, `none`.
+import io;
+use io::println;
+
+fun show<T : printable>(value : T) : string {
+    return "<" + value.toString() + ">";
+}
+
+fun text(value : int | string | none) : string {
+    return value.toString();
+}
+
+println(show(3));
+println(show("x"));
+println(text(5));
+println(text("five"));
+println(text(none));
+println(none.toString());

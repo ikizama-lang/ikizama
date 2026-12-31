@@ -1,0 +1,19 @@
+$ symbols errors.iki
+errors.iki:4:5: variable count : int
+errors.iki:5:5: variable unused : int
+errors: 1
+$ type errors.iki:4:5
+errors.iki:4:5: int
+errors: 1
+$ type errors.iki:6:9
+error: nothing is known of errors.iki:6:9
+errors: 1
+$ references errors.iki count
+errors.iki:4:5: declaration: var count = 1;
+errors: 1
+$ outline errors.iki --all
+var count : int;
+var unused : int;
+errors: 1
+$ type errors.iki count --json
+{"query":"type","target":"errors.iki","name":"count","errors":1,"answer":{"type":"int"}}

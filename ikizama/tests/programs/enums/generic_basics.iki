@@ -1,0 +1,54 @@
+// expect-output: 1\nnone\ntrue\nbad 2\ntrue\nsome 2.5\nnothing\ntrue\nfalse\n
+// T35: a generic enum with data (`enum Option<T>`): the types of the fields of its variants use its type parameters,
+// given by the type of a value (`Option<int>`). A variant with data is a generic function (`Option::Some(1)` is an
+// `Option<int>`, from the expected type first); a variant without data takes them from the expected type
+// (`Option::None` where an `Option<int>` is expected). `is`, the patterns of `match` and `==` take the ones of the value.
+import io;
+use io::println;
+
+enum Option<T> {
+    None,
+    Some(T),
+}
+
+enum Result<T, E> {
+    Ok(T),
+    Err { error : E, code : int },
+}
+
+fun find(xs : list<int>, x : int) : Option<int> {
+    for (i, v in xs) {
+        if (v == x) {
+            return Option::Some(i);
+        }
+    }
+    return Option::None;
+}
+
+match (find([5, 6, 7], 6)) {
+    Option::Some(i) => println(i),
+    Option::None => println("none"),
+}
+match (find([5], 6)) {
+    Option::Some(i) => println(i),
+    Option::None => println("none"),
+}
+const nothing : Option<string> = Option::None;
+println(nothing is Option::None);
+const failed : Result<int, string> = Result::Err(error: "bad", code: 2);
+if (failed is Result::Err) {
+    println($"{failed.error} {failed.code}");
+}
+const ok : Result<int, string> = Result::Ok(1);
+println(ok is Result::Ok);
+
+fun describe<T : printable>(o : Option<T>) : string {
+    return match (o) {
+        Option::Some(v) => $"some {v}",
+        Option::None => "nothing",
+    };
+}
+println(describe(Option::Some(2.5)));
+println(describe<string>(Option::None));
+println(Option::Some("x") == Option::Some("x"));
+println(find([1], 1) == Option::None);

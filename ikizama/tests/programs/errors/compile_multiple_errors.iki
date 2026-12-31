@@ -1,0 +1,6 @@
+// expect-error: compile 4:15 E0200 undefined variable `a`
+// Independent errors in different top-level statements are all reported.
+
+var x : int = a;
+var y : bool = 1;
+fun f() : int { }

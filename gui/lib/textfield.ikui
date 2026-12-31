@@ -1,0 +1,311 @@
+import math;
+import ui;
+
+// The box of a field: its edge tells that a text is written there, that it has the focus, that something is wrong with it.
+component FieldBox : ui::Rectangle {
+    property active : bool = false;
+    property wrong : bool = false;
+    property readOnly : bool = false;
+
+    anchors.fill: this.parent;
+    radius: theme.radius;
+    color: if (this.disabled || readOnly) theme.control else theme.surface;
+    borderWidth: if (active) theme.focusWidth else theme.borderWidth;
+    borderColor:
+        if (this.disabled) theme.border
+        else if (wrong) theme.error
+        else if (active) theme.focus
+        else theme.borderStrong;
+}
+
+// The text of a field, in the theme, with the menu of what can be done with it (U25).
+component FieldText : ui::TextEdit {
+    private var edits : EditMenu? = none;
+
+    onContextMenu(event) { edits = openEditMenu(this, edits, event.x, event.y); }
+
+    color: if (this.disabled) theme.textDisabled else theme.text;
+    placeholderColor: if (this.disabled) theme.textDisabled else theme.textMuted;
+    // Stronger than the one of a row: it is as thin as a letter.
+    selectionColor: theme.surface.mix(theme.accent, if (theme.dark) 0.5 else 0.3);
+    fontFamily: theme.fontFamily;
+    fontSize: theme.fontSize;
+    fontWeight: theme.fontWeight;
+    alignment: if (this.mirrored) ui::TextAlign::Right else ui::TextAlign::Start;
+}
+
+// A small button inside a field, an icon (U05): it clears the text, it shows the password. Tab reaches it, Space and
+// Return press it; a click leaves the focus in the text.
+component FieldButton : Control {
+    property icon : string;
+    property on : bool = false;
+
+    // Not smaller than a finger.
+    implicitWidth: math::max(24.0, theme.controlHeight - 8.0);
+    implicitHeight: math::max(24.0, theme.controlHeight - 8.0);
+    radius: theme.radiusSmall;
+    focusPolicy: ui::FocusPolicy::Tab;
+    cursor: ui::Cursor::Arrow;
+    accessibleState: if (on) "checked" else "";
+
+    ui::Rectangle {
+        anchors.fill: parent;
+        radius: theme.radiusSmall;
+        color:
+            if (this.pressed) theme.controlPressed
+            else if (this.containsMouse || on) theme.controlHover
+            else theme.controlHover.withAlpha(0.0);
+    }
+    ui::Icon {
+        anchors.centerIn: parent;
+        width: 0.85 * theme.indicatorSize;
+        height: 0.85 * theme.indicatorSize;
+        source: icon;
+        color: if (this.containsMouse || on) theme.text else theme.textMuted;
+    }
+}
+
+// A text on one line: `TextField { placeholder: "Name"; text: name; onEdited(t) { name = t; } }`.
+#[ui::palette("Text", icon = "text-field")]
+export component TextField : ui::Item {
+    #[input]
+    #[ui::metadata("Text")]
+    property text : string = "";
+    // Shown while the text is empty: what is written there.
+    #[ui::metadata("Text")]
+    property placeholder : string = "";
+    // It can be selected and copied, not changed.
+    #[ui::metadata("Input")]
+    property readOnly : bool = false;
+    // A dot for each character, which cannot be copied.
+    #[ui::metadata("Input")]
+    property password : bool = false;
+    // A password: a button that shows it while it is on.
+    #[ui::metadata("Input")]
+    property revealButton : bool = false;
+    // A button that clears the text, while there is one.
+    #[ui::metadata("Input")]
+    property clearButton : bool = false;
+    // The most characters; 0: no limit.
+    #[ui::metadata("Input", minimum = 0.0)]
+    property maximumLength : int = 0;
+    // The shape of the text, as `##/##/####`: `#` is a digit, `A` a letter, `N` one or the other, `*` any character; the
+    // other signs are written by the field.
+    #[ui::metadata("Input")]
+    property mask : string = "";
+    #[ui::metadata("Input")]
+    property purpose : ui::TextPurpose = ui::TextPurpose::Text;
+    // What is wrong with a text, none when nothing is.
+    property validator : (string) -> string? = (_text) => none;
+
+    // What is wrong now; a mask not filled is (empty or whole).
+    property problem : string? = problemOf(text);
+    property valid : bool = problem == none;
+    // The same for the user, who is not corrected while writing: it comes when the field is left, follows the corrections,
+    // and once the text is right, or empty, it waits again. A page shows it next to the field.
+    property error : string = if (told) problem ?? "" else "";
+    // The room left at the end of the field for what is written over it (the arrow of a combo box).
+    #[ui::metadata("Sizes", minimum = 0.0)]
+    property trailingRoom : real = 0.0;
+    private property told : bool = false;
+    private property revealed : bool = false;
+
+    // The user changed the text.
+    signal edited(text : string);
+    // Return.
+    signal accepted();
+
+    implicitWidth: 14.0 * theme.fontSize;
+    implicitHeight: theme.controlHeight;
+    // A layout without room never makes it lower than it is.
+    layout.minimumHeight: this.implicitHeight;
+    // A press next to the text, and `forceActiveFocus()`, give the focus to the text.
+    focusScope: true;
+    focusPolicy: ui::FocusPolicy::Click;
+    cursor: ui::Cursor::IBeam;
+    accessibleState: (if (edit.focused) "focused" else "") + (if (error != "") " invalid" else "");
+
+    onTextChanged { if (text == "" || valid) { told = false; } }
+
+    private fun problemOf(written : string) : string? {
+        return if (mask != "" && written != "" && !edit.maskFilled) "Not complete" else validator(written);
+    }
+
+    // The text with its cursor, its selection and its history.
+    fun editor() : ui::TextEdit {
+        return edit;
+    }
+    // The problem of the text is shown also before the user leaves it (the button of a page was pressed); true when there
+    // is none.
+    fun check() : bool {
+        told = !valid;
+        return valid;
+    }
+
+    FieldBox { active: edit.focused; wrong: error != ""; readOnly: readOnly; }
+    FieldText {
+        id: edit;
+        anchors.left: parent.left;
+        anchors.right: parent.right;
+        anchors.leftMargin: theme.controlPadding * 0.75;
+        anchors.rightMargin: theme.controlPadding * 0.75 + buttonsWidth();
+        anchors.verticalCenter: parent.verticalCenter;
+        multiline: false;
+        text: text;
+        placeholder: placeholder;
+        readOnly: readOnly;
+        password: password && !revealed;
+        accessibleName: if (this.accessibleName != "") this.accessibleName else placeholder;
+        accessibleDescription: if (this.accessibleDescription != "") this.accessibleDescription else error;
+        accessibleState: if (error != "") "invalid" else "";
+        maximumLength: maximumLength;
+        mask: mask;
+        purpose: purpose;
+        onEdited { text = self.text; edited(text); }
+        onAccepted { told = !valid; accepted(); }
+        onFocusedChanged { if (!self.focused && text != "" && !valid) { told = true; } }
+    }
+    if (clearing()) FieldButton {
+        name: "clear";
+        accessibleName: "Clear";
+        anchors.right: parent.right;
+        anchors.rightMargin: 4.0 + trailingRoom;
+        anchors.verticalCenter: parent.verticalCenter;
+        icon: "x";
+
+        onClicked {
+            text = "";
+            edited(text);
+            edit.forceActiveFocus();
+        }
+    }
+    if (revealButton && password) FieldButton {
+        name: "reveal";
+        anchors.right: parent.right;
+        anchors.rightMargin: 4.0 + trailingRoom + (if (clearing()) buttonWidth() else 0.0);
+        anchors.verticalCenter: parent.verticalCenter;
+        icon: if (revealed) "eye-off" else "eye";
+        on: revealed;
+        accessibleName: "Show the password";
+
+        onClicked { revealed = !revealed; }
+    }
+
+    private fun clearing() : bool {
+        return clearButton && text != "" && !readOnly && !this.disabled;
+    }
+    // The room of a button on the right, and of all of them.
+    private fun buttonWidth() : real {
+        return math::max(24.0, theme.controlHeight - 8.0) + 2.0;
+    }
+    private fun buttonsWidth() : real {
+        const count = (if (clearing()) 1.0 else 0.0) + (if (revealButton && password) 1.0 else 0.0);
+        return count * buttonWidth() + trailingRoom;
+    }
+}
+
+// A text on more lines, which wrap and scroll: `TextArea { text: note; onEdited(t) { note = t; } }`.
+#[ui::palette("Text", icon = "text-area")]
+export component TextArea : ui::Item {
+    #[input]
+    #[ui::metadata("Text")]
+    property text : string = "";
+    #[ui::metadata("Text")]
+    property placeholder : string = "";
+    #[ui::metadata("Input")]
+    property readOnly : bool = false;
+    #[ui::metadata("Input", minimum = 0.0)]
+    property maximumLength : int = 0;
+    // The lines wrap at its width; otherwise they scroll sideways (code, a table).
+    #[ui::metadata("Text")]
+    property wrap : bool = true;
+    // Tab writes a tab instead of going to the next control (Shift+Tab still goes to the previous one).
+    #[ui::metadata("Input")]
+    property tabInserts : bool = false;
+    #[ui::metadata("Text")]
+    property fontFamily : string = theme.fontFamily;
+    // U29: the size of its text (an editor that zooms).
+    #[ui::metadata("Text", minimum = 1.0)]
+    property fontSize : real = theme.fontSize;
+    // How many lines it shows when its layout does not say.
+    #[ui::metadata("Sizes", minimum = 1.0)]
+    property rows : int = 5;
+    // U29: the colors of the syntax of the text (code); none: one color.
+    #[ui::metadata("Text")]
+    property syntax : ui::Syntax? = none;
+
+    // The user changed the text.
+    signal edited(text : string);
+
+    private property padding : real = theme.spacing;
+
+    implicitWidth: 24.0 * theme.fontSize;
+    implicitHeight: rows.toReal() * theme.fontSize * 1.25 + 2.0 * padding;
+    layout.fillWidth: true;
+    layout.fillHeight: true;
+    layout.minimumHeight: 2.0 * theme.controlHeight;
+    focusScope: true;
+    focusPolicy: ui::FocusPolicy::Click;
+    cursor: ui::Cursor::IBeam;
+    accessibleState: if (edit.focused) "focused" else "";
+
+    // The text with its cursor, its selection and its history.
+    fun editor() : ui::TextEdit {
+        return edit;
+    }
+
+    FieldBox { active: edit.focused; readOnly: readOnly; }
+    FieldText {
+        id: edit;
+        anchors.fill: parent;
+        anchors.margins: padding;
+        // The room of the bars, also while there is nothing to scroll: the lines do not move when they come.
+        anchors.rightMargin: if (this.mirrored) padding else 14.0;
+        anchors.leftMargin: if (this.mirrored) 14.0 else padding;
+        anchors.bottomMargin: if (wrap) padding else 14.0;
+        wrap: if (wrap) ui::TextWrap::Word else ui::TextWrap::None;
+        fontFamily: fontFamily;
+        fontSize: fontSize;
+        text: text;
+        placeholder: placeholder;
+        readOnly: readOnly;
+        maximumLength: maximumLength;
+        tabInserts: tabInserts;
+        syntax: syntax;
+        accessibleName: if (this.accessibleName != "") this.accessibleName else placeholder;
+        accessibleDescription: this.accessibleDescription;
+        onEdited { text = self.text; edited(text); }
+    }
+    ui::ScrollBar {
+        id: bar;
+        anchors.right: parent.right;
+        anchors.top: parent.top;
+        anchors.bottom: parent.bottom;
+        anchors.margins: 3.0;
+        flickable: edit;
+        color: theme.text;
+        cursor: ui::Cursor::Arrow;
+    }
+    ui::ScrollBar {
+        anchors.left: parent.left;
+        anchors.right: parent.right;
+        anchors.bottom: parent.bottom;
+        anchors.margins: 3.0;
+        anchors.rightMargin: 14.0;
+        orientation: ui::Orientation::Horizontal;
+        flickable: edit;
+        color: theme.text;
+        cursor: ui::Cursor::Arrow;
+    }
+}
+
+// A label whose text can be selected and copied: an address, the message of an error.
+#[ui::palette("Text", icon = "label")]
+export component SelectableLabel : FieldText {
+    readOnly: true;
+    // U28: a label for the screen readers, whose text can be selected.
+    accessibleRole: ui::Role::Label;
+    cursorWidth: 0.0;
+    // Only with the mouse: Tab goes to what can be used.
+    focusPolicy: ui::FocusPolicy::Click;
+}

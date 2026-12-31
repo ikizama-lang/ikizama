@@ -1,0 +1,61 @@
+# Prerequisites
+*.d
+
+# Compiled Object files
+*.slo
+*.lo
+*.o
+*.obj
+
+# Precompiled Headers
+*.gch
+*.pch
+
+# Compiled Dynamic libraries
+*.so
+*.dylib
+*.dll
+
+# Fortran module files
+*.mod
+*.smod
+
+# Compiled Static libraries
+*.lai
+*.la
+*.a
+*.lib
+
+# Executables
+*.exe
+*.out
+*.app
+
+CMakeLists.txt.user
+build/
+out/
+.vs/
+__pycache__/
+
+# Compiled Ikizama programs (the reference files of the tests are versioned)
+*.ikb
+*.ikl
+!ikizama/tests/programs/bytecode/*.ikb
+!ikizama/tests/core/vm/libraries/*.ikb
+!gui/tests/e2e/invalid.ikb
+!ikizama/tests/core/vm/libraries/*.ikl
+# The compiled library of examples/library, imported by its main.iki (README.md: how to compile it again).
+!ikizama/examples/library/geometry.ikl
+
+# Temporary files of the tests and of the tools
+# U12: what the failed tests of the applications leave (`ikizama-gui test`).
+*.failures/
+*.tmp
+.cache/
+*.vsix
+
+# VS Code extension (T54a): the npm dependencies and the copy of VS Code of the tests.
+ikizama/editors/vscode/node_modules/
+ikizama/editors/vscode/.vscode-test/
+# T54: the tool bundled for the tests of a platform package (test/run.js).
+ikizama/editors/vscode/bin/

@@ -1,0 +1,10 @@
+# A program that runs until it is paused, then is terminated while it runs (T53).
+{"command": "initialize", "arguments": {"clientID": "tests", "adapterID": "ikizama"}}
+{"command": "launch", "arguments": {"program": "${ROOT}/loop.iki"}}
+nowait {"command": "configurationDone"}
+output started
+{"command": "pause", "arguments": {"threadId": 1}}
+{"command": "evaluate", "arguments": {"expression": "n >= 0", "frameId": 0, "context": "repl"}}
+nowait {"command": "continue", "arguments": {"threadId": 1}}
+{"command": "terminate", "arguments": {}}
+{"command": "disconnect", "arguments": {}}

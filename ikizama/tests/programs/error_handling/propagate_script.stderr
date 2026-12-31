@@ -1,0 +1,10 @@
+error[E0513]: no such file
+ --> error_handling/propagate_script.iki:6:12
+  |
+6 |     return error("no such file", "io.notFound");
+  |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |
+  = note: the error has the code `io.notFound`
+  = note: stack trace (innermost call first):
+            at open (error_handling/propagate_script.iki:6)
+            at <script> (error_handling/propagate_script.iki:9)

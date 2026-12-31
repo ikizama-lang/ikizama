@@ -1,0 +1,10 @@
+// expect-error: runtime 8:38 E0500 integer division by 0
+// expect-trace: <lambda>:8 <script>:9
+// T43: an error in the function of map: its stack trace goes through the code that asked for the value.
+fun values() : generator<int> {
+    yield 0;
+}
+
+const inverses = values().map((v) => 1 / v);
+for (_x in inverses) {
+}

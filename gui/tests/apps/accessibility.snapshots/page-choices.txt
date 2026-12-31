@@ -1,0 +1,49 @@
+window "Gallery" [0,0 940x720]
+  tablist #pages [20,8 680x36] value=Choices
+    tab "Buttons" [20,8 79.38x36]
+    tab "Choices" [99.38,8 82.52x36] focused selected
+    tab "Values" [181.9,8 72.84x36]
+    tab "Fields" [254.73,8 67.72x36]
+    tab "Containers" [322.46,8 101.06x36]
+    tab "Lists" [423.51,8 59.17x36]
+    tab "Texts" [482.68,8 64.2x36]
+    tab "Images" [546.87,8 76.64x36]
+    tab "Motion" [623.51,8 74.4x36]
+    tab "Dialogs" [697.91,8 77.78x36]
+    tab "Menus" [775.69,8 73.38x36] offscreen
+    tab "Drag and drop" [849.08,8 123.48x36] offscreen
+    tab "Desktop" [972.56,8 83.43x36] offscreen
+    button #next "Next tabs" [674,8 26x35]
+  group "CheckBox" [20,64 680x211.36]
+    checkbox #all "Everything" [36,107.36 96.84x32] partial
+    checkbox #breadBox "Bread" [52,147.36 64.93x32] checked
+    checkbox #milkBox "Milk" [52,187.36 53.11x32]
+    checkbox "Disabled" [36,227.36 83.44x32] disabled
+    checkbox "Disabled, on" [135.44,227.36 108.08x32] disabled checked
+  group "RadioButton" [20,291.36 680x113.88]
+    radio "Small" [36,334.72 61.89x32]
+    radio "Medium" [113.89,334.72 79.31x32] checked
+    radio "Large" [209.2,334.72 63.56x32]
+    radio "Sold out" [288.77,334.72 80.53x32] disabled
+    label #chosen "A medium one" [36,374.72 81.68x14.52]
+  group "Switch" [20,421.24 680x131.36]
+    switch #wifi "Wi-Fi" [36,464.6 75.68x32] checked
+    switch "Share the connection" [36,504.6 181.35x32]
+  heading "Appearance" [736,16 118.75x24.2]
+  label "Scheme" [736,56.2 46.15x14.52]
+  radio #light "Light" [736,78.72 58.75x32] checked
+  radio #dark "Dark" [736,110.72 57.14x32]
+  label "Density" [736,158.72 42.89x14.52]
+  radio "Compact" [736,181.24 86.03x32]
+  radio "Normal" [736,213.24 73.95x32] checked
+  radio "Touch" [736,245.24 66.89x32]
+  label "Accent" [736,293.24 40x14.52]
+  button #accent0 "Indigo" [736,315.76 26x26] checked
+  button #accent1 "Blue" [766,315.76 26x26]
+  button #accent2 "Teal" [796,315.76 26x26]
+  button #accent3 "Green" [826,315.76 26x26]
+  button #accent4 "Amber" [856,315.76 26x26]
+  button #accent5 "Rose" [886,315.76 26x26]
+  switch #paper "Paper theme" [736,357.76 124.59x32]
+  switch #contrast "High contrast" [736,397.76 129.34x32]
+  switch #mirror "Right to left" [736,437.76 115.79x32]

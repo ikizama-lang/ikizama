@@ -1,0 +1,48 @@
+window "Gallery" [0,0 940x720]
+  tablist #pages [20,8 680x36] value=Menus
+    tab "Buttons" [-173.08,8 79.38x36] offscreen
+    tab "Choices" [-93.7,8 82.52x36] offscreen
+    tab "Values" [-11.18,8 72.84x36]
+    tab "Fields" [61.66,8 67.72x36]
+    tab "Containers" [129.38,8 101.06x36]
+    tab "Lists" [230.44,8 59.17x36]
+    tab "Texts" [289.6,8 64.2x36]
+    tab "Images" [353.8,8 76.64x36]
+    tab "Motion" [430.43,8 74.4x36]
+    tab "Dialogs" [504.84,8 77.78x36]
+    tab "Menus" [582.62,8 73.38x36] focused selected
+    tab "Drag and drop" [656,8 123.48x36]
+    tab "Desktop" [779.48,8 83.43x36] offscreen
+    button #previous "Previous tabs" [20,8 26x35]
+    button #next "Next tabs" [674,8 26x35]
+  menubar #bar [20,64 680x32]
+    menuitem "File" [24,64 40.01x32] collapsed haspopup
+    menuitem "Format" [64.01,64 63.1x32] collapsed haspopup
+    menuitem "View" [127.11,64 49.22x32] collapsed haspopup
+  toolbar [20,96 680x41]
+    button "New" [28,100 34.8x32]
+    button #saveButton "Save" [66.8,100 34.8x32]
+    separator [109.6,104 1x24]
+    button #boldButton "Bold" [118.6,100 34.8x32]
+    button "Italic" [157.4,100 34.8x32]
+  label "Right-click here, or press the key Menu" [248.79,201.74 222.42x14.52]
+  label #menusTold "Nothing done yet, zoom 100%" [20,297 199.25x16.94]
+  textbox #edit "A field has its own menu" [30.5,337.47 175x16.94]
+  heading "Appearance" [736,16 118.75x24.2]
+  label "Scheme" [736,56.2 46.15x14.52]
+  radio #light "Light" [736,78.72 58.75x32] checked
+  radio #dark "Dark" [736,110.72 57.14x32]
+  label "Density" [736,158.72 42.89x14.52]
+  radio "Compact" [736,181.24 86.03x32]
+  radio "Normal" [736,213.24 73.95x32] checked
+  radio "Touch" [736,245.24 66.89x32]
+  label "Accent" [736,293.24 40x14.52]
+  button #accent0 "Indigo" [736,315.76 26x26] checked
+  button #accent1 "Blue" [766,315.76 26x26]
+  button #accent2 "Teal" [796,315.76 26x26]
+  button #accent3 "Green" [826,315.76 26x26]
+  button #accent4 "Amber" [856,315.76 26x26]
+  button #accent5 "Rose" [886,315.76 26x26]
+  switch #paper "Paper theme" [736,357.76 124.59x32]
+  switch #contrast "High contrast" [736,397.76 129.34x32]
+  switch #mirror "Right to left" [736,437.76 115.79x32]

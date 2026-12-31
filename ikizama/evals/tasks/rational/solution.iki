@@ -1,0 +1,48 @@
+import math;
+
+fun gcd(a : int, b : int) : int {
+    return if (b == 0) math::abs(a) else gcd(b, a % b);
+}
+
+#[implements(add, subtract, multiply, equatable, ordered, printable)]
+export class Rational {
+    public const numerator : int;
+    public const denominator : int;
+
+    fun init(numerator : int, denominator : int = 1) {
+        if (denominator == 0) {
+            panic("a fraction with a denominator of 0");
+        }
+
+        const divisor = if (denominator < 0) -gcd(numerator, denominator) else gcd(numerator, denominator);
+        this.numerator = numerator / divisor;
+        this.denominator = denominator / divisor;
+    }
+
+    fun add(other : Rational) : Rational {
+        return Rational(
+            this.numerator * other.denominator + other.numerator * this.denominator,
+            this.denominator * other.denominator
+        );
+    }
+
+    fun subtract(other : Rational) : Rational {
+        return this + Rational(-other.numerator, other.denominator);
+    }
+
+    fun multiply(other : Rational) : Rational {
+        return Rational(this.numerator * other.numerator, this.denominator * other.denominator);
+    }
+
+    fun equals(other : Rational) : bool {
+        return this.numerator == other.numerator and this.denominator == other.denominator;
+    }
+
+    fun compare(other : Rational) : int {
+        return this.numerator * other.denominator - other.numerator * this.denominator;
+    }
+
+    fun toString() : string {
+        return if (this.denominator == 1) $"{this.numerator}" else $"{this.numerator}/{this.denominator}";
+    }
+}

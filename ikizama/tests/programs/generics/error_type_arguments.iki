@@ -1,0 +1,22 @@
+// expect-error: compile 13:19 E0325 `first` takes 1 type argument but 2 type arguments were supplied
+// T33: the number of type arguments is the number of type parameters; a function that is not generic, a class and a
+// library function take none (`a < b, c > (d)` in the arguments of a call are type arguments: a comparison needs its
+// parentheses).
+import io;
+
+fun first<T>(a : T, _b : T) : T {
+    return a;
+}
+
+class Point {}
+
+const _two = first<int, int>(1, 2);
+const _point = Point<int>();
+const _print = io::println<string>;
+fun both(a : bool, b : bool) : bool {
+    return a and b;
+}
+const a = 1;
+const b = 2;
+const c = 3;
+const _compared = both(a < b, c > (a));

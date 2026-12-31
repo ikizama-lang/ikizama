@@ -1,0 +1,21 @@
+warning[W0003]: function `f` is never used
+ --> match/error_too_many_alternatives.iki:3:5
+  |
+3 | fun f(t : (int, int, int, int, int)) : int {
+  |     ^
+  |
+  = help: if this is intentional, prefix it with an underscore: `_f`
+  = fix: prefix it with an underscore (intentionally unused) (to review)
+  |
+3 - fun f(t : (int, int, int, int, int)) : int {
+3 + fun _f(t : (int, int, int, int, int)) : int {
+
+error[E0346]: the pattern has more than 256 alternatives
+ --> match/error_too_many_alternatives.iki:5:9
+  |
+5 |         (1 | 2 | 3 | 4, 1 | 2 | 3 | 4, 1 | 2 | 3 | 4, 1 | 2 | 3 | 4, 1 | 2 | 3 | 4 | 5) => 1,
+  |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ every `|` multiplies the alternatives around it
+  |
+  = help: split the arm, or test a part in a guard
+
+error: could not compile `match/error_too_many_alternatives.iki` due to 1 previous error; 1 warning emitted

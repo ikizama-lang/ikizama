@@ -1,0 +1,41 @@
+error[E0240]: `super` only calls the methods of the base class
+ --> inheritance/error_super.iki:8:37
+  |
+8 |     override fun f() : int { return super.n + super.f(); }
+  |                                     ^^^^^^^ a field
+  |
+  = help: use `this.n`
+
+error[E0240]: the method `f` of `Base` is abstract
+ --> inheritance/error_super.iki:8:47
+  |
+8 |     override fun f() : int { return super.n + super.f(); }
+  |                                               ^^^^^^^ no implementation to call
+
+error[E0240]: the class `Alone` has no base class
+  --> inheritance/error_super.iki:11:15
+   |
+11 |     fun g() { super.g(); }
+   |               ^^^^^^^ `super` refers to the base class
+   |
+   = help: declare one: `class Alone : Base { ... }`
+
+warning[W0003]: function `h` is never used
+  --> inheritance/error_super.iki:13:5
+   |
+13 | fun h() { super.f(); }
+   |     ^
+   |
+   = help: if this is intentional, prefix it with an underscore: `_h`
+   = fix: prefix it with an underscore (intentionally unused) (to review)
+   |
+13 - fun h() { super.f(); }
+13 + fun _h() { super.f(); }
+
+error[E0240]: `super` is only available in the methods of a class
+  --> inheritance/error_super.iki:13:11
+   |
+13 | fun h() { super.f(); }
+   |           ^^^^^^^ not in a method
+
+error: could not compile `inheritance/error_super.iki` due to 4 previous errors; 1 warning emitted

@@ -1,0 +1,38 @@
+# Breakpoints (one on a line without code, moved to the next statement), steps into, over and out of the functions,
+# also of a module, frames, scopes and variables (T53).
+{"command": "initialize", "arguments": {"clientID": "tests", "adapterID": "ikizama", "linesStartAt1": true, "columnsStartAt1": true}}
+{"command": "launch", "arguments": {"program": "${ROOT}/main.iki"}}
+{"command": "setBreakpoints", "arguments": {"source": {"path": "${ROOT}/main.iki"}, "breakpoints": [{"line": 13}, {"line": 24}, {"line": 100}]}}
+{"command": "setExceptionBreakpoints", "arguments": {"filters": ["uncaught"]}}
+{"command": "configurationDone"}
+{"command": "threads"}
+{"command": "stackTrace", "arguments": {"threadId": 1, "startFrame": 0, "levels": 20}}
+{"command": "scopes", "arguments": {"frameId": 0}}
+{"command": "variables", "arguments": {"variablesReference": 1}}
+{"command": "variables", "arguments": {"variablesReference": 2}}
+{"command": "variables", "arguments": {"variablesReference": 3}}
+
+# Into the module, out of it.
+{"command": "stepIn", "arguments": {"threadId": 1}}
+{"command": "stackTrace", "arguments": {"threadId": 1, "levels": 1}}
+{"command": "stepIn", "arguments": {"threadId": 1}}
+{"command": "stackTrace", "arguments": {"threadId": 1}}
+{"command": "stepOut", "arguments": {"threadId": 1}}
+{"command": "stackTrace", "arguments": {"threadId": 1, "levels": 1}}
+
+# Over the next line: the breakpoint in total() stops it; two frames; the loop.
+{"command": "next", "arguments": {"threadId": 1}}
+{"command": "stackTrace", "arguments": {"threadId": 1}}
+{"command": "next", "arguments": {"threadId": 1}}
+{"command": "next", "arguments": {"threadId": 1}}
+{"command": "next", "arguments": {"threadId": 1}}
+{"command": "scopes", "arguments": {"frameId": 0}}
+{"command": "variables", "arguments": {"variablesReference": 1}}
+{"command": "variables", "arguments": {"variablesReference": 1, "start": 1, "count": 1}}
+{"command": "scopes", "arguments": {"frameId": 1}}
+
+# The breakpoints removed: the program runs to its end.
+{"command": "setBreakpoints", "arguments": {"source": {"path": "${ROOT}/main.iki"}, "breakpoints": []}}
+{"command": "continue", "arguments": {"threadId": 1}}
+{"command": "stackTrace", "arguments": {"threadId": 1}}
+{"command": "disconnect", "arguments": {}}

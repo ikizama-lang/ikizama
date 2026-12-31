@@ -1,0 +1,36 @@
+// expect-output: ints 2\nstrings 1\nstrings 1\nints 1\nstrings 0\nstrings 2\nlist<int>\nlist<int>\nlist<string>\nmap<string, int>\nlist<int> list<string>\n
+// T32b: lists and maps of different types in one union: a value takes its type where it goes into the union, also
+// when it was made by a generic function or by the library.
+import io;
+use io::println;
+
+fun count(x : list<int> | list<string>) : string {
+    if (x is list<int>) {
+        return "ints " + x.length();
+    }
+    return "strings " + x.length();
+}
+
+fun wrap<T>(x : T) : list<T> {
+    return [x];
+}
+
+println(count([1, 2]));
+println(count(["a"]));
+println(count(wrap("z")));
+println(count(wrap(4)));
+const empty : list<string> = [];
+println(count(empty));
+println(count("a b".split(" ")));
+const maybe : list<int>? = [7];
+var both : list<int> | list<string> | none = maybe;
+println(typeof(both));
+both = maybe ?? ["q"];
+println(typeof(both));
+both = wrap("s");
+println(typeof(both));
+var tables : map<string, int> | map<string, string> = {"a": 1};
+println(typeof(tables));
+const nested : map<string, list<int> | list<string>> = {"a": [1], "b": ["x"]};
+println(typeof(nested["a"]) + " " + typeof(nested["b"]));
+tables = {"b": "c"};

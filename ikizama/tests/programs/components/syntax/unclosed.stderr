@@ -1,0 +1,18 @@
+error[E0127]: only the component has declarations, not its objects
+ --> components/syntax/unclosed.ikui:8:1
+  |
+8 | fun f() { }
+  | ^^^ a declaration in an object
+  |
+  = help: declare it in the component, before its objects
+
+error[E0100]: expected `}` to close the object, found end of file
+ --> components/syntax/unclosed.ikui:8:12
+  |
+5 |     io::Text {
+  |              - unclosed delimiter
+...
+8 | fun f() { }
+  |            ^ expected `}`
+
+error: could not compile `components/syntax/unclosed.ikui` due to 2 previous errors

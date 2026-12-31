@@ -1,0 +1,125 @@
+// The files of a ledger: `ledger.json`, all of it, and `ledger.json.changes`, a line for each change made after it was
+// written. A change of a ledger of 100,000 entries is a line added, not 12 MB written again.
+import fs;
+import json;
+import "ledger.iki";
+import "money.iki";
+
+use ledger::Category;
+use ledger::Change;
+use ledger::Entry;
+use ledger::Ledger;
+use money::Money;
+
+// After so many changes the whole ledger is written again, the next time it is read.
+const manyChanges = 1000;
+
+fun changesOf(file : string) : string {
+    return file + ".changes";
+}
+
+// The line of a change: the entries as they are after it, those that go, a budget. To do it twice is to do it once.
+export fun lineOf(change : Change) : string {
+    const line = json::object();
+
+    match (change) {
+        Change::Add(added) => line.set("put", json::of(added)),
+        Change::Edit { after } => line.set("put", json::of(after)),
+        Change::Remove(removed) => line.set("drop", json::of(removed.map((entry) => entry.id))),
+        Change::Budget { category, after } => {
+            line.set("budget", json::of(category.name()));
+            line.set("amount", json::of(after.plain()));
+        }
+    }
+
+    return json::stringify(line);
+}
+
+// The ledger after the changes written in the lines, up to the first one that cannot be read: the last line of a program
+// that was stopped while it wrote.
+export fun replay(ledger : Ledger, lines : list<string>) : Ledger {
+    const entries : map<int, Entry> = {};
+    const texts = ledger::Texts();
+
+    for (entry in ledger.entries) {
+        entries[entry.id] = entry;
+    }
+
+    fun redo(line : string) : error? {
+        const change = json::parse(line)?;
+
+        for (item in change.get("put")?.asList() ?? []) {
+            const entry = Entry::fromJson(item, texts)?;
+            entries[entry.id] = entry;
+        }
+
+        for (id in change.get("drop")?.asList() ?? []) {
+            entries.remove(id.asInt() ?? 0);
+        }
+
+        const budget = change.get("budget")?.asString();
+
+        if (budget is string) {
+            ledger.budgets[ledger::categoryOf(budget)?] = Money::parse(change.get("amount")?.asString() ?? "")?;
+        }
+
+        return none;
+    }
+
+    for (line in lines) {
+        if (redo(line) is error) {
+            break;
+        }
+    }
+
+    return Ledger(entries.values(), ledger.budgets);
+}
+
+export fun read(file : string) : Ledger | error {
+    return ledger::finished(reading(file));
+}
+
+// The same, a step at a time.
+export fun reading(file : string) : generator<ledger::Step> {
+    const text = fs::readFile(file);
+
+    if (text is error) {
+        yield text;
+        return;
+    }
+
+    for (step in ledger::parsing(text)) {
+        yield if (step is Ledger) withChanges(file, step) else step;
+    }
+}
+
+// The ledger of a file after the changes written next to it.
+fun withChanges(file : string, ledger : Ledger) : Ledger | error {
+    if (!fs::exists(changesOf(file))) {
+        return ledger;
+    }
+
+    const lines = fs::readFile(changesOf(file))?.trim().split("\n");
+    const now = replay(ledger, lines);
+
+    if (lines.length() > manyChanges) {
+        write(file, now)?;
+    }
+
+    return now;
+}
+
+export fun write(file : string, ledger : Ledger) : error? {
+    fs::writeFile(file, ledger.toText())?;
+
+    if (fs::exists(changesOf(file))) {
+        fs::remove(changesOf(file))?;
+    }
+
+    return none;
+}
+
+export fun append(file : string, change : Change) : error? {
+    fs::appendFile(changesOf(file), lineOf(change) + "\n")?;
+    return none;
+}

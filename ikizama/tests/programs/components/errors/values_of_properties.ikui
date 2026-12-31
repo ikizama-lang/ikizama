@@ -1,0 +1,12 @@
+// expect-error: compile 5:28 E0300 mismatched types
+import ui;
+
+component Shown : ui::Item {
+    property count : int = "one";
+    property width2 : real = count;
+    width: 5 * 2;
+    label: count;
+    visible: count * 2;
+    box.margin: count;
+    ui::Text { text: 3; color: parent.label; visible: if (count) true else false; }
+}

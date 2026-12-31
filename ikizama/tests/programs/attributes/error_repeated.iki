@@ -1,0 +1,8 @@
+// expect-error: compile 5:15 E0245 the attribute `#[deprecated]` is written twice
+
+// T34b: an attribute is written once.
+
+#[deprecated] #[deprecated("old")]
+fun a() {}
+
+a();

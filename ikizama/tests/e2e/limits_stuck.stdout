@@ -1,0 +1,4 @@
+waiting
+error[E0507]: time limit exceeded: the program ran for more than 0.2 seconds
+  = note: it did not stop: it was inside a function of the library, which may wait for the standard input; the place in the program is not known
+exit 5

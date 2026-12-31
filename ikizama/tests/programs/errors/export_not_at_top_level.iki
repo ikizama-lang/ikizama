@@ -1,0 +1,10 @@
+// expect-error: parse 5:5 E0112 `export` is allowed only at the top level of a file
+// T26: `export` marks the declarations of the top level; exporting a namespace exports all its members.
+
+namespace shapes {
+    export fun area() : int { return 1; }
+}
+
+fun local() {
+    export var y = 1;
+}

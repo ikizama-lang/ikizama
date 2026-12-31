@@ -1,0 +1,51 @@
+// expect-error: compile 30:17 E0350 the type arguments of `Weird<int, bool>` cannot be tested at run time on a value of type `Box<int>`
+// T35b: an instance knows its class, and the type arguments of its base class when it was given them: a subclass
+// with a type parameter that its base class does not have (`U` of `Weird`) cannot be tested from it. A subclass whose
+// type arguments the base class determines can (`Named<int>` from a `Box<int>`); a base class that is not generic
+// determines none.
+class Animal {}
+
+class Box<T> : Animal {
+    public var value : T;
+    fun init(value : T) {
+        this.value = value;
+    }
+}
+
+class Named<T> : Box<T> {
+    fun init(value : T) {
+        super.init(value);
+    }
+}
+
+class Weird<T, U> : Box<T> {
+    public var other : U;
+    fun init(value : T, other : U) {
+        this.other = other;
+        super.init(value);
+    }
+}
+
+fun check(b : Box<int>) : bool {
+    return b is Weird<int, bool>;
+}
+
+fun fine(b : Box<int>) : bool {
+    return b is Named<int>;
+}
+
+fun pick(b : Box<int> | Box<string>) : int {
+    return match (b) {
+        Weird<string, int> => 1,
+        _ => 2,
+    };
+}
+
+fun animal(a : Animal) : bool {
+    return a is Box<int>;
+}
+
+const _a = check(Weird(1, "s"));
+const _b = fine(Named(1));
+const _c = pick(Box(1));
+const _d = animal(Box(1));

@@ -1,0 +1,10 @@
+// expect-output: 3.14159 6.28319 2.71828 inf 9223372036854775807 -9223372036854775808\n0.000000 1.000000 0.500000 0.785398 1.570796 3.141593 0.785398\n5 2.718282 0.693147 10.000000 2.000000 true true false\n5 0 10 2.5\n
+// T44a: trigonometry, logarithms, constants. The results of the functions of the C library can differ in their last
+// digit between platforms: they are printed with 6 decimals.
+import io;
+import math;
+
+io::println($"{math::PI:.5} {math::TAU:.5} {math::E:.5} {math::INFINITY} {math::MAX_INT} {math::MIN_INT}");
+io::println($"{math::sin(0.0):.6} {math::cos(0.0):.6} {math::sin(math::PI / 6.0):.6} {math::atan(1.0):.6} {math::asin(1.0):.6} {math::acos(-1.0):.6} {math::atan2(1.0, 1.0):.6}");
+io::println($"{math::hypot(3.0, 4.0)} {math::exp(1.0):.6} {math::log(2.0):.6} {math::log2(1024.0):.6} {math::log10(100.0):.6} {math::isNaN(math::INFINITY - math::INFINITY)} {math::isInfinite(-math::INFINITY)} {math::isInfinite(1.0)}");
+io::println($"{math::clamp(9, 0, 5)} {math::clamp(-3, 0, 10)} {math::clamp(12, 0, 10)} {math::clamp(2.5, 0.0, 3.0)}");

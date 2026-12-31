@@ -1,0 +1,37 @@
+// The value of a field is computed before the properties, the signals and the objects of the component are made: only the
+// fields before it can be used there, also in a function, which may be called at once.
+// expect-error: compile 21:24 E0220 the property `count` cannot be used in the value of the field `next`
+import ui;
+
+fun first(xs : list<int>, keep : (int) -> bool) : int {
+    for (x in xs) {
+        if (keep(x)) {
+            return x;
+        }
+    }
+    return 0;
+}
+
+component Counter : ui::Item {
+    property count : int = 1;
+    signal moved();
+
+    const base : int = 2;
+    const twice : int = base * 2 + first([1, 2, 3], (count) => count > base);
+    const next : int = count + 1;
+    var total : int = count;
+    const called : int = read();
+    const title : string = caption.text;
+    const large : int = first([1, 2], (x) => x > count);
+    const signals : list<ui::Signal<none>> = [moved];
+    const early : int = later + 1;
+    const later : int = 3;
+    const own : int = this.count;
+    var once : int = (count = 4);
+
+    fun read() : int {
+        return count;
+    }
+
+    ui::Text { id: caption; text: "a"; }
+}

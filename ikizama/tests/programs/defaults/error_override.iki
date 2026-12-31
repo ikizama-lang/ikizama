@@ -1,0 +1,14 @@
+// expect-error: compile 11:41 E0337 an override cannot declare default values
+
+class Shape {
+    fun init() {}
+    fun scaled(factor : real = 2.0) : real {
+        return factor;
+    }
+}
+class Square : Shape {
+    fun init() {}
+    override fun scaled(factor : real = 3.0) : real {
+        return factor;
+    }
+}

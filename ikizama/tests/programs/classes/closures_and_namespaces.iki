@@ -1,0 +1,30 @@
+// expect-value: 27
+// Classes in namespaces, methods that capture variables of the script and create closures over `this`.
+var created = 0;
+
+namespace shapes {
+    class Square {
+        public var side : int;
+
+        fun init(side : int) {
+            this.side = side;
+            created = created + 1;
+        }
+
+        fun scaler() : (int) -> int {
+            fun scale(factor : int) : int {
+                return this.side * factor;
+            }
+            return scale;
+        }
+    }
+
+    fun unit() : Square {
+        return Square(1);
+    }
+}
+
+use shapes::Square;
+const big = Square(4);
+const scale = big.scaler();
+scale(6) + shapes::unit().side + created;

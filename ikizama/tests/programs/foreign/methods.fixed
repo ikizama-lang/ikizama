@@ -1,0 +1,13 @@
+// T84: the methods with the name of another language.
+const xs = [1];
+xs.push(2);
+xs.push(3);
+xs.push(4);
+const s = " Ada ";
+const m = {"a": 1};
+const all = [xs.length(), xs.length(), xs.length(), s.length(), s.length()];
+const texts = [s.trim(), s.toUpper(), s.toLower(), s.trimStart(), 1.toString()];
+const tests = [xs.contains(1), m.contains("a"), m.contains("a"), s.contains("d"), xs.any((x) => x > 1)];
+
+// expect-error: compile 3:4 E0216 the type `list<int>` has no method `append`
+// expect-fixed: safe

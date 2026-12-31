@@ -1,0 +1,3 @@
+99 cents: 0.99 EUR
+250 cents: 2.50 EUR
+1999 cents: 19.99 EUR

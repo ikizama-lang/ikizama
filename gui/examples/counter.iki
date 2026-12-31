@@ -1,0 +1,63 @@
+// An imperative counter (U10): the window, its items and their handlers are made by the code of the script.
+//
+//     ikizama-gui gui/examples/counter.iki
+import ui;
+
+const ink = ui::color("#111827");
+const negative = ui::color("#dc2626");
+const accent = ui::color("#4f46e5");
+// Darker under the mouse: the white caption stays readable (4.5:1, docs/accessibility.md).
+const accentHover = ui::color("#4338ca");
+
+var count = 0;
+
+const window = ui::Window(title: "Counter", width: 360, height: 240, color: ui::color("#f3f4f6"));
+
+const value = ui::Text("0", fontSize: 56, fontWeight: 700, color: ink);
+
+fun show() {
+    value.text = $"{count}";
+    value.color = if (count < 0) negative else ink;
+}
+
+// A button: a rounded rectangle with its caption, darker under the mouse; a screen reader is told what it is and does.
+fun button(caption : string, name : string, onClick : () -> none) : ui::Rectangle {
+    const background = ui::Rectangle(color: accent, radius: 10, width: 88, height: 44);
+    const text = ui::Text(caption, fontSize: 22, fontWeight: 600, color: ui::color("white"));
+    text.anchors.centerInParent();
+    const area = ui::MouseArea(hoverEnabled: true, cursor: ui::Cursor::PointingHand);
+    area.anchors.fillParent();
+    area.accessibleRole = ui::Role::Button;
+    area.accessibleName = name;
+    area.onEntered(fun () {
+        background.color = accentHover;
+    });
+    area.onExited(fun () {
+        background.color = accent;
+    });
+    area.onClicked(fun (_event) {
+        onClick();
+    });
+    background.add(text);
+    background.add(area);
+    return background;
+}
+
+const buttons = ui::Row(spacing: 12, children: [
+    button("−", "One less", fun () {
+        count -= 1;
+        show();
+    }),
+    button("Reset", "Reset", fun () {
+        count = 0;
+        show();
+    }),
+    button("+", "One more", fun () {
+        count += 1;
+        show();
+    }),
+]);
+
+const card = ui::Column(spacing: 16, alignment: ui::Alignment::Center, children: [value, buttons]);
+card.anchors.centerInParent();
+window.content.add(card);

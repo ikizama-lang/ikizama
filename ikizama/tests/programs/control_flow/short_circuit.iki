@@ -1,0 +1,15 @@
+// expect-output: left\nleft\nleft\nright\nleft\nright\n
+// expect-output: false\ntrue\nfalse\ntrue\n
+
+import io; use io::println; fun left(v : bool) : bool { println(('left')); return v; }
+fun right(v : bool) : bool { println(('right')); return v; }
+
+const a = left(false) and right(true);
+const b = left(true) or right(false);
+const c = left(true) and right(false);
+const d = left(false) or right(true);
+
+println((a));
+println((b));
+println((c));
+println((d));

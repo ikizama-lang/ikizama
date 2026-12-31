@@ -1,0 +1,9 @@
+error[E0124]: a tuple needs at least two elements
+ --> tuples/error_syntax.iki:3:13
+  |
+3 | const x = (1,);
+  |             ^ nothing after the `,`
+  |
+  = help: a single value is written without the `,`: `(x)` is `x`
+
+error: could not compile `tuples/error_syntax.iki` due to 1 previous error

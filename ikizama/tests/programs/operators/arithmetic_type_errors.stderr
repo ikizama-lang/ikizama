@@ -1,0 +1,738 @@
+error[E0302]: cannot add `real` to `int`
+ --> operators/arithmetic_type_errors.iki:7:6
+  |
+7 | { 42 + 1.1; } // cannot add `real` to `int`
+  |   -- ^ --- real
+  |   |
+  |   int
+  |
+  = note: there are no implicit conversions between `int` and `real`
+  = help: write the literal as a real: `42.0`
+  = fix: write `42.0`
+  |
+7 - { 42 + 1.1; } // cannot add `real` to `int`
+7 + { 42.0 + 1.1; } // cannot add `real` to `int`
+
+error[E0302]: cannot add `bool` to `int`
+ --> operators/arithmetic_type_errors.iki:8:6
+  |
+8 | { 42 + true; } // cannot add `bool` to `int`
+  |   -- ^ ---- bool
+  |   |
+  |   int
+  |
+  = note: there are no implicit conversions between `int` and `bool`
+
+error[E0302]: cannot add `bool` to `int`
+ --> operators/arithmetic_type_errors.iki:9:6
+  |
+9 | { 42 + false; } // cannot add `bool` to `int`
+  |   -- ^ ----- bool
+  |   |
+  |   int
+  |
+  = note: there are no implicit conversions between `int` and `bool`
+
+error[E0302]: cannot add `int` to `real`
+  --> operators/arithmetic_type_errors.iki:10:8
+   |
+10 | { 42.1 + 1; } // cannot add `int` to `real`
+   |   ---- ^ - int
+   |   |
+   |   real
+   |
+   = note: there are no implicit conversions between `real` and `int`
+   = help: write the literal as a real: `1.0`
+   = fix: write `1.0`
+   |
+10 - { 42.1 + 1; } // cannot add `int` to `real`
+10 + { 42.1 + 1.0; } // cannot add `int` to `real`
+
+error[E0302]: cannot add `bool` to `real`
+  --> operators/arithmetic_type_errors.iki:11:8
+   |
+11 | { 42.1 + true; } // cannot add `bool` to `real`
+   |   ---- ^ ---- bool
+   |   |
+   |   real
+   |
+   = note: there are no implicit conversions between `real` and `bool`
+
+error[E0302]: cannot add `int` to `bool`
+  --> operators/arithmetic_type_errors.iki:12:8
+   |
+12 | { true + 1; } // cannot add `int` to `bool`
+   |   ---- ^ - int
+   |   |
+   |   bool
+   |
+   = note: there are no implicit conversions between `bool` and `int`
+
+error[E0302]: cannot add `real` to `bool`
+  --> operators/arithmetic_type_errors.iki:13:8
+   |
+13 | { true + 1.1; } // cannot add `real` to `bool`
+   |   ---- ^ --- real
+   |   |
+   |   bool
+   |
+   = note: there are no implicit conversions between `bool` and `real`
+
+error[E0302]: cannot add `bool` to `bool`
+  --> operators/arithmetic_type_errors.iki:14:8
+   |
+14 | { true + true; } // cannot add `bool` to `bool`
+   |   ---- ^ ---- bool
+   |   |
+   |   bool
+
+error[E0302]: cannot add `none` to `int`
+  --> operators/arithmetic_type_errors.iki:15:6
+   |
+15 | { 42 + none; } // cannot add `none` to `int`
+   |   -- ^ ---- none
+   |   |
+   |   int
+
+error[E0302]: cannot add `none` to `real`
+  --> operators/arithmetic_type_errors.iki:16:8
+   |
+16 | { 42.2 + none; } // cannot add `none` to `real`
+   |   ---- ^ ---- none
+   |   |
+   |   real
+
+error[E0302]: cannot add `none` to `bool`
+  --> operators/arithmetic_type_errors.iki:17:8
+   |
+17 | { true + none; } // cannot add `none` to `bool`
+   |   ---- ^ ---- none
+   |   |
+   |   bool
+
+error[E0302]: cannot add `none` to `none`
+  --> operators/arithmetic_type_errors.iki:18:8
+   |
+18 | { none + none; } // cannot add `none` to `none`
+   |   ---- ^ ---- none
+   |   |
+   |   none
+
+error[E0302]: cannot subtract `real` from `int`
+  --> operators/arithmetic_type_errors.iki:21:6
+   |
+21 | { 42 - 1.1; } // cannot subtract `real` from `int`
+   |   -- ^ --- real
+   |   |
+   |   int
+   |
+   = note: there are no implicit conversions between `int` and `real`
+   = help: write the literal as a real: `42.0`
+   = fix: write `42.0`
+   |
+21 - { 42 - 1.1; } // cannot subtract `real` from `int`
+21 + { 42.0 - 1.1; } // cannot subtract `real` from `int`
+
+error[E0302]: cannot subtract `bool` from `int`
+  --> operators/arithmetic_type_errors.iki:22:6
+   |
+22 | { 42 - true; } // cannot subtract `bool` from `int`
+   |   -- ^ ---- bool
+   |   |
+   |   int
+   |
+   = note: there are no implicit conversions between `int` and `bool`
+
+error[E0302]: cannot subtract `bool` from `int`
+  --> operators/arithmetic_type_errors.iki:23:6
+   |
+23 | { 42 - false; } // cannot subtract `bool` from `int`
+   |   -- ^ ----- bool
+   |   |
+   |   int
+   |
+   = note: there are no implicit conversions between `int` and `bool`
+
+error[E0302]: cannot subtract `int` from `real`
+  --> operators/arithmetic_type_errors.iki:24:8
+   |
+24 | { 42.1 - 1; } // cannot subtract `int` from `real`
+   |   ---- ^ - int
+   |   |
+   |   real
+   |
+   = note: there are no implicit conversions between `real` and `int`
+   = help: write the literal as a real: `1.0`
+   = fix: write `1.0`
+   |
+24 - { 42.1 - 1; } // cannot subtract `int` from `real`
+24 + { 42.1 - 1.0; } // cannot subtract `int` from `real`
+
+error[E0302]: cannot subtract `bool` from `real`
+  --> operators/arithmetic_type_errors.iki:25:8
+   |
+25 | { 42.1 - true; } // cannot subtract `bool` from `real`
+   |   ---- ^ ---- bool
+   |   |
+   |   real
+   |
+   = note: there are no implicit conversions between `real` and `bool`
+
+error[E0302]: cannot subtract `int` from `bool`
+  --> operators/arithmetic_type_errors.iki:26:8
+   |
+26 | { true - 2; } // cannot subtract `int` from `bool`
+   |   ---- ^ - int
+   |   |
+   |   bool
+   |
+   = note: there are no implicit conversions between `bool` and `int`
+
+error[E0302]: cannot subtract `real` from `bool`
+  --> operators/arithmetic_type_errors.iki:27:8
+   |
+27 | { true - 1.1; } // cannot subtract `real` from `bool`
+   |   ---- ^ --- real
+   |   |
+   |   bool
+   |
+   = note: there are no implicit conversions between `bool` and `real`
+
+error[E0302]: cannot subtract `bool` from `bool`
+  --> operators/arithmetic_type_errors.iki:28:8
+   |
+28 | { true - true; } // cannot subtract `bool` from `bool`
+   |   ---- ^ ---- bool
+   |   |
+   |   bool
+
+error[E0302]: cannot subtract `none` from `int`
+  --> operators/arithmetic_type_errors.iki:29:6
+   |
+29 | { 42 - none; } // cannot subtract `none` from `int`
+   |   -- ^ ---- none
+   |   |
+   |   int
+
+error[E0302]: cannot subtract `none` from `real`
+  --> operators/arithmetic_type_errors.iki:30:8
+   |
+30 | { 42.2 - none; } // cannot subtract `none` from `real`
+   |   ---- ^ ---- none
+   |   |
+   |   real
+
+error[E0302]: cannot subtract `none` from `bool`
+  --> operators/arithmetic_type_errors.iki:31:8
+   |
+31 | { true - none; } // cannot subtract `none` from `bool`
+   |   ---- ^ ---- none
+   |   |
+   |   bool
+
+error[E0302]: cannot subtract `none` from `string`
+  --> operators/arithmetic_type_errors.iki:32:10
+   |
+32 | { 'test' - none; } // cannot subtract `none` from `string`
+   |   ------ ^ ---- none
+   |   |
+   |   string
+
+error[E0302]: cannot subtract `none` from `none`
+  --> operators/arithmetic_type_errors.iki:33:8
+   |
+33 | { none - none; } // cannot subtract `none` from `none`
+   |   ---- ^ ---- none
+   |   |
+   |   none
+
+error[E0302]: cannot subtract `string` from `int`
+  --> operators/arithmetic_type_errors.iki:34:6
+   |
+34 | { 42 - 'test'; } // cannot subtract `string` from `int`
+   |   -- ^ ------ string
+   |   |
+   |   int
+   |
+   = note: there are no implicit conversions between `int` and `string`
+
+error[E0302]: cannot subtract `string` from `real`
+  --> operators/arithmetic_type_errors.iki:35:8
+   |
+35 | { 42.2 - 'test'; } // cannot subtract `string` from `real`
+   |   ---- ^ ------ string
+   |   |
+   |   real
+   |
+   = note: there are no implicit conversions between `real` and `string`
+
+error[E0302]: cannot subtract `string` from `bool`
+  --> operators/arithmetic_type_errors.iki:36:8
+   |
+36 | { true - 'test'; } // cannot subtract `string` from `bool`
+   |   ---- ^ ------ string
+   |   |
+   |   bool
+   |
+   = note: there are no implicit conversions between `bool` and `string`
+
+error[E0302]: cannot subtract `string` from `string`
+  --> operators/arithmetic_type_errors.iki:37:10
+   |
+37 | { 'test' - 'test'; } // cannot subtract `string` from `string`
+   |   ------ ^ ------ string
+   |   |
+   |   string
+
+error[E0302]: cannot subtract `string` from `none`
+  --> operators/arithmetic_type_errors.iki:38:8
+   |
+38 | { none - 'test'; } // cannot subtract `string` from `none`
+   |   ---- ^ ------ string
+   |   |
+   |   none
+
+error[E0302]: cannot multiply `int` by `real`
+  --> operators/arithmetic_type_errors.iki:41:6
+   |
+41 | { 42 * 1.1; } // cannot multiply `int` by `real`
+   |   -- ^ --- real
+   |   |
+   |   int
+   |
+   = note: there are no implicit conversions between `int` and `real`
+   = help: write the literal as a real: `42.0`
+   = fix: write `42.0`
+   |
+41 - { 42 * 1.1; } // cannot multiply `int` by `real`
+41 + { 42.0 * 1.1; } // cannot multiply `int` by `real`
+
+error[E0302]: cannot multiply `int` by `bool`
+  --> operators/arithmetic_type_errors.iki:42:6
+   |
+42 | { 42 * false; } // cannot multiply `int` by `bool`
+   |   -- ^ ----- bool
+   |   |
+   |   int
+   |
+   = note: there are no implicit conversions between `int` and `bool`
+
+error[E0302]: cannot multiply `int` by `bool`
+  --> operators/arithmetic_type_errors.iki:43:6
+   |
+43 | { 42 * true; } // cannot multiply `int` by `bool`
+   |   -- ^ ---- bool
+   |   |
+   |   int
+   |
+   = note: there are no implicit conversions between `int` and `bool`
+
+error[E0302]: cannot multiply `real` by `int`
+  --> operators/arithmetic_type_errors.iki:44:8
+   |
+44 | { 42.1 * 1; } // cannot multiply `real` by `int`
+   |   ---- ^ - int
+   |   |
+   |   real
+   |
+   = note: there are no implicit conversions between `real` and `int`
+   = help: write the literal as a real: `1.0`
+   = fix: write `1.0`
+   |
+44 - { 42.1 * 1; } // cannot multiply `real` by `int`
+44 + { 42.1 * 1.0; } // cannot multiply `real` by `int`
+
+error[E0302]: cannot multiply `real` by `bool`
+  --> operators/arithmetic_type_errors.iki:45:8
+   |
+45 | { 42.1 * true; } // cannot multiply `real` by `bool`
+   |   ---- ^ ---- bool
+   |   |
+   |   real
+   |
+   = note: there are no implicit conversions between `real` and `bool`
+
+error[E0302]: cannot multiply `bool` by `int`
+  --> operators/arithmetic_type_errors.iki:46:8
+   |
+46 | { true * 2; } // cannot multiply `bool` by `int`
+   |   ---- ^ - int
+   |   |
+   |   bool
+   |
+   = note: there are no implicit conversions between `bool` and `int`
+
+error[E0302]: cannot multiply `bool` by `real`
+  --> operators/arithmetic_type_errors.iki:47:8
+   |
+47 | { true * 1.1; } // cannot multiply `bool` by `real`
+   |   ---- ^ --- real
+   |   |
+   |   bool
+   |
+   = note: there are no implicit conversions between `bool` and `real`
+
+error[E0302]: cannot multiply `bool` by `bool`
+  --> operators/arithmetic_type_errors.iki:48:8
+   |
+48 | { true * true; } // cannot multiply `bool` by `bool`
+   |   ---- ^ ---- bool
+   |   |
+   |   bool
+
+error[E0302]: cannot multiply `int` by `none`
+  --> operators/arithmetic_type_errors.iki:49:6
+   |
+49 | { 42 * none; } // cannot multiply `int` by `none`
+   |   -- ^ ---- none
+   |   |
+   |   int
+
+error[E0302]: cannot multiply `real` by `none`
+  --> operators/arithmetic_type_errors.iki:50:8
+   |
+50 | { 42.2 * none; } // cannot multiply `real` by `none`
+   |   ---- ^ ---- none
+   |   |
+   |   real
+
+error[E0302]: cannot multiply `bool` by `none`
+  --> operators/arithmetic_type_errors.iki:51:8
+   |
+51 | { true * none; } // cannot multiply `bool` by `none`
+   |   ---- ^ ---- none
+   |   |
+   |   bool
+
+error[E0302]: cannot multiply `string` by `none`
+  --> operators/arithmetic_type_errors.iki:52:10
+   |
+52 | { 'test' * none; } // cannot multiply `string` by `none`
+   |   ------ ^ ---- none
+   |   |
+   |   string
+
+error[E0302]: cannot multiply `none` by `none`
+  --> operators/arithmetic_type_errors.iki:53:8
+   |
+53 | { none * none; } // cannot multiply `none` by `none`
+   |   ---- ^ ---- none
+   |   |
+   |   none
+
+error[E0302]: cannot multiply `int` by `string`
+  --> operators/arithmetic_type_errors.iki:54:6
+   |
+54 | { 42 * 'test'; } // cannot multiply `int` by `string`
+   |   -- ^ ------ string
+   |   |
+   |   int
+   |
+   = note: there are no implicit conversions between `int` and `string`
+
+error[E0302]: cannot multiply `real` by `string`
+  --> operators/arithmetic_type_errors.iki:55:8
+   |
+55 | { 42.2 * 'test'; } // cannot multiply `real` by `string`
+   |   ---- ^ ------ string
+   |   |
+   |   real
+   |
+   = note: there are no implicit conversions between `real` and `string`
+
+error[E0302]: cannot multiply `bool` by `string`
+  --> operators/arithmetic_type_errors.iki:56:8
+   |
+56 | { true * 'test'; } // cannot multiply `bool` by `string`
+   |   ---- ^ ------ string
+   |   |
+   |   bool
+   |
+   = note: there are no implicit conversions between `bool` and `string`
+
+error[E0302]: cannot multiply `string` by `string`
+  --> operators/arithmetic_type_errors.iki:57:10
+   |
+57 | { 'test' * 'test'; } // cannot multiply `string` by `string`
+   |   ------ ^ ------ string
+   |   |
+   |   string
+
+error[E0302]: cannot multiply `none` by `string`
+  --> operators/arithmetic_type_errors.iki:58:8
+   |
+58 | { none * 'test'; } // cannot multiply `none` by `string`
+   |   ---- ^ ------ string
+   |   |
+   |   none
+
+error[E0302]: cannot divide `int` by `real`
+  --> operators/arithmetic_type_errors.iki:61:6
+   |
+61 | { 42 / 1.2; } // cannot divide `int` by `real`
+   |   -- ^ --- real
+   |   |
+   |   int
+   |
+   = note: there are no implicit conversions between `int` and `real`
+   = help: write the literal as a real: `42.0`
+   = fix: write `42.0`
+   |
+61 - { 42 / 1.2; } // cannot divide `int` by `real`
+61 + { 42.0 / 1.2; } // cannot divide `int` by `real`
+
+error[E0302]: cannot divide `int` by `real`
+  --> operators/arithmetic_type_errors.iki:62:6
+   |
+62 | { 42 / 1.0; } // cannot divide `int` by `real`
+   |   -- ^ --- real
+   |   |
+   |   int
+   |
+   = note: there are no implicit conversions between `int` and `real`
+   = help: write the literal as a real: `42.0`
+   = fix: write `42.0`
+   |
+62 - { 42 / 1.0; } // cannot divide `int` by `real`
+62 + { 42.0 / 1.0; } // cannot divide `int` by `real`
+
+error[E0302]: cannot divide `int` by `bool`
+  --> operators/arithmetic_type_errors.iki:63:6
+   |
+63 | { 42 / true; } // cannot divide `int` by `bool`
+   |   -- ^ ---- bool
+   |   |
+   |   int
+   |
+   = note: there are no implicit conversions between `int` and `bool`
+
+error[E0302]: cannot divide `real` by `int`
+  --> operators/arithmetic_type_errors.iki:64:8
+   |
+64 | { 42.1 / 1; } // cannot divide `real` by `int`
+   |   ---- ^ - int
+   |   |
+   |   real
+   |
+   = note: there are no implicit conversions between `real` and `int`
+   = help: write the literal as a real: `1.0`
+   = fix: write `1.0`
+   |
+64 - { 42.1 / 1; } // cannot divide `real` by `int`
+64 + { 42.1 / 1.0; } // cannot divide `real` by `int`
+
+error[E0302]: cannot divide `real` by `bool`
+  --> operators/arithmetic_type_errors.iki:65:8
+   |
+65 | { 42.1 / true; } // cannot divide `real` by `bool`
+   |   ---- ^ ---- bool
+   |   |
+   |   real
+   |
+   = note: there are no implicit conversions between `real` and `bool`
+
+error[E0302]: cannot divide `bool` by `int`
+  --> operators/arithmetic_type_errors.iki:66:8
+   |
+66 | { true / 2; } // cannot divide `bool` by `int`
+   |   ---- ^ - int
+   |   |
+   |   bool
+   |
+   = note: there are no implicit conversions between `bool` and `int`
+
+error[E0302]: cannot divide `bool` by `real`
+  --> operators/arithmetic_type_errors.iki:67:8
+   |
+67 | { true / 2.0; } // cannot divide `bool` by `real`
+   |   ---- ^ --- real
+   |   |
+   |   bool
+   |
+   = note: there are no implicit conversions between `bool` and `real`
+
+error[E0302]: cannot divide `bool` by `bool`
+  --> operators/arithmetic_type_errors.iki:68:8
+   |
+68 | { true / true; } // cannot divide `bool` by `bool`
+   |   ---- ^ ---- bool
+   |   |
+   |   bool
+
+error[E0302]: cannot divide `int` by `none`
+  --> operators/arithmetic_type_errors.iki:69:6
+   |
+69 | { 42 / none; } // cannot divide `int` by `none`
+   |   -- ^ ---- none
+   |   |
+   |   int
+
+error[E0302]: cannot divide `real` by `none`
+  --> operators/arithmetic_type_errors.iki:70:8
+   |
+70 | { 42.2 / none; } // cannot divide `real` by `none`
+   |   ---- ^ ---- none
+   |   |
+   |   real
+
+error[E0302]: cannot divide `bool` by `none`
+  --> operators/arithmetic_type_errors.iki:71:8
+   |
+71 | { true / none; } // cannot divide `bool` by `none`
+   |   ---- ^ ---- none
+   |   |
+   |   bool
+
+error[E0302]: cannot divide `string` by `none`
+  --> operators/arithmetic_type_errors.iki:72:10
+   |
+72 | { 'test' / none; } // cannot divide `string` by `none`
+   |   ------ ^ ---- none
+   |   |
+   |   string
+
+error[E0302]: cannot divide `none` by `none`
+  --> operators/arithmetic_type_errors.iki:73:8
+   |
+73 | { none / none; } // cannot divide `none` by `none`
+   |   ---- ^ ---- none
+   |   |
+   |   none
+
+error[E0302]: cannot divide `int` by `string`
+  --> operators/arithmetic_type_errors.iki:74:6
+   |
+74 | { 42 / 'test'; } // cannot divide `int` by `string`
+   |   -- ^ ------ string
+   |   |
+   |   int
+   |
+   = note: there are no implicit conversions between `int` and `string`
+
+error[E0302]: cannot divide `real` by `string`
+  --> operators/arithmetic_type_errors.iki:75:8
+   |
+75 | { 42.2 / 'test'; } // cannot divide `real` by `string`
+   |   ---- ^ ------ string
+   |   |
+   |   real
+   |
+   = note: there are no implicit conversions between `real` and `string`
+
+error[E0302]: cannot divide `bool` by `string`
+  --> operators/arithmetic_type_errors.iki:76:8
+   |
+76 | { true / 'test'; } // cannot divide `bool` by `string`
+   |   ---- ^ ------ string
+   |   |
+   |   bool
+   |
+   = note: there are no implicit conversions between `bool` and `string`
+
+error[E0302]: cannot divide `string` by `string`
+  --> operators/arithmetic_type_errors.iki:77:10
+   |
+77 | { 'test' / 'test'; } // cannot divide `string` by `string`
+   |   ------ ^ ------ string
+   |   |
+   |   string
+
+error[E0302]: cannot divide `none` by `string`
+  --> operators/arithmetic_type_errors.iki:78:8
+   |
+78 | { none / 'test'; } // cannot divide `none` by `string`
+   |   ---- ^ ------ string
+   |   |
+   |   none
+
+error[E0500]: integer division by 0
+  --> operators/arithmetic_type_errors.iki:79:3
+   |
+79 | { 42 / 0; } // integer division by 0
+   |   ^^^^^^ this constant expression always fails
+   |
+   = note: an expression of constants is evaluated by the compiler
+
+error[E0500]: floating point division by 0.0
+  --> operators/arithmetic_type_errors.iki:80:3
+   |
+80 | { 42.2 / 0.0; } // floating point division by 0.0
+   |   ^^^^^^^^^^ this constant expression always fails
+   |
+   = note: an expression of constants is evaluated by the compiler
+
+error[E0302]: cannot divide `bool` by `int`
+  --> operators/arithmetic_type_errors.iki:81:8
+   |
+81 | { true / 0; } // cannot divide `bool` by `int`
+   |   ---- ^ - int
+   |   |
+   |   bool
+   |
+   = note: there are no implicit conversions between `bool` and `int`
+
+error[E0302]: cannot divide `string` by `int`
+  --> operators/arithmetic_type_errors.iki:82:10
+   |
+82 | { 'test' / 0; } // cannot divide `string` by `int`
+   |   ------ ^ - int
+   |   |
+   |   string
+   |
+   = note: there are no implicit conversions between `string` and `int`
+
+error[E0302]: cannot divide `none` by `int`
+  --> operators/arithmetic_type_errors.iki:83:8
+   |
+83 | { none / 0; } // cannot divide `none` by `int`
+   |   ---- ^ - int
+   |   |
+   |   none
+
+error[E0302]: cannot divide `int` by `bool`
+  --> operators/arithmetic_type_errors.iki:84:6
+   |
+84 | { 42 / false; } // cannot divide `int` by `bool`
+   |   -- ^ ----- bool
+   |   |
+   |   int
+   |
+   = note: there are no implicit conversions between `int` and `bool`
+
+error[E0302]: cannot divide `real` by `bool`
+  --> operators/arithmetic_type_errors.iki:85:8
+   |
+85 | { 42.2 / false; } // cannot divide `real` by `bool`
+   |   ---- ^ ----- bool
+   |   |
+   |   real
+   |
+   = note: there are no implicit conversions between `real` and `bool`
+
+error[E0302]: cannot divide `bool` by `bool`
+  --> operators/arithmetic_type_errors.iki:86:8
+   |
+86 | { true / false; } // cannot divide `bool` by `bool`
+   |   ---- ^ ----- bool
+   |   |
+   |   bool
+
+error[E0302]: cannot divide `string` by `bool`
+  --> operators/arithmetic_type_errors.iki:87:10
+   |
+87 | { 'test' / false; } // cannot divide `string` by `bool`
+   |   ------ ^ ----- bool
+   |   |
+   |   string
+   |
+   = note: there are no implicit conversions between `string` and `bool`
+
+error[E0302]: cannot divide `none` by `bool`
+  --> operators/arithmetic_type_errors.iki:88:8
+   |
+88 | { none / false; } // cannot divide `none` by `bool`
+   |   ---- ^ ----- bool
+   |   |
+   |   none
+
+error: could not compile `operators/arithmetic_type_errors.iki` due to 76 previous errors

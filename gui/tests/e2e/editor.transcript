@@ -1,0 +1,149 @@
+# The editor of text: a text written and saved where the dialog of the system says (notes.txt, in the folder of the
+# test), a new one, the file opened again, a search that marks and replaces, the history, the menus; a text not saved
+# asked for before the window closes.
+ok: 1 window
+window "Untitled — Editor" 760x560
+
+> check
+ok: no problem
+
+> click #area
+ok
+~ @76 textbox #edit "Text" +focused
+
+> type "one two one"
+ok
+~ title "Untitled • — Editor" (was "Untitled — Editor")
+~ @1 window "Untitled • — Editor" (was "Untitled — Editor")
+~ @24 button #undoButton "Undo" -disabled
+~ @76 textbox #edit "Text" +value=one two one
+~ @83 label #place "Line 1, column 12" (was "Line 1, column 1")
+~ @84 label #size "11 characters" (was "0 characters")
+
+> key Ctrl+S
+ok
+
+> dialogs
+ok
+save file "Save the file" at untitled.txt
+
+> answer-dialog "notes.txt"
+ok: save file "Save the file" at untitled.txt
+~ title "notes.txt — Editor" (was "Untitled • — Editor")
+~ @1 window "notes.txt — Editor" (was "Untitled • — Editor")
++ @85 label #status "Saved notes.txt" [209.69,541.48 426.58x14.52]
+
+> key Ctrl+N
+ok
+~ title "Untitled — Editor" (was "notes.txt — Editor")
+- @85 label #status "Saved notes.txt"
+~ @1 window "Untitled — Editor" (was "notes.txt — Editor")
+~ @24 button #undoButton "Undo" +disabled
+~ @76 textbox #edit "Text" -value=one two one
+~ @83 label #place "Line 1, column 1" (was "Line 1, column 12")
+~ @84 label #size "0 characters" (was "11 characters")
+
+> answer-dialog "notes.txt"
+ok: for the next dialog
+
+> key Ctrl+O
+ok
+~ title "notes.txt — Editor" (was "Untitled — Editor")
+~ @1 window "notes.txt — Editor" (was "Untitled — Editor")
+~ @76 textbox #edit "Text" +value=one two one
+~ @83 label #place "Line 1, column 12" (was "Line 1, column 1")
+~ @84 label #size "11 characters" (was "0 characters")
+
+> key Ctrl+F
+ok
++ @41 textbox #edit "Find" [18.5,84.53 112.18x16.94] focused
++ @45 textbox #edit "Replace with" [159.68,84.53 112.18x16.94]
++ @47 checkbox #matchCase "Match case" [290.37,77 102.71x32]
++ @54 button #previousButton "Previous" [489.08,77 34.8x32] disabled
++ @58 button #nextButton "Next" [531.88,77 34.8x32] disabled
++ @62 button #replaceButton "Replace" [574.68,77 81.54x32] disabled
++ @66 button #replaceAllButton "Replace all" [664.22,77 44.98x32] disabled
++ @70 button #closeFinderButton "Close the search" [717.2,77 34.8x32]
+~ @76 textbox #edit "Text" -focused
+
+> type "one"
+ok
+~ @41 textbox #edit "Find" +value=one
++ @53 label #found "1 of 2" [401.08,85.74 80x14.52]
+~ @54 button #previousButton "Previous" -disabled
+~ @58 button #nextButton "Next" -disabled
+~ @62 button #replaceButton "Replace" -disabled
+~ @66 button #replaceAllButton "Replace all" -disabled
+~ @83 label #place "Line 1, column 4" (was "Line 1, column 12")
+
+> key Return
+ok
+~ @53 label #found "2 of 2" (was "1 of 2")
+~ @83 label #place "Line 1, column 12" (was "Line 1, column 4")
+
+> click #replacement
+ok
+~ @41 textbox #edit "Find" -focused
+~ @45 textbox #edit "Replace with" +focused
+
+> type "1"
+ok
+~ @45 textbox #edit "Replace with" +value=1
+
+> click #replaceAllButton
+ok
+~ title "notes.txt • — Editor" (was "notes.txt — Editor")
+~ @1 window "notes.txt • — Editor" (was "notes.txt — Editor")
+~ @24 button #undoButton "Undo" -disabled
+~ @45 textbox #edit "Replace with" -focused
+~ @53 label #found "Not found" (was "2 of 2")
+~ @54 button #previousButton "Previous" +disabled
+~ @58 button #nextButton "Next" +disabled
+~ @62 button #replaceButton "Replace" +disabled
+~ @66 button #replaceAllButton "Replace all" +disabled
+~ @76 textbox #edit "Text" +value=1 two 1 -value=one two one
+~ @83 label #place "Line 1, column 2" (was "Line 1, column 12")
+~ @84 label #size "7 characters" (was "11 characters")
++ @85 label #status "2 replaced" [201.84,541.48 434.43x14.52]
+
+> key Ctrl+Z
+ok
+- @85 label #status "2 replaced"
+~ @28 button #redoButton "Redo" -disabled
+~ @53 label #found "1 found" (was "Not found")
+~ @54 button #previousButton "Previous" -disabled
+~ @58 button #nextButton "Next" -disabled
+~ @66 button #replaceAllButton "Replace all" -disabled
+~ @76 textbox #edit "Text" +value=one two 1 -value=1 two 1
+~ @83 label #place "Line 1, column 4" (was "Line 1, column 2")
+~ @84 label #size "9 characters" (was "7 characters")
+
+> check
+ok: no problem
+
+> close-window
+ok
++ @117 alertdialog #unsaved "Save the changes to notes.txt?" [0,0 760x560] modal description="What was changed is lost otherwise." (and 5 inside)
+
+> click "Cancel"
+ok
+~ @134 button "Save" -focused
+
+> click MenuBarItem "File"
+ok
+~ @90 menuitem "File" +expanded -collapsed
++ @138 menu "File" [4,36 191x160] focused (and 7 inside)
+
+> click MenuItem "Save"
+ok
+~ title "notes.txt — Editor" (was "notes.txt • — Editor")
+- @138 menu "File" (and 7 inside)
+~ @1 window "notes.txt — Editor" (was "notes.txt • — Editor")
+~ @90 menuitem "File" +collapsed -expanded
++ @85 label #status "Saved notes.txt" [202.92,541.48 433.35x14.52]
+
+> close-window
+ok
+- window "notes.txt — Editor"
+the application ended with the exit code 0
+

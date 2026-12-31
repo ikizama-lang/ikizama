@@ -1,0 +1,9 @@
+warning[W0006]: this condition is always `false`
+ --> control_flow/no_last_expression.iki:4:33
+  |
+4 | import io; use io::println; if (false)
+  |                                 ^^^^^
+5 | {
+  | - this branch is never executed
+
+warning: `control_flow/no_last_expression.iki` generated 1 warning

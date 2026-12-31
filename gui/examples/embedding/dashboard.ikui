@@ -1,0 +1,82 @@
+// The interface of an application written in C++ (U30, gui/docs/embedding.md): its items and its model come from the
+// native module `meters` of the application (meters.h), the rest from ui and the controls.
+//
+//     gui-embedding-example gui/examples/embedding/dashboard.ikui
+import controls;
+import meters;
+import ui;
+
+use controls::Label;
+use controls::TextStyle;
+use controls::theme;
+
+const readings = meters::readings();
+
+export component Dashboard : controls::Window {
+    property level : real = 0.6;
+    property phase : real = 0.0;
+
+    title: "Meters";
+    width: 560.0;
+    height: 360.0;
+
+    onCompleted { ui::every(50, fun () { phase += 0.12; }); }
+
+    ui::RowLayout {
+        anchors.fill: parent;
+        anchors.margins: theme.pagePadding;
+        spacing: theme.spacingLarge;
+
+        ui::ColumnLayout {
+            spacing: theme.spacing;
+
+            Label { text: "Level"; style: TextStyle::Heading; }
+            ui::Item {
+                layout.preferredWidth: 180.0;
+                layout.preferredHeight: 180.0;
+
+                meters::Gauge {
+                    id: gauge;
+                    anchors.fill: parent;
+                    thickness: 14.0;
+                    value: level;
+                    color: if (level > 0.8) ui::color("#dc2626") else theme.accent;
+
+                    onPicked(value) { level = value; }
+                }
+                Label {
+                    anchors.centerIn: parent;
+                    text: $"{level * 100.0:.0}%";
+                    style: TextStyle::Title;
+                }
+            }
+            controls::Slider {
+                layout.fillWidth: true;
+                value: level;
+                onMoved(value) { level = value; }
+            }
+        }
+        ui::ColumnLayout {
+            layout.fillWidth: true;
+            layout.fillHeight: true;
+            spacing: theme.spacing;
+
+            Label { text: "Spectrum"; style: TextStyle::Heading; }
+            meters::Spectrum {
+                layout.fillWidth: true;
+                layout.preferredHeight: 80.0;
+                phase: phase;
+                color: theme.accent;
+            }
+            Label { text: $"Readings ({readings.count})"; style: TextStyle::Heading; }
+            controls::ListView {
+                layout.fillWidth: true;
+                layout.fillHeight: true;
+
+                for (reading in readings) {
+                    controls::ListItem { text: reading.name; detail: $"{reading.value:.1} °C"; }
+                }
+            }
+        }
+    }
+}

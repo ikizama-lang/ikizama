@@ -1,0 +1,3 @@
+// expect-error: compile 3:19 E0313 the methods of lists and maps can only be called
+const items = [1];
+const add = items.push;

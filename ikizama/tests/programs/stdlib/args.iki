@@ -1,0 +1,102 @@
+// expect-output: verbose=false force=false quality=none scale=none output=none input=a.png format=none more= has-more=false has-output=false\n
+// expect-output: verbose=true force=true quality=80 scale=0.5 output=out input=a.png format=jpg more=b.png,c.png has-more=true has-output=true\n
+// expect-output: verbose=true force=false quality=90 scale=none output=out input=a.png format=none more= has-more=false has-output=true\n
+// expect-output: verbose=false force=false quality=-5 scale=none output= input=a.png format=none more= has-more=false has-output=true\n
+// expect-output: verbose=false force=false quality=none scale=none output=none input=-a.png format=--verbose more= has-more=false has-output=false\n
+// expect-output: verbose=false force=false quality=none scale=none output=none input=- format=x more= has-more=false has-output=false\n
+// expect-output: help\n
+// expect-output: help\n
+// expect-output: help\n
+// expect-output: E0523 the argument <input> is missing\n
+// expect-output: E0523 unknown option `--unknown`\n
+// expect-output: E0523 unknown option `-x`\n
+// expect-output: E0523 the option `--quality` needs a value\n
+// expect-output: E0523 the option `-q` needs a value\n
+// expect-output: E0523 the option `--quality` takes an int: `many` is not one\n
+// expect-output: E0523 the option `--quality` takes an int: `99999999999999999999` is out of the range of `int`\n
+// expect-output: E0523 the option `--scale` takes a real: `big` is not one\n
+// expect-output: E0523 the flag `--verbose` takes no value\n
+// expect-output: E0523 the flag `--help` takes no value\n
+// expect-output: Usage: convert [options] <input> [format] [more...]\n
+// expect-output: \n
+// expect-output: Converts pictures.\n
+// expect-output: \n
+// expect-output: Arguments:\n
+// expect-output:   <input>              the first picture\n
+// expect-output:   [format]             the format written\n
+// expect-output:   [more...]            other pictures\n
+// expect-output: \n
+// expect-output: Options:\n
+// expect-output:   -v, --verbose        print what it does\n
+// expect-output:   -f, --force\n
+// expect-output:   -q, --quality <int>  from 0 to 100\n
+// expect-output:       --scale <real>   the size, 1.0 to keep it\n
+// expect-output:   -o, --output <text>  the folder of the pictures written\n
+// expect-output:   -h, --help           print this help\n
+// expect-output: Usage: convert [options] <input> [format] [more...]\n
+// expect-output: Usage: small [options]\n
+// expect-output: \n
+// expect-output: Options:\n
+// expect-output:       --a-very-long-option-name-indeed <text>\n
+// expect-output:               the help on the next line\n
+// expect-output:   -h, --help  print this help\n
+// expect-output: unexpected argument `extra`\n
+// The module `args` (T44b): options declared on an args::Parser, a command line read into an args::Arguments or the
+// error E0523 with its message; `--help` and `-h` ask for the help.
+import args;
+import io;
+
+const parser = args::Parser("convert", description: "Converts pictures.");
+parser.flag("verbose", short: "v", help: "print what it does");
+parser.flag("force", short: "f");
+parser.intOption("quality", short: "q", help: "from 0 to 100");
+parser.realOption("scale", help: "the size, 1.0 to keep it");
+parser.stringOption("output", short: "o", help: "the folder of the pictures written");
+parser.positional("input", help: "the first picture");
+parser.positional("format", help: "the format written", required: false);
+parser.rest("more", help: "other pictures");
+
+fun show(line : list<string>) {
+    const result = parser.parse(line);
+    if (result is error) {
+        io::println($"{result.code} {result.message}");
+        return;
+    }
+    if (result.helpRequested()) {
+        io::println("help");
+        return;
+    }
+    io::println($"verbose={result.getFlag("verbose")} force={result.getFlag("force")} quality={result.getInt("quality")} scale={result.getReal("scale")} output={result.getString("output")} input={result.getString("input")} format={result.getString("format")} more={result.getList("more").join(",")} has-more={result.has("more")} has-output={result.has("output")}");
+}
+
+show(["a.png"]);
+show(["-vf", "--quality", "80", "--scale=0.5", "-o", "out", "a.png", "jpg", "b.png", "c.png"]);
+show(["-vq90", "-oout", "a.png"]);
+show(["-q", "-5", "--output=", "a.png"]);
+show(["--", "-a.png", "--verbose"]);
+show(["-", "x"]);
+show(["--help"]);
+show(["a.png", "-h", "--unknown"]);
+show(["-hv"]);
+// The errors.
+show([]);
+show(["--unknown", "a.png"]);
+show(["-x", "a.png"]);
+show(["--quality"]);
+show(["a.png", "-q"]);
+show(["--quality", "many", "a.png"]);
+show(["--quality", "99999999999999999999", "a.png"]);
+show(["--scale", "big", "a.png"]);
+show(["--verbose=yes", "a.png"]);
+show(["--help=no"]);
+
+io::print(parser.help());
+io::println(parser.usage());
+// Without positional arguments nor description; a long option pushes its help to the next line.
+const small = args::Parser("small");
+small.stringOption("a-very-long-option-name-indeed", help: "the help on the next line");
+io::print(small.help());
+const result = small.parse(["extra"]);
+if (result is error) {
+    io::println(result.message);
+}

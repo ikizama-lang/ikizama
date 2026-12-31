@@ -1,0 +1,16 @@
+// expect-value: true
+
+import io; use io::println; fun sum(a : int, b : int) : int
+{
+    return a + b;
+}
+
+const value : int = sum(42, 1);
+
+if (value != 43)
+{
+    println(('ret is not 43 but ' + value));
+    return false;
+}
+
+return true;

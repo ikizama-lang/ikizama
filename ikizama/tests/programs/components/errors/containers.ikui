@@ -1,0 +1,38 @@
+// expect-error: compile 5:13 E0260 the component `Panel` has no object `conten` to be its container
+import ui;
+
+// The name of no object; of one that may not exist.
+#[container(conten)]
+component Panel : ui::Item {
+    ui::Item { id: content; }
+}
+#[container(one)]
+component Repeated : ui::Item {
+    for (_x in [1, 2]) ui::Item { id: one; }
+}
+// The objects of a component without items take no items.
+#[container(values)]
+component Wrong : ui::Item {
+    Values { id: values; }
+}
+component Values { property n : int = 1; }
+component Main : ui::Item {
+    Wrong { ui::Text { } }
+    Panel { content: 1; }
+}
+// In the wrong place.
+#[container(a)]
+class Plain {
+    #[input]
+    var a : int = 1;
+}
+component Inputs : ui::Item {
+    #[input]
+    signal pressed();
+    #[input]
+    var field : int = 1;
+    #[input(1)]
+    property a : int = 1;
+}
+#[container]
+component Nameless : ui::Item { }

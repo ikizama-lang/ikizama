@@ -1,0 +1,38 @@
+import io;
+
+// T86: the program of the tests of `ikizama-dev run --break ...`.
+class Point {
+    public var x : int;
+
+    fun init(x : int) {
+        this.x = x;
+    }
+
+    fun scaled(by : int, plus : int = 1) : Point {
+        return Point(this.x * by + plus);
+    }
+}
+
+fun fib(n : int) : int {
+    if (n < 2) {
+        return n;
+    }
+
+    return fib(n - 1) + fib(n - 2);
+}
+
+fun item(xs : list<int>, i : int) : int {
+    const wanted = i * 2;
+    return xs[wanted];
+}
+
+var total = 0;
+
+for (i in range(0, 5)) {
+    total += i;
+    io::println($"total {total}");
+}
+
+const point = Point(fib(4)).scaled(2);
+io::println($"{point.x}");
+io::println($"{item([1, 2, 3], 5)}");

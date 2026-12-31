@@ -1,0 +1,35 @@
+// expect-output: E0505: regex::Regex::replace: \"$3\": there is no group `3`: the pattern has 2 group(s)\n
+// expect-output: E0505: regex::Regex::replace: \"${m}\": there is no group `m`: the pattern has 2 group(s)\n
+// expect-output: E0505: regex::Regex::replace: \"1$\": a `$` is followed by the number of a group (`$1`), by its name (`${name}`) or by another `$` (`$$`, a `$` in the text)\n
+// expect-output: E0513: no text for a\n
+// expect-output: E0505: regex::Regex::find: the start 2 is outside of a string of 1 character(s)\n
+// expect-output: E0505: regex::Regex::find: the start -1 is outside of a string of 1 character(s)\n
+// expect-output: E0505: regex::Match::group: there is no group 3: the pattern has 2 group(s)\n
+// expect-output: E0505: regex::Match::group: there is no group -1: the pattern has 2 group(s)\n
+// expect-output: E0505: regex::Match::group: no group of the pattern is called \"x\"\n
+// expect-output: E0532: regex: the search needs too much memory: the pattern has too many ways to match this text\n
+// T44: what the library does not accept, and the errors of the function that replaces.
+import io;
+import regex;
+
+fun attempt(work : () -> none) {
+    try {
+        work();
+    } catch (e) {
+        io::println($"{e.code}: {e.message}");
+    }
+}
+fun failing(text : string) : string {
+    panic("no text for " + text);
+}
+const r = regex::Regex("(a)(?<n>b)?");
+attempt(fun () { r.replace("", "$3"); });
+attempt(fun () { r.replace("", "${m}"); });
+attempt(fun () { r.replace("a", "1$"); });
+attempt(fun () { r.replace("a", (m) => failing(m.text)); });
+attempt(fun () { r.find("a", 2); });
+attempt(fun () { r.find("a", from: -1); });
+attempt(fun () { r.find("a")?.group(3); });
+attempt(fun () { r.find("a")?.group(-1); });
+attempt(fun () { r.find("a")?.group("x"); });
+attempt(fun () { regex::Regex("(?:a|b)*").matches("ab".repeat(20000000)); });

@@ -1,0 +1,123 @@
+// expect-output: 3 2 1 \n5 6 7 \nb:1 b:2 \nRex Tom \nx x x \n1 1\n2 2\n3 3\n10 20 \n2 3 4 \nnone\n
+// T43: anonymous generator functions, generator methods, generic generators, default values, closures over the
+// variables of a generator, covariance (a generator of a subclass is a generator of its base class).
+import io;
+use io::print;
+use io::println;
+
+// An anonymous generator function.
+const countdown = fun (from : int) : generator<int> {
+    var n = from;
+    while (n > 0) {
+        yield n;
+        n -= 1;
+    }
+};
+for (n in countdown(3)) {
+    print($"{n} ");
+}
+println("");
+
+// The type of a generator function.
+fun take3(make : (int) -> generator<int>) : list<int> {
+    return make(5).take(3).toList();
+}
+println(take3(fun (start) : generator<int> {
+    var i = start;
+    while (true) {
+        yield i;
+        i += 1;
+    }
+}).join(" ") + " ");
+
+// A generator method sees the fields of its instance.
+class Counter {
+    var prefix : string;
+    fun init(prefix : string) {
+        this.prefix = prefix;
+    }
+    fun values(count : int = 2) : generator<string> {
+        for (i in range(1, count + 1)) {
+            yield $"{this.prefix}:{i}";
+        }
+    }
+}
+for (s in Counter("b").values()) {
+    print($"{s} ");
+}
+println("");
+
+// Covariance: a generator of Dogs is a generator of Animals.
+class Animal {
+    public var name : string;
+    fun init(name : string) {
+        this.name = name;
+    }
+}
+class Dog : Animal {
+    fun init(name : string) {
+        super.init(name);
+    }
+}
+fun dogs() : generator<Dog> {
+    yield Dog("Rex");
+    yield Dog("Tom");
+}
+const animals : generator<Animal> = dogs();
+for (a in animals) {
+    print($"{a.name} ");
+}
+println("");
+
+// A generic generator function.
+fun repeat<T>(value : T, times : int) : generator<T> {
+    for (_i in range(0, times)) {
+        yield value;
+    }
+}
+for (s in repeat("x", 3)) {
+    print($"{s} ");
+}
+println("");
+
+// The closures made by a generator share its variables, also while it waits.
+var readers : list<() -> int> = [];
+fun shared() : generator<int> {
+    var x = 0;
+    readers.push(() => x);
+    while (x < 3) {
+        x += 1;
+        yield x;
+    }
+}
+for (x in shared()) {
+    println($"{x} {readers[0]()}");
+}
+
+// A generator in a variable of a union.
+var maybe : generator<int>? = none;
+maybe = repeat(10, 1);
+if (maybe is generator<int>) {
+    for (x in maybe) {
+        print($"{x} ");
+    }
+}
+maybe = repeat(20, 1);
+for (x in maybe ?? repeat(0, 0)) {
+    print($"{x} ");
+}
+println("");
+
+// The arguments are evaluated at the call; the default values too.
+fun from(start : int, step : int = 1) : generator<int> {
+    var n = start;
+    while (true) {
+        yield n;
+        n += step;
+    }
+}
+print(from(2).take(3).toList().join(" "));
+println(" ");
+readers = [];
+maybe = none;
+println(if (maybe == none) "none" else "a generator");

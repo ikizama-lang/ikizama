@@ -1,0 +1,12 @@
+error[E0408]: a generator function cannot return a value
+ --> generators/error_return_value.iki:6:16
+  |
+3 | fun _numbers(limit : int) : generator<int> {
+  |                             -------------- expected `generator<int>` because of the return type
+...
+6 |         return 1;
+  |                ^ a value returned
+  |
+  = help: give it with `yield` and end the function with `return;`
+
+error: could not compile `generators/error_return_value.iki` due to 1 previous error

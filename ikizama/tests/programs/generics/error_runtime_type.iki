@@ -1,0 +1,18 @@
+// expect-error: compile 5:17 E0326 the type `T` cannot be tested at run time
+// T33: the type given to a type parameter is not kept by the program: `is T` and the `typeof` of a union with a type
+// parameter are errors. `is none` tells apart the other member of `T?`.
+fun check<T>(x : T?) : bool {
+    return x is T;
+}
+
+fun name<T>(x : T?) : string {
+    return typeof(x);
+}
+
+fun fine<T>(x : T?) : bool {
+    return x is none;
+}
+
+const _a = check(1);
+const _b = name(1);
+const _c = fine(1);

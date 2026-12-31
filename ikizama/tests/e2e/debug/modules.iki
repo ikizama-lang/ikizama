@@ -1,0 +1,5 @@
+import "shapes.iki" as shapes;
+
+for (side in range(1, 4)) {
+    shapes::Square(side).area();
+}

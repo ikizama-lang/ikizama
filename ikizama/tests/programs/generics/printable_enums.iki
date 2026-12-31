@@ -1,0 +1,21 @@
+// expect-output: <Color::Green>\n<Color::Red | 3>\nColor::Red, Color::Green\nColor::Red Color::Green\nColor::Green!\n
+// T32b: the enums are printable: in a generic function and in the library they are shown by name.
+import io;
+import strings;
+use io::println;
+
+enum Color { Red, Green = 5 }
+
+fun show<T : printable>(x : T) : string {
+    return $"<{x}>";
+}
+
+fun both<A : printable, B : printable>(a : A, b : B) : string {
+    return $"<{a} | {b}>";
+}
+
+println(show(Color::Green));
+println(both(Color::Red, 3));
+println(strings::join(Color::values(), ", "));
+println("{0} {1}".format([Color::Red, Color::Green]));
+println(strings::toString(Color::Green) + "!");

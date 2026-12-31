@@ -1,0 +1,10 @@
+// expect-error: compile 10:23 E0323 conflicting types for the type parameter `T` of `first`: `int` and `string`
+// T33: the arguments give a type parameter two types, neither of which contains the other: an error (not a union made
+// in silence). A type that contains the other is fine (`int?` and `int`).
+fun first<T>(a : T, _b : T) : T {
+    return a;
+}
+
+const maybe : int? = none;
+const _fine = first(1, maybe);
+const _bad = first(1, "a");

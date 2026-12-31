@@ -1,0 +1,14 @@
+// expect-output: inner (error_handling/trace.iki:7)\nouter (error_handling/trace.iki:11)\n<script> (error_handling/trace.iki:14)\n
+// T42: the stack trace of an error is the one of the place where it is made, innermost frame first.
+import io;
+
+fun inner() : error {
+    // The error is made here.
+    return error("failed");
+}
+
+fun outer() : error {
+    return inner();
+}
+
+io::println(outer().trace);

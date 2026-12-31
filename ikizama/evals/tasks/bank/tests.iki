@@ -1,0 +1,39 @@
+import "solution.iki";
+
+#[test]
+fun checking() {
+    const account = solution::Checking("Hana", 5000);
+    account.deposit(1000);
+    assert(account.available() == 6000);
+    assert(account.withdraw(6001) is error);
+    assert(account.withdraw(4000) == none);
+    assert(account.balance() == -3000);
+    assert(account.owner() == "Hana");
+}
+
+#[test]
+fun savings() {
+    const account = solution::Savings("Ren");
+    account.deposit(1050);
+    account.addInterest(3);
+    assert(account.balance() == 1081);
+    assert(account.withdraw(1082) is error);
+    assert(account.balance() == 1081);
+}
+
+#[test]
+fun transfers() {
+    const from : solution::Account = solution::Savings("Ren");
+    const to : solution::Account = solution::Checking("Hana", 0);
+    from.deposit(100);
+    assert(solution::transfer(from, to, 60) == none);
+    assert(solution::transfer(from, to, 60) is error);
+    assert(from.balance() == 40 and to.balance() == 60);
+}
+
+#[test]
+fun counts() {
+    const before = solution::Account::opened();
+    const accounts : list<solution::Account> = [solution::Savings("a"), solution::Checking("b", 1)];
+    assert(solution::Account::opened() == before + accounts.length());
+}

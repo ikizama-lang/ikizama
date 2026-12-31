@@ -1,0 +1,23 @@
+// expect-error: compile 7:5 E0201 the name `x` is defined multiple times
+// compile-flags: -A W0007
+// Redefinitions are reported and the compilation goes on (T16c); the first declaration stays. Functions are
+// declared on entering their block (hoisting), but the errors are reported in source order (T16d).
+
+import io; use io::print; var x : int = 1;
+var x : bool = true;
+print(x + 1);
+
+fun g() : int { return 1; }
+fun g() : int { return true; }
+
+fun h(p : int) : none {
+    var p : string = 'shadow';
+    fun p() : none { }
+    print(p + 1);
+}
+
+{
+    var y : int = 2;
+    fun y() : none { }
+    print(y + 1);
+}

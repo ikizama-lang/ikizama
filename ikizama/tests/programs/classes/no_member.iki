@@ -1,0 +1,8 @@
+// expect-error: compile 8:3 E0216 the class `Point` has no member `z`
+class Point {
+    public var x : int;
+    public var y : int;
+}
+
+const p = Point();
+p.z = 3;

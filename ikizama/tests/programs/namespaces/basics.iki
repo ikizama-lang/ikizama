@@ -1,0 +1,39 @@
+// T25: members of a namespace are used with `::` from outside and without qualification inside; namespaces
+// nest; their variables keep their state for the whole script.
+// expect-output: 12\n
+// expect-output: calls: 2\n
+// expect-output: 42\n
+// expect-output: 99\n
+// expect-value: 7
+
+import io; use io::println; namespace geo {
+    const factor = 3.0;
+    var calls = 0;
+
+    fun area(r : real) : real {
+        calls = calls + 1;
+        return factor * r * r;
+    }
+
+    fun twiceArea(r : real) : real {
+        return area(r) + area(r);
+    }
+
+    namespace units {
+        fun double(x : int) : int {
+            return x * 2;
+        }
+    }
+
+    fun answer() : int {
+        return units::double(21);
+    }
+}
+
+println(geo::area(2.0));
+geo::calls = geo::calls + 1;
+println("calls: " + geo::calls);
+println(geo::answer());
+geo::calls = 99;
+println(geo::calls);
+geo::units::double(3) + 1;

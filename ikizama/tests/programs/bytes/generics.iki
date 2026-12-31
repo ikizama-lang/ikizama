@@ -1,0 +1,45 @@
+// expect-output: b\"\\xff\"\n<b\"\\x01\">\nfirst\nPacket(kind: 2, payload: b\"\\x00\")\nbytes\nstring\n
+// T65: bytes are `equatable`, `ordered`, `key` and `printable`: in generic functions, classes and matches.
+import io;
+use io::println;
+
+fun largest<T : ordered>(values : list<T>) : T {
+    var best = values[0];
+    for (value in values) {
+        if (value > best) {
+            best = value;
+        }
+    }
+    return best;
+}
+
+fun describe<T : printable>(value : T) : string {
+    return $"<{value}>";
+}
+
+#[derive(equatable, key, printable)]
+class Packet {
+    const kind : int;
+    const payload : bytes;
+
+    fun init(kind : int, payload : bytes) {
+        this.kind = kind;
+        this.payload = payload;
+    }
+}
+
+println(largest([b"b", b"a", b"\xff", b"c"]));
+println(describe(b"\x01"));
+const packets = {Packet(1, b"x"): "first"};
+println(packets[Packet(1, b"x")]);
+println(Packet(2, b"\x00"));
+
+fun kindOf(value : bytes | string | int) : string {
+    return match (value) {
+        bytes => "bytes",
+        string => "string",
+        int => "int"
+    };
+}
+println(kindOf(b"x"));
+println(kindOf("x"));

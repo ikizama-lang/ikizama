@@ -1,0 +1,33 @@
+import "solution.iki";
+
+const GRAPH : map<string, list<(string, int)>> = {
+    "a": [("b", 7), ("c", 3)],
+    "b": [("d", 2)],
+    "c": [("b", 1), ("d", 8)],
+    "e": [("a", 1)],
+};
+
+#[test]
+fun paths() {
+    assert(solution::shortest(GRAPH, "a", "d") == (6, ["a", "c", "b", "d"]));
+    assert(solution::shortest(GRAPH, "e", "c") == (4, ["e", "a", "c"]));
+    assert(solution::shortest(GRAPH, "a", "a") == (0, ["a"]));
+}
+
+#[test]
+fun unreachable() {
+    assert(solution::shortest(GRAPH, "a", "e") == none);
+    assert(solution::shortest(GRAPH, "d", "a") == none);
+}
+
+#[test]
+fun manyNodes() {
+    const graph : map<string, list<(string, int)>> = {};
+
+    for (i in range(0, 5000)) {
+        graph[$"{i}"] = [($"{i + 1}", 1), ($"{i + 2}", 3), ($"{i / 2}", 1)];
+    }
+
+    const found = solution::shortest(graph, "0", "5000");
+    assert(found != none and found.0 == 5000);
+}

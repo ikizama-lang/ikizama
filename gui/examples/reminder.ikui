@@ -1,0 +1,125 @@
+// A reminder that lives in the tray (U27): an icon of the tray with its menu, a notification of the system when the time
+// is up (with a button), the progress of the time on the icon of the window in the taskbar, the reminders missed as the
+// badge of the icon of the application.
+//
+//     ikizama-gui gui/examples/reminder.ikui
+import ui;
+import controls;
+
+use controls::Button;
+use controls::Label;
+use controls::Menu;
+use controls::MenuItem;
+use controls::MenuSeparator;
+use controls::ProgressBar;
+use controls::SpinBox;
+use controls::TextStyle;
+use controls::theme;
+
+fun twoDigits(n : int) : string {
+    return if (n < 10) $"0{n}" else $"{n}";
+}
+
+// Seconds as `04:59`.
+fun clock(seconds : int) : string {
+    return $"{twoDigits(seconds / 60)}:{twoDigits(seconds % 60)}";
+}
+
+export component Reminder : controls::Window {
+    // The minutes of a reminder, and the seconds left of the one that runs (0: none runs).
+    property minutes : int = 25;
+    property left : int = 0;
+    // The reminders whose notification nobody answered yet.
+    property missed : int = 0;
+    property sound : bool = true;
+    var ticker : ui::Timer? = none;
+
+    title: "Reminder";
+    width: 340.0;
+    height: 260.0;
+    taskbarProgress: if (left > 0) 1.0 - left.toReal() / (minutes * 60).toReal() else 0.0;
+    taskbarProgressState: if (left > 0) ui::ProgressState::Normal else ui::ProgressState::None;
+
+    ui::TrayIcon {
+        id: tray;
+        icon: "bell";
+        toolTip: if (left > 0) $"Reminder in {clock(left)}" else "Reminder";
+
+        Menu {
+            MenuItem { id: startEntry; text: if (left > 0) "&Stop" else "&Start"; onTriggered { startStop(); } }
+            MenuItem { text: "&Sound"; checkable: true; checked: sound; onToggled(on) { sound = on; } }
+            MenuSeparator { }
+            MenuItem { text: "&Quit"; onTriggered { ui::quit(0); } }
+        }
+    }
+    ui::Notification {
+        id: alarm;
+        title: "Time is up";
+        body: $"{minutes} minutes have passed.";
+        actions: ["Again"];
+
+        onClicked { seen(); }
+        onAction(_name) {
+            seen();
+            startStop();
+        }
+    }
+
+    ui::ColumnLayout {
+        anchors.fill: parent;
+        anchors.margins: theme.spacingLarge;
+        spacing: theme.spacing;
+
+        Label { id: time; text: clock(if (left > 0) left else minutes * 60); style: TextStyle::Title; }
+        ProgressBar { layout.fillWidth: true; value: this.taskbarProgress; }
+        ui::RowLayout {
+            spacing: theme.spacing;
+
+            SpinBox {
+                id: minutesBox;
+                minimum: 1;
+                maximum: 120;
+                value: minutes;
+                suffix: " min";
+                enabled: left == 0;
+                accessibleName: "Minutes";
+                onModified(value) { minutes = value; }
+            }
+            Button {
+                id: startButton;
+                text: if (left > 0) "Stop" else "Start";
+                primary: true;
+                onClicked { startStop(); }
+            }
+        }
+        Label {
+            id: status;
+            text: if (missed > 0) $"{missed} missed" else "The icon in the tray starts it too.";
+            style: TextStyle::Caption;
+        }
+        ui::Item { layout.fillHeight: true; }
+    }
+
+    fun startStop() {
+        if (left > 0) {
+            ticker?.stop();
+            left = 0;
+            return;
+        }
+        left = minutes * 60;
+        ticker = ui::every(1000, fun () {
+            left -= 1;
+            if (left == 0) {
+                ticker?.stop();
+                missed += 1;
+                ui::setBadge(missed);
+                alarm.show();
+            }
+        });
+    }
+
+    fun seen() {
+        missed = 0;
+        ui::setBadge(0);
+    }
+}

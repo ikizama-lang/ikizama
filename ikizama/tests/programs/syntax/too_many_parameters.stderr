@@ -1,0 +1,13 @@
+error[E0102]: a function cannot have more than 255 parameters
+  --> syntax/too_many_parameters.iki:20:187
+   |
+20 |       p240 : int, p241 : int, p242 : int, p243 : int, p244 : int, p245 : int, p246 : int, p247 : int, p248 : int, p249 : int, p250 : int, p251 : int, p252 : int, p253 : int, p254 : int, p255 : int) {}
+   |                                                                                                                                                                                           ^^^^
+
+error[E0102]: a call cannot have more than 255 arguments
+  --> syntax/too_many_parameters.iki:38:78
+   |
+38 |   240, 241, 242, 243, 244, 245, 246, 247, 248, 249, 250, 251, 252, 253, 254, 255);
+   |                                                                              ^^^
+
+error: could not compile `syntax/too_many_parameters.iki` due to 2 previous errors

@@ -1,0 +1,9 @@
+error[E0100]: expected `->` after the parameter types of a function type, found `-`
+ --> syntax/function_type_split_arrow.iki:4:15
+  |
+4 | var f : (int) - > bool;
+  |               ^ expected `->`
+  |
+  = help: function types are written `(int, real) -> bool`
+
+error: could not compile `syntax/function_type_split_arrow.iki` due to 1 previous error

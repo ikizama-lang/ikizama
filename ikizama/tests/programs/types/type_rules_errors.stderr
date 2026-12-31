@@ -1,0 +1,113 @@
+error[E0302]: cannot compare `int` with `none` using `==`
+ --> types/type_rules_errors.iki:6:5
+  |
+6 | { 1 == none; } // cannot compare `int` with `none` using `==`
+  |   - ^^ ---- none
+  |   |
+  |   int
+  |
+  = note: a value of type `int` is never `none`: only an optional one, `T?`, can be
+
+error[E0302]: cannot compare `real` with `none` using `==`
+ --> types/type_rules_errors.iki:7:7
+  |
+7 | { 1.5 == none; } // cannot compare `real` with `none` using `==`
+  |   --- ^^ ---- none
+  |   |
+  |   real
+  |
+  = note: a value of type `real` is never `none`: only an optional one, `T?`, can be
+
+error[E0302]: cannot compare `none` with `real` using `!=`
+ --> types/type_rules_errors.iki:8:8
+  |
+8 | { none != 1.5; } // cannot compare `none` with `real` using `!=`
+  |   ---- ^^ --- real
+  |   |
+  |   none
+  |
+  = note: a value of type `real` is never `none`: only an optional one, `T?`, can be
+
+error[E0302]: cannot compare `bool` with `bool` using `<`
+ --> types/type_rules_errors.iki:9:8
+  |
+9 | { true < false; } // cannot compare `bool` with `bool` using `<`
+  |   ---- ^ ----- bool
+  |   |
+  |   bool
+
+error[E0302]: cannot compare `bool` with `bool` using `>=`
+  --> types/type_rules_errors.iki:10:8
+   |
+10 | { true >= false; } // cannot compare `bool` with `bool` using `>=`
+   |   ---- ^^ ----- bool
+   |   |
+   |   bool
+
+warning[W0002]: unused parameter `x`
+  --> types/type_rules_errors.iki:11:9
+   |
+11 | { fun f(x : int) : bool { return true; } var g : (int) -> bool = f; g == f; } // cannot compare `(int) -> bool` with `(int) -> bool`
+   |         ^
+   |
+   = help: if this is intentional, prefix it with an underscore: `_x`
+   = fix: prefix it with an underscore (intentionally unused) (to review)
+   |
+11 - { fun f(x : int) : bool { return true; } var g : (int) -> bool = f; g == f; } // cannot compare `(int) -> bool` with `(int) -> bool`
+11 + { fun f(_x : int) : bool { return true; } var g : (int) -> bool = f; g == f; } // cannot compare `(int) -> bool` with `(int) -> bool`
+
+warning[W0007]: variable `g` is never reassigned
+  --> types/type_rules_errors.iki:11:46
+   |
+11 | { fun f(x : int) : bool { return true; } var g : (int) -> bool = f; g == f; } // cannot compare `(int) -> bool` with `(int) -> bool`
+   |                                              ^
+   |
+   = help: declare it with `const`: `const g = ...`
+   = fix: declare it with `const`
+   |
+11 - { fun f(x : int) : bool { return true; } var g : (int) -> bool = f; g == f; } // cannot compare `(int) -> bool` with `(int) -> bool`
+11 + { fun f(x : int) : bool { return true; } const g : (int) -> bool = f; g == f; } // cannot compare `(int) -> bool` with `(int) -> bool`
+
+error[E0302]: cannot compare `(int) -> bool` with `(int) -> bool` using `==`
+  --> types/type_rules_errors.iki:11:71
+   |
+11 | { fun f(x : int) : bool { return true; } var g : (int) -> bool = f; g == f; } // cannot compare `(int) -> bool` with `(int) -> bool`
+   |                                                                     - ^^ - (int) -> bool
+   |                                                                     |
+   |                                                                     (int) -> bool
+   |
+   = note: functions cannot be compared
+
+warning[W0002]: unused parameter `x`
+  --> types/type_rules_errors.iki:12:9
+   |
+12 | { fun f(x : int) : bool { return true; } var g : (real) -> bool = f; } // mismatched types
+   |         ^
+   |
+   = help: if this is intentional, prefix it with an underscore: `_x`
+   = fix: prefix it with an underscore (intentionally unused) (to review)
+   |
+12 - { fun f(x : int) : bool { return true; } var g : (real) -> bool = f; } // mismatched types
+12 + { fun f(_x : int) : bool { return true; } var g : (real) -> bool = f; } // mismatched types
+
+warning[W0001]: unused variable `g`
+  --> types/type_rules_errors.iki:12:46
+   |
+12 | { fun f(x : int) : bool { return true; } var g : (real) -> bool = f; } // mismatched types
+   |                                              ^
+   |
+   = help: if this is intentional, prefix it with an underscore: `_g`
+   = fix: prefix it with an underscore (intentionally unused) (to review)
+   |
+12 - { fun f(x : int) : bool { return true; } var g : (real) -> bool = f; } // mismatched types
+12 + { fun f(x : int) : bool { return true; } var _g : (real) -> bool = f; } // mismatched types
+
+error[E0300]: mismatched types
+  --> types/type_rules_errors.iki:12:67
+   |
+12 | { fun f(x : int) : bool { return true; } var g : (real) -> bool = f; } // mismatched types
+   |                                                  --------------   ^ expected `(real) -> bool`, found `(int) -> bool`
+   |                                                  |
+   |                                                  expected due to this
+
+error: could not compile `types/type_rules_errors.iki` due to 7 previous errors; 4 warnings emitted

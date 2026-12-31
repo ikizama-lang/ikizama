@@ -1,0 +1,7 @@
+# A program with an error is answered about: the note says so.
+symbols errors.iki
+type errors.iki:4:5
+type errors.iki:6:9
+references errors.iki count
+outline errors.iki --all
+type errors.iki count --json

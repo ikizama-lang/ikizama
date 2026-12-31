@@ -1,0 +1,16 @@
+// expect-output: nan nan\nnan nan\nx=nan\nnan nan nan nan\nnan\ninf -inf\ntrue\n
+// A NaN is written `nan` whatever its sign bit (which depends on the hardware: `inf - inf` is negative on x86) and
+// in every form: printed, joined to a string, interpolated with or without a format specification.
+import io;
+import math;
+import strings;
+
+const nan = math::INFINITY - math::INFINITY;
+const negated = -nan;
+io::println($"{nan} {negated}");
+io::println(strings::toString(nan) + " " + negated.toString());
+io::println("x=" + nan);
+io::println($"{nan:.2} {negated:e} {nan:+} {negated:>3}");
+io::println(nan);
+io::println($"{math::INFINITY} {-math::INFINITY}");
+io::println(math::isNaN(negated));

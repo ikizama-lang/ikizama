@@ -1,0 +1,67 @@
+warning[W0001]: unused variable `ratio`
+ --> diagnostics/mismatched_types.iki:5:5
+  |
+5 | var ratio : real = 'half';
+  |     ^^^^^
+  |
+  = help: if this is intentional, prefix it with an underscore: `_ratio`
+  = fix: prefix it with an underscore (intentionally unused) (to review)
+  |
+5 - var ratio : real = 'half';
+5 + var _ratio : real = 'half';
+
+error[E0300]: mismatched types
+ --> diagnostics/mismatched_types.iki:5:20
+  |
+5 | var ratio : real = 'half';
+  |             ----   ^^^^^^ expected `real`, found `string`
+  |             |
+  |             expected due to this
+
+warning[W0001]: variable `count` is assigned to, but never used
+ --> diagnostics/mismatched_types.iki:6:5
+  |
+6 | var count = 0;
+  |     ^^^^^
+  |
+  = help: if this is intentional, prefix it with an underscore: `_count`
+
+error[E0300]: mismatched types
+ --> diagnostics/mismatched_types.iki:7:9
+  |
+6 | var count = 0;
+  |     ----- `count` is declared here with type `int`
+7 | count = 2.5;
+  |         ^^^ expected `int`, found `real`
+  |
+  = help: there are no implicit conversions between `int` and `real`: convert the real, `x.round()` or `x.trunc()`
+
+warning[W0003]: function `scale` is never used
+ --> diagnostics/mismatched_types.iki:8:5
+  |
+8 | fun scale(factor : real) : none { factor = 'double'; }
+  |     ^^^^^
+  |
+  = help: if this is intentional, prefix it with an underscore: `_scale`
+  = fix: prefix it with an underscore (intentionally unused) (to review)
+  |
+8 - fun scale(factor : real) : none { factor = 'double'; }
+8 + fun _scale(factor : real) : none { factor = 'double'; }
+
+warning[W0002]: unused parameter `factor`
+ --> diagnostics/mismatched_types.iki:8:11
+  |
+8 | fun scale(factor : real) : none { factor = 'double'; }
+  |           ^^^^^^
+  |
+  = help: if this is intentional, prefix it with an underscore: `_factor`
+
+error[E0300]: mismatched types
+ --> diagnostics/mismatched_types.iki:8:44
+  |
+8 | fun scale(factor : real) : none { factor = 'double'; }
+  |           ------                           ^^^^^^^^ expected `real`, found `string`
+  |           |
+  |           `factor` is declared here with type `real`
+
+error: could not compile `diagnostics/mismatched_types.iki` due to 3 previous errors; 4 warnings emitted

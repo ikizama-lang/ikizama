@@ -1,0 +1,21 @@
+# check, fix, format: files of the workspace and programs given as text.
+call check {"file": "main.iki"}
+call check {"file": "wrong.iki"}
+call check {"code": "import io;\nio.println(1);"}
+call check {"code": "component Main : Missing { }", "components": true}
+call fix {"file": "wrong.iki"}
+call fix {"file": "wrong.iki", "unsafe": true}
+show wrong.iki
+call fix {"code": "import io;\nvar x = 1;\nio.println(x)"}
+call fix {"code": "const x = 1;\nconst y : string = x;"}
+call fix {"code": "1;"}
+call format {"file": "untidy.iki"}
+show untidy.iki
+call format {"file": "untidy.iki"}
+call format {"code": "if(true){1;}"}
+call format {"code": "if(true"}
+call explain {"code": "E0510"}
+call explain {"code": "E9999"}
+call reference {"topic": "keywords"}
+call reference {"topic": "hash"}
+call reference {"topic": "nothing"}

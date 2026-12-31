@@ -1,0 +1,21 @@
+warning[W0003]: function `f` is never used
+ --> match/error_type_parameter.iki:3:5
+  |
+3 | fun f<T>(x : T | string) : int {
+  |     ^
+  |
+  = help: if this is intentional, prefix it with an underscore: `_f`
+  = fix: prefix it with an underscore (intentionally unused) (to review)
+  |
+3 - fun f<T>(x : T | string) : int {
+3 + fun _f<T>(x : T | string) : int {
+
+error[E0326]: the type `T` cannot be tested at run time
+ --> match/error_type_parameter.iki:5:9
+  |
+5 |         T => 1,
+  |         ^ contains a type parameter
+  |
+  = note: a type parameter can be any type, and the program does not keep which one
+
+error: could not compile `match/error_type_parameter.iki` due to 1 previous error; 1 warning emitted

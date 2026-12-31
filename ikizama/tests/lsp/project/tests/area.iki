@@ -1,0 +1,6 @@
+import shapes;
+
+#[test]
+fun area() {
+    assert(shapes::squareArea(2.0) == 4.0);
+}

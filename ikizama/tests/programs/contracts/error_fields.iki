@@ -1,0 +1,25 @@
+// expect-error: compile 6:9 E0249 cannot derive `equatable` for `Handler`: its field `run` of type `() -> none` is not equatable
+// T34c: the derived methods use every field of the class, also the inherited ones: their types must satisfy the
+// constraint; the fields of a derived key are `const` (E0249).
+#[derive(equatable)]
+class Handler {
+    var run : () -> none = fun () { };
+}
+
+#[derive(key)]
+class Counter {
+    const name : string = "";
+    var count : int = 0;
+}
+
+class Base {
+    var items : list<() -> int> = [];
+}
+
+#[derive(printable)]
+class Derived : Base {
+}
+
+const _a = Handler();
+const _b = Counter();
+const _c = Derived();

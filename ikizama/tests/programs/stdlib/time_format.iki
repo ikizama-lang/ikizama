@@ -1,0 +1,55 @@
+// expect-output: 27/11/2026 14:05\n
+// expect-output: Friday 27 November at 2 PM\n
+// expect-output: venerdì 27 novembre\n
+// expect-output: 2026年11月27日 金曜日\n
+// expect-output: November 27, 2026\n
+// expect-output: venerdì 27 novembre 2026\n
+// expect-output: 27. November 2026\n
+// expect-output: 2026\n
+// expect-output: E0505: time::DateTime.format: \"dd NN\" is not a pattern of a date (e.g. \"dd/MM/yyyy HH:mm\")\n
+// expect-output: E0505: time::DateTime.format: \"\" is not a pattern of a date (e.g. \"dd/MM/yyyy HH:mm\")\n
+// expect-output: E0505: time::Date.format: `H` in \"dd HH\" is not a part of a date without a time (write a text between ')\n
+// expect-output: E0505: time::DateTime.format: \"not a language\" is not a language tag (e.g. \"en\", \"tr\", \"ja-JP\")\n
+// expect-output: E0505: time::DateTime.inZone: there is no time zone \"Mars/Base\" (e.g. \"Europe/Rome\", \"UTC\", \"+02:00\", \"local\")\n
+// expect-output: E0505: time::DateTime.inZone: there is no time zone \"GMT+2\" (e.g. \"Europe/Rome\", \"UTC\", \"+02:00\", \"local\")\n
+// expect-output: E0505: time::Date: the month 2 of 2026 has no day 29\n
+// expect-output: E0505: time::DateTime: the hour 25 is not between 0 and 23\n
+// expect-output: E0505: time::Date.plusDays: the result is out of the calendar (the years 1 to 9999)\n
+// expect-output: E0505: time::Date.plusMonths: the result is out of the calendar (the years 1 to 9999)\n
+// expect-output: E0505: time::DateTime + time::Duration: the result is out of the calendar (the years 1 to 9999)\n
+// expect-output: E0505: time::DateTime::fromTimestamp: the result is out of the calendar (the years 1 to 9999)\n
+// T44g: the texts of the dates by patterns and by the styles of the languages (ICU), and the mistakes of the program.
+import io;
+import time;
+
+const t = time::DateTime(2026, 11, 27, 14, 5, zone: "Europe/Rome");
+io::println(t.format("dd/MM/yyyy HH:mm"));
+io::println(t.format("EEEE d MMMM 'at' h a"));
+io::println(t.format("EEEE d MMMM", language: "it"));
+io::println(t.date.format("yyyy年M月d日 EEEE", "ja"));
+io::println(t.date.format(time::Style::Long));
+io::println(t.date.format(time::Style::Full, "it"));
+io::println(t.date.format(time::Style::Long, "de"));
+// The Gregorian calendar in every language.
+io::println(t.date.format("yyyy", "th"));
+
+fun attempt(work : () -> string) {
+    try {
+        io::println(work());
+    }
+    catch (e) {
+        io::println($"{e.code}: {e.message}");
+    }
+}
+attempt(() => t.format("dd NN"));
+attempt(() => t.format(""));
+attempt(() => t.date.format("dd HH"));
+attempt(() => t.format("dd", "not a language"));
+attempt(() => $"{t.inZone("Mars/Base")}");
+attempt(() => $"{t.inZone("GMT+2")}");
+attempt(() => $"{time::Date(2026, 2, 29)}");
+attempt(() => $"{time::DateTime(2026, 1, 1, 25)}");
+attempt(() => $"{time::Date(9999, 12, 31).plusDays(1)}");
+attempt(() => $"{time::Date(1, 1, 1).plusMonths(-1)}");
+attempt(() => $"{t + time::Duration::days(4000000)}");
+attempt(() => $"{time::DateTime::fromTimestamp(9223372036854775807)}");

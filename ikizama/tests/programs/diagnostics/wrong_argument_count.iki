@@ -1,0 +1,9 @@
+// expect-error: compile 7:1 E0304 function `add` takes 2 arguments but 1 argument was supplied
+// T16d: the label on the call, a secondary label on the signature of the function (for a variable of function
+// type, a note with its type).
+
+fun add(a : int, b : int) : int { return a + b; }
+fun negate(x : int) : int { return -x; }
+add(1);
+const op : (int) -> int = negate;
+op(1, 2);

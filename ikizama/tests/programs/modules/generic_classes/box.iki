@@ -1,0 +1,14 @@
+// T35: a module that exports a generic class and a generic function that makes one.
+export class Box<T> {
+    public var value : T;
+    fun init(value : T) {
+        this.value = value;
+    }
+    fun get() : T {
+        return this.value;
+    }
+}
+
+export fun wrap<T>(x : T) : Box<T> {
+    return Box(x);
+}

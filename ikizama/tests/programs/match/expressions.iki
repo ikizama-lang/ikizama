@@ -1,0 +1,81 @@
+// expect-output: 10\n2\n24\n1\n10\n1\na\nnone\nfinally\nzero\nfinally\nnot zero\nmatched three\n14\n3\n
+// T32a: the places of a `match`: an expression in calls, conditions, interpolations, default values and anonymous
+// functions; arms whose anonymous functions capture the names; statements whose arms return, break or continue;
+// `finally` around them.
+import io;
+use io::println;
+
+enum Shape {
+    Empty,
+    Circle(real),
+    Rect { width : real, height : real },
+}
+
+fun scale(s : Shape, by : real = match (s) { Shape::Circle(_) => 2.0, _ => 1.0 }) : real {
+    return by;
+}
+
+fun first(xs : list<int | string>) : string {
+    for (x in xs) {
+        match (x) {
+            int => {
+                continue;
+            }
+            string if x == "stop" => {
+                break;
+            }
+            string => {
+                return x;
+            }
+        }
+    }
+    return "none";
+}
+
+fun guarded(x : int) : string {
+    try {
+        match (x) {
+            0 => {
+                return "zero";
+            }
+            _ => {}
+        }
+        return "not zero";
+    } finally {
+        println("finally");
+    }
+}
+
+const shapes = [Shape::Circle(1.0), Shape::Rect(width: 2.0, height: 4.0), Shape::Empty];
+for (s in shapes) {
+    // A function that captures the names of the arm.
+    const f = match (s) {
+        Shape::Circle(r) => (k : real) => k * r,
+        Shape::Rect { width: w, height } if w > 1.0 => (k : real) => k * w + height,
+        _ => (k : real) => k,
+    };
+    println(f(10.0));
+    println(scale(s));
+}
+println(first([1, 2, "a", "b"]));
+println(first([1, "stop", "a"]));
+println(guarded(0));
+println(guarded(1));
+const n = 3;
+if (match (n) { 3 => true, _ => false }) {
+    println($"matched {match (n) { 3 => "three", _ => "other" }}");
+}
+const double = (x : int | string) => match (x) {
+    int => x * 2,
+    string => x.length() * 2,
+};
+println(double(4) + double("abc"));
+// Nested matches; the names of the outer arm in the inner one.
+const pair = (Shape::Circle(1.5), 2);
+println(match (pair) {
+    (Shape::Circle(r), k) => match (k) {
+        2 => r * 2.0,
+        _ => r,
+    },
+    _ => 0.0,
+});

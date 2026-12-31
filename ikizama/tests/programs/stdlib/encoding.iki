@@ -1,0 +1,75 @@
+// expect-output: \"\"   true\n
+// expect-output: \"f\" Zg== Zg true\n
+// expect-output: \"fo\" Zm8= Zm8 true\n
+// expect-output: \"foo\" Zm9v Zm9v true\n
+// expect-output: \"foob\" Zm9vYg== Zm9vYg true\n
+// expect-output: \"fooba\" Zm9vYmE= Zm9vYmE true\n
+// expect-output: \"foobar\" Zm9vYmFy Zm9vYmFy true\n
+// expect-output: +/+/ -_-_\n
+// expect-output: b\"\\xfb\\xff\\xbf\"\n
+// expect-output: b\"f\"\n
+// expect-output: b\"f\"\n
+// expect-output: E0524 invalid character in the base64 text at position 0\n
+// expect-output: E0524 the base64 text has a wrong length (5 characters)\n
+// expect-output: E0524 the padding `=` of the base64 text is wrong\n
+// expect-output: E0524 the last character of the base64 text has bits that are not 0\n
+// expect-output: 007f80ff\n
+// expect-output: e697a5e69cac\n
+// expect-output: b\"\\x00\\xff\\xab\"\n
+// expect-output: E0524 the hexadecimal text has an odd length (3 characters)\n
+// expect-output: E0524 invalid character in the hexadecimal text at position 1\n
+// expect-output: 3421780262\n
+// expect-output: 0\n
+// expect-output: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\n
+// expect-output: ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad\n
+// expect-output: 248d6a61d20638b8e5c026930c3e6039a33ce45964ff2167f6ecedd419db06c1\n
+// expect-output: 9f4390f8d30c2dd92ec9f095b65e2b9ae9b0a925a5258e241c9f1e910f734318\n
+// expect-output: b35439a4ac6f0948b6d6f9e3c6af0f5f590ce20f1bde7090ef7970686ec6738a\n
+// expect-output: cdc76e5c9914fb9281a1c7e284d73e67f1809a48a497200e046d39ccc7112cd0\n
+// expect-output: 32\n
+// The modules `encoding` and `hash` (T44b): base64 and hexadecimal (the vectors of RFC 4648), CRC-32 and SHA-256 (the
+// vectors of FIPS 180-2), on bytes or on the UTF-8 of a string.
+import encoding;
+import hash;
+import io;
+
+fun show(result : bytes | error) {
+    if (result is error) {
+        io::println(result.code + " " + result.message);
+    }
+    else {
+        io::println(result);
+    }
+}
+
+for (text in ["", "f", "fo", "foo", "foob", "fooba", "foobar"]) {
+    const encoded = encoding::base64Encode(text);
+    const decoded = encoding::base64Decode(encoded);
+    io::println($"\"{text}\" {encoded} {encoding::base64Encode(text, url: true)} {decoded is bytes && decoded == text.toBytes()}");
+}
+// The URL alphabet, with or without the padding.
+const data = b"\xfb\xff\xbf";
+io::println(encoding::base64Encode(data) + " " + encoding::base64Encode(data, url: true));
+show(encoding::base64Decode("-_-_", url: true));
+show(encoding::base64Decode("Zg", url: true));
+show(encoding::base64Decode("Zg"));
+// Errors: a character of the other alphabet, a wrong length, a wrong padding, bits left over.
+for (text in ["-_-_", "Zm9vY", "Zg=", "Zh=="]) {
+    show(encoding::base64Decode(text));
+}
+io::println(encoding::hexEncode(b"\x00\x7f\x80\xff"));
+io::println(encoding::hexEncode("日本"));
+show(encoding::hexDecode("00FFaB"));
+for (text in ["abc", "0g"]) {
+    show(encoding::hexDecode(text));
+}
+io::println(hash::crc32("123456789"));
+io::println(hash::crc32(b""));
+io::println(encoding::hexEncode(hash::sha256("")));
+io::println(encoding::hexEncode(hash::sha256("abc")));
+io::println(encoding::hexEncode(hash::sha256("abcdbcdecdefdefgefghfghighijhijkijkljklmklmnlmnomnopnopq")));
+// 55 and 56 bytes: the length of the message in one block or in a second one.
+io::println(encoding::hexEncode(hash::sha256("a".repeat(55))));
+io::println(encoding::hexEncode(hash::sha256("a".repeat(56))));
+io::println(encoding::hexEncode(hash::sha256("a".repeat(1000000))));
+io::println(hash::sha256(b"x").length());

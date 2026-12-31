@@ -1,0 +1,9 @@
+// expect-error: compile 6:17 E0200 undefined variable `cout`
+// T16d: an undefined name suggests the closest visible name (variables, parameters and functions, also of the
+// enclosing scopes).
+
+import io; use io::print; const count : int = 1;
+var total = 1 + cout;
+fun average(values : int) : int { return valeus / count; }
+print(avrage(2));
+print(nothing);

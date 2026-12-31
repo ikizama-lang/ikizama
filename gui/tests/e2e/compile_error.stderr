@@ -1,0 +1,9 @@
+error[E0300]: mismatched types
+ --> compile_error.iki:4:34
+  |
+4 | const window = ui::Window(title: 42, width: 100.0, height: 100.0);
+  |                                  ^^ expected `string`, found `int`
+  |
+  = note: argument `title` of the call
+
+error: could not compile `compile_error.iki` due to 1 previous error

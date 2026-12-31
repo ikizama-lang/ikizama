@@ -1,0 +1,94 @@
+warning[W0003]: function `outer` is never used
+ --> functions/hoisting_use_before_declaration.iki:6:7
+  |
+6 | { fun outer() {
+  |       ^^^^^
+  |
+  = help: if this is intentional, prefix it with an underscore: `_outer`
+  = fix: prefix it with an underscore (intentionally unused) (to review)
+  |
+6 - { fun outer() {
+6 + { fun _outer() {
+
+error[E0203]: function `f` cannot be used before the declaration of variable `x`
+ --> functions/hoisting_use_before_declaration.iki:7:2
+  |
+7 |  f(); // function `f` cannot be used before the declaration of variable `x`
+  |  ^ `f` used here
+8 |  var x : int = 1;
+  |      - `x` is declared here
+  |
+  = note: `f` captures `x`: its closure can be created only after that declaration
+  = help: move the use after the declaration of `x`, or the declaration before the use
+
+warning[W0007]: variable `x` is never reassigned
+ --> functions/hoisting_use_before_declaration.iki:8:6
+  |
+8 |  var x : int = 1;
+  |      ^
+  |
+  = help: declare it with `const`: `const x = ...`
+  = fix: declare it with `const`
+  |
+8 -  var x : int = 1;
+8 +  const x : int = 1;
+
+warning[W0001]: unused variable `a`
+  --> functions/hoisting_use_before_declaration.iki:12:6
+   |
+12 |  var a : () -> none = f; // function `f` cannot be used before the declaration of variable `x`
+   |      ^
+   |
+   = help: if this is intentional, prefix it with an underscore: `_a`
+   = fix: prefix it with an underscore (intentionally unused) (to review)
+   |
+12 -  var a : () -> none = f; // function `f` cannot be used before the declaration of variable `x`
+12 +  var _a : () -> none = f; // function `f` cannot be used before the declaration of variable `x`
+
+error[E0203]: function `f` cannot be used before the declaration of variable `x`
+  --> functions/hoisting_use_before_declaration.iki:12:23
+   |
+12 |  var a : () -> none = f; // function `f` cannot be used before the declaration of variable `x`
+   |                       ^ `f` used here
+13 |  var x : int = 1;
+   |      - `x` is declared here
+   |
+   = note: `f` captures `x`: its closure can be created only after that declaration
+   = help: move the use after the declaration of `x`, or the declaration before the use
+
+warning[W0007]: variable `x` is never reassigned
+  --> functions/hoisting_use_before_declaration.iki:13:6
+   |
+13 |  var x : int = 1;
+   |      ^
+   |
+   = help: declare it with `const`: `const x = ...`
+   = fix: declare it with `const`
+   |
+13 -  var x : int = 1;
+13 +  const x : int = 1;
+
+warning[W0007]: variable `x` is never reassigned
+  --> functions/hoisting_use_before_declaration.iki:16:7
+   |
+16 | { var x : int = f(); // function `f` cannot be used before the declaration of variable `x`
+   |       ^
+   |
+   = help: declare it with `const`: `const x = ...`
+   = fix: declare it with `const`
+   |
+16 - { var x : int = f(); // function `f` cannot be used before the declaration of variable `x`
+16 + { const x : int = f(); // function `f` cannot be used before the declaration of variable `x`
+
+error[E0203]: function `f` cannot be used before the declaration of variable `x`
+  --> functions/hoisting_use_before_declaration.iki:16:17
+   |
+16 | { var x : int = f(); // function `f` cannot be used before the declaration of variable `x`
+   |       -         ^ `f` used here
+   |       |
+   |       `x` is declared here
+   |
+   = note: `f` captures `x`: its closure can be created only after that declaration
+   = help: move the use after the declaration of `x`, or the declaration before the use
+
+error: could not compile `functions/hoisting_use_before_declaration.iki` due to 3 previous errors; 5 warnings emitted

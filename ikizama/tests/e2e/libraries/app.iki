@@ -1,0 +1,6 @@
+// A program that uses the compiled library geo (T28); the error happens inside the library.
+import io;
+import geo;
+
+io::println(geo::area(2.0, 3.5));
+io::println(geo::ratio(10, 0));

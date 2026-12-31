@@ -1,0 +1,101 @@
+// Example project: a tiny shop, in three modules (see README.md). Run it with
+//   ikizama-dev run examples/shop/main.iki
+// or compile it into one .ikb file and run that:
+//   ikizamac examples/shop/main.iki && ikizama examples/shop/main.ikb
+
+import "lib/money.iki";
+import "lib/report.iki" as report;
+import "inventory.iki";
+import io;
+use io::print;
+use io::println;
+
+report::title("Ikizama shop");
+
+const coffee = inventory::makeProduct("coffee", 250, 5);
+const tea = inventory::makeProduct("tea", 180, 2);
+
+// An order of one product; `take` is any function of type (int) -> int.
+fun order(take : (int) -> int, quantity : int) : int {
+    const price = take(quantity);
+    if (price < 0) {
+        return 0;
+    }
+    return price;
+}
+
+var total = 0;
+
+fun orders() {
+    total = total + order(coffee, 3);
+    total = total + order(tea, 1);
+    total = total + order(tea, 5); // not enough tea left
+    total = total + order(coffee, 2);
+}
+report::section("Orders", orders);
+
+fun bill() {
+    println("net:   " + money::format(total));
+    println("vat:   " + money::format(money::tax::vat(total)));
+    println("total: " + money::format(money::tax::withVat(total)));
+}
+report::section("Bill", bill);
+
+// Loyalty points grow like the Fibonacci numbers with the number of orders (recursion).
+fun points(level : int) : int {
+    if (level < 2) {
+        return level;
+    }
+    return points(level - 1) + points(level - 2);
+}
+
+fun loyalty() {
+    for (var level = 1; level <= inventory::operations; level = level + 1) {
+        print(points(level) + " ");
+    }
+    println("points");
+}
+report::section("Loyalty", loyalty);
+
+// Labeled loops: the first mix of coffees (2.50) and teas (1.80) that costs exactly 11.10.
+fun search() {
+    @coffees: for (var c = 0; c <= 10; c = c + 1) {
+        for (var t = 0; t <= 10; t = t + 1) {
+            const amount = c * 250 + t * 180;
+            if (amount > 1110) {
+                continue @coffees; // more teas only cost more: next number of coffees
+            }
+            if (amount == 1110) {
+                println(c + " coffees and " + t + " teas");
+                break @coffees;
+            }
+        }
+    }
+    else {
+        println("no combination"); // runs only when the loop ends without `break`
+    }
+}
+report::section("Search", search);
+
+// `while` with `else`, short-circuit `and`/`or`, `elif`.
+fun countdown() {
+    var n = 5;
+    while (n > 0) {
+        n = n - 1;
+        if (n == 3 or n == 1) {
+            continue;
+        }
+        elif (n > 10 and points(n) > 0) {
+            break; // never: `points` is not even called (short-circuit)
+        }
+        print(n + " ");
+    }
+    else {
+        println("liftoff");
+    }
+}
+report::section("Countdown", countdown);
+
+println("");
+report::line(40);
+println(inventory::operations + " operations, " + money::format(money::tax::withVat(total)) + " cashed");

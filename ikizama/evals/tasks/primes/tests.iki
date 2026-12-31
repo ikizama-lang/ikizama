@@ -1,0 +1,13 @@
+import "solution.iki";
+
+#[test]
+fun firstOnes() {
+    assert(solution::primes().take(8).toList() == [2, 3, 5, 7, 11, 13, 17, 19]);
+}
+
+#[test]
+fun sums() {
+    assert(solution::sumOfPrimesBelow(100) == 1060);
+    assert(solution::sumOfPrimesBelow(2) == 0);
+    assert(solution::sumOfPrimesBelow(3) == 2);
+}

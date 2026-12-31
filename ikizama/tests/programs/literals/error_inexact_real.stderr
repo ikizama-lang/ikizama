@@ -1,0 +1,37 @@
+error[E0351]: the int literal `9007199254740993` has no exact `real` value
+ --> literals/error_inexact_real.iki:8:18
+  |
+8 | const c : real = 9007199254740993;
+  |                  ^^^^^^^^^^^^^^^^ a `real` is expected here: it would be `9007199254740992`
+  |
+  = note: a `real` holds every int only up to 2^53 (9007199254740992)
+  = help: if the nearest `real` is meant, write a real literal: `9007199254740993.0`
+
+error[E0351]: the int literal `9_007_199_254_740_993` has no exact `real` value
+ --> literals/error_inexact_real.iki:9:19
+  |
+9 | const d : real = -9_007_199_254_740_993;
+  |                   ^^^^^^^^^^^^^^^^^^^^^ a `real` is expected here: it would be `9007199254740992`
+  |
+  = note: a `real` holds every int only up to 2^53 (9007199254740992)
+  = help: if the nearest `real` is meant, write a real literal: `9_007_199_254_740_993.0`
+
+error[E0351]: the int literal `0x7fffffffffffffff` has no exact `real` value
+  --> literals/error_inexact_real.iki:10:19
+   |
+10 | const e : real? = 0x7fffffffffffffff;
+   |                   ^^^^^^^^^^^^^^^^^^ a `real` is expected here: it would be `9223372036854775808`
+   |
+   = note: a `real` holds every int only up to 2^53 (9007199254740992)
+   = help: if the nearest `real` is meant, write a real literal: `9223372036854775807.0`
+
+error[E0351]: the int literal `9007199254740993` has no exact `real` value
+  --> literals/error_inexact_real.iki:11:26
+   |
+11 | const f = math::max(0.5, 9007199254740993);
+   |                          ^^^^^^^^^^^^^^^^ a `real` is expected here: it would be `9007199254740992`
+   |
+   = note: a `real` holds every int only up to 2^53 (9007199254740992)
+   = help: if the nearest `real` is meant, write a real literal: `9007199254740993.0`
+
+error: could not compile `literals/error_inexact_real.iki` due to 4 previous errors

@@ -1,0 +1,34 @@
+// expect-value: 31
+// Fields of function and class types have no default value: `init` assigns them first.
+class Rule {
+    public var apply : (int) -> int;
+    public var next : Rule;
+    public var hasNext : bool;
+
+    fun init(apply : (int) -> int) {
+        this.apply = apply;
+        this.next = this;
+    }
+
+    fun then(next : Rule) : Rule {
+        this.next = next;
+        this.hasNext = true;
+        return this;
+    }
+
+    fun run(value : int) : int {
+        const result = this.apply(value);
+        if (this.hasNext) {
+            return this.next.run(result);
+        }
+        return result;
+    }
+}
+
+fun double(x : int) : int {
+    return x * 2;
+}
+fun addOne(x : int) : int {
+    return x + 1;
+}
+Rule(double).then(Rule(addOne)).run(15);

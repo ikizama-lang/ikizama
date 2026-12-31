@@ -1,0 +1,15 @@
+# The form of the controls, as a person fills it: no problem in its layout before, while the order is prepared and after.
+check
+click #personField
+type "Ada"
+click RadioButton "Large"
+click #milkBox
+focus #cupsBox
+key Up
+drag #strengthSlider -80 0
+check
+click #orderButton
+check
+advance 1200
+click #clearButton
+check

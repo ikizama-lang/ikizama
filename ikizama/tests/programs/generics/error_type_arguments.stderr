@@ -1,0 +1,66 @@
+error[E0325]: `first` takes 1 type argument but 2 type arguments were supplied
+  --> generics/error_type_arguments.iki:13:19
+   |
+13 | const _two = first<int, int>(1, 2);
+   |                   ^^^^^^^^^^ expected 1 type argument
+   |
+   = note: the type of `first` is `<T>(T, T) -> T`
+
+error[E0325]: `Point` takes no type arguments
+  --> generics/error_type_arguments.iki:14:21
+   |
+14 | const _point = Point<int>();
+   |                     ^^^^^ a class, not a generic function
+
+error[E0325]: `io::println` takes no type arguments
+  --> generics/error_type_arguments.iki:15:27
+   |
+15 | const _print = io::println<string>;
+   |                           ^^^^^^^^ not a generic function
+
+warning[W0001]: unused constant `b`
+  --> generics/error_type_arguments.iki:20:7
+   |
+20 | const b = 2;
+   |       ^
+   |
+   = help: if this is intentional, prefix it with an underscore: `_b`
+   = fix: prefix it with an underscore (intentionally unused) (to review)
+   |
+20 - const b = 2;
+20 + const _b = 2;
+
+warning[W0001]: unused constant `c`
+  --> generics/error_type_arguments.iki:21:7
+   |
+21 | const c = 3;
+   |       ^
+   |
+   = help: if this is intentional, prefix it with an underscore: `_c`
+   = fix: prefix it with an underscore (intentionally unused) (to review)
+   |
+21 - const c = 3;
+21 + const _c = 3;
+
+error[E0304]: function `both` takes 2 arguments but 1 argument was supplied
+  --> generics/error_type_arguments.iki:22:19
+   |
+16 | fun both(a : bool, b : bool) : bool {
+   |     ------------------------------- `both` is declared here
+...
+22 | const _compared = both(a < b, c > (a));
+   |                   ^^^^^^^^^^^^^^^^^^^^ expected 2 arguments
+   |
+   = note: the type of the function is `(bool, bool) -> bool`
+
+error[E0325]: `a` takes no type arguments
+  --> generics/error_type_arguments.iki:22:26
+   |
+22 | const _compared = both(a < b, c > (a));
+   |                          ^^^^^^^^ not a generic function
+   |
+   = note: the type of `a` is `int`
+   = note: after a name, `<` starts type arguments when a `>` closes them and a `(`, `)`, `,`, `;`, `]` or `}` follows
+   = help: for a comparison, add parentheses: `(a < ...)`
+
+error: could not compile `generics/error_type_arguments.iki` due to 5 previous errors; 2 warnings emitted

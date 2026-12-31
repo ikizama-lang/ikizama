@@ -1,0 +1,10 @@
+{"type":"response","request_seq":1,"success":true,"command":"initialize","body":{"supportsConfigurationDoneRequest":true,"supportsConditionalBreakpoints":true,"supportsHitConditionalBreakpoints":true,"supportsLogPoints":true,"supportsEvaluateForHovers":true,"supportsSetVariable":true,"supportsExceptionInfoRequest":true,"supportsTerminateRequest":true,"supportsRestartFrame":true,"exceptionBreakpointFilters":[{"filter":"uncaught","label":"Uncaught errors","description":"Stop at the runtime errors that no `try` catches","default":true},{"filter":"all","label":"All errors","description":"Stop at every runtime error, also the ones a `try` catches","default":false}]},"seq":1}
+{"type":"response","request_seq":2,"success":false,"command":"launch","message":"launch: args: the arguments of the program are strings","body":{"error":{"id":1,"format":"launch: args: the arguments of the program are strings","showUser":false}},"seq":2}
+{"type":"response","request_seq":3,"success":true,"command":"launch","seq":3}
+{"type":"event","event":"initialized","seq":4}
+{"type":"response","request_seq":4,"success":true,"command":"configurationDone","seq":5}
+{"type":"event","event":"output","body":{"category":"stdout","output":"a b|日本|--flag\n"},"seq":6}
+{"type":"event","event":"output","body":{"category":"stderr","output":"to stderr\n"},"seq":7}
+{"type":"event","event":"exited","body":{"exitCode":3},"seq":8}
+{"type":"event","event":"terminated","seq":9}
+{"type":"response","request_seq":5,"success":true,"command":"disconnect","seq":10}

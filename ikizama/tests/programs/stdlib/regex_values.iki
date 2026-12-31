@@ -1,0 +1,112 @@
+// expect-output: true false true false\n
+// expect-output: (?<year>\\d{4})-(\\d\\d)(-(\\d\\d))? true 4\n
+// expect-output: 2026-12 2026-12 3 10 2026-12\n
+// expect-output: 2026 12 none 2026-12 [\"2026\", \"12\", none, none]\n
+// expect-output: 2025-01-31\n
+// expect-output: none\n
+// expect-output: none\n
+// expect-output: 3-10 [\"2026\", \"12\", none, none]\n
+// expect-output: 12-22 [\"2025\", \"01\", \"-31\", \"31\"]\n
+// expect-output: none\n
+// expect-output: b\n
+// expect-output: 2026\n
+// expect-output: 日👍 12/2026$  2026-12, 01/2025$ -31 2025-01-31.\n
+// expect-output: 日👍 2026.12, 2025.01.31.\n
+// expect-output: 日👍 <2026>2, <2025>2.\n
+// expect-output: 日👍 2026, 2025.\n
+// expect-output: a$1b\n
+// expect-output: [\"a\", \"b\", \"c\", \"\"]\n
+// expect-output: [\"\"]\n
+// expect-output: [\"abc\"]\n
+// expect-output: [\"a\", \"花\", \"👍\"]\n
+// expect-output: -a-👍-\n
+// expect-output: 4\n
+// expect-output: true\n
+// expect-output: false\n
+// expect-output: true\n
+// expect-output: true\n
+// expect-output: [ひらがな, と]\n
+// expect-output: true\n
+// expect-output: E0531: \"(a\" is not a regular expression: a parenthesis without the other one (at the index 0)\n
+// expect-output: E0531: \"[a\" is not a regular expression: a `[` without its `]` (at the index 0)\n
+// expect-output: E0531: \"a)\" is not a regular expression: a parenthesis without the other one (at the index 1)\n
+// expect-output: E0531: \"*\" is not a regular expression: syntax error (at the index 0)\n
+// expect-output: E0531: \"a{2,1}\" is not a regular expression: the maximum of the repetition is less than its minimum (at the index 5)\n
+// expect-output: E0531: \"\\q\" is not a regular expression: unknown escape sequence (at the index 1)\n
+// expect-output: E0531: \"[z-a]\" is not a regular expression: the range ends before its start (at the index 3)\n
+// expect-output: E0531: \"(?<=a*)b\" is not a regular expression: the length of a look-behind must have a limit (no `*` or `+` in it) (at the index 6)\n
+// expect-output: E0531: \"(a)\\2\" is not a regular expression: there is no such group (at the index 4)\n
+// expect-output: E0531: \"\\p{Foo}\" is not a regular expression: unknown Unicode property (at the index 6)\n
+// expect-output: E0531: \"a{x}\" is not a regular expression: a repetition is written `{2}`, `{2,}` or `{2,5}` (at the index 2)\n
+// expect-output: E0531: \"花(\" is not a regular expression: a parenthesis without the other one (at the index 1)\n
+// expect-output: a+ true\n
+// expect-output: a\\.b \\(c\\)\\* \\[d\\] \\{1\\} \\\\ \\^\\$ \\| \\- \\#\n
+// expect-output: true\n
+// expect-output: i+i+a+a\n
+// T44: regex::Regex and regex::Match: searches, groups, replacements, parts; the positions are characters.
+import io;
+import regex;
+import strings;
+use io::println;
+
+const date = regex::Regex(r"(?<year>\d{4})-(\d\d)(-(\d\d))?");
+const text = "日👍 2026-12, 2025-01-31.";
+println($"{date.contains(text)} {date.matches(text)} {date.matches("2026-12")} {date.contains("")}");
+println($"{date} {date.pattern == date.toString()} {date.groupCount}");
+
+// Matches and groups.
+const first = date.find(text);
+if (first is regex::Match) {
+    println($"{first} {first.text} {first.start} {first.end} {text.substring(first.start, first.end - first.start)}");
+    println($"{first.group("year")} {first.group(2)} {first.group(3)} {first.group(0)} {first.groups()}");
+}
+println(date.find(text, from: 4));
+println(date.find(text, from: text.length()));
+println(date.find("none"));
+for (m in date.findAll(text)) {
+    println($"{m.start}-{m.end} {m.groups()}");
+}
+println(regex::Regex("^b").find("ab", from: 1)); // `^` is the start of the text, not of the search
+println(regex::Regex("(?<=a)b").find("ab", from: 1));
+const key : int | string = "year";
+println(first?.group(key));
+
+// Replacements: a text with the groups, a function.
+println(date.replace(text, "$2/${year}$$ ${3} $0"));
+println(date.replace(text, (m) => m.text.replace("-", ".")));
+println(date.replace(text, fun (m) {
+    const inner = date.replace(m.text, "<$1>");
+    return $"{inner}{date.findAll(text).length()}";
+}));
+const shorten : (regex::Match) -> string = (m) => m.group("year") ?? "";
+println(date.replace(text, with: shorten));
+println(regex::Regex("x").replace("a$1b", "y"));
+
+// Parts.
+const separator = regex::Regex(r"\s*,\s*");
+println(separator.split("a , b,c,"));
+println(separator.split(""));
+println(separator.split("abc"));
+println(regex::Regex("").split("a花👍"));
+
+// Empty matches.
+println(regex::Regex("").replace("a👍", "-"));
+println(regex::Regex("x*").findAll("axxb").length());
+
+// Options.
+println(regex::Regex("STRASSE", ignoreCase: true).matches("straße"));
+println(regex::Regex("^b$").contains("a\nb\nc"));
+println(regex::Regex("^b$", multiline: true).contains("a\nb\nc"));
+println(regex::Regex("a.b", dotAll: true).matches("a\nb"));
+println(regex::Regex(r"\p{Hiragana}+").findAll("ひらがな カタカナ と"));
+println(regex::Regex(r"(?x) \d+  # a number").matches("12"));
+
+// Patterns from outside.
+for (pattern in ["(a", "[a", "a)", "*", "a{2,1}", r"\q", "[z-a]", "(?<=a*)b", r"(a)\2", r"\p{Foo}", "a{x}", "花(", "a+"]) {
+    const read = regex::Regex::parse(pattern, ignoreCase: true);
+    println(if (read is error) $"{read.code}: {read.message}" else $"{read} {read.matches("AA")}");
+}
+const literal = regex::escape("a.b (c)* [d] {1} \\ ^$ | - #");
+println(literal);
+println(regex::Regex("x" + literal + "x").matches("xa.b (c)* [d] {1} \\ ^$ | - #x"));
+println(strings::join(regex::Regex("[aeiou]").findAll("ikizama"), "+"));

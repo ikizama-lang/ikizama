@@ -1,0 +1,2 @@
+// End-to-end test (T20): a file name that is not ASCII, on the command line of every tool.
+import io; use io::println; println("unicode path");

@@ -1,0 +1,50 @@
+error[E0302]: cannot apply unary operator `-` to type `bool`
+ --> diagnostics/operators_not_applicable.iki:5:7
+  |
+5 | print(- flag);
+  |       ^ ---- bool
+
+error[E0302]: cannot apply unary operator `!` to type `int`
+ --> diagnostics/operators_not_applicable.iki:6:7
+  |
+6 | print(!1);
+  |       ^- int
+  |
+  = help: there is no truthiness: compare the value explicitly, for example `n != 0`
+
+error[E0302]: the right operand of `and` must be of type `bool`, found `real`
+ --> diagnostics/operators_not_applicable.iki:7:16
+  |
+7 | print(flag and 2.5);
+  |            --- ^^^ expected `bool`, found `real`
+  |            |
+  |            `and` takes `bool` operands
+  |
+  = help: there is no truthiness: compare the value explicitly, for example `x != 0.0`
+
+error[E0302]: cannot compare `string` with `int` using `<`
+ --> diagnostics/operators_not_applicable.iki:8:11
+  |
+8 | print('a' < 1);
+  |       --- ^ - int
+  |       |
+  |       string
+  |
+  = note: there are no implicit conversions between `string` and `int`
+
+error[E0302]: cannot multiply `real` by `int`
+ --> diagnostics/operators_not_applicable.iki:9:11
+  |
+9 | print(1.5 * 2);
+  |       --- ^ - int
+  |       |
+  |       real
+  |
+  = note: there are no implicit conversions between `real` and `int`
+  = help: write the literal as a real: `2.0`
+  = fix: write `2.0`
+  |
+9 - print(1.5 * 2);
+9 + print(1.5 * 2.0);
+
+error: could not compile `diagnostics/operators_not_applicable.iki` due to 5 previous errors

@@ -1,0 +1,181 @@
+// U23b: the example of the trees: folders opened with their arrows and with the keyboard, in a list and in a table of the same
+// model, files found while one types, sorted in their folders, added and taken away; their images.
+import ui;
+import controls;
+import "../../examples/project.ikui" as app;
+
+use ui::test::click;
+use ui::test::exists;
+use ui::test::find;
+use ui::test::has;
+use ui::test::pressKey;
+use ui::test::settle;
+use ui::test::text;
+
+const page = app::Main();
+
+// The names of the rows.
+fun names() : string {
+    return page.tree.items.map((entry) => entry.name).join(" ");
+}
+
+fun view(selector : string) : ui::ItemView {
+    const found = find(selector);
+    if (!(found is ui::ItemView)) {
+        panic "not a view";
+    }
+    return found;
+}
+
+#[test]
+fun arrows() {
+    assert(names() == "project docs examples LICENSE README.md src tmp", names());
+    assert(has("TreeRow \"docs\"", "collapsed") && has("TreeRow \"project\"", "expanded"));
+    assert(!exists("TreeRow \"LICENSE\" >> RowArrow"));
+    click("TreeRow \"docs\" >> RowArrow");
+    settle();
+    assert(has("TreeRow \"docs\"", "expanded") && exists("TreeRow \"guide.md\""));
+    // The arrow does not choose the row, a click beside it does.
+    assert(view("#files").currentIndex == -1);
+    click("TreeRow \"guide.md\"");
+    assert(has("TreeRow \"guide.md\"", "selected"));
+    // Closed, the row chosen is the one around it.
+    click("TreeRow \"docs\" >> RowArrow");
+    settle();
+    assert(has("TreeRow \"docs\"", "selected") && !exists("TreeRow \"guide.md\""));
+    // A double click opens it too (`onActivated`).
+    ui::test::doubleClick("TreeRow \"src\"");
+    settle();
+    assert(exists("TreeRow \"compiler\""));
+    // An empty folder is known to be so once it is opened.
+    click("TreeRow \"tmp\" >> RowArrow");
+    settle();
+    assert(!exists("TreeRow \"tmp\" >> RowArrow"));
+}
+
+#[test]
+fun keyboard() {
+    const files = view("#files");
+    ui::test::focus("#files");
+    pressKey("Home");
+    pressKey("Down");
+    pressKey("Down");
+    // `examples`: it opens, then the first one in it.
+    pressKey("Right");
+    settle();
+    assert(files.currentIndex == 2 && page.tree.isExpanded(2));
+    pressKey("Right");
+    assert(has("TreeRow:current", "collapsed") && text("TreeRow:current") == "games");
+    pressKey("Right");
+    pressKey("Right");
+    assert(text("TreeRow:current") == "chess.iki");
+    // Nothing in it: it stays.
+    pressKey("Right");
+    assert(text("TreeRow:current") == "chess.iki");
+    // To the one around, which closes, and so on.
+    pressKey("Left");
+    assert(text("TreeRow:current") == "games" && has("TreeRow:current", "expanded"));
+    pressKey("Left");
+    settle();
+    assert(has("TreeRow:current", "collapsed"));
+    pressKey("Left");
+    pressKey("Left");
+    pressKey("Left");
+    assert(files.currentIndex == 0);
+    pressKey("Left");
+    settle();
+    assert(names() == "project");
+    pressKey("Left");
+    pressKey("Return");
+    settle();
+    // `examples` was closed, `games` in it too.
+    assert(names() == "project docs examples LICENSE README.md src tmp", names());
+    // Right to left the arrows are the others.
+    page.content.layoutDirection = ui::LayoutDirection::RightToLeft;
+    pressKey("Down");
+    pressKey("Left");
+    settle();
+    assert(page.tree.isExpanded(1));
+    pressKey("Right");
+    settle();
+    assert(!page.tree.isExpanded(1));
+}
+
+#[test]
+fun search() {
+    ui::test::focus("#search");
+    ui::test::typeText("heap");
+    settle();
+    assert(names() == "project src vm heap.cpp tests heap.cpp", names());
+    ui::test::typeText(" xyz");
+    settle();
+    assert(names() == "project" && !exists("TreeRow \"project\" >> RowArrow"));
+    // Everything is back, open where it was when it went.
+    click("#clear");
+    settle();
+    assert(names().startsWith("project docs examples games chess.iki"), names());
+}
+
+#[test]
+fun addAndRemove() {
+    click("TreeRow \"docs\"");
+    click("#add");
+    settle();
+    // In its folder, open now, and chosen.
+    assert(text("TreeRow:current") == "new 1.iki" && has("TreeRow \"docs\"", "expanded"));
+    // Next to a file: in the folder of the file.
+    click("#add");
+    settle();
+    assert(text("TreeRow:current") == "new 2.iki" && page.tree.get(page.tree.parentIndex(page.chosen)).name == "docs");
+    click("#remove");
+    settle();
+    assert(!names().contains("new 2.iki") && names().contains("new 1.iki"));
+    click("TreeRow \"docs\"");
+    click("#remove");
+    settle();
+    assert(names() == "project examples LICENSE README.md src tmp", names());
+}
+
+#[test]
+fun table() {
+    click("Tab \"Details\"");
+    click("TableRow ~\"src\" >> RowArrow");
+    settle();
+    assert(exists("TableRow ~\"vm\""));
+    // The folders and their files are sorted where they are.
+    click("ColumnTitle \"Size\"");
+    click("ColumnTitle \"Size\"");
+    settle();
+    const sizes = page.tree.items.map((entry) => entry.total());
+    const inSrc = range(0, page.tree.count).filter((row) => page.tree.depth(row) == 2).map((row) => sizes[row]);
+    assert(inSrc.length() == 3 && inSrc == inSrc.sorted().reversed());
+    assert(has("TableRow ~\"src\"", "expanded"));
+    ui::test::hover("#search");
+    ui::test::snapshot("details");
+    // The other view shows the same.
+    click("Tab \"Files\"");
+    settle();
+    assert(has("TreeRow \"src\"", "expanded"));
+}
+
+#[test]
+fun images() {
+    page.tree.expandAll(2);
+    settle();
+    click("TreeRow \"games\"");
+    ui::test::hover("#search");
+    ui::test::checkLayout();
+    ui::test::snapshot("files");
+    ui::appearance().scheme = ui::ColorScheme::Dark;
+    page.content.layoutDirection = ui::LayoutDirection::RightToLeft;
+    settle();
+    ui::test::checkLayout();
+    ui::test::snapshot("files_dark_right_to_left");
+    click("Tab \"Details\"");
+    ui::test::hover("#search");
+    ui::test::checkLayout();
+    ui::test::snapshot("details_dark_right_to_left");
+    // Everything still fits.
+    ui::test::resize(520.0, 300.0);
+    ui::test::checkLayout(ignore: "elided");
+}

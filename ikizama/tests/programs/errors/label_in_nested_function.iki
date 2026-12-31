@@ -1,0 +1,11 @@
+// expect-error: parse 7:19 E0107 undeclared label `@outer`
+// T37: the loops around a function declaration are not visible in its body.
+
+@outer: while (true) {
+    fun f() {
+        while (true) {
+            break @outer;
+        }
+    }
+    break;
+}

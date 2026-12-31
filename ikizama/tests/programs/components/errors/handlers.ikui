@@ -1,0 +1,20 @@
+// expect-error: compile 8:5 E0255 `Shown` has no signal `click`
+import ui;
+
+component Shown : ui::Item {
+    property count : int = 0;
+    signal moved(x : int, y : string);
+    signal empty();
+    onClick { }
+    onMoved(x, y, z) { }
+    onMoved(x : string) { }
+    onEmpty(x) { }
+    onCountChanged(a, b) { }
+    onCompleted(x) { }
+    onMove { }
+    onCountChange { }
+    ui::Area {
+        onClicked(a, b) { const c : string = a; count = b; }
+        onClickd { }
+    }
+}

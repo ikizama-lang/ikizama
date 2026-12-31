@@ -1,0 +1,9 @@
+// expect-error: compile 4:19 E0300 mismatched types
+// T31: no implicit conversions between an enum and int or string (help: `fromInt`, `toInt`, `toString`).
+enum Color { Red }
+const v : Color = 0;
+const i : int = Color::Red;
+const s : string = Color::Red;
+const x = Color;
+const m = Color::Red.name;
+const f = Color::values;

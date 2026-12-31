@@ -1,0 +1,76 @@
+// expect-output: 2 4 6 \n[10, 30, 50]\n<1> <2> <3> \n0\n3 5 7 11 13 \nmapped 1\nmapped 2\ntaken: 20\n[]\nsource closed\n
+// T43: map, filter and take make generators over another one: nothing runs until a value is asked for, so they work on
+// infinite generators. toList() gives all the values in a list.
+import io;
+use io::print;
+use io::println;
+
+fun naturals() : generator<int> {
+    var n = 1;
+    while (true) {
+        yield n;
+        n += 1;
+    }
+}
+
+for (even in naturals().filter((n) => n % 2 == 0).take(3)) {
+    print($"{even} ");
+}
+println("");
+
+println("[" + naturals().filter((n) => n % 2 == 1).map((n) => n * 10).take(3).toList().join(", ") + "]");
+
+// map is generic: the type of its values comes from the function (or is written).
+for (s in naturals().map<string>((n) => $"<{n}>").take(3)) {
+    print($"{s} ");
+}
+println("");
+println(naturals().take(0).toList().length());
+
+fun isPrime(n : int) : bool {
+    if (n < 2) {
+        return false;
+    }
+    var d = 2;
+    while (d * d <= n) {
+        if (n % d == 0) {
+            return false;
+        }
+        d += 1;
+    }
+    return true;
+}
+const primes = naturals().filter(isPrime);
+primes.next();
+for (p in primes.take(5)) {
+    print($"{p} ");
+}
+println("");
+
+// Lazy: the function runs once per value taken.
+const mapped = naturals().map(fun (n) : int {
+    println($"mapped {n}");
+    return n * 10;
+});
+mapped.next();
+println($"taken: {mapped.next()}");
+
+// An exhausted generator gives nothing more.
+fun one() : generator<int> {
+    yield 1;
+}
+const single = one();
+single.next();
+println(if (single.toList().length() == 0) "[]" else "not empty");
+
+// take closes its source when it has given its values.
+fun tracked() : generator<int> {
+    try {
+        yield 1;
+        yield 2;
+        yield 3;
+    } finally {
+        println("source closed");
+    }
+}
+tracked().take(1).toList();

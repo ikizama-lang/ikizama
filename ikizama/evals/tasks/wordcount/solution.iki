@@ -1,0 +1,19 @@
+import fs;
+
+export fun countWords(path : string) : int | error {
+    const text = fs::readFile(path)?;
+    var count = 0;
+    var inside = false;
+
+    for (c in text.characters()) {
+        const blank = c.trim().isEmpty();
+
+        if (!blank and !inside) {
+            count += 1;
+        }
+
+        inside = !blank;
+    }
+
+    return count;
+}

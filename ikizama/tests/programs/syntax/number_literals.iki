@@ -1,0 +1,28 @@
+// expect-output: 255 255 48879\n
+// expect-output: 10 5 493 7\n
+// expect-output: 1000000 65535 240\n
+// expect-output: 3.141592 10.5 0 0.5 1.5\n
+// expect-output: 9223372036854775807 9223372036854775807 -255\n
+// expect-output: 255 2\n
+// expect-output: rw-\n
+// T89: int literals in base 16, 2 and 8, `_` between two digits.
+import io;
+
+io::println($"{0xff} {0XFf} {0xBEEF}");
+io::println($"{0b1010} {0B101} {0o755} {0O7}");
+io::println($"{1_000_000} {0xff_ff} {0b1111_0000}");
+// The zeros before a real are allowed, a zero alone is an int.
+io::println($"{3.141_592} {1_0.5} {0} {0.5} {01.5}");
+io::println($"{0x7fffffffffffffff} {0x7fff_ffff_ffff_ffff} {-0xff}");
+
+// After a literal a `.` is a member; after a `.` a number is an element of a tuple.
+const nested = (1, (2, 3));
+io::println($"{0xff.toString()} {nested.1.0}");
+
+fun letters(mode : int, mask : int = 0b111) : string {
+    const bits = mode & mask;
+    return (if ((bits & 0b100) != 0) "r" else "-") + (if ((bits & 0b010) != 0) "w" else "-") +
+           (if ((bits & 0b001) != 0) "x" else "-");
+}
+
+io::println(letters(0o6));

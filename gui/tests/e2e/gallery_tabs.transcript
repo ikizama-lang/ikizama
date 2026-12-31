@@ -1,0 +1,62 @@
+# U21b: the gallery in a window as narrow as it allows: its tabs scroll. A click on a tab out of view brings it into view
+# first; the arrows show where tabs are hidden and scroll a page; the wheel turns sideways; the layout has no problem.
+ok: 1 window
+window "Gallery" 940x720
+
+> resize 640 720
+ok
+~ size 640x720 (was 940x720)
+
+> tree #pages --visible
+ok
+@4 tablist #pages [20,8 380x36] value=Buttons
+  @1291 tab "Buttons" [20,8 79.38x36] selected
+  @1296 tab "Choices" [99.38,8 82.52x36]
+  @1301 tab "Values" [181.9,8 72.84x36]
+  @1306 tab "Fields" [254.73,8 67.72x36]
+  @1311 tab "Containers" [322.46,8 101.06x36]
+  @31 button #next "Next tabs" [374,8 26x35]
+
+> click Tab "Motion"
+ok
+- @49 group "Button" (and 6 inside)
+- @74 group "ToolBar and ToolButton" (and 9 inside)
+~ @4 tablist #pages +value=Motion -value=Buttons
+~ @1291 tab "Buttons" -selected
+~ @1331 tab "Motion" +focused +selected
++ @19 button #previous "Previous tabs" [20,8 26x35]
++ @924 group "Curves" [20,64 366x283.36] (and 8 inside)
++ @961 group "Spring" [20,363.36 366x131.36] (and 3 inside)
++ @978 group "Animations" [20,510.72 366x232.4] (and 4 inside)
+
+> check
+ok: no problem
+
+> click #pages >> #previous
+ok
+
+> settle
+ok
+
+> tree #pages --visible
+ok
+@4 tablist #pages [20,8 380x36] value=Motion
+  @1291 tab "Buttons" [-9.91,8 79.38x36]
+  @1296 tab "Choices" [69.47,8 82.52x36]
+  @1301 tab "Values" [151.98,8 72.84x36]
+  @1306 tab "Fields" [224.82,8 67.72x36]
+  @1311 tab "Containers" [292.54,8 101.06x36]
+  @1316 tab "Lists" [393.6,8 59.17x36]
+  @19 button #previous "Previous tabs" [20,8 26x35]
+  @31 button #next "Next tabs" [374,8 26x35]
+
+> scroll #pages >> Flickable 0 -1000
+ok
+- @19 button #previous "Previous tabs"
+
+> settle
+ok
+
+> check
+ok: no problem
+

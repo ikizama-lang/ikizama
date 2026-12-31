@@ -1,0 +1,760 @@
+--- objects
+Card
+  Card/Text #caption
+  Card/Item
+    Card/Item/Text
+    Card/Item/Text#2
+  Card/Item#2
+    Card/Item#2/Text
+    Card/Item#2/Text#2
+  Card/Text#2
+  Card/Text#3
+  Card/Text#4
+  Card/Area
+Main
+  Main/Card
+  Main/Item
+
+=== {"kind": "insert", "place": {"parent": "Card"}, "class": "ui::Text"}
+@@ 26
++    ui::Text { }
+object: Card/Text#5
+--- objects
+Card
+  Card/Text #caption
+  Card/Item
+    Card/Item/Text
+    Card/Item/Text#2
+  Card/Item#2
+    Card/Item#2/Text
+    Card/Item#2/Text#2
+  Card/Text#2
+  Card/Text#3
+  Card/Text#4
+  Card/Area
+  Card/Text#5
+Main
+  Main/Card
+  Main/Item
+
+=== {"kind": "insert", "place": {"parent": "Card/Item", "index": 1}, "class": "ui::Text"}
+@@ 18
++        ui::Text { }
+object: Card/Item/Text#2
+--- objects
+Card
+  Card/Text #caption
+  Card/Item
+    Card/Item/Text
+    Card/Item/Text#2
+    Card/Item/Text#3
+  Card/Item#2
+    Card/Item#2/Text
+    Card/Item#2/Text#2
+  Card/Text#2
+  Card/Text#3
+  Card/Text#4
+  Card/Area
+Main
+  Main/Card
+  Main/Item
+
+=== {"kind": "insert", "place": {"parent": "Card/Item", "index": 0}, "class": "ui::Area"}
+@@ 17
++        ui::Area { }
+object: Card/Item/Area
+--- objects
+Card
+  Card/Text #caption
+  Card/Item
+    Card/Item/Area
+    Card/Item/Text
+    Card/Item/Text#2
+  Card/Item#2
+    Card/Item#2/Text
+    Card/Item#2/Text#2
+  Card/Text#2
+  Card/Text#3
+  Card/Text#4
+  Card/Area
+Main
+  Main/Card
+  Main/Item
+
+=== {"kind": "insert", "place": {"before": "Card/Text"}, "class": "ui::Item"}
+@@ 12
++    ui::Item { }
+object: Card/Item
+--- objects
+Card
+  Card/Item
+  Card/Text #caption
+  Card/Item#2
+    Card/Item#2/Text
+    Card/Item#2/Text#2
+  Card/Item#3
+    Card/Item#3/Text
+    Card/Item#3/Text#2
+  Card/Text#2
+  Card/Text#3
+  Card/Text#4
+  Card/Area
+Main
+  Main/Card
+  Main/Item
+
+=== {"kind": "insert", "place": {"parent": "Card/Item#2", "index": 1}, "class": "ui::Text"}
+@@ 20
+-    ui::Item { ui::Text { text: "c"; } ui::Text { text: "d"; } }
++    ui::Item { ui::Text { text: "c"; } ui::Text { } ui::Text { text: "d"; } }
+object: Card/Item#2/Text#2
+--- objects
+Card
+  Card/Text #caption
+  Card/Item
+    Card/Item/Text
+    Card/Item/Text#2
+  Card/Item#2
+    Card/Item#2/Text
+    Card/Item#2/Text#2
+    Card/Item#2/Text#3
+  Card/Text#2
+  Card/Text#3
+  Card/Text#4
+  Card/Area
+Main
+  Main/Card
+  Main/Item
+
+=== {"kind": "insert", "place": {"before": "Card/Text#2"}, "class": "ui::Item"}
+@@ 21
+-    for (word in ["x", "y"]) ui::Text { text: word; }
++    for (word in ["x", "y"]) { ui::Item { } ui::Text { text: word; } }
+object: Card/Item#3
+--- objects
+Card
+  Card/Text #caption
+  Card/Item
+    Card/Item/Text
+    Card/Item/Text#2
+  Card/Item#2
+    Card/Item#2/Text
+    Card/Item#2/Text#2
+  Card/Item#3
+  Card/Text#2
+  Card/Text#3
+  Card/Text#4
+  Card/Area
+Main
+  Main/Card
+  Main/Item
+
+=== {"kind": "insert", "place": {"parent": "Main/Item"}, "class": "ui::Text"}
+@@ 30
+-    ui::Item { }
++    ui::Item { ui::Text { } }
+object: Main/Item/Text
+--- objects
+Card
+  Card/Text #caption
+  Card/Item
+    Card/Item/Text
+    Card/Item/Text#2
+  Card/Item#2
+    Card/Item#2/Text
+    Card/Item#2/Text#2
+  Card/Text#2
+  Card/Text#3
+  Card/Text#4
+  Card/Area
+Main
+  Main/Card
+  Main/Item
+    Main/Item/Text
+
+=== {"kind": "insert", "place": {"parent": "Card/Area"}, "class": "ui::Text"}
+@@ 25
++
++        ui::Text { }
+object: Card/Area/Text
+--- objects
+Card
+  Card/Text #caption
+  Card/Item
+    Card/Item/Text
+    Card/Item/Text#2
+  Card/Item#2
+    Card/Item#2/Text
+    Card/Item#2/Text#2
+  Card/Text#2
+  Card/Text#3
+  Card/Text#4
+  Card/Area
+    Card/Area/Text
+Main
+  Main/Card
+  Main/Item
+
+=== {"kind": "insert", "place": {"parent": "Main", "index": 0}, "text": "ui::Text { id: caption; text: \"pasted\"; label: caption.text; }"}
+@@ 29
++    ui::Text { id: caption; text: "pasted"; label: caption.text; }
+object: Main/Text
+--- objects
+Card
+  Card/Text #caption
+  Card/Item
+    Card/Item/Text
+    Card/Item/Text#2
+  Card/Item#2
+    Card/Item#2/Text
+    Card/Item#2/Text#2
+  Card/Text#2
+  Card/Text#3
+  Card/Text#4
+  Card/Area
+Main
+  Main/Text #caption
+  Main/Card
+  Main/Item
+
+=== {"kind": "remove", "object": "Card/Text"}
+@@ 12
+-    // The caption.
+-    ui::Text { id: caption; text: $"{title} ({count})"; } // shown first
+--- objects
+Card
+  Card/Item
+    Card/Item/Text
+    Card/Item/Text#2
+  Card/Item#2
+    Card/Item#2/Text
+    Card/Item#2/Text#2
+  Card/Text
+  Card/Text#2
+  Card/Text#3
+  Card/Area
+Main
+  Main/Card
+  Main/Item
+
+=== {"kind": "remove", "object": "Card/Item/Text"}
+@@ 17
+-        ui::Text { text: "a"; }
+--- objects
+Card
+  Card/Text #caption
+  Card/Item
+    Card/Item/Text
+  Card/Item#2
+    Card/Item#2/Text
+    Card/Item#2/Text#2
+  Card/Text#2
+  Card/Text#3
+  Card/Text#4
+  Card/Area
+Main
+  Main/Card
+  Main/Item
+
+=== {"kind": "remove", "object": "Card/Item#2/Text#2"}
+@@ 20
+-    ui::Item { ui::Text { text: "c"; } ui::Text { text: "d"; } }
++    ui::Item { ui::Text { text: "c"; } }
+--- objects
+Card
+  Card/Text #caption
+  Card/Item
+    Card/Item/Text
+    Card/Item/Text#2
+  Card/Item#2
+    Card/Item#2/Text
+  Card/Text#2
+  Card/Text#3
+  Card/Text#4
+  Card/Area
+Main
+  Main/Card
+  Main/Item
+
+=== {"kind": "remove", "object": "Card/Text#2"}
+@@ 21
+-    for (word in ["x", "y"]) ui::Text { text: word; }
+--- objects
+Card
+  Card/Text #caption
+  Card/Item
+    Card/Item/Text
+    Card/Item/Text#2
+  Card/Item#2
+    Card/Item#2/Text
+    Card/Item#2/Text#2
+  Card/Text#2
+  Card/Text#3
+  Card/Area
+Main
+  Main/Card
+  Main/Item
+
+=== {"kind": "remove", "object": "Card/Text#3"}
+@@ 22
+-    if (count > 0) ui::Text { text: "some"; } else ui::Text { text: "none"; }
++    if (count > 0) { } else ui::Text { text: "none"; }
+--- objects
+Card
+  Card/Text #caption
+  Card/Item
+    Card/Item/Text
+    Card/Item/Text#2
+  Card/Item#2
+    Card/Item#2/Text
+    Card/Item#2/Text#2
+  Card/Text#2
+  Card/Text#3
+  Card/Area
+Main
+  Main/Card
+  Main/Item
+
+=== {"kind": "remove", "objects": ["Card/Item/Text", "Card/Item/Text#2"]}
+@@ 17
+-        ui::Text { text: "a"; }
+-        ui::Text { text: "b"; }
+--- objects
+Card
+  Card/Text #caption
+  Card/Item
+  Card/Item#2
+    Card/Item#2/Text
+    Card/Item#2/Text#2
+  Card/Text#2
+  Card/Text#3
+  Card/Text#4
+  Card/Area
+Main
+  Main/Card
+  Main/Item
+
+=== {"kind": "remove", "object": "Card/Area"}
+@@ 23
+-    ui::Area {
+-        onClicked { count += 1; }
+-    }
+--- objects
+Card
+  Card/Text #caption
+  Card/Item
+    Card/Item/Text
+    Card/Item/Text#2
+  Card/Item#2
+    Card/Item#2/Text
+    Card/Item#2/Text#2
+  Card/Text#2
+  Card/Text#3
+  Card/Text#4
+Main
+  Main/Card
+  Main/Item
+
+=== {"kind": "remove", "object": "Card"}
+refused: `Card` is the component itself
+
+=== {"kind": "move", "object": "Card/Item/Text", "place": {"parent": "Card/Item"}}
+@@ 17
++        ui::Text { text: "b"; }
+@@ 18
+-        ui::Text { text: "b"; }
+object: Card/Item/Text#2
+--- objects
+Card
+  Card/Text #caption
+  Card/Item
+    Card/Item/Text
+    Card/Item/Text#2
+  Card/Item#2
+    Card/Item#2/Text
+    Card/Item#2/Text#2
+  Card/Text#2
+  Card/Text#3
+  Card/Text#4
+  Card/Area
+Main
+  Main/Card
+  Main/Item
+
+=== {"kind": "move", "object": "Card/Area", "place": {"parent": "Card", "index": 0}}
+@@ 12
++    ui::Area {
++        onClicked { count += 1; }
++    }
+@@ 23
+-    ui::Area {
+-        onClicked { count += 1; }
+-    }
+object: Card/Area
+--- objects
+Card
+  Card/Area
+  Card/Text #caption
+  Card/Item
+    Card/Item/Text
+    Card/Item/Text#2
+  Card/Item#2
+    Card/Item#2/Text
+    Card/Item#2/Text#2
+  Card/Text#2
+  Card/Text#3
+  Card/Text#4
+Main
+  Main/Card
+  Main/Item
+
+=== {"kind": "move", "object": "Card/Item/Text#2", "place": {"parent": "Card/Area"}}
+@@ 18
+-        ui::Text { text: "b"; }
+@@ 25
++
++        ui::Text { text: "b"; }
+object: Card/Area/Text
+--- objects
+Card
+  Card/Text #caption
+  Card/Item
+    Card/Item/Text
+  Card/Item#2
+    Card/Item#2/Text
+    Card/Item#2/Text#2
+  Card/Text#2
+  Card/Text#3
+  Card/Text#4
+  Card/Area
+    Card/Area/Text
+Main
+  Main/Card
+  Main/Item
+
+=== {"kind": "move", "object": "Card/Item#2/Text", "place": {"parent": "Card"}}
+@@ 20
+-    ui::Item { ui::Text { text: "c"; } ui::Text { text: "d"; } }
++    ui::Item { ui::Text { text: "d"; } }
+@@ 26
++    ui::Text { text: "c"; }
+object: Card/Text#5
+--- objects
+Card
+  Card/Text #caption
+  Card/Item
+    Card/Item/Text
+    Card/Item/Text#2
+  Card/Item#2
+    Card/Item#2/Text
+  Card/Text#2
+  Card/Text#3
+  Card/Text#4
+  Card/Area
+  Card/Text#5
+Main
+  Main/Card
+  Main/Item
+
+=== {"kind": "move", "object": "Card/Item#2/Text#2", "place": {"parent": "Card/Item#2", "index": 0}}
+@@ 20
+-    ui::Item { ui::Text { text: "c"; } ui::Text { text: "d"; } }
++    ui::Item { ui::Text { text: "d"; } ui::Text { text: "c"; } }
+object: Card/Item#2/Text
+--- objects
+Card
+  Card/Text #caption
+  Card/Item
+    Card/Item/Text
+    Card/Item/Text#2
+  Card/Item#2
+    Card/Item#2/Text
+    Card/Item#2/Text#2
+  Card/Text#2
+  Card/Text#3
+  Card/Text#4
+  Card/Area
+Main
+  Main/Card
+  Main/Item
+
+=== {"kind": "move", "object": "Card/Text", "place": {"before": "Card/Text#2"}}
+@@ 12
+-    // The caption.
+-    ui::Text { id: caption; text: $"{title} ({count})"; } // shown first
+@@ 21
+-    for (word in ["x", "y"]) ui::Text { text: word; }
++    for (word in ["x", "y"]) {
++        // The caption.
++        ui::Text { id: caption; text: $"{title} ({count})"; } // shown first
++        ui::Text { text: word; }
++    }
+object: Card/Text
+--- objects
+Card
+  Card/Item
+    Card/Item/Text
+    Card/Item/Text#2
+  Card/Item#2
+    Card/Item#2/Text
+    Card/Item#2/Text#2
+  Card/Text #caption
+  Card/Text#2
+  Card/Text#3
+  Card/Text#4
+  Card/Area
+Main
+  Main/Card
+  Main/Item
+
+=== {"kind": "move", "object": "Card/Item", "place": {"parent": "Card/Item", "index": 0}}
+refused: `Card/Item` cannot go inside itself
+
+=== {"kind": "move", "object": "Card/Item/Text", "place": {"parent": "Card/Item", "index": 0}}
+object: Card/Item/Text
+--- objects
+Card
+  Card/Text #caption
+  Card/Item
+    Card/Item/Text
+    Card/Item/Text#2
+  Card/Item#2
+    Card/Item#2/Text
+    Card/Item#2/Text#2
+  Card/Text#2
+  Card/Text#3
+  Card/Text#4
+  Card/Area
+Main
+  Main/Card
+  Main/Item
+
+=== {"kind": "duplicate", "object": "Card/Text"}
+@@ 14
++    // The caption.
++    ui::Text { id: caption2; text: $"{title} ({count})"; } // shown first
+object: Card/Text#2
+--- objects
+Card
+  Card/Text #caption
+  Card/Text#2 #caption2
+  Card/Item
+    Card/Item/Text
+    Card/Item/Text#2
+  Card/Item#2
+    Card/Item#2/Text
+    Card/Item#2/Text#2
+  Card/Text#3
+  Card/Text#4
+  Card/Text#5
+  Card/Area
+Main
+  Main/Card
+  Main/Item
+
+=== {"kind": "duplicate", "object": "Card/Item"}
+@@ 20
++    ui::Item {
++        width: 20.0;
++
++        ui::Text { text: "a"; }
++        ui::Text { text: "b"; }
++    }
+object: Card/Item#2
+--- objects
+Card
+  Card/Text #caption
+  Card/Item
+    Card/Item/Text
+    Card/Item/Text#2
+  Card/Item#2
+    Card/Item#2/Text
+    Card/Item#2/Text#2
+  Card/Item#3
+    Card/Item#3/Text
+    Card/Item#3/Text#2
+  Card/Text#2
+  Card/Text#3
+  Card/Text#4
+  Card/Area
+Main
+  Main/Card
+  Main/Item
+
+=== {"kind": "duplicate", "object": "Card/Text#2"}
+@@ 21
+-    for (word in ["x", "y"]) ui::Text { text: word; }
++    for (word in ["x", "y"]) { ui::Text { text: word; } ui::Text { text: word; } }
+object: Card/Text#3
+--- objects
+Card
+  Card/Text #caption
+  Card/Item
+    Card/Item/Text
+    Card/Item/Text#2
+  Card/Item#2
+    Card/Item#2/Text
+    Card/Item#2/Text#2
+  Card/Text#2
+  Card/Text#3
+  Card/Text#4
+  Card/Text#5
+  Card/Area
+Main
+  Main/Card
+  Main/Item
+
+=== {"kind": "wrap", "objects": ["Card/Item/Text", "Card/Item/Text#2"], "class": "ui::Item"}
+@@ 17
+-        ui::Text { text: "a"; }
+-        ui::Text { text: "b"; }
++        ui::Item {
++            ui::Text { text: "a"; }
++            ui::Text { text: "b"; }
++        }
+object: Card/Item/Item
+--- objects
+Card
+  Card/Text #caption
+  Card/Item
+    Card/Item/Item
+      Card/Item/Item/Text
+      Card/Item/Item/Text#2
+  Card/Item#2
+    Card/Item#2/Text
+    Card/Item#2/Text#2
+  Card/Text#2
+  Card/Text#3
+  Card/Text#4
+  Card/Area
+Main
+  Main/Card
+  Main/Item
+
+=== {"kind": "wrap", "objects": ["Card/Text"], "class": "ui::Item"}
+@@ 12
+-    // The caption.
+-    ui::Text { id: caption; text: $"{title} ({count})"; } // shown first
++    ui::Item {
++        // The caption.
++        ui::Text { id: caption; text: $"{title} ({count})"; } // shown first
++    }
+object: Card/Item
+--- objects
+Card
+  Card/Item
+    Card/Item/Text #caption
+  Card/Item#2
+    Card/Item#2/Text
+    Card/Item#2/Text#2
+  Card/Item#3
+    Card/Item#3/Text
+    Card/Item#3/Text#2
+  Card/Text
+  Card/Text#2
+  Card/Text#3
+  Card/Area
+Main
+  Main/Card
+  Main/Item
+
+=== {"kind": "wrap", "objects": ["Card/Item#2/Text"], "class": "ui::Item"}
+@@ 20
+-    ui::Item { ui::Text { text: "c"; } ui::Text { text: "d"; } }
++    ui::Item { ui::Item { ui::Text { text: "c"; } } ui::Text { text: "d"; } }
+object: Card/Item#2/Item
+--- objects
+Card
+  Card/Text #caption
+  Card/Item
+    Card/Item/Text
+    Card/Item/Text#2
+  Card/Item#2
+    Card/Item#2/Item
+      Card/Item#2/Item/Text
+    Card/Item#2/Text
+  Card/Text#2
+  Card/Text#3
+  Card/Text#4
+  Card/Area
+Main
+  Main/Card
+  Main/Item
+
+=== {"kind": "wrap", "objects": ["Card/Text#2"], "class": "ui::Item"}
+@@ 21
+-    for (word in ["x", "y"]) ui::Text { text: word; }
++    for (word in ["x", "y"]) ui::Item { ui::Text { text: word; } }
+object: Card/Item#3
+--- objects
+Card
+  Card/Text #caption
+  Card/Item
+    Card/Item/Text
+    Card/Item/Text#2
+  Card/Item#2
+    Card/Item#2/Text
+    Card/Item#2/Text#2
+  Card/Item#3
+    Card/Item#3/Text
+  Card/Text#2
+  Card/Text#3
+  Card/Area
+Main
+  Main/Card
+  Main/Item
+
+=== {"kind": "wrap", "objects": ["Card/Text", "Card/Area"], "class": "ui::Item"}
+refused: the objects are not one after another in the same parent
+
+=== {"kind": "unwrap", "object": "Card/Item"}
+@@ 14
+-    ui::Item {
+-        width: 20.0;
+-
+-        ui::Text { text: "a"; }
+-        ui::Text { text: "b"; }
+-    }
++    ui::Text { text: "a"; }
++    ui::Text { text: "b"; }
+object: Card/Text#2
+--- objects
+Card
+  Card/Text #caption
+  Card/Text#2
+  Card/Text#3
+  Card/Item
+    Card/Item/Text
+    Card/Item/Text#2
+  Card/Text#4
+  Card/Text#5
+  Card/Text#6
+  Card/Area
+Main
+  Main/Card
+  Main/Item
+
+=== {"kind": "unwrap", "object": "Card/Item#2"}
+@@ 20
+-    ui::Item { ui::Text { text: "c"; } ui::Text { text: "d"; } }
++    ui::Text { text: "c"; }
++    ui::Text { text: "d"; }
+object: Card/Text#2
+--- objects
+Card
+  Card/Text #caption
+  Card/Item
+    Card/Item/Text
+    Card/Item/Text#2
+  Card/Text#2
+  Card/Text#3
+  Card/Text#4
+  Card/Text#5
+  Card/Text#6
+  Card/Area
+Main
+  Main/Card
+  Main/Item
+
+=== {"kind": "unwrap", "object": "Card/Area"}
+refused: `Card/Area` has no objects inside it

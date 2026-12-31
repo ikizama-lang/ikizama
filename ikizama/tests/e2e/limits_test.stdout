@@ -1,0 +1,15 @@
+limits_tests.iki
+  ERROR   never ends
+  ok      ends
+
+  --- never ends (limits_tests.iki:3)
+  error[E0504]: step limit exceeded: more than 1000 loop iterations and calls
+   --> limits_tests.iki:7
+    |
+  7 |         n = (n + 1) % 10;
+    |
+    = note: stack trace (innermost call first):
+              at endless (limits_tests.iki:7)
+              at <host> (native)
+
+FAILED: 2 tests: 1 passed, 0 failed, 1 error

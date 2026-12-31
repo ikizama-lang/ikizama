@@ -1,0 +1,4 @@
+// T91, from the census of the coverage.
+const f = (x : int) 2;
+
+// expect-error: parse 2:21 E0100 expected `=>` after the parameters, found number `2`

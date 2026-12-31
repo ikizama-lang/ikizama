@@ -1,0 +1,7 @@
+// expect-error: compile 4:33 E0300 mismatched types
+
+// T63: a default value has the type of its parameter.
+fun f(a : int, label : string = a) : string {
+    return label;
+}
+const _x = f(1);

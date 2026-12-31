@@ -1,0 +1,88 @@
+error[E0201]: the name `x` is defined multiple times
+ --> errors/compile_redefinitions.iki:7:5
+  |
+6 | import io; use io::print; var x : int = 1;
+  |                               - previous definition of the variable `x`
+7 | var x : bool = true;
+  |     ^ `x` redefined here
+  |
+  = note: variables, parameters and functions share one namespace in each scope
+
+warning[W0003]: function `g` is never used
+  --> errors/compile_redefinitions.iki:10:5
+   |
+10 | fun g() : int { return 1; }
+   |     ^
+   |
+   = help: if this is intentional, prefix it with an underscore: `_g`
+
+error[E0201]: the name `g` is defined multiple times
+  --> errors/compile_redefinitions.iki:11:5
+   |
+10 | fun g() : int { return 1; }
+   |     - previous definition of the function `g`
+11 | fun g() : int { return true; }
+   |     ^ `g` redefined here
+   |
+   = note: variables, parameters and functions share one namespace in each scope
+
+error[E0401]: mismatched types
+  --> errors/compile_redefinitions.iki:11:24
+   |
+11 | fun g() : int { return true; }
+   |           ---          ^^^^ expected `int`, found `bool`
+   |           |
+   |           expected `int` because of the return type
+
+warning[W0003]: function `h` is never used
+  --> errors/compile_redefinitions.iki:13:5
+   |
+13 | fun h(p : int) : none {
+   |     ^
+   |
+   = help: if this is intentional, prefix it with an underscore: `_h`
+   = fix: prefix it with an underscore (intentionally unused) (to review)
+   |
+13 - fun h(p : int) : none {
+13 + fun _h(p : int) : none {
+
+error[E0201]: the name `p` is defined multiple times
+  --> errors/compile_redefinitions.iki:14:9
+   |
+13 | fun h(p : int) : none {
+   |       - previous definition of the parameter `p`
+14 |     var p : string = 'shadow';
+   |         ^ `p` redefined here
+   |
+   = note: the parameters and the body of a function are the same scope
+
+error[E0201]: the name `p` is defined multiple times
+  --> errors/compile_redefinitions.iki:15:9
+   |
+13 | fun h(p : int) : none {
+   |       - previous definition of the parameter `p`
+...
+15 |     fun p() : none { }
+   |         ^ `p` redefined here
+   |
+   = note: the parameters and the body of a function are the same scope
+
+error[E0201]: the name `y` is defined multiple times
+  --> errors/compile_redefinitions.iki:20:9
+   |
+20 |     var y : int = 2;
+   |         ^ `y` redefined here
+21 |     fun y() : none { }
+   |         - previous definition of the function `y`
+   |
+   = note: variables, parameters and functions share one namespace in each scope
+
+error[E0302]: cannot add `int` to `() -> none`
+  --> errors/compile_redefinitions.iki:22:13
+   |
+22 |     print(y + 1);
+   |           - ^ - int
+   |           |
+   |           () -> none
+
+error: could not compile `errors/compile_redefinitions.iki` due to 7 previous errors; 2 warnings emitted

@@ -1,0 +1,13 @@
+# T71: a deterministic run in the debugger: wrong values, the instant and the seed given, an evaluation that asks for a random
+# number and the time without changing the ones of the program.
+{"command": "initialize", "arguments": {"clientID": "tests", "adapterID": "ikizama"}}
+{"command": "launch", "arguments": {"program": "${ROOT}/deterministic.iki", "deterministic": true, "now": "today"}}
+{"command": "launch", "arguments": {"program": "${ROOT}/deterministic.iki", "deterministic": true, "seed": -1}}
+{"command": "launch", "arguments": {"program": "${ROOT}/deterministic.iki", "deterministic": true, "now": "2030-01-01", "seed": 7}}
+{"command": "setBreakpoints", "arguments": {"source": {"path": "${ROOT}/deterministic.iki"}, "breakpoints": [{"line": 8}]}}
+{"command": "configurationDone"}
+{"command": "evaluate", "arguments": {"expression": "uuid::v4().toString()", "frameId": 0, "context": "repl"}}
+{"command": "evaluate", "arguments": {"expression": "uuid::v4().toString()", "frameId": 0, "context": "repl"}}
+{"command": "evaluate", "arguments": {"expression": "time::clock()", "frameId": 0, "context": "repl"}}
+{"command": "continue", "arguments": {"threadId": 1}}
+{"command": "disconnect", "arguments": {}}

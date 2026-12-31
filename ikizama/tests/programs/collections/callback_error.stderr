@@ -1,0 +1,9 @@
+error[E0500]: integer division by 0
+ --> collections/callback_error.iki:6:34
+  |
+6 | io::println([4, 2, 0].map((x) => 8 / x).length());
+  |                                  ^^^^^
+  |
+  = note: stack trace (innermost call first):
+            at <lambda> (collections/callback_error.iki:6)
+            at <script> (collections/callback_error.iki:6)

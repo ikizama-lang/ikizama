@@ -1,0 +1,28 @@
+error[E0350]: the type arguments of `Weird<int, bool>` cannot be tested at run time on a value of type `Box<int>`
+  --> generics/error_undetermined_test.iki:30:17
+   |
+30 |     return b is Weird<int, bool>;
+   |                 ^^^^^^^^^^^^^^^^ not determined by `Box<int>`
+   |
+   = note: the type arguments of a generic class are not kept at run time: the program knows the class of the value and the type arguments of `Box<int>`, which do not give `U` of `Weird<T, U>`
+   = help: keep the values in a union of types of `Weird`, `Weird<int, bool> | ...`: each one keeps its type arguments there
+
+error[E0350]: the type arguments of `Weird<string, int>` cannot be tested at run time on a value of type `Box<string>`
+  --> generics/error_undetermined_test.iki:39:9
+   |
+39 |         Weird<string, int> => 1,
+   |         ^^^^^^^^^^^^^^^^^^ not determined by `Box<string>`
+   |
+   = note: the type arguments of a generic class are not kept at run time: the program knows the class of the value and the type arguments of `Box<string>`, which do not give `U` of `Weird<T, U>`
+   = help: keep the values in a union of types of `Weird`, `Weird<string, int> | ...`: each one keeps its type arguments there
+
+error[E0350]: the type arguments of `Box<int>` cannot be tested at run time on a value of type `Animal`
+  --> generics/error_undetermined_test.iki:45:17
+   |
+45 |     return a is Box<int>;
+   |                 ^^^^^^^^ not determined by `Animal`
+   |
+   = note: the type arguments of a generic class are not kept at run time: the program knows the class of the value, which does not give `T` of `Box<T>`
+   = help: keep the values in a union of types of `Box`, `Box<int> | ...`: each one keeps its type arguments there
+
+error: could not compile `generics/error_undetermined_test.iki` due to 3 previous errors

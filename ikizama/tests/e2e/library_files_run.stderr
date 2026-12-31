@@ -1,0 +1,5 @@
+error[E0509]: index 0 out of range for a list of length 0
+  = note: source file `basket.iki` not found: the code cannot be shown
+  = note: stack trace (innermost call first):
+            at first (basket.iki:9)
+            at <script> (libraries/files/app.iki:5)

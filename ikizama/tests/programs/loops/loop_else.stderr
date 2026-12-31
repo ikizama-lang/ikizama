@@ -1,0 +1,7 @@
+warning[W0006]: this condition is always `false`
+  --> loops/loop_else.iki:34:8
+   |
+34 | while (false) {
+   |        ^^^^^  - the body of the loop never runs
+
+warning: `loops/loop_else.iki` generated 1 warning

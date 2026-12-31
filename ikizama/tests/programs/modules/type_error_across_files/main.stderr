@@ -1,0 +1,13 @@
+error[E0300]: mismatched types
+ --> modules/type_error_across_files/main.iki:5:11
+  |
+5 | geo::area("two");
+  |           ^^^^^ expected `real`, found `string`
+ ::: geo.iki:1:17
+  |
+1 | export fun area(r : real) : real {
+  |                 - parameter `r` declared here
+  |
+  = note: argument 1 of the call
+
+error: could not compile `modules/type_error_across_files/main.iki` due to 1 previous error

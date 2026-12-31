@@ -1,0 +1,7 @@
+// expect-error: compile 7:5 E0201 the name `geo` is defined multiple times
+// T25: a namespace shares the names of its scope with variables and functions.
+
+namespace geo {
+}
+
+var geo = 1;

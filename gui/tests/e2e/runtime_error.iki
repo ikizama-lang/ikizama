@@ -1,0 +1,6 @@
+// A runtime error of the top level ends the application with 2.
+import ui;
+
+const window = ui::Window(title: "Broken", width: 100.0, height: 100.0);
+const sizes = [10.0, 20.0];
+window.content.add(ui::Rectangle(width: sizes[2], height: 10.0));

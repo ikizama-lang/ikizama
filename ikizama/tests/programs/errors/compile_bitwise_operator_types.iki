@@ -1,0 +1,7 @@
+// expect-error: compile 3:15 E0302 cannot apply `|` to `bool` and `bool`
+// T41: the bitwise operators and the shifts take ints; for booleans there are `and`, `or` and `!=`.
+var _a = true | false;
+var _b = 1.5 & 2.5;
+var _c = 1 << 2.0;
+var _d = ~1.0;
+var _e = 1 % 2.0;

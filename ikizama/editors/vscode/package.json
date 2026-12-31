@@ -1,0 +1,1221 @@
+{
+  "name": "ikizama",
+  "displayName": "Ikizama",
+  "description": "Ikizama language support: completion, hover, go to definition, diagnostics while typing (language server), formatting, a debugger, the Test panel, syntax highlighting, snippets, run and compile commands, the preview of the components, a visual editor of the components",
+  "version": "0.9.0",
+  "publisher": "ikizama",
+  "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/ikizama-lang/ikizama"
+  },
+  "engines": {
+    "vscode": "^1.91.0"
+  },
+  "categories": [
+    "Programming Languages",
+    "Debuggers",
+    "Formatters",
+    "Testing",
+    "Snippets"
+  ],
+  "activationEvents": [
+    "onDebugResolve:ikizama",
+    "onDebugDynamicConfigurations:ikizama"
+  ],
+  "main": "./extension.js",
+  "contributes": {
+    "languages": [
+      {
+        "id": "ikizama",
+        "aliases": [
+          "Ikizama",
+          "ikizama"
+        ],
+        "extensions": [
+          ".iki"
+        ],
+        "icon": {
+          "light": "./icons/iki.svg",
+          "dark": "./icons/iki.svg"
+        },
+        "configuration": "./language-configuration.json"
+      },
+      {
+        "id": "ikui",
+        "aliases": [
+          "Ikizama Components",
+          "ikui"
+        ],
+        "extensions": [
+          ".ikui"
+        ],
+        "icon": {
+          "light": "./icons/ikui.svg",
+          "dark": "./icons/ikui.svg"
+        },
+        "configuration": "./language-configuration.json"
+      }
+    ],
+    "grammars": [
+      {
+        "language": "ikizama",
+        "scopeName": "source.ikizama",
+        "path": "./syntaxes/ikizama.tmLanguage.json"
+      },
+      {
+        "language": "ikui",
+        "scopeName": "source.ikui",
+        "path": "./syntaxes/ikui.tmLanguage.json"
+      }
+    ],
+    "snippets": [
+      {
+        "language": "ikizama",
+        "path": "./snippets/ikizama.json"
+      },
+      {
+        "language": "ikui",
+        "path": "./snippets/ikui.json"
+      }
+    ],
+    "semanticTokenScopes": [
+      {
+        "language": "ikui",
+        "scopes": {
+          "event": [
+            "entity.name.function.signal.ikui"
+          ],
+          "property": [
+            "variable.other.property.ikui"
+          ]
+        }
+      }
+    ],
+    "commands": [
+      {
+        "command": "ikizama.runFile",
+        "title": "Run File",
+        "category": "Ikizama",
+        "icon": "$(play)"
+      },
+      {
+        "command": "ikizama.debugFile",
+        "title": "Debug File",
+        "category": "Ikizama",
+        "icon": "$(debug-alt)"
+      },
+      {
+        "command": "ikizama.profileFile",
+        "title": "Profile File",
+        "category": "Ikizama",
+        "icon": "$(dashboard)"
+      },
+      {
+        "command": "ikizama.compileFile",
+        "title": "Compile File",
+        "category": "Ikizama"
+      },
+      {
+        "command": "ikizama.fixFile",
+        "title": "Fix All Problems in the File",
+        "category": "Ikizama"
+      },
+      {
+        "command": "ikizama.fixWorkspace",
+        "title": "Fix All Problems in the Workspace",
+        "category": "Ikizama"
+      },
+      {
+        "command": "ikizama.restartLanguageServer",
+        "title": "Restart Language Server",
+        "category": "Ikizama"
+      },
+      {
+        "command": "ikizama.buildProject",
+        "title": "Build Project",
+        "category": "Ikizama",
+        "icon": "$(tools)"
+      },
+      {
+        "command": "ikizama.runTarget",
+        "title": "Run the Executable of the Project",
+        "category": "Ikizama",
+        "icon": "$(play)"
+      },
+      {
+        "command": "ikizama.debugTarget",
+        "title": "Debug the Executable of the Project",
+        "category": "Ikizama",
+        "icon": "$(debug-alt)"
+      },
+      {
+        "command": "ikizama.profileTarget",
+        "title": "Profile the Executable of the Project",
+        "category": "Ikizama",
+        "icon": "$(dashboard)"
+      },
+      {
+        "command": "ikizama.showProfileTimes",
+        "title": "Show the Times of the Profile in the Source",
+        "category": "Ikizama"
+      },
+      {
+        "command": "ikizama.hideProfileTimes",
+        "title": "Hide the Times of the Profile",
+        "category": "Ikizama"
+      },
+      {
+        "command": "ikizama.openProfile",
+        "title": "Open in the Panel of the Profiles",
+        "category": "Ikizama"
+      },
+      {
+        "command": "ikizama.showMemory",
+        "title": "Show the Memory of the Program",
+        "category": "Ikizama",
+        "icon": "$(graph-line)"
+      },
+      {
+        "command": "ikizama.selectTarget",
+        "title": "Select the Executable of the Project",
+        "category": "Ikizama"
+      },
+      {
+        "command": "ikizama.applyChanges",
+        "title": "Apply Changes",
+        "category": "Ikizama",
+        "icon": "$(flame)"
+      },
+      {
+        "command": "ikizama.preview",
+        "title": "Preview Component",
+        "category": "Ikizama",
+        "icon": "$(open-preview)"
+      },
+      {
+        "command": "ikizama.previewComponent",
+        "title": "Preview Another Component",
+        "category": "Ikizama"
+      },
+      {
+        "command": "ikizama.previewDesign",
+        "title": "Toggle the Design Mode of the Preview",
+        "category": "Ikizama",
+        "icon": "$(edit)"
+      },
+      {
+        "command": "ikizama.previewAppearance",
+        "title": "Change the Appearance of the Preview",
+        "category": "Ikizama",
+        "icon": "$(color-mode)"
+      },
+      {
+        "command": "ikizama.stopPreview",
+        "title": "Close the Preview",
+        "category": "Ikizama"
+      },
+      {
+        "command": "ikizama.openDesigner",
+        "title": "Open in the Visual Editor",
+        "category": "Ikizama",
+        "icon": "$(layout)"
+      },
+      {
+        "command": "ikizama.designer.close",
+        "title": "Close the Visual Editor",
+        "category": "Ikizama",
+        "icon": "$(close)"
+      },
+      {
+        "command": "ikizama.designer.refresh",
+        "title": "Refresh the Visual Editor",
+        "category": "Ikizama",
+        "icon": "$(refresh)"
+      },
+      {
+        "command": "ikizama.designer.delete",
+        "title": "Delete",
+        "category": "Ikizama",
+        "icon": "$(trash)"
+      },
+      {
+        "command": "ikizama.designer.duplicate",
+        "title": "Duplicate",
+        "category": "Ikizama",
+        "icon": "$(copy)"
+      },
+      {
+        "command": "ikizama.designer.wrap",
+        "title": "Wrap In…",
+        "category": "Ikizama",
+        "icon": "$(symbol-namespace)"
+      },
+      {
+        "command": "ikizama.designer.unwrap",
+        "title": "Unwrap",
+        "category": "Ikizama"
+      },
+      {
+        "command": "ikizama.designer.setId",
+        "title": "Set the Id…",
+        "category": "Ikizama",
+        "icon": "$(symbol-key)"
+      },
+      {
+        "command": "ikizama.designer.copy",
+        "title": "Copy",
+        "category": "Ikizama"
+      },
+      {
+        "command": "ikizama.designer.cut",
+        "title": "Cut",
+        "category": "Ikizama"
+      },
+      {
+        "command": "ikizama.designer.paste",
+        "title": "Paste",
+        "category": "Ikizama"
+      },
+      {
+        "command": "ikizama.designer.editInText",
+        "title": "Show in the Text",
+        "category": "Ikizama",
+        "icon": "$(go-to-file)"
+      },
+      {
+        "command": "ikizama.designer.undo",
+        "title": "Undo",
+        "category": "Ikizama",
+        "icon": "$(discard)"
+      },
+      {
+        "command": "ikizama.designer.redo",
+        "title": "Redo",
+        "category": "Ikizama",
+        "icon": "$(redo)"
+      },
+      {
+        "command": "ikizama.designer.insert",
+        "title": "Insert into the Selection",
+        "category": "Ikizama",
+        "icon": "$(add)"
+      },
+      {
+        "command": "ikizama.designer.windowSize",
+        "title": "Window Size of the Preview…",
+        "category": "Ikizama",
+        "icon": "$(screen-full)"
+      },
+      {
+        "command": "ikizama.designer.appearance",
+        "title": "Appearance of the Preview…",
+        "category": "Ikizama",
+        "icon": "$(color-mode)"
+      }
+    ],
+    "menus": {
+      "editor/title/run": [
+        {
+          "command": "ikizama.runFile",
+          "when": "resourceLangId =~ /^(ikizama|ikui)$/"
+        },
+        {
+          "command": "ikizama.debugFile",
+          "when": "resourceLangId =~ /^(ikizama|ikui)$/"
+        },
+        {
+          "command": "ikizama.profileFile",
+          "when": "resourceLangId =~ /^(ikizama|ikui)$/"
+        }
+      ],
+      "commandPalette": [
+        {
+          "command": "ikizama.runFile",
+          "when": "editorLangId =~ /^(ikizama|ikui)$/"
+        },
+        {
+          "command": "ikizama.debugFile",
+          "when": "editorLangId =~ /^(ikizama|ikui)$/"
+        },
+        {
+          "command": "ikizama.profileFile",
+          "when": "editorLangId =~ /^(ikizama|ikui)$/"
+        },
+        {
+          "command": "ikizama.hideProfileTimes",
+          "when": "ikizama.profileShown"
+        },
+        {
+          "command": "ikizama.showMemory",
+          "when": "inDebugMode && debugType == ikizama"
+        },
+        {
+          "command": "ikizama.compileFile",
+          "when": "editorLangId =~ /^(ikizama|ikui)$/"
+        },
+        {
+          "command": "ikizama.fixFile",
+          "when": "editorLangId =~ /^(ikizama|ikui)$/"
+        },
+        {
+          "command": "ikizama.restartLanguageServer"
+        },
+        {
+          "command": "ikizama.applyChanges",
+          "when": "inDebugMode && debugType == ikizama"
+        },
+        {
+          "command": "ikizama.preview",
+          "when": "editorLangId =~ /^(ikizama|ikui)$/"
+        },
+        {
+          "command": "ikizama.previewComponent",
+          "when": "editorLangId =~ /^(ikizama|ikui)$/"
+        },
+        {
+          "command": "ikizama.previewDesign",
+          "when": "ikizama.previewRunning"
+        },
+        {
+          "command": "ikizama.previewAppearance",
+          "when": "ikizama.previewRunning"
+        },
+        {
+          "command": "ikizama.stopPreview",
+          "when": "ikizama.previewRunning"
+        },
+        {
+          "command": "ikizama.openDesigner",
+          "when": "editorLangId == ikui"
+        },
+        {
+          "command": "ikizama.designer.close",
+          "when": "ikizama.designerOpen"
+        },
+        {
+          "command": "ikizama.designer.refresh",
+          "when": "ikizama.designerOpen"
+        },
+        {
+          "command": "ikizama.designer.delete",
+          "when": "ikizama.designerOpen"
+        },
+        {
+          "command": "ikizama.designer.duplicate",
+          "when": "ikizama.designerOpen"
+        },
+        {
+          "command": "ikizama.designer.wrap",
+          "when": "ikizama.designerOpen"
+        },
+        {
+          "command": "ikizama.designer.unwrap",
+          "when": "ikizama.designerOpen"
+        },
+        {
+          "command": "ikizama.designer.setId",
+          "when": "ikizama.designerOpen"
+        },
+        {
+          "command": "ikizama.designer.copy",
+          "when": "ikizama.designerOpen"
+        },
+        {
+          "command": "ikizama.designer.cut",
+          "when": "ikizama.designerOpen"
+        },
+        {
+          "command": "ikizama.designer.paste",
+          "when": "ikizama.designerOpen"
+        },
+        {
+          "command": "ikizama.designer.editInText",
+          "when": "ikizama.designerOpen"
+        },
+        {
+          "command": "ikizama.designer.undo",
+          "when": "ikizama.designerOpen"
+        },
+        {
+          "command": "ikizama.designer.redo",
+          "when": "ikizama.designerOpen"
+        },
+        {
+          "command": "ikizama.designer.insert",
+          "when": "false"
+        },
+        {
+          "command": "ikizama.designer.windowSize",
+          "when": "ikizama.designerOpen"
+        },
+        {
+          "command": "ikizama.designer.appearance",
+          "when": "ikizama.designerOpen"
+        }
+      ],
+      "editor/title": [
+        {
+          "command": "ikizama.preview",
+          "when": "resourceLangId == ikui && !ikizama.previewRunning",
+          "group": "navigation"
+        },
+        {
+          "command": "ikizama.previewDesign",
+          "when": "resourceLangId == ikui && ikizama.previewRunning",
+          "group": "navigation"
+        },
+        {
+          "command": "ikizama.openDesigner",
+          "when": "resourceLangId == ikui && !ikizama.designerOpen",
+          "group": "navigation"
+        }
+      ],
+      "explorer/context": [
+        {
+          "command": "ikizama.openDesigner",
+          "when": "resourceExtname == .ikui",
+          "group": "navigation"
+        },
+        {
+          "command": "ikizama.showProfileTimes",
+          "when": "resourceExtname == .cpuprofile"
+        },
+        {
+          "command": "ikizama.openProfile",
+          "when": "resourceExtname =~ /^\\.(cpu|heap)profile$/"
+        }
+      ],
+      "debug/toolBar": [
+        {
+          "command": "ikizama.showMemory",
+          "when": "debugType == ikizama",
+          "group": "navigation@100"
+        }
+      ],
+      "view/title": [
+        {
+          "command": "ikizama.designer.undo",
+          "when": "view == ikizama.designer.structure && ikizama.designerOpen",
+          "group": "navigation@1"
+        },
+        {
+          "command": "ikizama.designer.redo",
+          "when": "view == ikizama.designer.structure && ikizama.designerOpen",
+          "group": "navigation@2"
+        },
+        {
+          "command": "ikizama.designer.appearance",
+          "when": "view == ikizama.designer.structure && ikizama.designerOpen",
+          "group": "navigation@3"
+        },
+        {
+          "command": "ikizama.designer.windowSize",
+          "when": "view == ikizama.designer.structure && ikizama.designerOpen",
+          "group": "navigation@4"
+        },
+        {
+          "command": "ikizama.designer.refresh",
+          "when": "view == ikizama.designer.structure && ikizama.designerOpen",
+          "group": "more"
+        },
+        {
+          "command": "ikizama.designer.close",
+          "when": "view == ikizama.designer.structure && ikizama.designerOpen",
+          "group": "more"
+        },
+        {
+          "command": "ikizama.designer.refresh",
+          "when": "view == ikizama.designer.palette && ikizama.designerOpen",
+          "group": "navigation"
+        }
+      ],
+      "view/item/context": [
+        {
+          "command": "ikizama.designer.editInText",
+          "when": "view == ikizama.designer.structure",
+          "group": "inline"
+        },
+        {
+          "command": "ikizama.designer.editInText",
+          "when": "view == ikizama.designer.structure",
+          "group": "1_show"
+        },
+        {
+          "command": "ikizama.designer.cut",
+          "when": "view == ikizama.designer.structure && viewItem == ikizamaObject",
+          "group": "2_clipboard@1"
+        },
+        {
+          "command": "ikizama.designer.copy",
+          "when": "view == ikizama.designer.structure && viewItem == ikizamaObject",
+          "group": "2_clipboard@2"
+        },
+        {
+          "command": "ikizama.designer.paste",
+          "when": "view == ikizama.designer.structure",
+          "group": "2_clipboard@3"
+        },
+        {
+          "command": "ikizama.designer.duplicate",
+          "when": "view == ikizama.designer.structure && viewItem == ikizamaObject",
+          "group": "3_edit@1"
+        },
+        {
+          "command": "ikizama.designer.wrap",
+          "when": "view == ikizama.designer.structure && viewItem == ikizamaObject",
+          "group": "3_edit@2"
+        },
+        {
+          "command": "ikizama.designer.unwrap",
+          "when": "view == ikizama.designer.structure && viewItem == ikizamaObject",
+          "group": "3_edit@3"
+        },
+        {
+          "command": "ikizama.designer.setId",
+          "when": "view == ikizama.designer.structure && viewItem == ikizamaObject",
+          "group": "3_edit@4"
+        },
+        {
+          "command": "ikizama.designer.delete",
+          "when": "view == ikizama.designer.structure && viewItem == ikizamaObject",
+          "group": "4_delete"
+        },
+        {
+          "command": "ikizama.designer.insert",
+          "when": "view == ikizama.designer.palette && viewItem == ikizamaPaletteItem",
+          "group": "inline"
+        },
+        {
+          "command": "ikizama.designer.insert",
+          "when": "view == ikizama.designer.palette && viewItem == ikizamaPaletteItem",
+          "group": "1_insert@1"
+        }
+      ]
+    },
+    "keybindings": [
+      {
+        "command": "ikizama.runFile",
+        "key": "ctrl+f5",
+        "mac": "cmd+f5",
+        "when": "editorLangId =~ /^(ikizama|ikui)$/"
+      },
+      {
+        "command": "ikizama.preview",
+        "key": "ctrl+k v",
+        "mac": "cmd+k v",
+        "when": "editorLangId == ikui"
+      },
+      {
+        "command": "ikizama.designer.delete",
+        "key": "delete",
+        "mac": "cmd+backspace",
+        "when": "focusedView == ikizama.designer.structure"
+      },
+      {
+        "command": "ikizama.designer.duplicate",
+        "key": "ctrl+d",
+        "mac": "cmd+d",
+        "when": "focusedView == ikizama.designer.structure"
+      },
+      {
+        "command": "ikizama.designer.copy",
+        "key": "ctrl+c",
+        "mac": "cmd+c",
+        "when": "focusedView == ikizama.designer.structure"
+      },
+      {
+        "command": "ikizama.designer.cut",
+        "key": "ctrl+x",
+        "mac": "cmd+x",
+        "when": "focusedView == ikizama.designer.structure"
+      },
+      {
+        "command": "ikizama.designer.paste",
+        "key": "ctrl+v",
+        "mac": "cmd+v",
+        "when": "focusedView == ikizama.designer.structure"
+      },
+      {
+        "command": "ikizama.designer.undo",
+        "key": "ctrl+z",
+        "mac": "cmd+z",
+        "when": "focusedView == ikizama.designer.structure"
+      },
+      {
+        "command": "ikizama.designer.redo",
+        "key": "ctrl+shift+z",
+        "mac": "cmd+shift+z",
+        "when": "focusedView == ikizama.designer.structure"
+      },
+      {
+        "command": "ikizama.designer.redo",
+        "key": "ctrl+y",
+        "when": "focusedView == ikizama.designer.structure"
+      },
+      {
+        "command": "ikizama.designer.setId",
+        "key": "f2",
+        "mac": "enter",
+        "when": "focusedView == ikizama.designer.structure"
+      }
+    ],
+    "configuration": {
+      "title": "Ikizama",
+      "properties": {
+        "ikizama.toolsPath": {
+          "type": "string",
+          "default": "",
+          "markdownDescription": "Directory that contains `ikizamac`, `ikizama-dev`, `ikizama-lsp` and `ikizama-dap` (the `bin` directory of an installation). Empty: the tools bundled with the extension (the packages for a platform carry `ikizama-dev`, which is also the language server, the debugger and the compiler), else the `PATH`."
+        },
+        "ikizama.compilerArguments": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": [],
+          "markdownDescription": "Extra arguments of `ikizamac` and `ikizama-dev run`, for example `[\"-W\", \"error\"]` or `[\"-A\", \"W0001\"]`. The warning options (`-W`, `-A`) apply to the language server too."
+        },
+        "ikizama.format.width": {
+          "type": "integer",
+          "default": 120,
+          "minimum": 20,
+          "maximum": 1000,
+          "markdownDescription": "The longest line that the formatter (**Format Document**, format on save) writes, in columns. A change restarts the language server."
+        },
+        "ikizama.format.indent": {
+          "type": "integer",
+          "default": 4,
+          "minimum": 1,
+          "maximum": 16,
+          "markdownDescription": "The spaces of a level of indentation written by the formatter."
+        },
+        "ikizama.languageServer.enabled": {
+          "type": "boolean",
+          "default": true,
+          "markdownDescription": "Start the language server `ikizama-lsp`: completion, hover, go to definition, references, rename, diagnostics while typing."
+        },
+        "ikizama.languageServer.path": {
+          "type": "string",
+          "default": "",
+          "markdownDescription": "The `ikizama-lsp` executable. Empty: `ikizama-lsp` in `#ikizama.toolsPath#`, else the bundled tools, else the `PATH`."
+        },
+        "ikizama.mcp.enabled": {
+          "type": "boolean",
+          "default": true,
+          "markdownDescription": "Offer the tools of Ikizama (check, run, test, debug, ...) to the AI assistants of VS Code: the server `ikizama-mcp`, on the folders of the workspace. VS Code asks before it starts it."
+        },
+        "ikizama.mcp.arguments": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": [],
+          "scope": "machine",
+          "markdownDescription": "What the programs run by the assistants may do: options of `ikizama-mcp`, for example `[\"--allow-read=data\", \"--timeout=30\"]`. Nothing but the console by default, 10 seconds and 512 MB. Only in the settings of the user: for one project, write the server in `.vscode/mcp.json`."
+        },
+        "ikizama.debugAdapter.path": {
+          "type": "string",
+          "default": "",
+          "markdownDescription": "The `ikizama-dap` executable (the debugger). Empty: `ikizama-dap` in `#ikizama.toolsPath#`, else the bundled tools, else the `PATH`."
+        },
+        "ikizama.debugAdapter.arguments": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": [],
+          "markdownDescription": "The arguments of a debug adapter set by `#ikizama.debugAdapter.path#` that is not `ikizama-dap`: the runner of an application that embeds Ikizama and debugs its programs with its own modules, for example `[\"--dap\"]` for `ikizama-gui`. Not used with `ikizama-dap`, which gets the library paths, the declarations and the warning options."
+        },
+        "ikizama.gui.path": {
+          "type": "string",
+          "default": "",
+          "markdownDescription": "The `ikizama-gui` executable, the runner of the applications of the GUI: **Run File** and **Debug File** use it for the components (`.ikui`) and for the files that import `ui`, and its declarations of the module `ui` go to the language server. Empty: `ikizama-gui` in `#ikizama.toolsPath#`, else next to the bundled tools, else the `PATH`."
+        },
+        "ikizama.gui.watch": {
+          "type": "boolean",
+          "default": true,
+          "markdownDescription": "**Run File** runs the applications of the GUI with the hot reload (`ikizama-gui --watch`): a change of their files, once saved, is seen in their windows, with what the user did."
+        },
+        "ikizama.preview.arguments": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": [],
+          "markdownDescription": "More arguments of `ikizama-gui --preview`, which shows the preview of the components (**Ikizama: Preview Component**): for example `[\"--appearance\", \"dark\"]`, or `[\"--headless\"]` for a preview without a window (the tests)."
+        },
+        "ikizama.debug.applyChangesOnSave": {
+          "type": "boolean",
+          "default": true,
+          "markdownDescription": "While a program is paused in the debugger, apply the changes of a saved `.iki` file to it (edit and continue): the functions that changed run their new code from their next call; a frame that runs a changed function can be started again with **Restart Frame**. A change that the running program cannot take (a signature, a class, a top-level variable, ...) is reported and not applied."
+        },
+        "ikizama.libraryPaths": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": [],
+          "markdownDescription": "Directories of the compiled libraries (`.ikl`) that the programs import (`--lib-path`), for the language server, the debugger and the commands. The libraries of a project (`project.iki`) need nothing here."
+        },
+        "ikizama.permissions": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": [],
+          "markdownDescription": "What the programs run by **Ikizama: Run File** and the debugger may access outside the VM: options of `ikizama-dev run` such as `--allow-read=data`, `--allow-env=HOME`, `--allow-all` (nothing by default; the console is always allowed). Relative paths are relative to the folder of the file run. A launch configuration can give its own `permissions`."
+        },
+        "ikizama.run.maxSteps": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 1,
+          "default": null,
+          "markdownDescription": "**Ikizama: Run File** stops a program after this number of loop iterations and calls (`--max-steps`). Empty: no limit."
+        },
+        "ikizama.run.maxMemory": {
+          "type": "string",
+          "pattern": "^([1-9][0-9]*[KMGkmg]?)?$",
+          "default": "",
+          "markdownDescription": "**Ikizama: Run File** stops a program whose objects use more memory than this (`--max-memory`): bytes, or with `K`, `M` or `G` (`64M`). Empty: no limit."
+        },
+        "ikizama.run.timeout": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "exclusiveMinimum": 0,
+          "default": null,
+          "markdownDescription": "**Ikizama: Run File** stops a program that runs for longer than these seconds (`--timeout`). Empty: no limit."
+        },
+        "ikizama.profile.arguments": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": [],
+          "markdownDescription": "More options of **Ikizama: Profile File**: `--profile-calls` (every call measured, exact counts, slower), `--profile-interval=<ms>` (the time between two samples, 1 by default)."
+        },
+        "ikizama.debug.memory": {
+          "type": "boolean",
+          "default": true,
+          "markdownDescription": "Record the memory of the debugged programs, for **Ikizama: Show the Memory of the Program** (also in the toolbar of the debugger): how much is in use in the time, the garbage collector, who allocates and, while the program is paused, the objects in use by type. `memory` in `launch.json` for one configuration."
+        },
+        "ikizama.natives": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": [],
+          "markdownDescription": "Declarations of the native modules of an application that embeds Ikizama (`.json` files written by its build with `ikizama_natives()`, or directories of them; `--natives`), for the language server, the debugger and the commands: its scripts compile, with completion and hover of its modules. The tools also read `IKIZAMA_NATIVES` and `share/ikizama/natives` of their installation."
+        },
+        "ikizama.trace.server": {
+          "type": "string",
+          "enum": [
+            "off",
+            "messages",
+            "verbose"
+          ],
+          "default": "off",
+          "markdownDescription": "Log the messages between VS Code and the language server in the output channel **Ikizama Language Server**."
+        }
+      }
+    },
+    "configurationDefaults": {
+      "[ikizama]": {
+        "editor.formatOnSave": true,
+        "editor.tabSize": 4,
+        "editor.insertSpaces": true
+      },
+      "[ikui]": {
+        "editor.formatOnSave": true,
+        "editor.tabSize": 4,
+        "editor.insertSpaces": true
+      }
+    },
+    "taskDefinitions": [
+      {
+        "type": "ikizama",
+        "required": [
+          "command"
+        ],
+        "properties": {
+          "command": {
+            "type": "string",
+            "enum": [
+              "run",
+              "compile",
+              "build",
+              "test"
+            ],
+            "description": "With `file`: `run` (ikizama-dev run) or `compile` (ikizamac). Without: `build`, `run` or `test` a target of a project (ikizama-build)."
+          },
+          "file": {
+            "type": "string",
+            "description": "The .iki or .ikui file."
+          },
+          "target": {
+            "type": "string",
+            "description": "The target of the project; without it, all of them (`run`: the only executable)."
+          },
+          "project": {
+            "type": "string",
+            "description": "The folder of the project (with `project.iki`), relative to the folder of the workspace. Default: that folder."
+          },
+          "profile": {
+            "type": "string",
+            "description": "With `run`: the .cpuprofile file where the program writes where it spends its time (`--profile`)."
+          }
+        }
+      }
+    ],
+    "problemMatchers": [
+      {
+        "name": "ikizama",
+        "owner": "ikizama",
+        "source": "ikizama",
+        "fileLocation": [
+          "autoDetect",
+          "${fileDirname}"
+        ],
+        "pattern": [
+          {
+            "regexp": "^(error|warning)\\[([EW]\\d{4})\\]: (.*)$",
+            "severity": 1,
+            "code": 2,
+            "message": 3
+          },
+          {
+            "regexp": "^\\s*-->\\s+(.*):(\\d+):(\\d+)$",
+            "file": 1,
+            "line": 2,
+            "column": 3
+          }
+        ]
+      },
+      {
+        "name": "ikizama-runtime",
+        "owner": "ikizama",
+        "source": "ikizama",
+        "fileLocation": [
+          "autoDetect",
+          "${fileDirname}"
+        ],
+        "pattern": [
+          {
+            "regexp": "^(error)\\[(E0[56]\\d{2})\\]: (.*)$",
+            "severity": 1,
+            "code": 2,
+            "message": 3
+          },
+          {
+            "regexp": "^\\s*-->\\s+(.*):(\\d+):(\\d+)$",
+            "file": 1,
+            "line": 2,
+            "column": 3
+          }
+        ]
+      },
+      {
+        "name": "ikizama-project",
+        "owner": "ikizama",
+        "source": "ikizama",
+        "applyTo": "allDocuments",
+        "fileLocation": [
+          "search",
+          {
+            "include": [
+              "${workspaceFolder}"
+            ],
+            "exclude": [
+              "${workspaceFolder}/build",
+              "${workspaceFolder}/node_modules"
+            ]
+          }
+        ],
+        "pattern": [
+          {
+            "regexp": "^(error|warning)\\[([EW]\\d{4})\\]: (.*)$",
+            "severity": 1,
+            "code": 2,
+            "message": 3
+          },
+          {
+            "regexp": "^\\s*-->\\s+(.*):(\\d+):(\\d+)$",
+            "file": 1,
+            "line": 2,
+            "column": 3
+          }
+        ]
+      },
+      {
+        "name": "ikizama-project-closed",
+        "owner": "ikizama",
+        "source": "ikizama",
+        "applyTo": "closedDocuments",
+        "fileLocation": [
+          "search",
+          {
+            "include": [
+              "${workspaceFolder}"
+            ],
+            "exclude": [
+              "${workspaceFolder}/build",
+              "${workspaceFolder}/node_modules"
+            ]
+          }
+        ],
+        "pattern": [
+          {
+            "regexp": "^(error|warning)\\[((?!E0[56])[EW]\\d{4})\\]: (.*)$",
+            "severity": 1,
+            "code": 2,
+            "message": 3
+          },
+          {
+            "regexp": "^\\s*-->\\s+(.*):(\\d+):(\\d+)$",
+            "file": 1,
+            "line": 2,
+            "column": 3
+          }
+        ]
+      },
+      {
+        "name": "ikizama-project-runtime",
+        "owner": "ikizama",
+        "source": "ikizama",
+        "applyTo": "allDocuments",
+        "fileLocation": [
+          "search",
+          {
+            "include": [
+              "${workspaceFolder}"
+            ],
+            "exclude": [
+              "${workspaceFolder}/build",
+              "${workspaceFolder}/node_modules"
+            ]
+          }
+        ],
+        "pattern": [
+          {
+            "regexp": "^(error)\\[(E0[56]\\d{2})\\]: (.*)$",
+            "severity": 1,
+            "code": 2,
+            "message": 3
+          },
+          {
+            "regexp": "^\\s*-->\\s+(.*):(\\d+):(\\d+)$",
+            "file": 1,
+            "line": 2,
+            "column": 3
+          }
+        ]
+      }
+    ],
+    "breakpoints": [
+      {
+        "language": "ikizama"
+      },
+      {
+        "language": "ikui"
+      }
+    ],
+    "mcpServerDefinitionProviders": [
+      {
+        "id": "ikizama",
+        "label": "Ikizama"
+      }
+    ],
+    "debuggers": [
+      {
+        "type": "ikizama",
+        "label": "Ikizama",
+        "languages": [
+          "ikizama",
+          "ikui"
+        ],
+        "configurationAttributes": {
+          "launch": {
+            "properties": {
+              "program": {
+                "type": "string",
+                "description": "The .iki (or .ikui) file to debug; or `target`.",
+                "default": "${file}"
+              },
+              "target": {
+                "type": "string",
+                "description": "An executable of a project (`project.iki`) to debug, instead of `program`: the libraries it uses are built first."
+              },
+              "project": {
+                "type": "string",
+                "description": "With `target`: the folder of the project, or its `project.iki`. Default: the folder of the workspace.",
+                "default": "${workspaceFolder}"
+              },
+              "stopOnEntry": {
+                "type": "boolean",
+                "description": "Stop at the first statement of the program.",
+                "default": false
+              },
+              "libPaths": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "Directories of the compiled libraries (.ikl) that the program imports, before `ikizama.libraryPaths`.",
+                "default": []
+              },
+              "args": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "The arguments of the program, given to it by `os::args()`.",
+                "default": []
+              },
+              "permissions": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "What the program may access, as options of `ikizama-dev run`: [\"--allow-read=data\", \"--allow-env\"] (nothing by default; the console is always allowed). Default: the setting `ikizama.permissions`.",
+                "default": []
+              },
+              "deterministic": {
+                "type": "boolean",
+                "description": "A deterministic run: the time starts from `now` and moves with the program, the random numbers come from `seed`, the time zone is UTC, the environment has only the variables named by `permissions`.",
+                "default": false
+              },
+              "now": {
+                "type": "string",
+                "description": "With `deterministic`: when the program starts, such as 2026-01-01T09:30:00Z.",
+                "default": "2026-01-01T00:00:00Z"
+              },
+              "seed": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "With `deterministic`: the seed of the random numbers of the system.",
+                "default": 0
+              },
+              "maxSteps": {
+                "type": "integer",
+                "minimum": 1,
+                "description": "The program stops after this number of loop iterations and calls (no limit by default)."
+              },
+              "maxMemory": {
+                "type": [
+                  "string",
+                  "integer"
+                ],
+                "description": "The program stops when its objects use more memory than this: bytes, or with K, M or G, such as \"64M\" (no limit by default)."
+              },
+              "timeout": {
+                "type": "number",
+                "exclusiveMinimum": 0,
+                "description": "The program stops when it runs for longer than these seconds, without the time it is paused (no limit by default)."
+              },
+              "memory": {
+                "type": "boolean",
+                "description": "Record the memory of the program, for the command Show the Memory of the Program. Default: the setting `ikizama.debug.memory`."
+              },
+              "debugAdapter": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "The debug adapter and its arguments, instead of `ikizama-dap`: the runner of an application that embeds Ikizama, for example [\"ikizama-gui\", \"--dap\"], which runs the program with its own native modules.",
+                "default": []
+              }
+            }
+          }
+        },
+        "initialConfigurations": [
+          {
+            "type": "ikizama",
+            "request": "launch",
+            "name": "Debug the current file",
+            "program": "${file}"
+          }
+        ],
+        "configurationSnippets": [
+          {
+            "label": "Ikizama: Launch",
+            "description": "Debug an Ikizama program",
+            "body": {
+              "type": "ikizama",
+              "request": "launch",
+              "name": "Debug ${1:the current file}",
+              "program": "^\"\\${file}\""
+            }
+          },
+          {
+            "label": "Ikizama: Launch a Target",
+            "description": "Debug an executable of a project",
+            "body": {
+              "type": "ikizama",
+              "request": "launch",
+              "name": "Debug ${1:app}",
+              "target": "${1:app}",
+              "project": "^\"\\${workspaceFolder}\""
+            }
+          }
+        ]
+      }
+    ],
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "ikizama-designer",
+          "title": "Ikizama Designer",
+          "icon": "icons/designer.svg"
+        }
+      ]
+    },
+    "views": {
+      "ikizama-designer": [
+        {
+          "id": "ikizama.designer.structure",
+          "name": "Structure",
+          "icon": "icons/designer.svg",
+          "contextualTitle": "Ikizama Designer"
+        },
+        {
+          "id": "ikizama.designer.palette",
+          "name": "Palette",
+          "icon": "icons/designer.svg",
+          "contextualTitle": "Ikizama Designer"
+        },
+        {
+          "type": "webview",
+          "id": "ikizama.designer.properties",
+          "name": "Properties",
+          "icon": "icons/designer.svg",
+          "contextualTitle": "Ikizama Designer"
+        }
+      ]
+    },
+    "viewsWelcome": [
+      {
+        "view": "ikizama.designer.structure",
+        "contents": "The visual editor shows the objects of a file of components (.ikui), the preview in design mode shows it.\n[Open in the Visual Editor](command:ikizama.openDesigner)",
+        "when": "!ikizama.designerOpen"
+      },
+      {
+        "view": "ikizama.designer.palette",
+        "contents": "The classes that can be objects of the file open in the visual editor.",
+        "when": "!ikizama.designerOpen"
+      }
+    ]
+  },
+  "scripts": {
+    "test": "node test/run.js"
+  },
+  "dependencies": {
+    "vscode-languageclient": "11.0.0"
+  },
+  "devDependencies": {
+    "@vscode/test-electron": "3.1.0"
+  }
+}

@@ -1,0 +1,41 @@
+# The completion in the components: the members that an object can have (properties, groups, handlers,
+# objects), the names in the values, code being typed (U19).
+{"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {"processId": null, "rootUri": "${ROOT}", "capabilities": {"textDocument": {"completion": {"completionItem": {"snippetSupport": true}}}}}}
+{"jsonrpc": "2.0", "method": "initialized", "params": {}}
+
+# The members of an object.
+{"jsonrpc": "2.0", "method": "textDocument/didOpen", "params": {"textDocument": {"uri": "${ROOT}/a.ikui", "languageId": "ikizama", "version": 1, "text": "import ui;\ncomponent Card : ui::Item {\n    property title : string = \"\";\n    signal opened(times : int);\n}\ncomponent Main : ui::Item {\n    Card { width: 1.0;  }\n}\n"}}}
+{"jsonrpc": "2.0", "id": 2, "method": "textDocument/completion", "params": {"textDocument": {"uri": "${ROOT}/a.ikui"}, "position": {"line": 6, "character": 23}}}
+
+# The component itself: also its declarations. A name being typed, on its own line; the handlers of the changes.
+{"jsonrpc": "2.0", "method": "textDocument/didOpen", "params": {"textDocument": {"uri": "${ROOT}/b.ikui", "languageId": "ikizama", "version": 1, "text": "import ui;\ncomponent Main : ui::Item {\n    property title : string = \"\";\n    on\n    ui::Text { text: \"a\"; }\n}\n"}}}
+{"jsonrpc": "2.0", "id": 3, "method": "textDocument/completion", "params": {"textDocument": {"uri": "${ROOT}/b.ikui"}, "position": {"line": 3, "character": 6}}}
+
+# A group; what follows the name is there already.
+{"jsonrpc": "2.0", "method": "textDocument/didOpen", "params": {"textDocument": {"uri": "${ROOT}/c.ikui", "languageId": "ikizama", "version": 1, "text": "import ui;\ncomponent Main : ui::Item {\n    box.\n}\n"}}}
+{"jsonrpc": "2.0", "id": 4, "method": "textDocument/completion", "params": {"textDocument": {"uri": "${ROOT}/c.ikui"}, "position": {"line": 2, "character": 8}}}
+{"jsonrpc": "2.0", "method": "textDocument/didOpen", "params": {"textDocument": {"uri": "${ROOT}/d.ikui", "languageId": "ikizama", "version": 1, "text": "import ui;\ncomponent Main : ui::Item {\n    wid: 1.0;\n}\n"}}}
+{"jsonrpc": "2.0", "id": 5, "method": "textDocument/completion", "params": {"textDocument": {"uri": "${ROOT}/d.ikui"}, "position": {"line": 2, "character": 6}}}
+
+# Only objects after a repeater and after `ui::`.
+{"jsonrpc": "2.0", "method": "textDocument/didOpen", "params": {"textDocument": {"uri": "${ROOT}/e.ikui", "languageId": "ikizama", "version": 1, "text": "import ui;\ncomponent Main : ui::Item {\n    for (x in [1]) \n}\n"}}}
+{"jsonrpc": "2.0", "id": 6, "method": "textDocument/completion", "params": {"textDocument": {"uri": "${ROOT}/e.ikui"}, "position": {"line": 2, "character": 19}}}
+{"jsonrpc": "2.0", "method": "textDocument/didOpen", "params": {"textDocument": {"uri": "${ROOT}/f.ikui", "languageId": "ikizama", "version": 1, "text": "import ui;\ncomponent Main : ui::Item {\n    ui::T\n}\n"}}}
+{"jsonrpc": "2.0", "id": 7, "method": "textDocument/completion", "params": {"textDocument": {"uri": "${ROOT}/f.ikui"}, "position": {"line": 2, "character": 9}}}
+
+# In a value: the values of an enum first, the names of the component, `self` and `parent`; the members of an object.
+{"jsonrpc": "2.0", "method": "textDocument/didOpen", "params": {"textDocument": {"uri": "${ROOT}/g.ikui", "languageId": "ikizama", "version": 1, "text": "import ui;\nenum Side { Left, Right }\ncomponent Card : ui::Item {\n    property side : Side = Side::Left;\n}\ncomponent Main : ui::Item {\n    property title : string = \"\";\n    Card { id: card; side: ; }\n}\n"}}}
+{"jsonrpc": "2.0", "id": 8, "method": "textDocument/completion", "params": {"textDocument": {"uri": "${ROOT}/g.ikui"}, "position": {"line": 7, "character": 27}}}
+{"jsonrpc": "2.0", "method": "textDocument/didOpen", "params": {"textDocument": {"uri": "${ROOT}/h.ikui", "languageId": "ikizama", "version": 1, "text": "import ui;\ncomponent Main : ui::Item {\n    ui::Text { id: caption; text: caption.; }\n}\n"}}}
+{"jsonrpc": "2.0", "id": 9, "method": "textDocument/completion", "params": {"textDocument": {"uri": "${ROOT}/h.ikui"}, "position": {"line": 2, "character": 42}}}
+
+# The object named by `#[container(`.
+{"jsonrpc": "2.0", "method": "textDocument/didOpen", "params": {"textDocument": {"uri": "${ROOT}/i.ikui", "languageId": "ikizama", "version": 1, "text": "import ui;\n#[container()]\ncomponent Main : ui::Item {\n    ui::Item { id: content; }\n}\n"}}}
+{"jsonrpc": "2.0", "id": 10, "method": "textDocument/completion", "params": {"textDocument": {"uri": "${ROOT}/i.ikui"}, "position": {"line": 1, "character": 12}}}
+
+# U15: after `behavior`, the properties it animates (numbers, the colors); a hover on the property of a behavior.
+{"jsonrpc": "2.0", "method": "textDocument/didOpen", "params": {"textDocument": {"uri": "${ROOT}/j.ikui", "languageId": "ikizama", "version": 1, "text": "import ui;\ncomponent Main : ui::Item {\n    ui::Text { behavior  }\n    ui::Text { behavior width: ui::Ease(150); }\n}\n"}}}
+{"jsonrpc": "2.0", "id": 11, "method": "textDocument/completion", "params": {"textDocument": {"uri": "${ROOT}/j.ikui"}, "position": {"line": 2, "character": 24}}}
+{"jsonrpc": "2.0", "id": 12, "method": "textDocument/hover", "params": {"textDocument": {"uri": "${ROOT}/j.ikui"}, "position": {"line": 3, "character": 25}}}
+{"jsonrpc": "2.0", "id": 13, "method": "shutdown", "params": null}
+{"jsonrpc": "2.0", "method": "exit", "params": null}

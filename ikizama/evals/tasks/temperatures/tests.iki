@@ -1,0 +1,20 @@
+import "solution.iki";
+
+#[test]
+fun converts() {
+    assert(solution::toFahrenheit(100.0) == 212.0);
+    assert(solution::toFahrenheit(-40.0) == -40.0);
+}
+
+#[test]
+fun averages() {
+    assert(solution::average([1, 2]) == 1.5);
+    assert(solution::average([]) == none);
+}
+
+#[test]
+fun reports() {
+    assert(solution::report("Rome", [20, 25, 21]) == "Rome: min 20, max 25, average 22.0");
+    assert(solution::report("Oslo", [-3]) == "Oslo: min -3, max -3, average -3.0");
+    assert(solution::report("Rome", []) == "Rome: no data");
+}

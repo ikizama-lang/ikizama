@@ -1,0 +1,9 @@
+error[E0008]: text after the opening `"""` of a multi-line string
+ --> strings/error_multiline_text.iki:3:16
+  |
+3 | const _a = """ text
+  |                ^^^^
+  |
+  = help: the text of a multi-line string starts on the line after the opening `"""`, and every line has at least the indentation of the closing `"""`, which is removed
+
+error: could not compile `strings/error_multiline_text.iki` due to 1 previous error

@@ -1,0 +1,13 @@
+# A breakpoint in the source of a compiled library that the program imports: verified before the program runs, hit,
+# with the frame of the library at its place in that source (the source root kept by the .ikl).
+{"command": "initialize", "arguments": {"clientID": "tests", "adapterID": "ikizama", "linesStartAt1": true, "columnsStartAt1": true}}
+{"command": "launch", "arguments": {"program": "${ROOT}/uselib.iki"}}
+{"command": "setBreakpoints", "arguments": {"source": {"path": "${ROOT}/lib/geo.iki"}, "breakpoints": [{"line": 5}]}}
+{"command": "configurationDone"}
+{"command": "stackTrace", "arguments": {"threadId": 1}}
+{"command": "scopes", "arguments": {"frameId": 0}}
+{"command": "variables", "arguments": {"variablesReference": 1}}
+{"command": "stepIn", "arguments": {"threadId": 1}}
+{"command": "stackTrace", "arguments": {"threadId": 1, "levels": 1}}
+{"command": "continue", "arguments": {"threadId": 1}}
+{"command": "disconnect", "arguments": {}}

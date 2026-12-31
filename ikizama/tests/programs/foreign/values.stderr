@@ -1,0 +1,157 @@
+error[E0200]: undefined variable `null`
+ --> foreign/values.iki:2:22
+  |
+2 | var a : int | none = null;
+  |                      ^^^^ not found in this scope
+  |
+  = help: in Ikizama it is `none`
+  = fix: change to `none`
+  |
+2 - var a : int | none = null;
+2 + var a : int | none = none;
+
+warning[W0001]: unused variable `b`
+ --> foreign/values.iki:3:5
+  |
+3 | var b : int | none = nil;
+  |     ^
+  |
+  = help: if this is intentional, prefix it with an underscore: `_b`
+  = fix: prefix it with an underscore (intentionally unused) (to review)
+  |
+3 - var b : int | none = nil;
+3 + var _b : int | none = nil;
+
+error[E0200]: undefined variable `nil`
+ --> foreign/values.iki:3:22
+  |
+3 | var b : int | none = nil;
+  |                      ^^^ not found in this scope
+  |
+  = help: in Ikizama it is `none`
+  = fix: change to `none`
+  |
+3 - var b : int | none = nil;
+3 + var b : int | none = none;
+
+warning[W0001]: unused variable `c`
+ --> foreign/values.iki:4:5
+  |
+4 | var c = True;
+  |     ^
+  |
+  = help: if this is intentional, prefix it with an underscore: `_c`
+  = fix: prefix it with an underscore (intentionally unused) (to review)
+  |
+4 - var c = True;
+4 + var _c = True;
+
+error[E0200]: undefined variable `True`
+ --> foreign/values.iki:4:9
+  |
+4 | var c = True;
+  |         ^^^^ not found in this scope
+  |
+  = help: in Ikizama it is `true`
+  = fix: change to `true`
+  |
+4 - var c = True;
+4 + var c = true;
+
+warning[W0001]: unused variable `d`
+ --> foreign/values.iki:5:5
+  |
+5 | var d = FALSE;
+  |     ^
+  |
+  = help: if this is intentional, prefix it with an underscore: `_d`
+  = fix: prefix it with an underscore (intentionally unused) (to review)
+  |
+5 - var d = FALSE;
+5 + var _d = FALSE;
+
+error[E0200]: undefined variable `FALSE`
+ --> foreign/values.iki:5:9
+  |
+5 | var d = FALSE;
+  |         ^^^^^ not found in this scope
+  |
+  = help: in Ikizama it is `false`
+  = fix: change to `false`
+  |
+5 - var d = FALSE;
+5 + var d = false;
+
+error[E0200]: undefined variable `undefined`
+ --> foreign/values.iki:6:10
+  |
+6 | if (a == undefined) { a = None; }
+  |          ^^^^^^^^^ not found in this scope
+  |
+  = help: in Ikizama it is `none`
+  = fix: change to `none`
+  |
+6 - if (a == undefined) { a = None; }
+6 + if (a == none) { a = None; }
+
+error[E0200]: undefined variable `None`
+ --> foreign/values.iki:6:27
+  |
+6 | if (a == undefined) { a = None; }
+  |                           ^^^^ not found in this scope
+  |
+  = help: in Ikizama it is `none`
+  = fix: change to `none`
+  |
+6 - if (a == undefined) { a = None; }
+6 + if (a == undefined) { a = none; }
+
+error[E0200]: undefined variable `self`
+  --> foreign/values.iki:10:17
+   |
+10 |     fun add() { self.n += 1; }
+   |                 ^^^^ not found in this scope
+   |
+   = help: in Ikizama it is `this`
+   = fix: change to `this`
+   |
+10 -     fun add() { self.n += 1; }
+10 +     fun add() { this.n += 1; }
+
+warning[W0001]: unused constant `e`
+  --> foreign/values.iki:13:7
+   |
+13 | const e = { x: 1, y: 2 };
+   |       ^
+   |
+   = help: if this is intentional, prefix it with an underscore: `_e`
+   = fix: prefix it with an underscore (intentionally unused) (to review)
+   |
+13 - const e = { x: 1, y: 2 };
+13 + const _e = { x: 1, y: 2 };
+
+error[E0200]: undefined variable `x`
+  --> foreign/values.iki:13:13
+   |
+13 | const e = { x: 1, y: 2 };
+   |             ^ not found in this scope
+   |
+   = help: a key that is a text is written between quotes: `"x"`
+   = fix: write `"x"`
+   |
+13 - const e = { x: 1, y: 2 };
+13 + const e = { "x": 1, y: 2 };
+
+error[E0200]: undefined variable `y`
+  --> foreign/values.iki:13:19
+   |
+13 | const e = { x: 1, y: 2 };
+   |                   ^ not found in this scope
+   |
+   = help: a key that is a text is written between quotes: `"y"`
+   = fix: write `"y"`
+   |
+13 - const e = { x: 1, y: 2 };
+13 + const e = { x: 1, "y": 2 };
+
+error: could not compile `foreign/values.iki` due to 9 previous errors; 4 warnings emitted

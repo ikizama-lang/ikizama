@@ -1,0 +1,26 @@
+// T44h: at most 500 values one inside the other are written.
+// expect-output: true true\n
+import io;
+import debug;
+
+class Link {
+    var next : Link?;
+
+    fun init(next : Link?) {
+        this.next = next;
+    }
+}
+
+enum Chain { End, Next(Chain) }
+
+var link : Link? = none;
+var chain = Chain::End;
+
+for (_i in range(0, 3000)) {
+    link = Link(link);
+    chain = Chain::Next(chain);
+}
+
+const links = debug::inspect(link);
+const chains = $"{chain}";
+io::println($"{links.endsWith("Link(...)" + ")".repeat(500))} {chains.endsWith("Chain::Next(...)" + ")".repeat(500))}");

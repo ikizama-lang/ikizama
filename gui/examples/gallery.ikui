@@ -1,0 +1,1539 @@
+// The controls, a page for each kind, and how the application looks changed while it runs: light or dark, the accent, the
+// density, the contrast, another theme, right to left. U05: the images, icons, paths and layers (the files in images/).
+// U23: the lists, the grids and the tables. U24: the popups, the dialogs and the windows.
+// U15: the animations: the curves, a spring, a sequence, what turns by itself, the motion reduced. U25: the actions, the
+// menus and their shortcuts, a context menu. U29: drag and drop (the lists of dragdrop.ikui), the desktop (a tray icon,
+// a notification, the badge, the progress on the icon of the window).
+//
+//     ikizama-gui gui/examples/gallery.ikui
+//     ikizama-gui --appearance "dark touch #e11d48" gui/examples/gallery.ikui
+import ui;
+import controls;
+import path;
+import "dragdrop.ikui" as dragdrop;
+
+use controls::BusyIndicator;
+use controls::Button;
+use controls::CheckBox;
+use controls::ComboBox;
+use controls::Dialog;
+use controls::DialogButton;
+use controls::Drawer;
+use controls::Frame;
+use controls::GridView;
+use controls::GroupBox;
+use controls::Label;
+use controls::ListItem;
+use controls::ListView;
+use controls::Menu;
+use controls::MenuBar;
+use controls::MenuItem;
+use controls::MenuSeparator;
+use controls::MessageBox;
+use controls::Pane;
+use controls::ProgressBar;
+use controls::RadioButton;
+use controls::RangeSlider;
+use controls::ScrollView;
+use controls::SelectableLabel;
+use controls::Separator;
+use controls::Slider;
+use controls::SpinBox;
+use controls::SplitView;
+use controls::Switch;
+use controls::TabBar;
+use controls::TableView;
+use controls::TreeView;
+use controls::TextArea;
+use controls::TextField;
+use controls::TextStyle;
+use controls::ToolBar;
+use controls::ToolButton;
+use controls::theme;
+
+const appearance = ui::appearance();
+
+// The accents proposed: the one of the theme, and others.
+const accents = ["#5750d9", "#0369a1", "#0f766e", "#15803d", "#b45309", "#be123c"];
+// What a screen reader calls them.
+const accentNames = ["Indigo", "Blue", "Teal", "Green", "Amber", "Rose"];
+
+// A language and how one says hello in it; the last ones mix directions and join characters.
+const samples = [
+    ("Chinese", "你好，今天过得怎么样？"),
+    ("Korean", "안녕하세요, 만나서 반갑습니다."),
+    ("Arabic", "صباح الخير، كيف حالك اليوم؟"),
+    ("Hebrew", "בוקר טוב, מה שלומך היום?"),
+    ("Hindi", "नमस्ते, आप कैसे हैं?"),
+    ("Thai", "สวัสดี วันนี้เป็นอย่างไรบ้าง"),
+    ("Greek", "Καλημέρα, τι κάνετε;"),
+    ("Russian", "Доброе утро, как дела?"),
+    ("Vietnamese", "Xin chào, bạn có khỏe không?"),
+    ("Both ways", "Table 12: شاي 3, קפה 2, 紅茶 1"),
+    ("Emoji", "☕ 🍰 🚲 👍🏽 👩‍🚀 👨‍👩‍👧 🇮🇹 🇯🇵"),
+];
+
+// U15: the curves shown side by side.
+const curves = ["linear", "in-out-sine", "out-cubic", "out-back", "out-elastic", "out-bounce"];
+
+// U05: the fill modes of the images shown, with their names.
+const fillModes = [
+    ui::FillMode::Stretch,
+    ui::FillMode::Fit,
+    ui::FillMode::Fill,
+    ui::FillMode::Center,
+    ui::FillMode::Tile
+];
+const fillNames = ["Stretch", "Fit", "Fill", "Center", "Tile"];
+
+// A theme of the application: it gives what it changes, the rest follows.
+export component Paper : controls::Theme {
+    background: ui::color(if (this.dark) "#1d1a16" else "#f7f1e3");
+    surface: ui::color(if (this.dark) "#28241e" else "#fffaf0");
+    control: ui::color(if (this.dark) "#3a342b" else "#ebe1cb");
+    border: ui::color(if (this.dark) "#453e33" else "#dccfb2");
+    accent: appearance.accent ?? ui::color("#a8480f");
+    radius: 2.0;
+    radiusSmall: 1.0;
+    radiusLarge: 3.0;
+}
+
+// An accent to choose: a circle of its color.
+component Swatch : controls::Control {
+    property shade : ui::Color = theme.accent;
+    property current : bool = false;
+
+    implicitWidth: theme.indicatorSize + 8.0;
+    implicitHeight: theme.indicatorSize + 8.0;
+    radius: this.height / 2.0;
+    accessibleState: if (current) "checked" else "";
+
+    ui::Rectangle {
+        anchors.fill: parent;
+        radius: self.height / 2.0;
+        color: theme.surface;
+        borderWidth: if (current) 2.0 else 0.0;
+        borderColor: theme.text;
+    }
+    ui::Rectangle {
+        anchors.fill: parent;
+        anchors.margins: 4.0;
+        radius: self.height / 2.0;
+        color: if (this.containsMouse) shade.mix(theme.text, 0.15) else shade;
+    }
+}
+
+// The settings of the appearance, on the side of every page.
+component Settings : Pane {
+    property rightToLeft : bool = false;
+
+    Label { text: "Appearance"; style: TextStyle::Title; }
+    Label { text: "Scheme"; style: TextStyle::Caption; layout.topMargin: theme.spacing; }
+    ui::Column {
+        RadioButton {
+            id: light;
+            text: "Light";
+            checked: !theme.dark;
+            onToggled(on) { if (on) { appearance.scheme = ui::ColorScheme::Light; } }
+        }
+        RadioButton {
+            id: dark;
+            text: "Dark";
+            checked: theme.dark;
+            onToggled(on) { if (on) { appearance.scheme = ui::ColorScheme::Dark; } }
+        }
+    }
+    Label { text: "Density"; style: TextStyle::Caption; layout.topMargin: theme.spacing; }
+    ui::Column {
+        for (d in [ui::Density::Compact, ui::Density::Normal, ui::Density::Touch]) RadioButton {
+            text: d.name();
+            checked: appearance.density == d;
+            onToggled(on) { if (on) { appearance.density = d; } }
+        }
+    }
+    Label { text: "Accent"; style: TextStyle::Caption; layout.topMargin: theme.spacing; }
+    ui::Flow {
+        layout.fillWidth: true;
+        spacing: theme.spacingSmall;
+        for (i, a in accents) Swatch {
+            name: $"accent{i}";
+            accessibleName: accentNames[i];
+            shade: ui::color(a);
+            current: theme.accent == ui::color(a);
+            onClicked { appearance.accent = ui::color(a); }
+        }
+    }
+    Switch {
+        id: paper;
+        layout.topMargin: theme.spacing;
+        text: "Paper theme";
+        checked: theme.source is Paper;
+        onToggled(on) { theme.source = if (on) Paper() else controls::Theme(); }
+    }
+    Switch {
+        id: contrast;
+        text: "High contrast";
+        checked: appearance.highContrast;
+        onToggled(on) { appearance.highContrast = on; }
+    }
+    Switch {
+        id: mirror;
+        text: "Right to left";
+        checked: rightToLeft;
+        onToggled(on) { rightToLeft = on; }
+    }
+
+    ui::Item { layout.fillHeight: true; }
+}
+
+// A page: groups one after the other, which scroll when there is no room.
+#[container(view)]
+component Page : ui::Item {
+    ScrollView { id: view; anchors.fill: parent; padding: theme.pagePadding; spacing: theme.spacingLarge; }
+}
+
+component ButtonsPage : Page {
+    property clicks : int = 0;
+
+    GroupBox {
+        title: "Button";
+        layout.fillWidth: true;
+        ui::Flow {
+            layout.fillWidth: true;
+            spacing: theme.spacing;
+            Button { id: primary; text: "Primary"; primary: true; onClicked { clicks += 1; } }
+            Button { id: plain; text: "Plain"; onClicked { clicks += 1; } }
+            Button { text: "Flat"; flat: true; onClicked { clicks += 1; } }
+            Button { text: "Disabled"; enabled: false; }
+            Button { text: "Primary, disabled"; primary: true; enabled: false; }
+        }
+        Label {
+            id: count;
+            text: if (clicks == 0) "Not clicked yet" else $"Clicked {clicks} times";
+            style: TextStyle::Caption;
+        }
+    }
+    GroupBox {
+        title: "ToolBar and ToolButton";
+        layout.fillWidth: true;
+        ToolBar {
+            ToolButton { text: "New"; }
+            ToolButton { text: "Open"; }
+            Separator { orientation: ui::Orientation::Vertical; layout.margins: theme.spacingSmall; }
+            ToolButton { id: bold; text: "Bold"; checkable: true; checked: true; }
+            ToolButton { id: italic; text: "Italic"; checkable: true; }
+            ToolButton { text: "Not now"; enabled: false; }
+            ui::Item { layout.fillWidth: true; }
+            ToolButton { text: "Help"; }
+        }
+        Label {
+            id: sample;
+            text: "The text of the document";
+            fontWeight: if (bold.checked) 700 else 400;
+            italic: italic.checked;
+        }
+    }
+}
+
+component ChoicesPage : Page {
+    property bread : bool = true;
+    property milk : bool = false;
+    property size : int = 1;
+
+    GroupBox {
+        title: "CheckBox";
+        layout.fillWidth: true;
+        CheckBox {
+            id: all;
+            text: "Everything";
+            checked: bread && milk;
+            partial: bread != milk;
+            onToggled(on) { bread = on; milk = on; }
+        }
+        CheckBox {
+            id: breadBox;
+            layout.leftMargin: theme.spacingLarge;
+            text: "Bread";
+            checked: bread;
+            onToggled(on) { bread = on; }
+        }
+        CheckBox {
+            id: milkBox;
+            layout.leftMargin: theme.spacingLarge;
+            text: "Milk";
+            checked: milk;
+            onToggled(on) { milk = on; }
+        }
+        ui::Row {
+            spacing: theme.spacingLarge;
+            CheckBox { text: "Disabled"; enabled: false; }
+            CheckBox { text: "Disabled, on"; checked: true; enabled: false; }
+        }
+    }
+    GroupBox {
+        title: "RadioButton";
+        layout.fillWidth: true;
+        ui::Row {
+            id: sizes;
+            spacing: theme.spacingLarge;
+            for (i, name in ["Small", "Medium", "Large"]) RadioButton {
+                text: name;
+                checked: size == i;
+                onToggled(on) { if (on) { size = i; } }
+            }
+            RadioButton { text: "Sold out"; enabled: false; }
+        }
+        Label { id: chosen; text: $"A {["small", "medium", "large"][size]} one"; style: TextStyle::Caption; }
+    }
+    GroupBox {
+        title: "Switch";
+        layout.fillWidth: true;
+        Switch { id: wifi; text: "Wi-Fi"; checked: true; }
+        Switch { text: "Share the connection"; enabled: wifi.checked; }
+    }
+}
+
+component ValuesPage : Page {
+    property volume : real = 40.0;
+
+    GroupBox {
+        title: "Slider";
+        layout.fillWidth: true;
+        ui::RowLayout {
+            spacing: theme.spacingLarge;
+            Slider {
+                id: volumeSlider;
+                layout.fillWidth: true;
+                maximum: 100.0;
+                step: 1.0;
+                value: volume;
+                accessibleName: "Volume";
+                onMoved(v) { volume = v; }
+            }
+            Label { id: volumeText; text: $"{volume:.0}"; layout.preferredWidth: 32.0; }
+        }
+        Slider { layout.fillWidth: true; value: 0.3; enabled: false; accessibleName: "Balance"; }
+    }
+    GroupBox {
+        title: "RangeSlider";
+        layout.fillWidth: true;
+        RangeSlider {
+            id: hours;
+            layout.fillWidth: true;
+            maximum: 24.0;
+            step: 1.0;
+            first: 9.0;
+            second: 18.0;
+            accessibleName: "Opening hours";
+        }
+        Label { id: opening; text: $"Open from {hours.first:.0} to {hours.second:.0}"; style: TextStyle::Caption; }
+    }
+    GroupBox {
+        title: "SpinBox";
+        layout.fillWidth: true;
+        ui::Row {
+            spacing: theme.spacingLarge;
+            SpinBox { id: guests; minimum: 1; maximum: 12; value: 2; accessibleName: "Guests"; }
+            SpinBox { id: minutes; maximum: 55; step: 5; wrap: true; suffix: " min"; accessibleName: "Minutes"; }
+            SpinBox { value: 7; enabled: false; accessibleName: "Days"; }
+        }
+    }
+    GroupBox {
+        title: "ProgressBar and BusyIndicator";
+        layout.fillWidth: true;
+        ProgressBar { id: progress; layout.fillWidth: true; maximum: 100.0; value: volume; }
+        ProgressBar { layout.fillWidth: true; indeterminate: busy.checked; value: 1.0; }
+        ui::Row {
+            spacing: theme.spacingLarge;
+            Switch { id: busy; text: "Busy"; }
+            BusyIndicator { id: spinner; running: busy.checked; }
+        }
+    }
+}
+
+component FieldsPage : Page {
+    property person : string = "Ada Lovelace";
+
+    GroupBox {
+        title: "TextField";
+        layout.fillWidth: true;
+        ui::GridLayout {
+            columns: 2;
+            columnSpacing: theme.spacingLarge;
+            rowSpacing: theme.spacing;
+            layout.fillWidth: true;
+
+            Label { text: "Name"; }
+            TextField {
+                id: nameField;
+                layout.fillWidth: true;
+                text: person;
+                clearButton: true;
+                accessibleName: "Name";
+                onEdited(t) { person = t; }
+            }
+            Label { text: "Email"; }
+            TextField {
+                id: emailField;
+                layout.fillWidth: true;
+                placeholder: "name@example.org";
+                accessibleName: "Email";
+                validator: (t) => if (t == "" || t.contains("@")) none else "An address has an @";
+            }
+            Label { text: ""; visible: emailField.error != ""; }
+            Label {
+                id: emailError;
+                text: emailField.error;
+                visible: emailField.error != "";
+                style: TextStyle::Caption;
+                color: theme.error;
+            }
+            Label { text: "Birthday"; }
+            TextField {
+                id: dayField;
+                placeholder: "dd/mm/yyyy";
+                mask: "##/##/####";
+                purpose: ui::TextPurpose::Number;
+                accessibleName: "Birthday";
+            }
+            Label { text: "Password"; }
+            TextField {
+                id: secretField;
+                password: true;
+                revealButton: true;
+                text: "analytical";
+                accessibleName: "Password";
+            }
+            Label { text: "Account"; }
+            ui::Row {
+                spacing: theme.spacing;
+                TextField { id: fixedField; text: "ada-1815"; readOnly: true; accessibleName: "Account"; }
+                TextField { text: "Disabled"; enabled: false; accessibleName: "Account, disabled"; }
+            }
+        }
+        Label {
+            id: greeting;
+            text: $"Hello, {if (person == "") "whoever you are" else person}";
+            style: TextStyle::Caption;
+        }
+    }
+    GroupBox {
+        title: "TextArea";
+        layout.fillWidth: true;
+        ui::RowLayout {
+            id: tools;
+            spacing: theme.spacingSmall;
+            ToolButton { id: undo; text: "Undo"; enabled: note.editor().canUndo; onClicked { note.editor().undo(); } }
+            ToolButton { id: redo; text: "Redo"; enabled: note.editor().canRedo; onClicked { note.editor().redo(); } }
+            ui::Item { layout.fillWidth: true; }
+            Label {
+                id: place;
+                text: $"Line {note.editor().cursorLine + 1}, column {note.editor().cursorColumn + 1}";
+                style: TextStyle::Caption;
+            }
+        }
+        TextArea {
+            id: note;
+            placeholder: "A note on more lines";
+            text: "The Analytical Engine has no pretensions whatever to originate anything. It can do whatever we know how to order it to perform.\n\nNote G, 1843";
+        }
+    }
+    GroupBox {
+        title: "SelectableLabel";
+        layout.fillWidth: true;
+        SelectableLabel { id: address; text: "Select this text and copy it."; }
+    }
+}
+
+component ContainersPage : Page {
+    GroupBox {
+        title: "Pane, Frame and Separator";
+        layout.fillWidth: true;
+        ui::RowLayout {
+            spacing: theme.spacingLarge;
+            Pane {
+                layout.fillWidth: true;
+                color: theme.background;
+                Label { text: "A pane"; }
+                Separator { }
+                Label { text: "its content"; style: TextStyle::Caption; }
+            }
+            Frame {
+                layout.fillWidth: true;
+                Label { text: "A frame"; }
+                Separator { }
+                Label { text: "with an edge"; style: TextStyle::Caption; }
+            }
+        }
+    }
+    GroupBox {
+        title: "SplitView and ScrollView";
+        layout.fillWidth: true;
+        SplitView {
+            id: split;
+            layout.preferredHeight: 180.0;
+            Frame {
+                layout.preferredWidth: 190.0;
+                padding: 0.0;
+                ScrollView {
+                    id: list;
+                    padding: theme.spacing;
+                    spacing: theme.spacingSmall;
+                    for (i in range(1, 31)) Label { text: $"Line {i}"; }
+                }
+            }
+            Frame {
+                Label { text: "Drag the border"; wrap: ui::TextWrap::Word; layout.fillWidth: true; }
+                Label {
+                    layout.fillWidth: true;
+                    text: "or give it the focus and use the arrows";
+                    style: TextStyle::Caption;
+                    wrap: ui::TextWrap::Word;
+                }
+            }
+        }
+    }
+}
+
+// U23: what a list, a table and a grid show, of any length: a row that comes, goes or moves is animated.
+class Planet {
+    public const name : string;
+    // Around the sun, in million kilometers.
+    public const distance : int;
+    public const moons : int;
+    public const rocky : bool;
+
+    fun init(name : string, distance : int, moons : int, rocky : bool) {
+        this.name = name;
+        this.distance = distance;
+        this.moons = moons;
+        this.rocky = rocky;
+    }
+}
+
+const planets : list<Planet> = [
+    Planet("Mercury", 58, 0, true),
+    Planet("Venus", 108, 0, true),
+    Planet("Earth", 150, 1, true),
+    Planet("Mars", 228, 2, true),
+    Planet("Jupiter", 778, 95, false),
+    Planet("Saturn", 1427, 146, false),
+    Planet("Uranus", 2871, 28, false),
+    Planet("Neptune", 4498, 16, false),
+];
+
+// What turns around something, with what turns around it.
+class Body {
+    public const name : string;
+    public const inside : list<Body>;
+
+    fun init(name : string, inside : list<Body> = []) {
+        this.name = name;
+        this.inside = inside;
+    }
+}
+
+fun withMoons(name : string, moons : list<string>) : Body {
+    return Body(name, moons.map((moon) => Body(moon)));
+}
+
+const sun = [
+    Body(
+        "Rocky",
+        [Body("Mercury"), Body("Venus"), withMoons("Earth", ["Moon"]), withMoons("Mars", ["Phobos", "Deimos"])]
+    ),
+    Body(
+        "Giants",
+        [
+            withMoons("Jupiter", ["Io", "Europa", "Ganymede", "Callisto"]),
+            withMoons("Saturn", ["Titan", "Rhea", "Enceladus"]),
+            withMoons("Uranus", ["Titania", "Oberon"]),
+            withMoons("Neptune", ["Triton"])
+        ]
+    )
+];
+
+component ListsPage : Page {
+    const model : ui::ListModel<Planet> = ui::ListModel(planets);
+    property byName : ui::SortedModel<Planet> = model.sorted((planet) => planet.name);
+    // The planets with some of their moons.
+    const bodies : ui::TreeModel<Body> = ui::TreeModel(sun, (body) => body.inside);
+    private var next : int = 1;
+
+    ui::RowLayout {
+        spacing: theme.spacingLarge;
+        GroupBox {
+            title: "ListView";
+            layout.fillWidth: true;
+            layout.fillHeight: true;
+            ui::RowLayout {
+                spacing: theme.spacing;
+                Button {
+                    id: addPlanet;
+                    text: "Add";
+                    icon: "plus";
+                    // Under the one chosen, in its section.
+                    onClicked {
+                        const index = planetList.currentIndex;
+                        const rocky = index < 0 || model.get(index).rocky;
+                        model.insert(index + 1, Planet($"Planet {next}", 5000, 0, rocky));
+                        next += 1;
+                    }
+                }
+                Button {
+                    id: removePlanet;
+                    text: "Remove";
+                    icon: "trash-2";
+                    enabled: planetList.currentIndex >= 0;
+                    onClicked { model.removeAt(planetList.currentIndex); }
+                }
+            }
+            ListView {
+                id: planetList;
+                layout.fillWidth: true;
+                layout.fillHeight: true;
+                layout.preferredHeight: 230.0;
+                section: (index) => if (model.get(index).rocky) "Rocky" else "Giants and dwarfs";
+                for (planet in model) ListItem {
+                    text: planet.name;
+                    detail: $"{planet.distance} million km";
+                    icon: if (planet.rocky) "globe" else "sun";
+                }
+            }
+        }
+        GroupBox {
+            title: "GridView";
+            layout.fillWidth: true;
+            layout.minimumWidth: 140.0;
+            layout.fillHeight: true;
+            Label { id: chosenShade; text: $"Shade {shades.currentIndex}"; style: TextStyle::Caption; }
+            GridView {
+                id: shades;
+                layout.fillWidth: true;
+                layout.fillHeight: true;
+                layout.preferredHeight: 230.0;
+                cellWidth: 42.0;
+                cellHeight: 42.0;
+                fillWidth: true;
+                currentIndex: 3;
+                for (shade in range(0, 100000)) ui::Rectangle {
+                    accessibleName: $"Shade {shade}";
+                    radius: 4.0;
+                    scale: 0.85;
+                    color: theme.accent.mix(theme.warning, (shade % 24).toReal() / 24.0);
+                }
+            }
+        }
+    }
+    ui::RowLayout {
+        spacing: theme.spacingLarge;
+        GroupBox {
+            title: "TreeView";
+            layout.preferredWidth: 220.0;
+            layout.minimumWidth: 140.0;
+            layout.fillHeight: true;
+            TreeView {
+                id: bodyTree;
+                layout.fillWidth: true;
+                layout.fillHeight: true;
+                layout.preferredHeight: 200.0;
+                for (body in bodies) ListItem { text: body.name; }
+            }
+        }
+        GroupBox {
+            title: "TableView";
+            layout.fillWidth: true;
+            layout.fillHeight: true;
+            layout.minimumWidth: 200.0;
+            TableView {
+                id: planetTable;
+                layout.fillWidth: true;
+                layout.fillHeight: true;
+                layout.preferredHeight: 200.0;
+                selectionMode: ui::SelectionMode::Multiple;
+                sortColumn: 0;
+                ui::TableColumn { title: "Name"; stretch: 1.0; minimumWidth: 120.0; sortable: true; }
+                ui::TableColumn { title: "Distance"; width: 130.0; alignment: ui::Alignment::End; sortable: true; }
+                ui::TableColumn { title: "Moons"; width: 100.0; alignment: ui::Alignment::End; sortable: true; }
+                for (planet in byName) {
+                    Label { text: planet.name; }
+                    Label { text: $"{planet.distance}"; }
+                    Label { text: $"{planet.moons}"; }
+                }
+                onSorted(column, descending) {
+                    if (column == 0) {
+                        byName.sortBy((planet) => planet.name, descending);
+                    }
+                    elif (column == 1) {
+                        byName.sortBy((planet) => planet.distance, descending);
+                    }
+                    else {
+                        byName.sortBy((planet) => planet.moons, descending);
+                    }
+                }
+            }
+        }
+    }
+}
+
+// U05: the images in their fill modes, the icons, the paths and the layers with their effects.
+component ImagesPage : Page {
+    GroupBox {
+        title: "Image";
+        layout.fillWidth: true;
+        ui::Flow {
+            id: modes;
+            layout.fillWidth: true;
+            spacing: theme.spacing;
+            for (i, mode in fillModes) ui::Column {
+                spacing: theme.spacingSmall;
+                ui::Rectangle {
+                    width: 96.0;
+                    height: 80.0;
+                    radius: theme.radiusSmall;
+                    color: theme.control;
+                    clip: true;
+                    ui::Image {
+                        anchors.fill: parent;
+                        source: if (mode == ui::FillMode::Tile) "images/heart.png" else "images/landscape.jpg";
+                        fillMode: mode;
+                        smooth: mode != ui::FillMode::Tile;
+                    }
+                }
+                Label { text: fillNames[i]; style: TextStyle::Caption; }
+            }
+        }
+        ui::Row {
+            spacing: theme.spacingLarge;
+            ui::Image {
+                source: "images/landscape.jpg";
+                width: 64.0;
+                height: 64.0;
+                fillMode: ui::FillMode::Fill;
+                radius: 32.0;
+            }
+            ui::Image { source: "images/heart.png"; width: 64.0; height: 64.0; smooth: false; }
+            ui::Image { source: "images/badge.svg"; width: 24.0; height: 24.0; }
+            ui::Image { source: "images/badge.svg"; width: 64.0; height: 64.0; }
+            ui::Image {
+                source: "images/frame.png";
+                width: 160.0;
+                height: 64.0;
+                fillMode: ui::FillMode::NinePatch;
+                slice: 8.0;
+                ui::Text { anchors.centerIn: parent; text: "Nine-patch"; color: ui::color("#7a4f1c"); }
+            }
+        }
+    }
+    GroupBox {
+        title: "Icon";
+        layout.fillWidth: true;
+        ui::Row {
+            spacing: theme.spacing;
+            Button { text: "Save"; icon: "save"; primary: true; }
+            Button { text: "Search"; icon: "search"; }
+            Button { text: ""; icon: "settings"; accessibleName: "Settings"; }
+            ToolButton { text: "Bold"; icon: "bold"; checkable: true; checked: true; }
+            ToolButton { text: ""; icon: "trash-2"; accessibleName: "Delete"; }
+        }
+        ui::Flow {
+            id: icons;
+            layout.fillWidth: true;
+            spacing: theme.spacing;
+            for (name in ui::icons()) ui::Icon { source: name; width: 20.0; height: 20.0; color: theme.text; }
+        }
+        Label { text: $"{ui::icons().length()} built-in icons, from Lucide"; style: TextStyle::Caption; }
+    }
+    GroupBox {
+        title: "Path";
+        layout.fillWidth: true;
+        ui::RowLayout {
+            spacing: theme.spacingLarge;
+            ui::Path {
+                data: "M 24 2 L 30 18 L 46 18 L 33 28 L 38 45 L 24 35 L 10 45 L 15 28 L 2 18 L 18 18 Z";
+                fill: theme.accent;
+                stroke: theme.text;
+                strokeWidth: lineWidth.value;
+                joinStyle: ui::JoinStyle::Round;
+            }
+            ui::Path {
+                data: "M 2 30 C 22 0, 40 60, 60 30 S 100 0, 118 30";
+                stroke: theme.accent;
+                strokeWidth: lineWidth.value;
+                capStyle: ui::CapStyle::Round;
+                dashes: if (dashed.checked) [8.0, 6.0] else [];
+            }
+            ui::Path {
+                data: "M 24 4 A 20 20 0 1 1 23.9 4";
+                stroke: theme.text;
+                strokeWidth: lineWidth.value;
+                capStyle: ui::CapStyle::Round;
+                dashes: if (dashed.checked) [2.0, 6.0] else [];
+            }
+            ui::ColumnLayout {
+                layout.fillWidth: true;
+                Label { text: $"Width {lineWidth.value:.1}"; style: TextStyle::Caption; }
+                Slider {
+                    id: lineWidth;
+                    layout.fillWidth: true;
+                    minimum: 0.5;
+                    maximum: 8.0;
+                    value: 2.0;
+                    accessibleName: "Width";
+                }
+                Switch { id: dashed; text: "Dashes"; }
+            }
+        }
+    }
+    GroupBox {
+        title: "Layer";
+        layout.fillWidth: true;
+        ui::RowLayout {
+            spacing: theme.spacingLarge;
+            ui::Layer {
+                id: card;
+                width: 180.0;
+                height: 112.0;
+                opacity: groupOpacity.value;
+                radius: rounding.value;
+                blur: blurring.value;
+                saturation: coloring.value;
+                shadow: if (shadowed.checked) ui::Shadow(color: ui::color("#00000066"), y: 4.0, blur: 12.0) else none;
+
+                ui::Image { anchors.fill: parent; source: "images/landscape.jpg"; fillMode: ui::FillMode::Fill; }
+                ui::Rectangle { x: 16.0; y: 56.0; width: 96.0; height: 40.0; radius: 6.0; color: ui::color("#e64980"); }
+                ui::Rectangle { x: 64.0; y: 40.0; width: 96.0; height: 40.0; radius: 6.0; color: ui::color("#4dabf7"); }
+            }
+            ui::GridLayout {
+                columns: 2;
+                columnSpacing: theme.spacing;
+                layout.fillWidth: true;
+                Label { text: "Opacity"; }
+                Slider { id: groupOpacity; layout.fillWidth: true; value: 0.85; accessibleName: "Opacity"; }
+                Label { text: "Radius"; }
+                Slider { id: rounding; layout.fillWidth: true; maximum: 56.0; value: 16.0; accessibleName: "Radius"; }
+                Label { text: "Blur"; }
+                Slider { id: blurring; layout.fillWidth: true; maximum: 8.0; accessibleName: "Blur"; }
+                Label { text: "Saturation"; }
+                Slider { id: coloring; layout.fillWidth: true; maximum: 2.0; value: 1.0; accessibleName: "Saturation"; }
+                Label { text: ""; }
+                Switch { id: shadowed; text: "Shadow"; checked: true; }
+            }
+        }
+    }
+}
+
+// U15: the curves of the animations, a spring, a sequence, what turns by itself.
+component MotionPage : Page {
+    property arrived : bool = false;
+    property far : bool = false;
+    property pulses : int = 0;
+
+    GroupBox {
+        title: "Curves";
+        layout.fillWidth: true;
+        ui::RowLayout {
+            spacing: theme.spacingLarge;
+            Button { id: play; text: if (arrived) "Back" else "Play"; onClicked { arrived = !arrived; } }
+            // Of the appearance: everything ends at once.
+            Switch {
+                id: reduced;
+                text: "Reduced motion";
+                checked: appearance.reducedMotion;
+                onToggled(on) {
+                    appearance.motion = if (on) ui::MotionPreference::Reduced else ui::MotionPreference::System;
+                }
+            }
+        }
+        for (curve in curves) ui::Item {
+            id: lane;
+            layout.fillWidth: true;
+            implicitHeight: 24.0;
+            Label { id: curveName; width: 96.0; text: curve; style: TextStyle::Caption; }
+            // Room after it for the curves that go beyond their end (back, elastic).
+            ui::Rectangle {
+                anchors.left: curveName.right;
+                anchors.right: parent.right;
+                anchors.rightMargin: 48.0;
+                anchors.verticalCenter: parent.verticalCenter;
+                height: 2.0;
+                color: theme.border;
+            }
+            ui::Rectangle {
+                id: runner;
+                width: 16.0;
+                height: 16.0;
+                radius: 8.0;
+                anchors.verticalCenter: parent.verticalCenter;
+                color: theme.accent;
+                // From the start of the track to its end along the curve: every change of x is animated.
+                x: (if (arrived) lane.width - 48.0 else 96.0) - self.width / 2.0;
+                behavior x: ui::Ease(900, curve);
+            }
+        }
+    }
+    GroupBox {
+        title: "Spring";
+        layout.fillWidth: true;
+        ui::RowLayout {
+            layout.fillWidth: true;
+            spacing: theme.spacing;
+            Button { id: move; text: "Move"; onClicked { far = !far; } }
+            Label { text: "Bounce"; }
+            Slider {
+                id: bounce;
+                minimum: 0.0;
+                maximum: 0.8;
+                value: 0.3;
+                layout.fillWidth: true;
+                accessibleName: "Bounce";
+            }
+        }
+        ui::Item {
+            id: springLane;
+            layout.fillWidth: true;
+            implicitHeight: 32.0;
+            ui::Rectangle {
+                width: 32.0;
+                height: 32.0;
+                radius: theme.radius;
+                color: theme.accent;
+                x: if (far) springLane.width - self.width else 0.0;
+                // A move while it moves keeps its velocity.
+                behavior x: ui::Spring(600, bounce.value);
+            }
+        }
+    }
+    GroupBox {
+        title: "Animations";
+        layout.fillWidth: true;
+        ui::RowLayout {
+            spacing: theme.spacingLarge;
+            Button { id: pulseButton; text: "Pulse"; onClicked { pulse.restart(); } }
+            ui::Item {
+                implicitWidth: 64.0;
+                implicitHeight: 64.0;
+                ui::Rectangle {
+                    id: dot;
+                    anchors.centerIn: parent;
+                    width: 32.0;
+                    height: 32.0;
+                    radius: 16.0;
+                    color: theme.accent;
+                }
+            }
+            Label { text: $"Pulses: {pulses}"; }
+        }
+        // U21b: a row of its own, so that the page fits a narrow window.
+        ui::RowLayout {
+            spacing: theme.spacingLarge;
+            Switch { id: turning; text: "Turn"; checked: true; }
+            ui::Item {
+                implicitWidth: 64.0;
+                implicitHeight: 64.0;
+                ui::Rectangle {
+                    id: square;
+                    anchors.centerIn: parent;
+                    width: 36.0;
+                    height: 36.0;
+                    radius: theme.radiusSmall;
+                    color: theme.accent;
+                    opacity: if (turning.checked) 1.0 else 0.4;
+                    behavior opacity: ui::Ease(theme.duration, theme.curve);
+                }
+            }
+        }
+        Label {
+            text: "The square turns on the render thread: nothing in the script reads its rotation.";
+            style: TextStyle::Caption;
+            wrap: ui::TextWrap::Word;
+            layout.fillWidth: true;
+        }
+    }
+    // Bigger, then back with a bounce: the parts one after the other.
+    ui::SequentialAnimation {
+        id: pulse;
+        ui::NumberAnimation { target: dot.scale; to: 1.6; duration: 150; curve: "out-quad"; }
+        ui::NumberAnimation { target: dot.scale; to: 1.0; duration: 700; curve: "out-elastic"; }
+        onFinished { pulses += 1; }
+    }
+    // Forever, while the switch is on and the page is seen.
+    ui::NumberAnimation {
+        target: square.rotation;
+        from: 0.0;
+        to: 360.0;
+        duration: 2400;
+        curve: "linear";
+        loops: ui::Animation::forever;
+        running: turning.checked && this.shown;
+    }
+}
+
+component TextsPage : Page {
+    GroupBox {
+        id: styles;
+        title: "Label";
+        layout.fillWidth: true;
+        Label { text: "Heading"; style: TextStyle::Heading; }
+        Label { text: "Title"; style: TextStyle::Title; }
+        Label { text: "Subtitle"; style: TextStyle::Subtitle; }
+        Label { text: "Body, the text of everything else"; }
+        Label { text: "Caption, what matters less"; style: TextStyle::Caption; }
+        Label { text: "Disabled"; enabled: false; }
+    }
+    GroupBox {
+        title: "Colors";
+        layout.fillWidth: true;
+        Label { text: "A link"; color: theme.accentText; }
+        Label { text: "An error"; color: theme.error; }
+        Label { text: "A warning"; color: theme.warning; }
+        Label { text: "It worked"; color: theme.success; }
+    }
+    // Text is UTF-8: what the font of the theme has not comes from the fonts of the system (headless, only Inter is there).
+    GroupBox {
+        id: japanese;
+        title: "日本語";
+        layout.fillWidth: true;
+        Label { text: "おはようございます。今日はいい天気ですね。"; style: TextStyle::Title; }
+        Label { text: "ひらがな　カタカナ　漢字　ﾊﾝｶｸ　ＡＢＣ　１２３"; }
+        Label {
+            layout.fillWidth: true;
+            text: "この文章は、漢字とかな、Latin文字、数字の123を混ぜて、行の折り返しを確かめるためのものです。窓の幅を変えると、行の分かれ方も変わります。句読点や閉じ括弧は「行の先頭」に来ません。";
+            wrap: ui::TextWrap::Word;
+        }
+        ui::Flow {
+            layout.fillWidth: true;
+            spacing: theme.spacing;
+            Button { id: saveJapanese; text: "保存"; primary: true; }
+            Button { text: "キャンセル"; }
+            CheckBox { text: "通知を受け取る"; checked: true; }
+            Switch { text: "音を出す"; }
+        }
+    }
+    GroupBox {
+        id: scripts;
+        title: "Other scripts";
+        layout.fillWidth: true;
+        ui::GridLayout {
+            columns: 2;
+            columnSpacing: theme.spacingLarge;
+            rowSpacing: theme.spacing;
+            for (sample in samples) for (part in [sample.0, sample.1]) Label {
+                layout.fillWidth: part == sample.1;
+                text: part;
+                style: if (part == sample.0) TextStyle::Caption else TextStyle::Body;
+            }
+        }
+    }
+}
+
+// U24: a window of its own, which the user goes back from by closing it.
+component AboutWindow : controls::Window {
+    title: "About the gallery";
+    width: 340.0;
+    height: 150.0;
+    resizable: false;
+
+    ui::ColumnLayout {
+        anchors.fill: parent;
+        anchors.margins: theme.pagePadding;
+        spacing: theme.spacing;
+        Label { layout.fillWidth: true; text: "Every control of the library."; style: TextStyle::Subtitle; }
+        Label {
+            layout.fillWidth: true;
+            text: "The gallery cannot be used while this window is open.";
+            wrap: ui::TextWrap::Word;
+        }
+        Button { text: "Close"; layout.horizontalAlignment: ui::Alignment::End; onClicked { this.close(); } }
+    }
+}
+
+component DialogsPage : Page {
+    property city : int = 1;
+    property told : string = "Nothing asked yet";
+    property fileName : string = "notes.txt";
+
+    GroupBox {
+        title: "ComboBox";
+        layout.fillWidth: true;
+        ui::Flow {
+            layout.fillWidth: true;
+            spacing: theme.spacing;
+            ComboBox {
+                id: cities;
+                options: [
+                    "Amsterdam",
+                    "Bologna",
+                    "Copenhagen",
+                    "Dublin",
+                    "Edinburgh",
+                    "Florence",
+                    "Geneva",
+                    "Helsinki",
+                    "Istanbul",
+                    "Kyoto",
+                    "Lisbon",
+                    "Madrid"
+                ];
+                current: city;
+                accessibleName: "City";
+                onActivated(index) { city = index; }
+            }
+            ComboBox {
+                id: fruit;
+                editable: true;
+                placeholder: "A fruit, or another";
+                options: ["Apple", "Banana", "Cherry", "Peach"];
+            }
+            ComboBox { options: ["Never"]; current: 0; enabled: false; accessibleName: "Reminders"; }
+        }
+        Label { id: cityTold; text: $"To {cities.currentText}"; style: TextStyle::Caption; }
+    }
+    GroupBox {
+        title: "Tooltips and popups";
+        layout.fillWidth: true;
+        ui::RowLayout {
+            spacing: theme.spacing;
+            ToolButton { id: saver; text: ""; icon: "save"; toolTip: "Save the file"; }
+            ToolButton { text: ""; icon: "printer"; toolTip: "Print it"; }
+            Button {
+                id: more;
+                text: "More";
+                onClicked { panel.opened = !panel.opened; }
+                ui::Popup {
+                    id: panel;
+                    Frame {
+                        color: theme.raised;
+                        shadows: [ui::Shadow(color: theme.shadow, y: 4.0, blur: 14.0)];
+                        Label { text: "Anything goes in a popup"; }
+                        Switch { text: "Even a switch"; checked: true; }
+                    }
+                }
+            }
+        }
+    }
+    GroupBox {
+        title: "Dialogs";
+        layout.fillWidth: true;
+        ui::Flow {
+            layout.fillWidth: true;
+            spacing: theme.spacing;
+            Button { id: renamer; text: "Rename..."; onClicked { newName.text = fileName; rename.open(); } }
+            Button { id: deleter; text: "Delete..."; onClicked { sure.open(); } }
+            Button { id: drawerButton; text: "Drawer"; onClicked { places.open(); } }
+            Button { id: opener; text: "Open a file..."; onClicked { chooser.open(); } }
+            Button { id: aboutButton; text: "About"; onClicked { about(); } }
+        }
+        Label { id: answer; text: told; }
+    }
+
+    // A window that belongs to the one of the gallery, which waits for it.
+    private fun about() {
+        const window = AboutWindow();
+        window.parent = ui::windowOf(this);
+        window.modal = true;
+    }
+
+    Dialog {
+        id: rename;
+        title: "Rename the file";
+        acceptable: newName.text.trim() != "";
+        TextField { id: newName; layout.fillWidth: true; placeholder: "A name"; }
+        onAccepted { fileName = newName.text.trim(); told = $"It is {fileName} now"; }
+        onRejected { told = "The name stays"; }
+    }
+    MessageBox {
+        id: sure;
+        title: $"Delete {fileName}?";
+        text: "It cannot be undone.";
+        level: ui::MessageLevel::Warning;
+        buttons: [DialogButton::No, DialogButton::Yes];
+        onAccepted { told = "Deleted"; }
+        onRejected { told = "Kept"; }
+    }
+    Drawer {
+        id: places;
+        Label { text: "Places"; style: TextStyle::Subtitle; }
+        for (place in ["Home", "Work", "Archive"]) Button {
+            layout.fillWidth: true;
+            text: place;
+            flat: true;
+            onClicked { told = place; places.close(); }
+        }
+    }
+    // The one of the system.
+    ui::FileDialog {
+        id: chooser;
+        title: "Open a file";
+        filters: [("Texts", ["txt", "md"]), ("All files", ["*"])];
+        onAccepted(paths) { told = paths[0]; }
+        onRejected { told = "No file chosen"; }
+    }
+}
+
+// U25: a small editor with its menus, the actions they share with the toolbar, and a context menu.
+component MenusPage : Page {
+    property done : string = "Nothing done yet";
+    property zoom : int = 100;
+    property saves : int = 0;
+
+    ui::Action {
+        id: newFile;
+        text: "&New";
+        icon: "file-plus";
+        shortcut: ui::StandardKey::New;
+        onTriggered { done = "New"; }
+    }
+    ui::Action {
+        id: openFile;
+        text: "&Open...";
+        icon: "folder-open";
+        shortcut: ui::StandardKey::Open;
+        onTriggered { done = "Open"; }
+    }
+    ui::Action {
+        id: save;
+        text: "&Save";
+        icon: "save";
+        shortcut: ui::StandardKey::Save;
+        onTriggered {
+            saves += 1;
+            done = $"Saved {saves}";
+        }
+    }
+    ui::Action { id: bold; text: "&Bold"; icon: "bold"; shortcut: ui::StandardKey::Bold; checkable: true; }
+    ui::Action { id: italic; text: "&Italic"; icon: "italic"; shortcut: ui::StandardKey::Italic; checkable: true; }
+    ui::Action { id: wrap; text: "&Wrap lines"; checkable: true; checked: true; }
+    ui::Action {
+        id: zoomIn;
+        text: "Zoom &in";
+        shortcut: ui::StandardKey::ZoomIn;
+        enabled: zoom < 200;
+        onTriggered { zoom += 25; }
+    }
+    ui::Action {
+        id: zoomOut;
+        text: "Zoom &out";
+        shortcut: ui::StandardKey::ZoomOut;
+        enabled: zoom > 50;
+        onTriggered { zoom -= 25; }
+    }
+
+    Frame {
+        id: editor;
+        layout.fillWidth: true;
+        padding: 0.0;
+        spacing: 0.0;
+
+        MenuBar {
+            id: bar;
+            Menu {
+                title: "&File";
+                MenuItem { action: newFile; }
+                MenuItem { action: openFile; }
+                MenuItem {
+                    text: "Open &recent";
+                    Menu {
+                        for (name in ["notes.txt", "letters.txt", "todo.txt"]) MenuItem {
+                            text: name;
+                            onTriggered { done = $"Open {name}"; }
+                        }
+                    }
+                }
+                MenuSeparator { }
+                MenuItem { action: save; }
+                MenuItem { text: "Save &as..."; shortcut: ui::shortcutText(ui::StandardKey::SaveAs); enabled: false; }
+            }
+            Menu {
+                title: "F&ormat";
+                MenuItem { action: bold; }
+                MenuItem { action: italic; }
+                MenuSeparator { }
+                MenuItem { action: wrap; }
+            }
+            Menu {
+                title: "&View";
+                MenuItem { action: zoomIn; }
+                MenuItem { action: zoomOut; }
+                MenuItem { text: "&Actual size"; onTriggered { zoom = 100; } }
+            }
+        }
+        ToolBar {
+            layout.fillWidth: true;
+            ToolButton { action: newFile; text: ""; }
+            ToolButton { id: saveButton; action: save; text: ""; }
+            Separator { orientation: ui::Orientation::Vertical; layout.margins: theme.spacingSmall; }
+            ToolButton { id: boldButton; action: bold; text: ""; }
+            ToolButton { action: italic; text: ""; }
+        }
+        ui::Rectangle {
+            id: sheet;
+            layout.fillWidth: true;
+            layout.margins: theme.spacing;
+            implicitHeight: 4.0 * theme.controlHeight;
+            radius: theme.radius;
+            color: theme.surface;
+            borderWidth: theme.borderWidth;
+            borderColor: theme.border;
+            focusPolicy: ui::FocusPolicy::Strong;
+
+            onContextMenu(event) { sheetMenu.openAt(event.x, event.y); }
+
+            Label {
+                anchors.centerIn: parent;
+                text: "Right-click here, or press the key Menu";
+                fontWeight: if (bold.checked) 700 else theme.fontWeight;
+                italic: italic.checked;
+                style: TextStyle::Caption;
+            }
+            Menu {
+                id: sheetMenu;
+                MenuItem { action: bold; }
+                MenuItem { action: italic; }
+                MenuSeparator { }
+                MenuItem { text: "&Reset the zoom"; onTriggered { zoom = 100; } }
+            }
+        }
+    }
+    Label { id: menusTold; text: $"{done}, zoom {zoom}%"; }
+    TextField { id: menuField; placeholder: "A field has its own menu"; }
+}
+
+// U26: the rows of two lists dragged within them and from one to the other (`dragdrop.ikui`), a card dragged onto a box,
+// the files and texts of other applications.
+component DragPage : Page {
+    public const todo : ui::ListModel<dragdrop::Task> = ui::ListModel(
+        [dragdrop::Task("Write the report"), dragdrop::Task("Call the bank"), dragdrop::Task("Buy coffee")]
+    );
+    public const done : ui::ListModel<dragdrop::Task> = ui::ListModel([dragdrop::Task("Water the plants")]);
+    property delivered : int = 0;
+    property dropped : string = "Nothing dropped yet";
+
+    GroupBox {
+        title: "Lists";
+        layout.fillWidth: true;
+        ui::RowLayout {
+            layout.fillWidth: true;
+            spacing: theme.spacingLarge;
+            dragdrop::TaskList {
+                id: todoList;
+                name: "todo";
+                layout.fillWidth: true;
+                layout.preferredHeight: 4.0 * theme.controlHeight;
+                tasks: todo;
+                accessibleName: "To do";
+            }
+            dragdrop::TaskList {
+                id: doneList;
+                name: "done";
+                layout.fillWidth: true;
+                layout.preferredHeight: 4.0 * theme.controlHeight;
+                tasks: done;
+                accessibleName: "Done";
+            }
+        }
+        Label {
+            layout.fillWidth: true;
+            text: "Drag a row to another place, or to the other list (with Ctrl: a copy).";
+            style: TextStyle::Caption;
+            wrap: ui::TextWrap::Word;
+        }
+    }
+    GroupBox {
+        title: "An item dragged";
+        layout.fillWidth: true;
+        ui::RowLayout {
+            spacing: theme.spacingLarge;
+            // Dragged with the mouse; clicked (or with the keyboard), delivered at once.
+            Button {
+                id: parcel;
+                text: "Parcel";
+                icon: "box";
+                onClicked { delivered += 1; }
+                ui::Drag { data: ui::MimeData(text: "A parcel").withText("application/x-gallery-parcel", "parcel"); }
+            }
+            ui::Rectangle {
+                id: box;
+                implicitWidth: 180.0;
+                implicitHeight: 56.0;
+                radius: theme.radius;
+                color: if (boxDrop.containsDrag) theme.accent.mix(theme.surface, 0.8) else theme.surface;
+                borderWidth: theme.borderWidth;
+                borderColor: if (boxDrop.containsDrag) theme.accent else theme.border;
+                Label { id: boxTold; anchors.centerIn: parent; text: $"Delivered: {delivered}"; }
+                ui::DropArea {
+                    id: boxDrop;
+                    anchors.fill: parent;
+                    keys: ["application/x-gallery-parcel"];
+                    onDropped(_e) { delivered += 1; }
+                }
+            }
+        }
+    }
+    GroupBox {
+        title: "From other applications";
+        layout.fillWidth: true;
+        ui::Rectangle {
+            id: outside;
+            layout.fillWidth: true;
+            implicitHeight: 2.0 * theme.controlHeight;
+            radius: theme.radius;
+            color: if (outsideDrop.containsDrag) theme.accent.mix(theme.surface, 0.85) else theme.surface;
+            borderWidth: theme.borderWidth;
+            borderColor: theme.border;
+            Label {
+                id: droppedTold;
+                anchors.centerIn: parent;
+                text: dropped;
+                elide: ui::TextElide::Middle;
+                width: parent.width - 2.0 * theme.spacing;
+                alignment: ui::TextAlign::Center;
+            }
+            ui::DropArea {
+                id: outsideDrop;
+                anchors.fill: parent;
+                keys: ["text/uri-list", "text/plain"];
+                onDropped(e) {
+                    dropped =
+                        if (e.data.files.length() > 0)
+                            $"Files: {e.data.files.map((file) => path::basename(file)).join(", ")}"
+                        else $"Text: {e.data.text ?? ""}";
+                }
+            }
+        }
+        Label {
+            layout.fillWidth: true;
+            text: "Drop files from the file manager, or a text from another application.";
+            style: TextStyle::Caption;
+            wrap: ui::TextWrap::Word;
+        }
+    }
+}
+
+// U27: what the application shows outside its windows: an icon in the tray (while the switch is on: an application with
+// one does not quit with its last window), a notification, the badge, the progress on the icon of the window.
+component DesktopPage : Page {
+    property trayShown : bool = false;
+    property answer : string = "No notification yet";
+    property badge : int = 0;
+
+    GroupBox {
+        title: "Tray";
+        layout.fillWidth: true;
+        Switch { id: traySwitch; text: "An icon in the tray"; checked: trayShown; onToggled(on) { trayShown = on; } }
+        if (trayShown) ui::TrayIcon {
+            icon: "bell";
+            toolTip: "Gallery";
+            Menu {
+                MenuItem { text: "&Hello"; onTriggered { answer = "Hello from the tray"; } }
+                MenuSeparator { }
+                MenuItem { text: "&Hide the icon"; onTriggered { trayShown = false; } }
+            }
+        }
+    }
+    GroupBox {
+        title: "Notification";
+        layout.fillWidth: true;
+        ui::RowLayout {
+            spacing: theme.spacing;
+            Button { id: notifyButton; text: "Notify"; icon: "bell"; onClicked { told.show(); } }
+            Label { id: answerTold; text: answer; }
+        }
+        ui::Notification {
+            id: told;
+            title: "From the gallery";
+            body: "A notification of the system.";
+            actions: ["Open"];
+            onAction(button) { answer = $"Chosen: {button}"; }
+        }
+    }
+    GroupBox {
+        title: "Badge and progress";
+        layout.fillWidth: true;
+        ui::GridLayout {
+            columns: 2;
+            columnSpacing: theme.spacingLarge;
+            rowSpacing: theme.spacing;
+            Label { text: "Badge"; }
+            SpinBox {
+                id: badgeBox;
+                minimum: 0;
+                maximum: 99;
+                value: badge;
+                accessibleName: "Badge";
+                onModified(n) { badge = n; ui::setBadge(n); }
+            }
+            Label { text: "Progress"; }
+            Slider {
+                id: progressSlider;
+                layout.preferredWidth: 200.0;
+                maximum: 1.0;
+                accessibleName: "Progress";
+                onMoved(v) {
+                    const window = ui::windowOf(this);
+
+                    if (window != none) {
+                        window.taskbarProgress = v;
+                        window.taskbarProgressState =
+                            if (v > 0.0) ui::ProgressState::Normal else ui::ProgressState::None;
+                    }
+                }
+            }
+        }
+    }
+}
+
+export component Gallery : controls::Window {
+    title: "Gallery";
+    width: 940.0;
+    height: 720.0;
+    minimumWidth: 640.0;
+    minimumHeight: 320.0;
+
+    ui::RowLayout {
+        anchors.fill: parent;
+        layoutDirection:
+            if (settings.rightToLeft) ui::LayoutDirection::RightToLeft else ui::LayoutDirection::LeftToRight;
+
+        ui::ColumnLayout {
+            TabBar {
+                id: pages;
+                layout.leftMargin: theme.pagePadding;
+                layout.rightMargin: theme.pagePadding;
+                layout.topMargin: theme.spacing;
+                tabs: [
+                    "Buttons",
+                    "Choices",
+                    "Values",
+                    "Fields",
+                    "Containers",
+                    "Lists",
+                    "Texts",
+                    "Images",
+                    "Motion",
+                    "Dialogs",
+                    "Menus",
+                    "Drag and drop",
+                    "Desktop"
+                ];
+            }
+            ui::StackLayout {
+                currentIndex: pages.currentIndex;
+                ButtonsPage { }
+                ChoicesPage { }
+                ValuesPage { }
+                FieldsPage { }
+                ContainersPage { }
+                ListsPage { }
+                TextsPage { }
+                ImagesPage { }
+                MotionPage { }
+                DialogsPage { }
+                MenusPage { }
+                DragPage { }
+                DesktopPage { }
+            }
+        }
+        Settings { id: settings; layout.preferredWidth: 220.0; layout.fillHeight: true; layout.fillWidth: false; }
+    }
+}

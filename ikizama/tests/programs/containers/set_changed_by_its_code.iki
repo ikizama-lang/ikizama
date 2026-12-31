@@ -1,0 +1,179 @@
+// expect-output: xs.contains(K(2)) = true; add: E0511; remove: E0511; clear: E0511; move: E0511; panic: E0513\n
+// expect-output: xs.add(K(3)) = false; add: E0511; remove: E0511; clear: E0511; move: E0511; panic: E0513\n
+// expect-output: xs.add(K(9)) = true; add: E0511; remove: E0511; clear: E0511; move: E0511; panic: E0513\n
+// expect-output: xs.remove(K(3)) = true; add: E0511; remove: E0511; clear: E0511; move: E0511; panic: E0513\n
+// expect-output: xs == other = true; add: false; remove: false; clear: false; panic: E0513\n
+// expect-output: other == xs = true; add: E0511; remove: E0511; clear: E0511; move: E0511; panic: E0513\n
+// expect-output: xs = {5, 3, 1, 4, 2}; add: {5, 3, 1, 4, 2, 52, 55}; remove: {5, 3, 1, 2}; clear: {5, 3}; move: {5, 3, 4, 2, 1}; panic: E0513\n
+// expect-output: xs.union(other) = {5, 3, 1, 4, 2}; add: E0511; remove: E0511; clear: E0511; move: E0511; panic: E0513\n
+// expect-output: other.union(xs) = {5, 3, 1, 4, 2}; add: E0511; remove: E0511; clear: E0511; move: E0511; panic: E0513\n
+// expect-output: xs.intersection(other) = {5, 3, 1, 4, 2}; add: E0511; remove: E0511; clear: E0511; move: E0511; panic: E0513\n
+// expect-output: other.intersection(xs) = {5, 3, 1, 4, 2}; add: E0511; remove: E0511; clear: E0511; move: E0511; panic: E0513\n
+// expect-output: xs.difference(other) = {}; add: E0511; remove: E0511; clear: E0511; move: E0511; panic: E0513\n
+// expect-output: other.difference(xs) = {}; add: E0511; remove: E0511; clear: E0511; move: E0511; panic: E0513\n
+// expect-output: xs.isSubsetOf(other) = true; add: E0511; remove: E0511; clear: E0511; move: E0511; panic: E0513\n
+// expect-output: other.isSubsetOf(xs) = true; add: E0511; remove: E0511; clear: E0511; move: E0511; panic: E0513\n
+// expect-output: xs.toList() = [5, 3, 1, 4, 2]; panic: E0513\n
+// expect-output: xs.map((x) => hit(x)) = [5, 3, 1, 4, 2]; add: E0511; remove: E0511; clear: E0511; move: E0511; panic: E0513\n
+// expect-output: xs.filter((x) => hit(x) > 2) = {5, 3, 4}; add: E0511; remove: E0511; clear: E0511; move: E0511; panic: E0513\n
+// expect-output: xs.sorted() = [1, 2, 3, 4, 5]; panic: E0513\n
+// expect-output: xs.min() = 1; add: E0511; remove: E0511; clear: E0511; move: E0511; panic: E0513\n
+// expect-output: xs.max() = 5; add: E0511; remove: E0511; clear: E0511; move: E0511; panic: E0513\n
+// expect-output: xs.removeIf((x) => hit(x) > 2) = 3; add: E0511; remove: E0511; clear: E0511; move: E0511; panic: E0513\n
+// expect-output: xs.reduce(0, (t, x) => t + hit(x)) = 15; add: E0511; remove: E0511; clear: E0511; move: E0511; panic: E0513\n
+// expect-output: xs.join(',') = 5,3,1,4,2; add: E0511; remove: E0511; clear: E0511; move: E0511; panic: E0513\n
+// expect-output: xs.partition((x) => hit(x) > 2) = ([5, 3, 4], [1, 2]); add: E0511; remove: E0511; clear: E0511; move: E0511; panic: E0513\n
+// expect-output: xs.sortedBy((x) => hit(x)) = [1, 2, 3, 4, 5]; panic: E0513\n
+// expect-output: for (x in xs) ( hit(x); ) = done; add: E0511; remove: E0511; clear: E0511; move: E0511; panic: E0513\n
+// T91: every operation of a set that runs code of the program (a function given to it, or `equals`, `compare`, `hash`
+// and `toString` of the elements) while this code adds, removes, reorders, raises an error, allocates or prints the
+// same container: a result, or an error with its code; never a crash.
+import io;
+
+const ACTIONS = ["nothing", "add", "remove", "clear", "move", "panic", "allocate", "print"];
+var action = "nothing";
+var calls = 0;
+var busy = false;
+const junk : list<string> = [];
+const xs : set<K> = {};
+const other : set<K> = {};
+
+// What the code called by the operation does at its second call, and then every three.
+fun mischief() {
+    if (busy) {
+        return;
+    }
+
+    calls += 1;
+
+    if (calls % 3 != 2) {
+        return;
+    }
+
+    busy = true;
+
+    try {
+        match (action) {
+            "add" => { xs.add(K(50 + calls)); }
+            "remove" => { xs.remove(K(4)); }
+            "clear" => { xs.clear(); }
+            "move" => { xs.remove(K(1)); xs.add(K(1)); }
+            "panic" => { panic("mischief"); }
+            "allocate" => { junk.push($"{calls}" + "y".repeat(50)); }
+            "print" => { junk.push($"{xs}"); }
+            _ => {}
+        }
+    } finally {
+        busy = false;
+    }
+}
+
+fun hit(x : K) : int {
+    mischief();
+    return x.n;
+}
+
+#[implements(equatable, ordered, key, printable)]
+class K {
+    public const n : int;
+
+    fun init(n : int) {
+        this.n = n;
+    }
+
+    fun equals(other : K) : bool {
+        mischief();
+        return this.n == other.n;
+    }
+
+    fun compare(other : K) : int {
+        mischief();
+        return this.n - other.n;
+    }
+
+    fun hash() : int {
+        mischief();
+        return this.n % 2;
+    }
+
+    fun toString() : string {
+        mischief();
+        return $"{this.n}";
+    }
+}
+
+for (n in [5, 3, 1, 4, 2, 3]) {
+    other.add(K(n));
+}
+
+// A line for the operation: the result when the code does nothing, then the actions with another one.
+fun report(name : string, f : () -> string) {
+    var expected = "";
+    var line = name;
+
+    for (now in ACTIONS) {
+        busy = true;
+        xs.clear();
+
+        for (x in other) {
+            xs.add(x);
+        }
+
+        junk.clear();
+        calls = 0;
+        action = now;
+        busy = false;
+        var text = "";
+
+        try {
+            text = f();
+        } catch (e) {
+            text = e.code;
+        }
+
+        if (now == "nothing") {
+            expected = text;
+            line += $" = {text}";
+        } else if (text != expected) {
+            line += $"; {now}: {text}";
+        }
+    }
+
+    io::println(line);
+}
+
+report("xs.contains(K(2))", () => $"{xs.contains(K(2))}");
+report("xs.add(K(3))", () => $"{xs.add(K(3))}");
+report("xs.add(K(9))", () => $"{xs.add(K(9))}");
+report("xs.remove(K(3))", () => $"{xs.remove(K(3))}");
+report("xs == other", () => $"{xs == other}");
+report("other == xs", () => $"{other == xs}");
+report("xs", () => $"{xs}");
+report("xs.union(other)", () => $"{xs.union(other)}");
+report("other.union(xs)", () => $"{other.union(xs)}");
+report("xs.intersection(other)", () => $"{xs.intersection(other)}");
+report("other.intersection(xs)", () => $"{other.intersection(xs)}");
+report("xs.difference(other)", () => $"{xs.difference(other)}");
+report("other.difference(xs)", () => $"{other.difference(xs)}");
+report("xs.isSubsetOf(other)", () => $"{xs.isSubsetOf(other)}");
+report("other.isSubsetOf(xs)", () => $"{other.isSubsetOf(xs)}");
+report("xs.toList()", () => $"{xs.toList()}");
+report("xs.map((x) => hit(x))", () => $"{xs.map((x) => hit(x))}");
+report("xs.filter((x) => hit(x) > 2)", () => $"{xs.filter((x) => hit(x) > 2)}");
+report("xs.sorted()", () => $"{xs.sorted()}");
+report("xs.min()", () => $"{xs.min()}");
+report("xs.max()", () => $"{xs.max()}");
+report("xs.removeIf((x) => hit(x) > 2)", () => $"{xs.removeIf((x) => hit(x) > 2)}");
+report("xs.reduce(0, (t, x) => t + hit(x))", () => $"{xs.reduce(0, (t, x) => t + hit(x))}");
+report("xs.join(',')", fun () : string {
+    const result = xs.join(",");
+    return $"{result}";
+});
+report("xs.partition((x) => hit(x) > 2)", () => $"{xs.partition((x) => hit(x) > 2)}");
+report("xs.sortedBy((x) => hit(x))", () => $"{xs.sortedBy((x) => hit(x))}");
+report("for (x in xs) ( hit(x); )", fun () : string {
+    for (x in xs) {
+        hit(x);
+    }
+    return "done";
+});

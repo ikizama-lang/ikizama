@@ -1,0 +1,14 @@
+warning[W0003]: function `main` is never used
+ --> foreign/main.iki:2:5
+  |
+2 | fun main() { }
+  |     ^^^^
+  |
+  = help: a program runs its statements from the first one: call it at the end, `main();`
+  = help: if this is intentional, prefix it with an underscore: `_main`
+  = fix: prefix it with an underscore (intentionally unused) (to review)
+  |
+2 - fun main() { }
+2 + fun _main() { }
+
+warning: `foreign/main.iki` generated 1 warning

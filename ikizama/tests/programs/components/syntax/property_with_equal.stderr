@@ -1,0 +1,9 @@
+error[E0127]: a property is given its value with `:`
+ --> components/syntax/property_with_equal.ikui:5:11
+  |
+5 |     width = 100.0;
+  |           ^ not `=`
+  |
+  = help: write `width: ...;`
+
+error: could not compile `components/syntax/property_with_equal.ikui` due to 1 previous error

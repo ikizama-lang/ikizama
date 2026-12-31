@@ -1,0 +1,37 @@
+warning[W0012]: the binding does not follow `outside`
+ --> components/errors/not_followed.ikui:7:28
+  |
+7 |     property total : int = outside + hits;
+  |                            ^^^^^^^ read, but not followed
+  |
+  = note: a binding follows the properties of the components and of the items: when a variable or a field changes, the value is not computed again
+  = help: declare it as a property of the component (`property outside : ...;`)
+
+warning[W0012]: the binding does not follow `hits`
+ --> components/errors/not_followed.ikui:7:38
+  |
+7 |     property total : int = outside + hits;
+  |                                      ^^^^ read, but not followed
+  |
+  = note: a binding follows the properties of the components and of the items: when a variable or a field changes, the value is not computed again
+  = help: declare it as a property of the component (`property hits : ...;`)
+
+warning[W0012]: the binding does not follow `outside`
+ --> components/errors/not_followed.ikui:8:22
+  |
+8 |     ui::Text { text: outside.toString(); }
+  |                      ^^^^^^^ read, but not followed
+  |
+  = note: a binding follows the properties of the components and of the items: when a variable or a field changes, the value is not computed again
+  = help: declare it as a property of the component (`property outside : ...;`)
+
+warning[W0012]: the binding does not follow `hits`
+ --> components/errors/not_followed.ikui:9:25
+  |
+9 |     ui::Text { text: $"{hits}"; }
+  |                         ^^^^ read, but not followed
+  |
+  = note: a binding follows the properties of the components and of the items: when a variable or a field changes, the value is not computed again
+  = help: declare it as a property of the component (`property hits : ...;`)
+
+warning: `components/errors/not_followed.ikui` generated 4 warnings

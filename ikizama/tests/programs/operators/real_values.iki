@@ -1,0 +1,22 @@
+// expect-output: 0.30000000000000004\nfalse\ntrue\n-0\ntrue\ninf\n-inf\n2.5\n-1.5\ntrue\n
+// The reals are IEEE 754 doubles: rounding, negative zero equal to zero, infinities after an overflow. The operands
+// are variables, so that the VM computes the values.
+// compile-flags: -A W0007
+import io;
+use io::println;
+
+var tenth = 0.1;
+var fifth = 0.2;
+println(tenth + fifth);
+println(tenth + fifth == 0.3);
+println(tenth + fifth > 0.3);
+var zero = 0.0;
+println(-zero);
+println(-zero == zero);
+// 10^308, close to the largest real.
+var huge = 100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000.0;
+println(huge * 10.0);
+println(-huge * 10.0);
+println(5.0 / 2.0);
+println(-7.5 % 2.0 + 0.0);
+println(0.5 < 1.0 and 1.0 <= 1.0);

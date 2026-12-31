@@ -1,0 +1,8 @@
+// expect-error: compile 7:17 E0334 the parameter `a` is given more than one argument
+
+fun f(a : int, b : int = 2) : int {
+    return a + b;
+}
+
+const _x = f(1, a: 2);
+const _y = f(b: 1, b: 2, a: 3);

@@ -1,0 +1,9 @@
+error[E0007]: unterminated block comment
+ --> strings/error_block_comment.iki:4:1
+  |
+4 | /* outer
+  | ^^ the comment starts here
+  |
+  = help: close it with `*/` (a `/*` inside it opens a nested comment, which needs its own)
+
+error: could not compile `strings/error_block_comment.iki` due to 1 previous error

@@ -1,0 +1,27 @@
+error[E0300]: mismatched types
+  --> stdlib/error_enum_as_text.iki:12:33
+   |
+12 | const _length = strings::length(Color::Red);
+   |                                 ^^^^^^^^^^ expected `string`, found `Color`
+   |
+   = note: argument 1 of the call
+   = help: the text of a value of the enum is `.toString()` (`Color::...`), or `.name()` for the name alone
+   = fix: convert it with `.toString()` (to review)
+   |
+12 - const _length = strings::length(Color::Red);
+12 + const _length = strings::length(Color::Red.toString());
+
+error[E0300]: mismatched types
+  --> stdlib/error_enum_as_text.iki:13:30
+   |
+13 | const _index = strings::find(Color::Red, "R");
+   |                              ^^^^^^^^^^ expected `string`, found `Color`
+   |
+   = note: argument 1 of the call
+   = help: the text of a value of the enum is `.toString()` (`Color::...`), or `.name()` for the name alone
+   = fix: convert it with `.toString()` (to review)
+   |
+13 - const _index = strings::find(Color::Red, "R");
+13 + const _index = strings::find(Color::Red.toString(), "R");
+
+error: could not compile `stdlib/error_enum_as_text.iki` due to 2 previous errors

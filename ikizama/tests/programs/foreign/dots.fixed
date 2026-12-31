@@ -1,0 +1,19 @@
+// T84: `.` for `::`.
+import io;
+
+namespace geo {
+    fun f() : int { return 1; }
+}
+
+enum Color { Red, Green }
+
+class Point {
+    public static const ORIGIN : int = 0;
+}
+
+io::println(geo::f());
+const a = Color::Red;
+const b = Point::ORIGIN;
+
+// expect-error: compile 14:1 E0209 expected a value, found namespace `io`
+// expect-fixed: safe

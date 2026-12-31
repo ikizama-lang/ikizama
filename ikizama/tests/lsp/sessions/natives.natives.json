@@ -1,0 +1,30 @@
+{
+  "ikizama-natives": 1,
+  "modules": [
+    {
+      "name": "stage",
+      "documentation": "The stage of the scenes.",
+      "enums": [{"name": "Mood", "members": [["Calm", 0], ["Happy", 1]], "documentation": "How an actor feels."}],
+      "classes": [
+        {
+          "name": "Actor",
+          "documentation": "Someone on the **stage**.",
+          "constructor": {"parameterTypes": ["string"], "parameters": [{"name": "name"}]},
+          "properties": [{"name": "mood", "type": "#stage::Mood", "documentation": "How the actor feels now."}],
+          "methods": [
+            {"name": "say", "type": "(string)->none", "parameters": [{"name": "words"}], "overridable": true,
+             "documentation": "Says the words in a balloon."}
+          ]
+        }
+      ],
+      "functions": [
+        {"name": "wait", "type": "(real)->none", "parameters": [{"name": "seconds", "default": 1.0}],
+         "documentation": "Waits for the player."}
+      ],
+      "attributes": [
+        {"name": "scene", "targets": ["function"], "parameters": [{"name": "title", "kind": "string", "positional": true}],
+         "documentation": "A scene of the story."}
+      ]
+    }
+  ]
+}

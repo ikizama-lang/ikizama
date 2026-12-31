@@ -1,0 +1,23 @@
+// T34c: the constraints of a class of a module, and a subclass that derives its own fields too.
+// expect-output: Point(x: 1, y: 2)\ntrue\ntrue\nb\nLabeled(x: 1, y: 2, label: "a")\nfalse\n
+import io;
+import "geo.iki";
+use io::println;
+
+#[derive(equatable, printable)]
+class Labeled : geo::Point {
+    public const label : string;
+    fun init(x : int, y : int, label : string) {
+        super.init(x, y);
+        this.label = label;
+    }
+}
+
+println(geo::Point(1, 2));
+println(geo::Point(1, 2) == geo::Point(1, 2));
+println(geo::Point(1, 2) < geo::Point(2, 0));
+const names : map<geo::Point, string> = {geo::Point(0, 0): "a"};
+names[geo::Point(0, 0)] = "b";
+println(names[geo::Point(0, 0)]);
+println(Labeled(1, 2, "a"));
+println(Labeled(1, 2, "a") == Labeled(1, 2, "b"));

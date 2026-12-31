@@ -1,0 +1,5 @@
+// expect-error: runtime 5:1 E0505 strings::format: no value for the placeholder `{2}`: the list has 2 value(s)
+// expect-trace: strings::format <script>:5
+// T44a: a placeholder without its value is an error of the program.
+import strings;
+strings::format("{0} {1} {2}", ["a", "b"]);

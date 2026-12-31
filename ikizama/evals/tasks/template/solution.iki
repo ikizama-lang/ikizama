@@ -1,0 +1,133 @@
+export enum Data {
+    Text(string),
+    Items(list<Data>),
+    Fields(map<string, Data>),
+}
+
+enum Node {
+    Plain(string),
+    Name(string),
+    Section(string, list<Node>),
+}
+
+export fun render(template : string, data : Data) : string | error {
+    return write(parse(template)?, [data]);
+}
+
+fun parse(template : string) : list<Node> | error {
+    const root : list<Node> = [];
+    // The sections still open: their names and the nodes around them.
+    const open : list<(string, list<Node>)> = [];
+    var nodes = root;
+    var position = 0;
+
+    while (true) {
+        const start = template.find("{{", position);
+
+        if (start < 0) {
+            nodes.push(Node::Plain(template.substring(position, template.length() - position)));
+            break;
+        }
+
+        const end = template.find("}}", start);
+
+        if (end < 0) {
+            return error("a `{{` is never closed");
+        }
+
+        nodes.push(Node::Plain(template.substring(position, start - position)));
+        const tag = template.substring(start + 2, end - start - 2).trim();
+        position = end + 2;
+
+        if (tag.startsWith("#")) {
+            const name = tag.substring(1, tag.length() - 1).trim();
+            const inside : list<Node> = [];
+            nodes.push(Node::Section(name, inside));
+            open.push((name, nodes));
+            nodes = inside;
+        }
+        elif (tag.startsWith("/")) {
+            const name = tag.substring(1, tag.length() - 1).trim();
+
+            if (open.isEmpty()) {
+                return error($"no section to close: {name}");
+            }
+
+            const (expected, around) = open.pop();
+
+            if (name != expected) {
+                return error($"the section to close is {expected}, not {name}");
+            }
+
+            nodes = around;
+        }
+        else {
+            nodes.push(Node::Name(tag));
+        }
+    }
+
+    if (!open.isEmpty()) {
+        return error($"the section {open[0].0} is never closed");
+    }
+
+    return root;
+}
+
+/// `around` holds the data, from the outermost to the current one.
+fun write(nodes : list<Node>, around : list<Data>) : string | error {
+    const parts : list<string> = [];
+
+    for (node in nodes) {
+        parts.push(match (node) {
+            Node::Plain(text) => text,
+            Node::Name(name) => textOf(name, around)?,
+            Node::Section(name, inside) => repeated(name, inside, around)?,
+        });
+    }
+
+    return parts.join("");
+}
+
+fun textOf(name : string, around : list<Data>) : string | error {
+    return match (find(name, around)) {
+        Data::Text(text) => text,
+        none => error($"no field called {name}"),
+        _ => error($"{name} is not a text"),
+    };
+}
+
+fun repeated(name : string, inside : list<Node>, around : list<Data>) : string | error {
+    const elements : list<Data> = match (find(name, around)) {
+        none => [],
+        Data::Items(items) => items,
+        data => [data],
+    };
+    var text = "";
+
+    for (element in elements) {
+        const inner = around.copy();
+        inner.push(element);
+        text += write(inside, inner)?;
+    }
+
+    return text;
+}
+
+fun find(name : string, around : list<Data>) : Data? {
+    if (name == ".") {
+        return around.last();
+    }
+
+    for (data in around.reversed()) {
+        const found = match (data) {
+            Data::Fields(fields) => fields.getOrNone(name),
+            _ => none,
+        };
+
+        if (found != none) {
+            return found;
+        }
+    }
+
+    return none;
+}

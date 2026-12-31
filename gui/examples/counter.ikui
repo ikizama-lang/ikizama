@@ -1,0 +1,68 @@
+// A counter (U18): a window written as a component, with a button of its own used three times.
+//
+//     ikizama-gui gui/examples/counter.ikui
+//
+// The same window made by the code of a program is in counter.iki.
+import ui;
+
+const ink = ui::color("#111827");
+const negative = ui::color("#dc2626");
+
+// A button: a rounded rectangle with its caption, darker under the mouse (the white stays readable). Its area tells a screen
+// reader that it is a button, and its caption (docs/accessibility.md).
+component Button : ui::Rectangle {
+    property caption : string;
+    signal clicked();
+
+    width: 88;
+    height: 44;
+    radius: 10;
+    color: if (area.containsMouse) ui::color("#4338ca") else ui::color("#4f46e5");
+
+    ui::Text {
+        anchors.centerIn: parent;
+        text: caption;
+        color: ui::color("white");
+        fontSize: 22;
+        fontWeight: 600;
+    }
+    ui::MouseArea {
+        id: area;
+        anchors.fill: parent;
+        hoverEnabled: true;
+        cursor: ui::Cursor::PointingHand;
+        accessibleRole: ui::Role::Button;
+        accessibleName: caption;
+
+        onClicked { clicked(); }
+    }
+}
+
+export component Counter : ui::Window {
+    property count : int = 0;
+
+    title: $"Counter: {count}";
+    width: 360;
+    height: 240;
+    color: ui::color("#f3f4f6");
+
+    ui::Column {
+        anchors.centerIn: parent;
+        spacing: 16;
+        alignment: ui::Alignment::Center;
+
+        ui::Text {
+            text: $"{count}";
+            color: if (count < 0) negative else ink;
+            fontSize: 56;
+            fontWeight: 700;
+        }
+        ui::Row {
+            spacing: 12;
+
+            Button { caption: "−"; onClicked { count -= 1; } }
+            Button { caption: "Reset"; onClicked { count = 0; } }
+            Button { caption: "+"; onClicked { count += 1; } }
+        }
+    }
+}

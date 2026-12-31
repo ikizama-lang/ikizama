@@ -1,0 +1,14 @@
+error[E0100]: expected `;` after the variable declaration, found identifier `print`
+ --> syntax/missing_semicolon_end_of_line.iki:4:42
+  |
+4 | import io; use io::print; var a : int = 1
+  |                                          ^ expected `;`
+5 | print(a);
+  | ----- unexpected identifier `print`
+  |
+  = fix: add `;`
+  |
+4 - import io; use io::print; var a : int = 1
+4 + import io; use io::print; var a : int = 1;
+
+error: could not compile `syntax/missing_semicolon_end_of_line.iki` due to 1 previous error

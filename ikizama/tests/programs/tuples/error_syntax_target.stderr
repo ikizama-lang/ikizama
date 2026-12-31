@@ -1,0 +1,9 @@
+error[E0125]: only variables can take the elements of a tuple
+ --> tuples/error_syntax_target.iki:5:2
+  |
+5 | (P().x, b) = (1, 2);
+  |  ^^^^^ not a variable
+  |
+  = help: assign it on its own: `(a, b) = t;` then `x.field = b;`
+
+error: could not compile `tuples/error_syntax_target.iki` due to 1 previous error

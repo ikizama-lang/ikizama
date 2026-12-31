@@ -1,0 +1,61 @@
+// T44d: fromJson of a value of another shape: the `error` E0526 with the path of the value.
+import io;
+import json;
+use io::println;
+
+enum Rank { Novice, Expert }
+
+#[derive(json)]
+class Item {
+    public var name : string;
+    public var count : int;
+}
+
+#[derive(json)]
+class Bag {
+    public var owner : string;
+    public var rank : Rank;
+    public var items : list<Item>;
+    public var labels : map<string, real>;
+    public var note : string?;
+}
+
+fun read(text : string) {
+    const value = json::parse(text);
+    if (value is error) {
+        println(value.message);
+        return;
+    }
+    const bag = Bag::fromJson(value);
+    if (bag is error) {
+        println(bag.code + " " + bag.message);
+    }
+    else {
+        println("read " + bag.owner);
+    }
+}
+
+read("{\"owner\": \"Mio\", \"rank\": \"Novice\", \"items\": [], \"labels\": {}}");
+read("[]");
+read("{\"rank\": \"Novice\", \"items\": [], \"labels\": {}}");
+read("{\"owner\": 7, \"rank\": \"Novice\", \"items\": [], \"labels\": {}}");
+read("{\"owner\": \"Mio\", \"rank\": \"Master\", \"items\": [], \"labels\": {}}");
+read("{\"owner\": \"Mio\", \"rank\": 1, \"items\": [], \"labels\": {}}");
+read("{\"owner\": \"Mio\", \"rank\": \"Expert\", \"items\": {}, \"labels\": {}}");
+read("{\"owner\": \"Mio\", \"rank\": \"Expert\", \"items\": [{\"name\": \"pen\", \"count\": 1}, {\"name\": \"cup\"}], \"labels\": {}}");
+read("{\"owner\": \"Mio\", \"rank\": \"Expert\", \"items\": [{\"name\": \"pen\", \"count\": 1.5}], \"labels\": {}}");
+read("{\"owner\": \"Mio\", \"rank\": \"Expert\", \"items\": [], \"labels\": {\"weight kg\": \"heavy\"}}");
+read("{\"owner\": \"Mio\", \"rank\": \"Expert\", \"items\": [], \"labels\": {\"ok\": 2}, \"note\": false}");
+read("{\"owner\": \"Mio\", \"rank\": \"Expert\", \"items\": [null], \"labels\": {}}");
+
+// expect-output: read Mio\nE0526 cannot read a `Bag` from JSON: $ is an array, not an object (for `Bag`)\n
+// expect-output: E0526 cannot read a `Bag` from JSON: $ has no member \"owner\" (the field `owner` of `Bag`)\n
+// expect-output: E0526 cannot read a `Bag` from JSON: $.owner is an int, not a string\n
+// expect-output: E0526 cannot read a `Bag` from JSON: $.rank is \"Master\", not a value of `Rank` (\"Novice\", \"Expert\")\n
+// expect-output: E0526 cannot read a `Bag` from JSON: $.rank is an int, not a value of `Rank` (\"Novice\", \"Expert\")\n
+// expect-output: E0526 cannot read a `Bag` from JSON: $.items is an object, not an array\n
+// expect-output: E0526 cannot read a `Bag` from JSON: $.items[1] has no member \"count\" (the field `count` of `Item`)\n
+// expect-output: E0526 cannot read a `Bag` from JSON: $.items[0].count is a real, not an int\n
+// expect-output: E0526 cannot read a `Bag` from JSON: $.labels[\"weight kg\"] is a string, not a number\n
+// expect-output: E0526 cannot read a `Bag` from JSON: $.note is a bool, not a string\n
+// expect-output: E0526 cannot read a `Bag` from JSON: $.items[0] is null, not an object (for `Item`)\n

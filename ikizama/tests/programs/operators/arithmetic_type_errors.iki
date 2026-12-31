@@ -1,0 +1,90 @@
+// expect-error: compile 7 cannot add `real` to `int`
+// The arithmetic operators accept the same type on both sides (`+` also a string); a division by a constant 0 is
+// found by the compiler.
+// Each block is one case: the errors do not interfere with each other.
+
+// BinaryOperatorPlus
+{ 42 + 1.1; } // cannot add `real` to `int`
+{ 42 + true; } // cannot add `bool` to `int`
+{ 42 + false; } // cannot add `bool` to `int`
+{ 42.1 + 1; } // cannot add `int` to `real`
+{ 42.1 + true; } // cannot add `bool` to `real`
+{ true + 1; } // cannot add `int` to `bool`
+{ true + 1.1; } // cannot add `real` to `bool`
+{ true + true; } // cannot add `bool` to `bool`
+{ 42 + none; } // cannot add `none` to `int`
+{ 42.2 + none; } // cannot add `none` to `real`
+{ true + none; } // cannot add `none` to `bool`
+{ none + none; } // cannot add `none` to `none`
+
+// BinaryOperatorMinus
+{ 42 - 1.1; } // cannot subtract `real` from `int`
+{ 42 - true; } // cannot subtract `bool` from `int`
+{ 42 - false; } // cannot subtract `bool` from `int`
+{ 42.1 - 1; } // cannot subtract `int` from `real`
+{ 42.1 - true; } // cannot subtract `bool` from `real`
+{ true - 2; } // cannot subtract `int` from `bool`
+{ true - 1.1; } // cannot subtract `real` from `bool`
+{ true - true; } // cannot subtract `bool` from `bool`
+{ 42 - none; } // cannot subtract `none` from `int`
+{ 42.2 - none; } // cannot subtract `none` from `real`
+{ true - none; } // cannot subtract `none` from `bool`
+{ 'test' - none; } // cannot subtract `none` from `string`
+{ none - none; } // cannot subtract `none` from `none`
+{ 42 - 'test'; } // cannot subtract `string` from `int`
+{ 42.2 - 'test'; } // cannot subtract `string` from `real`
+{ true - 'test'; } // cannot subtract `string` from `bool`
+{ 'test' - 'test'; } // cannot subtract `string` from `string`
+{ none - 'test'; } // cannot subtract `string` from `none`
+
+// BinaryOperatorStar
+{ 42 * 1.1; } // cannot multiply `int` by `real`
+{ 42 * false; } // cannot multiply `int` by `bool`
+{ 42 * true; } // cannot multiply `int` by `bool`
+{ 42.1 * 1; } // cannot multiply `real` by `int`
+{ 42.1 * true; } // cannot multiply `real` by `bool`
+{ true * 2; } // cannot multiply `bool` by `int`
+{ true * 1.1; } // cannot multiply `bool` by `real`
+{ true * true; } // cannot multiply `bool` by `bool`
+{ 42 * none; } // cannot multiply `int` by `none`
+{ 42.2 * none; } // cannot multiply `real` by `none`
+{ true * none; } // cannot multiply `bool` by `none`
+{ 'test' * none; } // cannot multiply `string` by `none`
+{ none * none; } // cannot multiply `none` by `none`
+{ 42 * 'test'; } // cannot multiply `int` by `string`
+{ 42.2 * 'test'; } // cannot multiply `real` by `string`
+{ true * 'test'; } // cannot multiply `bool` by `string`
+{ 'test' * 'test'; } // cannot multiply `string` by `string`
+{ none * 'test'; } // cannot multiply `none` by `string`
+
+// BinaryOperatorSlash
+{ 42 / 1.2; } // cannot divide `int` by `real`
+{ 42 / 1.0; } // cannot divide `int` by `real`
+{ 42 / true; } // cannot divide `int` by `bool`
+{ 42.1 / 1; } // cannot divide `real` by `int`
+{ 42.1 / true; } // cannot divide `real` by `bool`
+{ true / 2; } // cannot divide `bool` by `int`
+{ true / 2.0; } // cannot divide `bool` by `real`
+{ true / true; } // cannot divide `bool` by `bool`
+{ 42 / none; } // cannot divide `int` by `none`
+{ 42.2 / none; } // cannot divide `real` by `none`
+{ true / none; } // cannot divide `bool` by `none`
+{ 'test' / none; } // cannot divide `string` by `none`
+{ none / none; } // cannot divide `none` by `none`
+{ 42 / 'test'; } // cannot divide `int` by `string`
+{ 42.2 / 'test'; } // cannot divide `real` by `string`
+{ true / 'test'; } // cannot divide `bool` by `string`
+{ 'test' / 'test'; } // cannot divide `string` by `string`
+{ none / 'test'; } // cannot divide `none` by `string`
+{ 42 / 0; } // integer division by 0
+{ 42.2 / 0.0; } // floating point division by 0.0
+{ true / 0; } // cannot divide `bool` by `int`
+{ 'test' / 0; } // cannot divide `string` by `int`
+{ none / 0; } // cannot divide `none` by `int`
+{ 42 / false; } // cannot divide `int` by `bool`
+{ 42.2 / false; } // cannot divide `real` by `bool`
+{ true / false; } // cannot divide `bool` by `bool`
+{ 'test' / false; } // cannot divide `string` by `bool`
+{ none / false; } // cannot divide `none` by `bool`
+
+// 

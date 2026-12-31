@@ -1,0 +1,69 @@
+// expect-output: 2 4 6\n6\n3\nx\n4\nabc!\n
+// T33: generic functions that take functions, call other generic functions and themselves; a nested function and a
+// type alias see the type parameters of the function around them.
+import io;
+import strings;
+use io::println;
+
+fun map<T, U>(items : list<T>, f : (T) -> U) : list<U> {
+    const result : list<U> = [];
+    for (x in items) {
+        result.push(f(x));
+    }
+    return result;
+}
+
+fun fold<T, A>(items : list<T>, start : A, f : (A, T) -> A) : A {
+    var total = start;
+    for (x in items) {
+        total = f(total, x);
+    }
+    return total;
+}
+
+// Recursion with the type parameter of the function itself.
+fun length<T>(items : list<T>) : int {
+    if (items.length() == 0) {
+        return 0;
+    }
+    const rest : list<T> = [];
+    var i = 1;
+    while (i < items.length()) {
+        rest.push(items[i]);
+        i += 1;
+    }
+    return 1 + length(rest);
+}
+
+fun id<T>(x : T) : T {
+    return x;
+}
+
+fun constant<A, B>(value : B) : (A) -> B {
+    typename Getter = (A) -> B;
+    fun get(_ignored : A) : B {
+        return id(value);
+    }
+    const getter : Getter = get;
+    return getter;
+}
+
+fun double(x : int) : int {
+    return x * 2;
+}
+
+fun add(total : int, x : int) : int {
+    return total + x;
+}
+
+fun exclaim(text : string) : string {
+    return text + "!";
+}
+
+const doubled = map([1, 2, 3], double);
+println($"{doubled[0]} {doubled[1]} {doubled[2]}");
+println($"{fold(doubled, 0, add) / 2}");
+println($"{length(["a", "b", "c"])}");
+println(constant<int, string>("x")(5));
+println($"{map(["ab", "cd"], strings::length)[0] * 2}");
+println(map(["abc"], exclaim)[0]);

@@ -1,0 +1,15 @@
+// expect-error: parse 5:12 E0129 the component has no `parent` in its own tree
+import io;
+
+component Panel : io::Item {
+    width: parent.width;
+    io::Text {
+        id: self;
+    }
+    io::Text {
+        onClicked(parent) { const self = 1; }
+    }
+    for (parent in [1]) io::Text { }
+    // Not in the tree: ordinary names.
+    fun f(parent : int) : int { const self = parent; return self; }
+}

@@ -1,0 +1,59 @@
+// T91, from the census of the coverage: what a type parameter cannot do without a constraint, and what each constraint
+// asks.
+import io;
+
+class Plain {
+}
+
+fun _add<T>(a : T, b : T) : T {
+    return a + b;
+}
+
+fun _less<T>(a : T, b : T) : bool {
+    return a < b;
+}
+
+fun _same<T>(a : T, b : T) : bool {
+    return a == b;
+}
+
+fun _negated<T>(a : T) : T {
+    return -a;
+}
+
+fun sum<T : add>(a : T, b : T) : T {
+    return a + b;
+}
+
+fun difference<T : subtract>(a : T, b : T) : T {
+    return a - b;
+}
+
+fun product<T : multiply>(a : T, b : T) : T {
+    return a * b;
+}
+
+fun quotient<T : divide>(a : T, b : T) : T {
+    return a / b;
+}
+
+fun rest<T : remainder>(a : T, b : T) : T {
+    return a % b;
+}
+
+fun opposite<T : negate>(a : T) : T {
+    return -a;
+}
+
+io::println(sum(1, 2) + difference(5, 3) + product(2, 3) + quotient(7, 2) + rest(7, 4) + opposite(1));
+sum("a", "b");
+difference("a", "b");
+product("a", "b");
+quotient("a", "b");
+rest("a", "b");
+opposite("a");
+sum(Plain(), Plain());
+true < false;
+!1;
+
+// expect-error: compile 9:14 E0302 cannot add `T` to `T`

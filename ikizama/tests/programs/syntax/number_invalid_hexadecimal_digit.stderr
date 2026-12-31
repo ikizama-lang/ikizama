@@ -1,0 +1,9 @@
+error[E0011]: invalid digit `g` in the hexadecimal literal `0xfg`
+ --> syntax/number_invalid_hexadecimal_digit.iki:3:17
+  |
+3 | const mask = 0xfg;
+  |                 ^
+  |
+  = help: the hexadecimal digits are `0` to `9` and `a` to `f`
+
+error: could not compile `syntax/number_invalid_hexadecimal_digit.iki` due to 1 previous error

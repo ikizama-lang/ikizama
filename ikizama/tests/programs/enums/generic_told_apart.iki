@@ -1,0 +1,60 @@
+// expect-output: some int 1\nsome string x\nnone int\nnone string\ntrue\nOption<string>\nint 3\nstring y\nnone\nOption<int>::Some\nOption<string>::None\n
+// T35b: values of one generic enum with different type arguments in one union: each one takes its type where it goes
+// into the union (a variant without data too: the value of `Option::None` is one for every type of the enum).
+import io;
+use io::println;
+
+enum Option<T> {
+    None,
+    Some(T),
+}
+
+fun kind(o : Option<int> | Option<string>) : string {
+    return match (o) {
+        Option<int>::Some(n) => $"some int {n}",
+        Option<string>::Some(s) => $"some string {s}",
+        Option<int>::None => "none int",
+        Option<string>::None => "none string",
+    };
+}
+
+println(kind(Option::Some(1)));
+println(kind(Option::Some("x")));
+const ni : Option<int> = Option::None;
+const ns : Option<string> = Option::None;
+println(kind(ni));
+println(kind(ns));
+// Equal by their content: the copy with its type is still `Option::None`.
+println(ni == Option::None);
+const u : Option<int> | Option<string> = ns;
+println(typeof(u));
+
+fun first<T>(xs : list<T>) : Option<T> {
+    return if (xs.length() > 0) Option::Some(xs[0]) else Option::None;
+}
+
+fun value(o : Option<int> | Option<string> | none) : string {
+    if (o is Option<int>::Some) {
+        return $"int {o.0}";
+    }
+    if (o is Option<string>::Some) {
+        return $"string {o.0}";
+    }
+    return "none";
+}
+println(value(first([3])));
+println(value(first(["y"])));
+const nothing : list<int> = [];
+println(value(first(nothing)));
+
+// The types of the variants by name.
+const values : list<Option<int> | Option<string>> = [Option::Some(5), ns];
+const names = match (values[0]) {
+    Option<int>::Some => "Option<int>::Some",
+    _ => "?",
+};
+println(names);
+println(match (values[1]) {
+    Option<string>::None => "Option<string>::None",
+    _ => "?",
+});

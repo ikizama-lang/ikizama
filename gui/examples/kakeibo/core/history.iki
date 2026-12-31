@@ -1,0 +1,55 @@
+// What was done and can be undone, whatever a change is: the program applies the changes, the history remembers them.
+export class History<T> {
+    const done : list<T> = [];
+    const undone : list<T> = [];
+    const limit : int;
+
+    fun init(limit : int = 200) {
+        this.limit = limit;
+    }
+
+    // A new change: what had been undone cannot be done again.
+    fun record(change : T) {
+        this.done.push(change);
+        this.undone.clear();
+
+        if (this.done.length() > this.limit) {
+            this.done.removeAt(0);
+        }
+    }
+
+    // The change to take back, none when there is not one.
+    fun undo() : T? {
+        if (this.done.length() == 0) {
+            return none;
+        }
+
+        const change = this.done.pop();
+        this.undone.push(change);
+        return change;
+    }
+
+    // The change to do again.
+    fun redo() : T? {
+        if (this.undone.length() == 0) {
+            return none;
+        }
+
+        const change = this.undone.pop();
+        this.done.push(change);
+        return change;
+    }
+
+    fun canUndo() : bool {
+        return this.done.length() > 0;
+    }
+
+    fun canRedo() : bool {
+        return this.undone.length() > 0;
+    }
+
+    fun clear() {
+        this.done.clear();
+        this.undone.clear();
+    }
+}

@@ -1,0 +1,45 @@
+error[E0129]: the component has no `parent` in its own tree
+ --> components/syntax/self_and_parent.ikui:5:12
+  |
+5 |     width: parent.width;
+  |            ^^^^^^ the component itself is the root
+  |
+  = help: the item that holds it, once it has one, is `this.parent`
+
+error[E0129]: `self` cannot be declared in a tree of objects
+ --> components/syntax/self_and_parent.ikui:7:13
+  |
+7 |         id: self;
+  |             ^^^^ declared here
+  |
+  = note: `self` is the object being described
+  = help: choose another name
+
+error[E0129]: `parent` cannot be declared in a tree of objects
+  --> components/syntax/self_and_parent.ikui:10:19
+   |
+10 |         onClicked(parent) { const self = 1; }
+   |                   ^^^^^^ declared here
+   |
+   = note: `parent` is the object around the one being described
+   = help: choose another name
+
+error[E0129]: `self` cannot be declared in a tree of objects
+  --> components/syntax/self_and_parent.ikui:10:35
+   |
+10 |         onClicked(parent) { const self = 1; }
+   |                                   ^^^^ declared here
+   |
+   = note: `self` is the object being described
+   = help: choose another name
+
+error[E0129]: `parent` cannot be declared in a tree of objects
+  --> components/syntax/self_and_parent.ikui:12:10
+   |
+12 |     for (parent in [1]) io::Text { }
+   |          ^^^^^^ declared here
+   |
+   = note: `parent` is the object around the one being described
+   = help: choose another name
+
+error: could not compile `components/syntax/self_and_parent.ikui` due to 5 previous errors

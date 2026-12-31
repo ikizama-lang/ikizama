@@ -1,0 +1,17 @@
+error[E0201]: the name `found` is defined multiple times
+ --> classes/field_and_method_same_name.iki:7:17
+  |
+6 |     private const found : int = 1;
+  |                   ----- previous definition of the field `found`
+7 |     private fun found() : int {
+  |                 ^^^^^ `found` redefined here
+  |
+  = note: variables, parameters and functions share one namespace in each scope
+
+error[E0303]: expected function, found `int`
+  --> classes/field_and_method_same_name.iki:12:16
+   |
+12 |         return this.found();
+   |                ^^^^^^^^^^ call expression requires a function
+
+error: could not compile `classes/field_and_method_same_name.iki` due to 2 previous errors

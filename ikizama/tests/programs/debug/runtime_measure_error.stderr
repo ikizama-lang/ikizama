@@ -1,0 +1,11 @@
+error[E0500]: integer division by 0
+ --> debug/runtime_measure_error.iki:6:12
+  |
+6 |     return 1 / x;
+  |            ^^^^^
+  |
+  = note: stack trace (innermost call first):
+            at fail (debug/runtime_measure_error.iki:6)
+            at <lambda> (debug/runtime_measure_error.iki:9)
+            at <host> (native)
+            at <script> (debug/runtime_measure_error.iki:9)

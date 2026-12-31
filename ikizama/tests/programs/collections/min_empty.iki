@@ -1,0 +1,6 @@
+// expect-error: runtime 6:13 E0509 min of an empty list
+// T44e: `min()` and `max()` of an empty container are runtime errors (`sum()` of an empty one is 0).
+import io;
+
+const empty : list<int> = [];
+io::println(empty.min());

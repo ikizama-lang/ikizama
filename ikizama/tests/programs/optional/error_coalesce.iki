@@ -1,0 +1,7 @@
+// expect-error: compile 5:14 E0329 `??` on a value of type `int`, which is never `none`
+// T57: the left operand of `??` can be none, and the two values have a type in common.
+
+const n = 3;
+const _a = n ?? 4;
+const r : int? = none;
+const _b = r ?? "x";

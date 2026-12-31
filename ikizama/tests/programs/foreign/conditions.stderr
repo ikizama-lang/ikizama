@@ -1,0 +1,144 @@
+error[E0133]: the condition of `if` is written in parentheses
+ --> foreign/conditions.iki:3:4
+  |
+3 | if x > 0 { x = 2; }
+  |    ^^^^^ without parentheses
+  |
+  = fix: add the parentheses
+  |
+3 - if x > 0 { x = 2; }
+3 + if (x > 0) { x = 2; }
+
+error[E0133]: the condition of `if` is written in parentheses
+ --> foreign/conditions.iki:4:4
+  |
+4 | if x == 1 { x = 2; } elif x == 2 { x = 3; } else { x = 4; }
+  |    ^^^^^^ without parentheses
+  |
+  = fix: add the parentheses
+  |
+4 - if x == 1 { x = 2; } elif x == 2 { x = 3; } else { x = 4; }
+4 + if (x == 1) { x = 2; } elif x == 2 { x = 3; } else { x = 4; }
+
+error[E0133]: the condition of `elif` is written in parentheses
+ --> foreign/conditions.iki:4:27
+  |
+4 | if x == 1 { x = 2; } elif x == 2 { x = 3; } else { x = 4; }
+  |                           ^^^^^^ without parentheses
+  |
+  = fix: add the parentheses
+  |
+4 - if x == 1 { x = 2; } elif x == 2 { x = 3; } else { x = 4; }
+4 + if x == 1 { x = 2; } elif (x == 2) { x = 3; } else { x = 4; }
+
+error[E0133]: another condition is `elif (...)`, or `else if (...)`
+ --> foreign/conditions.iki:5:24
+  |
+5 | if (x == 1) { x = 2; } elsif (x == 2) { x = 3; }
+  |                        ^^^^^ a keyword of another language
+  |
+  = fix: change to `elif`
+  |
+5 - if (x == 1) { x = 2; } elsif (x == 2) { x = 3; }
+5 + if (x == 1) { x = 2; } elif (x == 2) { x = 3; }
+
+error[E0133]: another condition is `elif (...)`, or `else if (...)`
+ --> foreign/conditions.iki:6:24
+  |
+6 | if (x == 1) { x = 2; } elseif (x == 2) { x = 3; }
+  |                        ^^^^^^ a keyword of another language
+  |
+  = fix: change to `elif`
+  |
+6 - if (x == 1) { x = 2; } elseif (x == 2) { x = 3; }
+6 + if (x == 1) { x = 2; } elif (x == 2) { x = 3; }
+
+error[E0133]: the condition of `if` is written in parentheses
+ --> foreign/conditions.iki:7:4
+  |
+7 | if (x > 1) and (x < 3) { x = 4; }
+  |    ^^^^^^^^^^^^^^^^^^^ without parentheses
+  |
+  = fix: add the parentheses
+  |
+7 - if (x > 1) and (x < 3) { x = 4; }
+7 + if ((x > 1) and (x < 3)) { x = 4; }
+
+error[E0133]: the condition of `if` is written in parentheses
+ --> foreign/conditions.iki:8:4
+  |
+8 | if not (x == 1) { x = 1; }
+  |    ^^^^^^^^^^^^ without parentheses
+  |
+  = fix: add the parentheses
+  |
+8 - if not (x == 1) { x = 1; }
+8 + if (not (x == 1)) { x = 1; }
+
+error[E0134]: the negation is `!`, not `not`
+ --> foreign/conditions.iki:9:5
+  |
+9 | if (not x == 1) { x = 1; }
+  |     ^^^ not an operator of Ikizama
+  |
+  = fix: change to `!`
+  |
+9 - if (not x == 1) { x = 1; }
+9 + if (!(x == 1)) { x = 1; }
+
+error[E0133]: the condition of `while` is written in parentheses
+  --> foreign/conditions.iki:10:7
+   |
+10 | while x < 10 { x += 1; }
+   |       ^^^^^^ without parentheses
+   |
+   = fix: add the parentheses
+   |
+10 - while x < 10 { x += 1; }
+10 + while (x < 10) { x += 1; }
+
+error[E0133]: the opposite of a condition is `if (!(...)) { ... }`
+  --> foreign/conditions.iki:11:1
+   |
+11 | unless (x == 10) { x = 10; }
+   | ^^^^^^ a keyword of another language
+   |
+   = fix: write `if (!(...))`
+   |
+11 - unless (x == 10) { x = 10; }
+11 + if (!(x == 10)) { x = 10; }
+
+error[E0133]: a loop without end is `while (true) { ... }`
+  --> foreign/conditions.iki:12:1
+   |
+12 | loop { break; }
+   | ^^^^ a keyword of another language
+   |
+   = fix: change to `while (true)`
+   |
+12 - loop { break; }
+12 + while (true) { break; }
+
+error[E0133]: a loop without end is `while (true) { ... }`
+  --> foreign/conditions.iki:13:1
+   |
+13 | for { break; }
+   | ^^^ a loop without a header
+   |
+   = fix: change to `while (true)`
+   |
+13 - for { break; }
+13 + while (true) { break; }
+
+error[E0133]: a loop that tests its condition at the end is `while (true) { ...; if (!(c)) { break; } }`
+  --> foreign/conditions.iki:14:1
+   |
+14 | do { x -= 1; } while (x > 0);
+   | ^^ a keyword of another language
+   |
+   = fix: write it with `while (true)` (to review)
+   |
+14 - do { x -= 1; } while (x > 0);
+14 + while (true) { x -= 1;  if (!(x > 0)) { break; } }
+
+error: could not compile `foreign/conditions.iki` due to 13 previous errors

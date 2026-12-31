@@ -1,0 +1,43 @@
+error[E0119]: `static` can only be written before a member of a class
+ --> classes/static_declarations.iki:5:1
+  |
+5 | static var top = 1;
+  | ^^^^^^ outside a class
+  |
+  = note: a static member belongs to a class; outside a class, a variable or a function of the module or of a namespace is one already
+
+error[E0119]: `static` is not allowed on `init`: a constructor makes an instance
+ --> classes/static_declarations.iki:7:5
+  |
+7 |     static fun init() { }
+  |     ^^^^^^ not allowed here
+
+error[E0119]: `override` is not allowed with `static`: a static function is not called on an instance
+ --> classes/static_declarations.iki:8:5
+  |
+8 |     override static fun redo() : int { return 1; }
+  |     ^^^^^^^^ not allowed here
+
+error[E0119]: `static` is written twice
+ --> classes/static_declarations.iki:9:12
+  |
+9 |     static static var twice = 1;
+  |     ------ ^^^^^^ again
+  |     |
+  |     already here
+
+error[E0115]: a field of a class declares one name
+  --> classes/static_declarations.iki:10:9
+   |
+10 |     var (u, v) = (1, 2);
+   |         ^^^^^^ a pattern
+   |
+   = help: declare one field per name
+
+error[E0119]: `abstract` is not allowed with `static`: a static function is not called on an instance
+  --> classes/static_declarations.iki:13:5
+   |
+13 |     abstract static fun area() : real;
+   |     ^^^^^^^^ not allowed here
+
+error: could not compile `classes/static_declarations.iki` due to 6 previous errors

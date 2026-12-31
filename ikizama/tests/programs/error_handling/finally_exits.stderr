@@ -1,0 +1,32 @@
+error[E0404]: `return` cannot leave a `finally` block
+ --> error_handling/finally_exits.iki:9:9
+  |
+8 |     } finally {
+  |       ------- the `finally` block starts here
+9 |         return 2;
+  |         ^^^^^^ this would leave the `finally` block
+  |
+  = note: a `finally` block always completes, so that it cannot hide the error or the `return` that is leaving
+
+error[E0404]: `?` cannot leave a `finally` block
+  --> error_handling/finally_exits.iki:17:23
+   |
+16 |     } finally {
+   |       ------- the `finally` block starts here
+17 |         const _x = f()?;
+   |                       ^ this would leave the `finally` block
+   |
+   = note: a `finally` block always completes, so that it cannot hide the error or the `return` that is leaving
+
+error[E0404]: `continue` cannot leave a `finally` block
+  --> error_handling/finally_exits.iki:30:9
+   |
+24 |     } finally {
+   |       ------- the `finally` block starts here
+...
+30 |         continue;
+   |         ^^^^^^^^ this would leave the `finally` block
+   |
+   = note: a `finally` block always completes, so that it cannot hide the error or the `return` that is leaving
+
+error: could not compile `error_handling/finally_exits.iki` due to 3 previous errors

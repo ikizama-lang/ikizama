@@ -1,0 +1,79 @@
+typename Cell = (int, int);
+
+/// The cells of a shortest path, from the start to the exit.
+fun pathOf(rows : list<list<string>>) : list<Cell>? {
+    const start = find(rows, "S");
+    const from : map<Cell, Cell> = {start: start};
+    const waiting : deque<Cell> = [];
+    waiting.push(start);
+
+    while (!waiting.isEmpty()) {
+        const cell = waiting.popFront();
+
+        if (rows[cell.0][cell.1] == "E") {
+            return walkBack(cell, from);
+        }
+
+        for ((dy, dx) in [(-1, 0), (1, 0), (0, -1), (0, 1)]) {
+            const next = (cell.0 + dy, cell.1 + dx);
+
+            if (isFree(rows, next) and !from.contains(next)) {
+                from[next] = cell;
+                waiting.push(next);
+            }
+        }
+    }
+
+    return none;
+}
+
+fun find(rows : list<list<string>>, wanted : string) : Cell {
+    for (y, row in rows) {
+        const x = row.indexOf(wanted);
+
+        if (x >= 0) {
+            return (y, x);
+        }
+    }
+
+    panic($"no {wanted} in the maze");
+}
+
+fun isFree(rows : list<list<string>>, cell : Cell) : bool {
+    const (y, x) = cell;
+    return y >= 0 and y < rows.length() and x >= 0 and x < rows[y].length() and rows[y][x] != "#";
+}
+
+fun walkBack(end : Cell, from : map<Cell, Cell>) : list<Cell> {
+    const path = [end];
+
+    while (from[path[path.length() - 1]] != path[path.length() - 1]) {
+        path.push(from[path[path.length() - 1]]);
+    }
+
+    return path.reversed();
+}
+
+fun rowsOf(maze : string) : list<list<string>> {
+    return maze.split("\n").map((line) => line.characters());
+}
+
+export fun solve(maze : string) : int? {
+    const path = pathOf(rowsOf(maze));
+    return if (path == none) none else path.length() - 1;
+}
+
+export fun draw(maze : string) : string? {
+    const rows = rowsOf(maze);
+    const path = pathOf(rows);
+
+    if (path == none) {
+        return none;
+    }
+
+    for ((y, x) in path.slice(1, path.length() - 1)) {
+        rows[y][x] = "*";
+    }
+
+    return rows.map((row) => row.join("")).join("\n");
+}

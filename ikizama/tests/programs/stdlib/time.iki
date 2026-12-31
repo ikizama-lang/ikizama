@@ -1,0 +1,7 @@
+// expect-value: true
+// time::clock() is monotonic (seconds, as a real); time::now() is in milliseconds since 1970.
+import time;
+
+const start = time::clock();
+const later = time::clock();
+later >= start and time::now() > 1700000000000;

@@ -1,0 +1,19 @@
+// expect-error: runtime 19:1 E0510 key Cell(row: 0) not found in the map
+// expect-output: key Point(x: 0) not found in the map\n
+// T34c: a key that is an instance: in the message by its `toString` when its class is `printable`, else by its fields (T44h).
+import io;
+
+#[derive(key, printable)]
+class Point {
+    const x : int = 0;
+}
+
+#[derive(key)]
+class Cell {
+    const row : int = 0;
+}
+
+const points : map<Point, int> = {};
+try { points[Point()]; } catch (e) { io::println(e.message); }
+const cells : map<Cell, int> = {};
+cells[Cell()];

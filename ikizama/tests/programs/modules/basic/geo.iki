@@ -1,0 +1,21 @@
+// A module: its exported declarations are its interface.
+import io; use io::println; export const pi = 3.0;
+export var calls = 0;
+
+fun square(x : real) : real {
+    return x * x;
+}
+
+export fun area(r : real) : real {
+    calls = calls + 1;
+    return pi * square(r);
+}
+
+// Exporting a namespace exports its members.
+export namespace shapes {
+    fun sides(n : int) : int {
+        return n;
+    }
+}
+
+println("geo is ready");

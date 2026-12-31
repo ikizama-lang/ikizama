@@ -1,0 +1,34 @@
+fixed 7 problems in `main.iki`, `shapes.iki`
+error[E0341]: the `match` does not cover every value of type `Color`
+  --> main.iki:12:19
+   |
+12 |     return match (color) {
+   |            -----  ^^^^^ no arm for `Color::Blue`
+   |            |
+   |            a `match` must cover every value
+   |
+   = help: add an arm `Color::Blue => ...`, or `_ => ...`
+   = fix: add an arm for `Color::Blue` (to review)
+   |
+14 -         Color::Green => "green"
+14 +         Color::Green => "green",
+15 +         Color::Blue => /* TODO */ "",
+
+error[E0212]: `side` is private to module `shapes`
+  --> main.iki:23:13
+   |
+23 | io::println(shapes::side());
+   |             ^^^^^^^^^^^^ not exported
+  ::: shapes.iki:2:5
+   |
+ 2 | fun side() : int {
+   |     ---- `side` is declared here
+   |
+   = help: mark the declaration with `export` to use it from other modules
+   = fix: export `side` from `shapes` (to review)
+  ::: shapes.iki:2
+   |
+ 2 - fun side() : int {
+ 2 + export fun side() : int {
+
+error: could not compile `main.iki` due to 2 previous errors

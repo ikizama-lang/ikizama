@@ -1,0 +1,4 @@
+// expect-error: compile 3:5 E0205 variable `x` of type `int | string` must be initialized
+// T32: a union without `none` has no default value.
+var x : int | string;
+x = 1;

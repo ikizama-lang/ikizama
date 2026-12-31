@@ -1,0 +1,34 @@
+// expect-value: 46
+// Containers of containers, of functions and of instances; empty containers typed by their declaration; defaults.
+class Inventory {
+    public var items : map<string, list<int>>;
+
+    fun add(name : string, quantity : int) {
+        if (!this.items.contains(name)) {
+            this.items[name] = [];
+        }
+        this.items[name].push(quantity);
+    }
+
+    fun total(name : string) : int {
+        var sum = 0;
+        for (q in this.items.get(name, [])) {
+            sum = sum + q;
+        }
+        return sum;
+    }
+}
+
+fun double(x : int) : int {
+    return 2 * x;
+}
+
+const inventory = Inventory();
+inventory.add("apple", 3);
+inventory.add("apple", 4);
+inventory.add("pear", 10);
+const steps : list<(int) -> int> = [double];
+var empty : list<list<bool>>;
+const grid = [[1, 2], [3, 4]];
+inventory.total("apple") + inventory.total("pear") + inventory.total("kiwi") + steps[0](grid[1][1]) + empty.length() +
+    grid[0][1] * 10 + 1;

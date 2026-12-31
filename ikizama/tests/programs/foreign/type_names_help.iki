@@ -1,0 +1,8 @@
+// T84: the types without another name here.
+var a : any = 1;
+var b : Optional<int> = none;
+var c : Result<int> = 1;
+var d : Function = none;
+var e : number = 1;
+
+// expect-error: compile 2:9 E0200 undefined type `any`

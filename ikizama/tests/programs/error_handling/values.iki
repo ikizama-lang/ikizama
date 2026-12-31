@@ -1,0 +1,42 @@
+// expect-output: empty input|parse.empty\n42\nnot a number||true\nerror\nint\n2\n
+// T42: an `error` is a value: made by `error(message)` or `error(message, code)`, returned in a union `T | error`,
+// told apart with `is` (which narrows the type); its fields `message`, `code` and `trace` are strings.
+import io;
+use io::println;
+
+fun parse(text : string) : int | error {
+    if (text == "") {
+        return error("empty input", "parse.empty");
+    }
+    if (text != "42") {
+        return error("not a number");
+    }
+    return 42;
+}
+
+const empty = parse("");
+if (empty is error) {
+    println(empty.message + "|" + empty.code);
+}
+const good = parse("42");
+if (good is int) {
+    println($"{good}");
+}
+const bad = parse("x");
+if (bad is error) {
+    // The code is empty when not given; the trace has one line per frame.
+    println(bad.message + "|" + bad.code + "|" + $"{bad.trace != ""}");
+}
+println(typeof(bad));
+println(typeof(good));
+
+// Errors are compared by identity, like instances.
+const same = bad;
+var count = 0;
+if (same == bad) {
+    count += 1;
+}
+if (empty != bad) {
+    count += 1;
+}
+println($"{count}");

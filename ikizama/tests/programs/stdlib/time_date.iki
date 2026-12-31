@@ -1,0 +1,43 @@
+// expect-output: 2026-01-31 2026-02-28 2028-02-29 2025-11-30 2025-12-31\n
+// expect-output: 2025-02-28 2028-02-29\n
+// expect-output: 2026 1 31 time::Weekday::Saturday 31 31 false\n
+// expect-output: 28 29\n
+// expect-output: 366 time::Weekday::Wednesday time::Weekday::Monday\n
+// expect-output: -28\n
+// expect-output: 1500-03-01 1500-02-28\n
+// expect-output: [2025-06-30, 2026-01-02]\n
+// expect-output: Mio\n
+// expect-output: 2026-01-31T08:30:00Z\n
+// expect-output: weekend\n
+// expect-output: Task(due: 2026-01-31) true\n
+// T44g: time::Date, a day of the calendar: the ends of the months, the leap years, the order, the texts.
+import io;
+import time;
+
+const end = time::Date(2026, 1, 31);
+io::println($"{end} {end.plusMonths(1)} {end.plusMonths(25)} {end.plusMonths(-2)} {end.plusDays(-31)}");
+io::println($"{time::Date(2024, 2, 29).plusYears(1)} {time::Date(2024, 2, 29).plusYears(4)}");
+io::println($"{end.year} {end.month} {end.day} {end.weekday} {end.dayOfYear} {end.daysInMonth} {end.isLeapYear}");
+io::println($"{time::Date(1900, 2, 1).daysInMonth} {time::Date(2000, 2, 1).daysInMonth}");
+io::println($"{time::Date(2024, 12, 31).dayOfYear} {time::Date(1969, 12, 31).weekday} {time::Date(1, 1, 1).weekday}");
+io::println(time::Date(2026, 3, 1).daysUntil(time::Date(2026, 2, 1)));
+// The Gregorian calendar, also before 1582.
+io::println($"{time::Date(1500, 2, 28).plusDays(1)} {time::Date(1500, 2, 28).format("yyyy-MM-dd")}");
+io::println([time::Date(2026, 1, 2), time::Date(2025, 6, 30)].sorted());
+const birthdays = { time::Date(1990, 5, 4): "Mio" };
+io::println(birthdays[time::Date(1990, 5, 4)]);
+io::println(end.atTime(8, 30, zone: "UTC"));
+io::println(match (end.weekday) {
+    time::Weekday::Saturday | time::Weekday::Sunday => "weekend",
+    _ => "work"
+});
+
+#[derive(equatable, key, printable)]
+class Task {
+    const due : time::Date;
+
+    fun init(due : time::Date) {
+        this.due = due;
+    }
+}
+io::println($"{Task(end)} {Task(end) == Task(time::Date(2026, 1, 31))}");

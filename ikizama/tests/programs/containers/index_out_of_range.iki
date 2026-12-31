@@ -1,0 +1,6 @@
+// expect-error: runtime 4:12 E0509 index 3 out of range for a list of length 2
+// expect-trace: third:4 <script>:6
+fun third(items : list<int>) : int {
+    return items[2 + 1];
+}
+third([1, 2]);

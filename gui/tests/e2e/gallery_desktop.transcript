@@ -1,0 +1,102 @@
+# U29: the pages of drag and drop and of the desktop of the gallery: a row dragged to the other list, a parcel dragged
+# onto its box, a text and a file of another application dropped; a tray icon with its menu, a notification answered,
+# the badge.
+ok: 1 window
+window "Gallery" 940x720
+
+> click tab "Drag and drop"
+ok
+- @49 group "Button" (and 6 inside)
+- @74 group "ToolBar and ToolButton" (and 9 inside)
+~ @4 tablist #pages +value=Drag and drop -value=Buttons
+~ @1291 tab "Buttons" -selected
+~ @1346 tab "Drag and drop" +focused +selected
++ @19 button #previous "Previous tabs" [20,8 26x35]
++ @1129 group "Lists" [20,64 680x209.88] (and 7 inside)
++ @1144 group "An item dragged" [20,289.88 680x115.36] (and 2 inside)
++ @1155 group "From other applications" [20,421.24 680x145.88] (and 2 inside)
+
+> check
+ok: no problem
+
+> drag ListRow "Buy coffee" to ListRow "Water the plants"
+ok
+- @1572 listitem "Buy coffee"
+~ @1346 tab "Drag and drop" -focused
+~ @1133 list #todo "To do" +focused
++ @1598 listitem "Buy coffee" [368,139.36 302x32] 2/2
+
+> drag #parcel to #box
+ok
+~ @1133 list #todo "To do" -focused
+~ @1148 button #parcel "Parcel" +focused
+~ @1153 label #boxTold "Delivered: 1" (was "Delivered: 0")
+
+> drop #outside --text "hello"
+ok: dropped: copy
+~ @1159 label #droppedTold "Text: hello" (was "Nothing dropped yet")
+
+> drop #outside --file notes.txt
+ok: dropped: copy
+~ @1159 label #droppedTold "Files: notes.txt" (was "Text: hello")
+
+> advance 500
+ok
+
+> check
+ok: no problem
+
+> click tab "Desktop"
+ok
+- @31 button #next "Next tabs"
+- @1129 group "Lists" (and 7 inside)
+- @1144 group "An item dragged" (and 2 inside)
+- @1155 group "From other applications" (and 2 inside)
+~ @4 tablist #pages +value=Desktop -value=Drag and drop
+~ @1346 tab "Drag and drop" -selected
+~ @1351 tab "Desktop" +focused +selected
++ @1170 group "Tray" [20,64 680x91.36] (and 1 inside)
++ @1178 group "Notification" [20,171.36 680x91.36] (and 2 inside)
++ @1187 group "Badge and progress" [20,278.72 680x131.36] (and 4 inside)
+
+> click #traySwitch
+ok
+~ @1351 tab "Desktop" -focused
+~ @1173 switch #traySwitch "An icon in the tray" +focused +checked
+
+> tray
+ok
+tray "Gallery" (bell)
+  Hello
+  ---
+  Hide the icon
+
+> tray-choose "Hello"
+ok
+~ @1186 label #answerTold "Hello from the tray" (was "No notification yet")
+
+> click #notifyButton
+ok
+~ @1173 switch #traySwitch "An icon in the tray" -focused
+~ @1182 button #notifyButton "Notify" +focused
+
+> notifications
+ok
+"From the gallery" "A notification of the system." [Open]
+
+> notification-click "From the gallery" --action "Open"
+ok
+~ @1186 label #answerTold "Chosen: Open" (was "Hello from the tray")
+
+> click #badgeBox >> #more
+ok
+~ @1182 button #notifyButton "Notify" -focused
+~ @1192 spinbutton #badgeBox "Badge" +focused +value=1 -value=0
+
+> windows
+ok
+window "Gallery" 940x720
+
+> check
+ok: no problem
+

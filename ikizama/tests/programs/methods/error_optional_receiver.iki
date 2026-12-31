@@ -1,0 +1,5 @@
+// expect-error: compile 5:21 E0309 the type `string?` has no members
+// T58: a value that can be `none` has only `toString()`: the other methods after `?.` or a test.
+const maybe : string? = "hey";
+const _text = maybe.toString();
+const _size = maybe.length();

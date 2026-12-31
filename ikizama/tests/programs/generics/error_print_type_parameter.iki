@@ -1,0 +1,14 @@
+// expect-error: compile 6:5 E0307 no overload of function `io::println` takes the arguments `(T)`
+// T33a: a type parameter without the constraint `printable` can be any type, so it is not printed or interpolated.
+import io;
+
+fun show<T>(value : T) {
+    io::println(value);
+}
+
+fun text<T : ordered>(value : T) : string {
+    return $"{value}";
+}
+
+show(1);
+text(2);

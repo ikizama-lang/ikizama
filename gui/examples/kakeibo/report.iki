@@ -1,0 +1,120 @@
+// The report of a month on the terminal: the same core as the application, without a window.
+//
+//     ikizama-dev run gui/examples/kakeibo/report.iki -- --sample
+//     ikizama-dev run gui/examples/kakeibo/report.iki -- --sample --query "category:food amount>30" --month 2026-11
+//     ikizama-dev run --allow-read=. gui/examples/kakeibo/report.iki -- ledger.json
+import args;
+import io;
+import math;
+import os;
+import "core/csv.iki";
+import "core/dates.iki";
+import "core/files.iki";
+import "core/ledger.iki";
+import "core/money.iki";
+import "core/query.iki";
+import "core/reports.iki";
+import "core/sample.iki";
+
+use dates::Month;
+use ledger::Entry;
+use ledger::Ledger;
+use money::Money;
+use money::zero;
+
+fun ledgerOf(options : args::Arguments) : Ledger | error {
+    if (options.getFlag("sample")) {
+        return sample::houseLedger();
+    }
+
+    const file = options.getString("file");
+    return if (file is string) files::read(file)? else error("give a ledger, or --sample");
+}
+
+fun monthOf(options : args::Arguments, entries : list<Entry>) : Month | error {
+    const written = options.getString("month");
+
+    if (written is string) {
+        return Month::parse(written)?;
+    }
+
+    return
+        if (entries.length() == 0) error("the ledger is empty")
+        else reports::Months::of(entries).last() ?? sample::lastMonth;
+}
+
+fun bar(part : real, width : int) : string {
+    const full = math::clamp((part * width.toReal()).round(), 0, width);
+    return "█".repeat(full) + "░".repeat(width - full);
+}
+
+fun printMonth(ledger : Ledger, month : Month) {
+    const months = reports::Months::of(ledger.entries);
+    const period = reports::Period(reports::Span::Month, month, months);
+    const now = period.whole(months);
+    io::println(month.title());
+    io::println($"  Income  {now.income.toString():>12}");
+    io::println($"  Spent   {now.spent.toString():>12}");
+    io::println($"  Balance {now.balance().toString():>12}   {now.saved() * 100.0:.0}% saved\n");
+
+    for ((category, spent) in now.categories.items().sorted((a, b) => b.1.compare(a.1))) {
+        const budget = ledger.budgets.get(category, zero);
+        const over = if (spent > budget) $"  over by {spent - budget}" else "";
+        io::println($"  {category.name():<10}{spent.toString():>10}  {bar(spent.of(budget), 20)}{over}");
+    }
+
+    io::println();
+
+    for (insight in reports::insights(months, period, ledger.budgets)) {
+        io::println($"  • {reports::tell(insight)}");
+    }
+}
+
+fun printEntries(entries : list<Entry>) {
+    for (entry in entries.sortedBy((entry) => entry.date)) {
+        io::println($"{entry.date}  {entry.payee:<20}{entry.category.name():<11}{entry.amount.toString():>11}");
+    }
+
+    io::println($"{ledger::counted(entries.length())}, {money::sum(entries, zero, (entry) => entry.amount)}");
+}
+
+fun run(options : args::Arguments) : error? {
+    const ledger = ledgerOf(options)?;
+    const search = options.getString("query");
+
+    if (search is none && !options.getFlag("csv")) {
+        printMonth(ledger, monthOf(options, ledger.entries)?);
+        return none;
+    }
+
+    var filter = query::parse(search ?? "")?;
+
+    if (options.has("month")) {
+        filter = query::Filter::Both(filter, query::Filter::During(monthOf(options, ledger.entries)?));
+    }
+
+    const found = ledger.entries.filter((entry) => query::matches(filter, entry));
+
+    if (options.getFlag("csv")) {
+        io::print(csv::write(found));
+    }
+    else {
+        printEntries(found);
+    }
+
+    return none;
+}
+
+const parser = args::Parser("report", description: "The report of a month of a ledger.");
+parser.flag("sample", short: "s", help: "the ledger made up to try the program");
+parser.stringOption("month", short: "m", help: "2026-11; the last one by default");
+parser.stringOption("query", short: "q", help: "the entries found by a search instead");
+parser.flag("csv", help: "the entries as CSV");
+parser.positional("file", help: "a ledger saved by the application", required: false);
+
+const problem = run(parser.parseOrExit(os::args()));
+
+if (problem is error) {
+    io::eprintln($"report: {problem.message}");
+    os::exit(1);
+}

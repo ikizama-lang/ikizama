@@ -1,0 +1,19 @@
+// expect-value: 32
+
+fun makeCounter() : () -> int
+{
+    var count : int = 0;
+    fun next() : int
+    {
+        count = count + 1;
+        return count;
+    }
+    return next;
+}
+
+const a : () -> int = makeCounter();
+const b : () -> int = makeCounter();
+a();
+a();
+b();
+a() * 10 + b();

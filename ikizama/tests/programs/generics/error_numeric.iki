@@ -1,0 +1,27 @@
+// expect-error: compile 9:14 E0302 cannot add `T` to `T`
+// T33b: `numeric` is `int` or `real`: not a string, not a union (it would add an int to a real); the arithmetic needs
+// it, and the bitwise operators are for `int` alone.
+fun add<T : numeric>(a : T, b : T) : T {
+    return a + b;
+}
+
+fun join<T>(a : T, b : T) : T {
+    return a + b;
+}
+
+fun negative<T : ordered>(a : T) : T {
+    return -a;
+}
+
+fun bits<T : numeric>(a : T, b : T) : T {
+    return a & b;
+}
+
+const value : int | real = 1;
+const _ints = add(1, 2);
+const _reals = add(1.5, 2.5);
+const _texts = add("a", "b");
+const _union = add(value, value);
+const _joined = join(1, 2);
+const _negative = negative(1);
+const _bits = bits(1, 2);

@@ -1,0 +1,6 @@
+// expect-error: compile 5:1 E0303 expected function, found `int`
+// T16d: the label on the callee, a secondary label on its declaration.
+
+const limit : int = 10;
+limit(1);
+(limit + 1)(2);

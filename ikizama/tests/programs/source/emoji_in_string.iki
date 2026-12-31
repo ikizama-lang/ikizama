@@ -1,0 +1,3 @@
+// expect-output: 😀 ok
+
+import io; use io::print; print('😀 ok');

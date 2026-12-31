@@ -1,0 +1,30 @@
+// U06: 10,000 rounded rectangles with a border, all visible; every frame one of them changes its color.
+import ui;
+
+const window = ui::Window(title: "boxes", width: 1920.0, height: 1080.0, color: ui::color("#f1f5f9"));
+const idle = ui::color("#93c5fd");
+const border = ui::color("#334155");
+const marked = ui::color("#ef4444");
+
+const boxes : list<ui::Rectangle> = [];
+for (i in range(0, 10000)) {
+    const box = ui::Rectangle(
+        x: 4.0 + (i % 100).toReal() * 19.0,
+        y: 4.0 + (i / 100).toReal() * 10.7,
+        width: 16.0,
+        height: 8.0,
+        radius: 2.0,
+        borderWidth: 1.0,
+        borderColor: border,
+        color: idle
+    );
+    window.content.add(box);
+    boxes.push(box);
+}
+
+var changed = 0;
+ui::every(0, fun () {
+    boxes[changed].color = idle;
+    changed = (changed + 37) % boxes.length();
+    boxes[changed].color = marked;
+});

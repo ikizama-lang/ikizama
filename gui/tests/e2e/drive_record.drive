@@ -1,0 +1,7 @@
+# Played again, then written as a test by --to-test (drive_record_test runs it).
+click "+"
+click "+" --modifiers Shift --at 10,10
+double-click "−"
+key Tab Shift+Tab
+advance 200
+settle

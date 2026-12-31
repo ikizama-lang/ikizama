@@ -1,0 +1,23 @@
+// expect-output: 3\n12\nhello\nfalse\ntrue\n4\ntrue\n3\n123\n11\n25\n1\nnone\n
+// Declarations and calls of functions; calls on any expression of function type (T08).
+// Each block is one case; its last expression is printed.
+// compile-flags: -A W0007
+import io;
+use io::println;
+
+// FunctionDeclaration
+{ fun add(a : int, b : int) : int { return a + b; } println(add(1, 2)); }
+{ fun mul(a : int, b : int) : int { return a * b; } println(mul(3, 4)); }
+{ fun id(s : string) : string { return s; } println(id('hello')); }
+{ fun neg(x : bool) : bool { return !x; } println(neg(true)); }
+{ fun neg(x : bool) : bool { return !x; } println(neg(false)); }
+{ fun add_r(a : real, b : real) : real { return a + b; } println(add_r(1.5, 2.5)); }
+
+// CallExpressions
+{ fun getFun() : (real) -> bool { fun check(a : real) : bool { return a > 42.0; } return check; } println(getFun()(43.0)); }
+{ fun makeAdder(n : int) : (int) -> int { fun add(x : int) : int { return x + n; } return add; } println(makeAdder(1)(2)); }
+{ fun f(a : int) : (int) -> (int) -> int { fun g(b : int) : (int) -> int { fun h(c : int) : int { return a * 100 + b * 10 + c; } return h; } return g; } println(f(1)(2)(3)); }
+{ fun twice(f : (int) -> int) : (int) -> int { fun g(x : int) : int { return f(f(x)); } return g; } fun inc(x : int) : int { return x + 1; } var t : ((int) -> int) -> (int) -> int = twice; println(t(inc)(5) + twice(twice(inc))(0)); }
+{ fun makeAdder(n : int) : (int) -> int { fun add(x : int) : int { return x + n; } return add; } var add2 = makeAdder(2); var add3 = makeAdder(3); println(add2(10) + add3(10)); }
+{ fun id(f : () -> int) : () -> int { return f; } fun one() : int { return 1; } println((id(one))()); }
+{ fun nothing() : none {} var g : () -> none = nothing; println(g()); }

@@ -1,0 +1,26 @@
+error[E0314]: cannot iterate over a value of type `int`
+ --> generators/error_types.iki:6:12
+  |
+6 |     yield* 2;
+  |            ^ of type `int`
+  |
+  = note: `for (... in ...)` goes over the elements of a list, a set or a deque, the keys of a map, the values of a generator, or bytes
+
+error[E0302]: cannot compare `generator<int>` with `generator<int>` using `==`
+ --> generators/error_types.iki:8:25
+  |
+8 | const _same = numbers() == numbers();
+  |               --------- ^^ --------- generator<int>
+  |               |
+  |               generator<int>
+
+error[E0317]: the types `generator<int>` and `generator<string>` of a union cannot be told apart at run time
+ --> generators/error_types.iki:9:15
+  |
+9 | var _either : generator<int> | generator<string> = numbers();
+  |               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ in `generator<int> | generator<string>`
+  |
+  = note: a generator does not keep the type of its values at run time
+  = help: wrap one of them in a class
+
+error: could not compile `generators/error_types.iki` due to 3 previous errors

@@ -1,0 +1,85 @@
+// expect-output: push, error at the comparison 0: E0513 [\"job 1\", \"job 2\", \"job 3\", \"job 3\", \"job 4\", \"job 5\", \"job 8\"]\n
+// expect-output: pop, error at the comparison 0: E0513 [\"job 1\", \"job 2\", \"job 3\", \"job 3\", \"job 4\", \"job 5\", \"job 8\"]\n
+// expect-output: push, error at the comparison 1: E0513 [\"job 1\", \"job 2\", \"job 3\", \"job 3\", \"job 4\", \"job 5\", \"job 8\"]\n
+// expect-output: pop, error at the comparison 1: E0513 [\"job 1\", \"job 2\", \"job 3\", \"job 3\", \"job 4\", \"job 5\", \"job 8\"]\n
+// expect-output: push, error at the comparison 2: E0513 [\"job 1\", \"job 2\", \"job 3\", \"job 3\", \"job 4\", \"job 5\", \"job 8\"]\n
+// expect-output: pop, error at the comparison 2: E0513 [\"job 1\", \"job 2\", \"job 3\", \"job 3\", \"job 4\", \"job 5\", \"job 8\"]\n
+// expect-output: push, error at the comparison 3: pushed [\"job 0\", \"job 1\", \"job 2\", \"job 3\", \"job 3\", \"job 4\", \"job 5\", \"job 8\"]\n
+// expect-output: pop, error at the comparison 3: job 1 [\"job 2\", \"job 3\", \"job 3\", \"job 4\", \"job 5\", \"job 8\"]\n
+// expect-output: push, error at the comparison 4: pushed [\"job 0\", \"job 1\", \"job 2\", \"job 3\", \"job 3\", \"job 4\", \"job 5\", \"job 8\"]\n
+// expect-output: pop, error at the comparison 4: job 1 [\"job 2\", \"job 3\", \"job 3\", \"job 4\", \"job 5\", \"job 8\"]\n
+// T91: a `compare` that raises an error during `push` or `pop` leaves the heap as it was, still in order; the element
+// that `pop` gives is kept while `compare` allocates.
+import io;
+
+var failing = -1;
+const garbage : list<string> = [];
+
+#[implements(equatable, ordered)]
+class Job {
+    public const priority : int;
+    public const name : string;
+
+    fun init(priority : int) {
+        this.priority = priority;
+        this.name = $"job {priority}";
+    }
+
+    fun equals(other : Job) : bool {
+        return this.priority == other.priority;
+    }
+
+    fun compare(other : Job) : int {
+        if (failing == 0) {
+            panic("no answer");
+        }
+
+        failing -= 1;
+        garbage.clear();
+        garbage.push($"{this.name} and {other.name}");
+        return this.priority - other.priority;
+    }
+}
+
+fun fill(jobs : heap<Job>) {
+    for (n in [5, 3, 8, 1, 4, 2, 3]) {
+        jobs.push(Job(n));
+    }
+}
+
+fun emptied(jobs : heap<Job>) : list<string> {
+    const names : list<string> = [];
+
+    while (!jobs.isEmpty()) {
+        names.push(jobs.pop().name);
+    }
+
+    return names;
+}
+
+for (comparison in range(0, 5)) {
+    const jobs : heap<Job> = [];
+    fill(jobs);
+    failing = comparison;
+    var done = "pushed";
+
+    try {
+        jobs.push(Job(0));
+    } catch (e) {
+        done = e.code;
+    }
+
+    failing = -1;
+    io::println($"push, error at the comparison {comparison}: {done} {emptied(jobs)}");
+    fill(jobs);
+    failing = comparison;
+
+    try {
+        done = jobs.pop().name;
+    } catch (e) {
+        done = e.code;
+    }
+
+    failing = -1;
+    io::println($"pop, error at the comparison {comparison}: {done} {emptied(jobs)}");
+}

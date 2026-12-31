@@ -1,0 +1,9 @@
+// expect-output: my assert: false\n
+// T44f: a declaration named `assert` hides the built-in one.
+import io;
+
+fun assert(condition : bool) {
+    io::println($"my assert: {condition}");
+}
+
+assert(false);

@@ -1,0 +1,13 @@
+// expect-error: compile 12:33 E0300 mismatched types
+// T33b: the value of an enum is its name only for the functions that print it (`io::print`, `io::println`,
+// `strings::toString`); the other functions take a string.
+import io;
+import strings;
+
+enum Color {
+    Red
+}
+
+io::println(Color::Red);
+const _length = strings::length(Color::Red);
+const _index = strings::find(Color::Red, "R");

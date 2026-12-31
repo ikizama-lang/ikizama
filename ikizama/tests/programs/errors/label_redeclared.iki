@@ -1,0 +1,8 @@
+// expect-error: parse 5:5 E0108 label `@outer` already used by an enclosing loop
+// T37: an inner loop cannot reuse the label of an enclosing one.
+
+@outer: while (true) {
+    @outer: while (true) {
+        break @outer;
+    }
+}

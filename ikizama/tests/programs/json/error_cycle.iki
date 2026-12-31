@@ -1,0 +1,10 @@
+// T44d: an array or an object put inside itself would make a cycle: a runtime error (E0505).
+import json;
+
+const outer = json::array();
+const inner = json::array();
+outer.push(inner);
+inner.push(outer);
+
+// expect-error: runtime 7 E0505 json::Value.push: the value holds the array or object it is put in
+// expect-trace: json::Value::push <script>:7

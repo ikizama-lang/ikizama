@@ -1,0 +1,9 @@
+error[E0010]: invalid byte escape: `\x` must be followed by two hexadecimal digits
+ --> bytes/error_byte_escape.iki:3:17
+  |
+3 | const short = b"\x4";
+  |                 ^^^
+  |
+  = help: a byte is written `\x00` to `\xff`
+
+error: could not compile `bytes/error_byte_escape.iki` due to 1 previous error

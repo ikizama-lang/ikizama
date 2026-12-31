@@ -1,0 +1,9 @@
+failing_tests.iki
+  passes  (passes, failing_tests.iki:16)
+  the name of the report  (wrongText, failing_tests.iki:21)
+  severalItems  (severalItems, failing_tests.iki:27)
+  notASelector  (notASelector, failing_tests.iki:32)
+  handlerFails  (handlerFails, failing_tests.iki:37)
+  neverSettles  (neverSettles, failing_tests.iki:46)
+  newTree  (newTree, failing_tests.iki:52)
+  layoutProblems  (layoutProblems, failing_tests.iki:58)

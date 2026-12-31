@@ -1,0 +1,7 @@
+// expect-value: none
+// expect-output:
+
+import io; use io::println; if (false)
+{
+    println(('foo bar'));
+}

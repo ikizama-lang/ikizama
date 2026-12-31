@@ -1,0 +1,85 @@
+error[E0300]: mismatched types
+ --> components/errors/values_of_properties.ikui:5:28
+  |
+5 |     property count : int = "one";
+  |                      ---   ^^^^^ expected `int`, found `string`
+  |                      |
+  |                      expected due to this
+
+error[E0300]: mismatched types
+ --> components/errors/values_of_properties.ikui:6:30
+  |
+6 |     property width2 : real = count;
+  |                              ^^^^^ expected `real`, found `int`
+  |
+  = note: the property `width2` of `Shown` is of type `real`
+  = help: there are no implicit conversions between `int` and `real`: convert the int, `x.toReal()`
+  = fix: convert it with `.toReal()`
+  |
+6 -     property width2 : real = count;
+6 +     property width2 : real = count.toReal();
+
+error[E0300]: mismatched types
+ --> components/errors/values_of_properties.ikui:7:12
+  |
+7 |     width: 5 * 2;
+  |            ^^^^^ expected `real`, found `int`
+  |
+  = help: there are no implicit conversions between `int` and `real`: convert the int, `x.toReal()`
+  = fix: convert it with `.toReal()`
+  |
+7 -     width: 5 * 2;
+7 +     width: (5 * 2).toReal();
+
+error[E0300]: mismatched types
+ --> components/errors/values_of_properties.ikui:8:12
+  |
+8 |     label: count;
+  |            ^^^^^ expected `string`, found `int`
+  |
+  = note: the property `label` of `Shown` is of type `string`
+
+error[E0300]: mismatched types
+ --> components/errors/values_of_properties.ikui:9:14
+  |
+9 |     visible: count * 2;
+  |              ^^^^^^^^^ expected `bool`, found `int`
+  |
+  = note: the property `visible` of `Shown` is of type `bool`
+
+error[E0300]: mismatched types
+  --> components/errors/values_of_properties.ikui:10:17
+   |
+10 |     box.margin: count;
+   |                 ^^^^^ expected `real`, found `int`
+   |
+   = note: the property `margin` of `ui::Box` is of type `real`
+   = help: there are no implicit conversions between `int` and `real`: convert the int, `x.toReal()`
+   = fix: convert it with `.toReal()`
+   |
+10 -     box.margin: count;
+10 +     box.margin: count.toReal();
+
+error[E0300]: mismatched types
+  --> components/errors/values_of_properties.ikui:11:22
+   |
+11 |     ui::Text { text: 3; color: parent.label; visible: if (count) true else false; }
+   |                      ^ expected `string`, found `int`
+
+error[E0300]: mismatched types
+  --> components/errors/values_of_properties.ikui:11:32
+   |
+11 |     ui::Text { text: 3; color: parent.label; visible: if (count) true else false; }
+   |                                ^^^^^^^^^^^^ expected `ui::Color?`, found `string`
+   |
+   = note: the property `color` of `ui::Text` is of type `ui::Color?`
+
+error[E0301]: the condition must be of type `bool`, found `int`
+  --> components/errors/values_of_properties.ikui:11:59
+   |
+11 |     ui::Text { text: 3; color: parent.label; visible: if (count) true else false; }
+   |                                                           ^^^^^ expected `bool`, found `int`
+   |
+   = help: there is no truthiness: compare the value explicitly, for example `n != 0`
+
+error: could not compile `components/errors/values_of_properties.ikui` due to 9 previous errors

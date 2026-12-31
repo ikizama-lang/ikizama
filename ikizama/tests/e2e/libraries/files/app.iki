@@ -1,0 +1,5 @@
+// The stack trace names the files of the library.
+import shop;
+
+const basket = shop::basket();
+basket.first();

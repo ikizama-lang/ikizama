@@ -1,0 +1,9 @@
+error[E0805]: the project `chain` in `../chain` has the version 0.2.0, not `>=1`
+ --> project.iki:3:15
+  |
+3 | const chain = build::path("../chain", version: ">=1");
+  |               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |
+  = note: stack trace (innermost call first):
+            at build::path (native)
+            at <script> (project.iki:3)

@@ -1,0 +1,19 @@
+// expect-error: compile 6:1 E0300 mismatched types
+// T41: a compound assignment gives the target a value of its own type, and only to what can be assigned.
+var number = 1;
+const fixed = 2;
+var text = "a";
+number += "b";
+fixed += 1;
+text -= 1;
+class P {
+    public var v : int = 0;
+    fun m() : int {
+        return this.v;
+    }
+}
+const p = P();
+p.v += 1.0;
+p.m += 1;
+const items = [1];
+items[0] += "x";

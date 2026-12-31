@@ -1,0 +1,23 @@
+// expect-value: 25
+// expect-output: 7\nvia a variable\n
+// Library functions are values: passed as arguments, stored in variables, returned. With several overloads the
+// expected type chooses one.
+import io;
+import math;
+
+fun apply(f : (int) -> int, x : int) : int {
+    return f(x);
+}
+fun printer() : (string) -> none {
+    return io::println;
+}
+
+fun show(f : (int) -> none, x : int) {
+    f(x);
+}
+show(io::println, 7);
+var say : (string) -> none = io::println;
+const p = printer();
+say = p;
+say("via a variable");
+apply(math::abs, -5) * apply(math::abs, 5);

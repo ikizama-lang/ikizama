@@ -1,0 +1,18 @@
+// expect-value: 3.5
+// expect-output: 42\n-7\n2.5\ntrue\nfalse\n3\n-3\n2\n-2\n7\n
+// T58: `toString()` of the basic types, the conversions between `int` and `real`.
+import io;
+use io::println;
+
+println(42.toString());
+println((-7).toString());
+println(2.5.toString());
+println(true.toString());
+println(false.toString());
+println(2.5.round());
+println((-2.5).round());
+println(2.9.trunc());
+println((-2.9).trunc());
+const n = 7;
+println(n.toReal());
+n.toReal() / 2.0;

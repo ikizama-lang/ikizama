@@ -1,0 +1,2 @@
+import "b.iki";
+export const x = 1;

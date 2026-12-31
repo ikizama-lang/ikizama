@@ -1,0 +1,13 @@
+warning[W0001]: unused variable `a`
+ --> returns/script_value_after_declaration.iki:5:5
+  |
+5 | var a : int = 2;
+  |     ^
+  |
+  = help: if this is intentional, prefix it with an underscore: `_a`
+  = fix: prefix it with an underscore (intentionally unused) (to review)
+  |
+5 - var a : int = 2;
+5 + var _a : int = 2;
+
+warning: `returns/script_value_after_declaration.iki` generated 1 warning

@@ -1,0 +1,9 @@
+error[E0009]: a Unicode escape in a bytes literal
+ --> bytes/error_unicode_escape.iki:3:20
+  |
+3 | const unicode = b"a\u{41}";
+  |                    ^^^^^^ not a byte
+  |
+  = help: a bytes literal holds ASCII characters and `\xNN` escapes; the bytes of a text in UTF-8 are `"...".toBytes()`
+
+error: could not compile `bytes/error_unicode_escape.iki` due to 1 previous error

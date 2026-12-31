@@ -1,0 +1,48 @@
+class Subscription<T> {
+    public const listener : (T) -> none;
+    public const isOnce : bool;
+    public var active : bool = true;
+
+    fun init(listener : (T) -> none, isOnce : bool) {
+        this.listener = listener;
+        this.isOnce = isOnce;
+    }
+}
+
+export class Channel<T> {
+    var subscriptions : list<Subscription<T>> = [];
+
+    fun subscribe(listener : (T) -> none) : () -> none {
+        const subscription = this.add(listener, false);
+
+        return fun () {
+            subscription.active = false;
+        };
+    }
+
+    fun once(listener : (T) -> none) {
+        this.add(listener, true);
+    }
+
+    fun add(listener : (T) -> none, isOnce : bool) : Subscription<T> {
+        const subscription = Subscription<T>(listener, isOnce);
+        this.subscriptions.push(subscription);
+        return subscription;
+    }
+
+    fun send(value : T) : int {
+        var called = 0;
+
+        for (subscription in this.subscriptions.copy()) {
+            if (subscription.active) {
+                subscription.active = !subscription.isOnce;
+                const listener = subscription.listener;
+                listener(value);
+                called += 1;
+            }
+        }
+
+        this.subscriptions = this.subscriptions.filter((subscription) => subscription.active);
+        return called;
+    }
+}

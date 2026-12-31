@@ -1,0 +1,129 @@
+warning[W0007]: variable `Shape::shared` is never reassigned
+ --> classes/static_access.iki:7:26
+  |
+7 |     protected static var shared = 2;
+  |                          ^^^^^^
+  |
+  = help: declare it with `static const`: `static const shared = ...`
+
+error[E0218]: `this` is only available in the methods of a class
+  --> classes/static_access.iki:14:16
+   |
+14 |         return this.x;
+   |                ^^^^ not in a method
+   |
+   = note: a static function has no instance: give it one as a parameter
+
+error[E0200]: undefined variable `secret`
+  --> classes/static_access.iki:16:28
+   |
+16 |     fun f() : int { return secret; }
+   |                            ^^^^^^ not found in this scope
+   |
+   = help: the static members of a class are reached through its name: `Shape::secret`
+   = fix: change to `Shape::secret`
+   |
+16 -     fun f() : int { return secret; }
+16 +     fun f() : int { return Shape::secret; }
+
+error[E0239]: the static variable `secret` of `Shape` is private
+  --> classes/static_access.iki:20:44
+   |
+ 6 |     static var secret = 1;
+   |                ------ declared here
+...
+20 |     fun k() : int { return Shape::shared + Shape::secret; }
+   |                                            ^^^^^^^^^^^^^ only the class `Shape` can use it
+   |
+   = note: the fields and the static variables of a class are private unless they are declared `public` or `protected`
+   = help: declare it `public static var secret...` to use it from everywhere
+
+error[E0207]: class `Circle` has no static member `shared`
+  --> classes/static_access.iki:21:28
+   |
+21 |     fun m() : int { return Circle::shared; }
+   |                            ^^^^^^^^^^^^^^ not found in `Circle`
+   |
+   = note: the static members are not inherited: `shared` is a member of `Shape`
+   = help: use `Shape::shared`
+   = fix: change to `Shape::shared` (to review)
+   |
+21 -     fun m() : int { return Circle::shared; }
+21 +     fun m() : int { return Shape::shared; }
+
+error[E0239]: the static variable `secret` of `Shape` is private
+  --> classes/static_access.iki:23:12
+   |
+ 6 |     static var secret = 1;
+   |                ------ declared here
+...
+23 | const _a = Shape::secret;
+   |            ^^^^^^^^^^^^^ only the class `Shape` can use it
+   |
+   = note: the fields and the static variables of a class are private unless they are declared `public` or `protected`
+   = help: declare it `public static var secret...` to use it from everywhere
+
+error[E0239]: the static variable `shared` of `Shape` is protected
+  --> classes/static_access.iki:24:12
+   |
+ 7 |     protected static var shared = 2;
+   |                          ------ declared here
+...
+24 | const _b = Shape::shared;
+   |            ^^^^^^^^^^^^^ only the class `Shape` and its subclasses can use it
+   |
+   = note: the fields and the static variables of a class are private unless they are declared `public` or `protected`
+   = help: declare it `public static var shared...` to use it from everywhere
+
+error[E0217]: the field `x` needs an instance
+  --> classes/static_access.iki:25:12
+   |
+25 | const _c = Shape::x;
+   |            ^^^^^^^^ a field of the instances, not a static member
+   |
+   = help: read it on an instance: `this.x` or `object.x`
+
+error[E0217]: the method `f` needs an instance
+  --> classes/static_access.iki:26:12
+   |
+26 | const _d = Shape::f;
+   |            ^^^^^^^^ a method, not a function
+   |
+   = help: call it on an instance: `this.f(...)` or `object.f(...)`
+
+error[E0207]: class `Shape` has no static member `LIMT`
+  --> classes/static_access.iki:27:12
+   |
+27 | const _e = Shape::LIMT;
+   |            ^^^^^^^^^^^ not found in `Shape`
+   |
+   = help: did you mean `Shape::LIMIT`?
+   = fix: change to `Shape::LIMIT`
+   |
+27 - const _e = Shape::LIMT;
+27 + const _e = Shape::LIMIT;
+
+error[E0206]: cannot assign to constant `Shape::LIMIT`
+  --> classes/static_access.iki:28:1
+   |
+ 8 |     public static const LIMIT = 3;
+   |                         ----- `Shape::LIMIT` is declared as a constant here
+...
+28 | Shape::LIMIT = 4;
+   | ^^^^^^^^^^^^ cannot assign to a constant
+   |
+   = help: to change its value, declare it with `var`
+
+error[E0239]: the static variable `secret` of `Shape` is private
+  --> classes/static_access.iki:30:12
+   |
+ 6 |     static var secret = 1;
+   |                ------ declared here
+...
+30 | const _f = hidden;
+   |            ^^^^^^ only the class `Shape` can use it
+   |
+   = note: the fields and the static variables of a class are private unless they are declared `public` or `protected`
+   = help: declare it `public static var secret...` to use it from everywhere
+
+error: could not compile `classes/static_access.iki` due to 11 previous errors; 1 warning emitted

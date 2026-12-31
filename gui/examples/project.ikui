@@ -1,0 +1,199 @@
+// The files of a project (U23b, docs/lists.md, "Trees"): folders in a TreeView and in a TableView over the same model, so
+// that what is open in one is open in the other; files found while one types, added and taken away.
+import controls;
+import math;
+import ui;
+
+// A folder, or a file when it is not one.
+export class Entry {
+    public const name : string;
+    public const isFolder : bool;
+    public const size : int;
+    public const entries : ui::ListModel<Entry>;
+
+    fun init(name : string, size : int = 0, isFolder : bool = false, entries : list<Entry> = []) {
+        this.name = name;
+        this.isFolder = isFolder;
+        this.size = size;
+        this.entries = ui::ListModel(entries);
+    }
+
+    // With everything inside it.
+    fun total() : int {
+        return this.entries.items.reduce(this.size, (sum, entry) => sum + entry.total());
+    }
+
+    fun has(text : string) : bool {
+        return this.name.toLower().contains(text.toLower()) || this.entries.items.any((entry) => entry.has(text));
+    }
+}
+
+fun folder(name : string, entries : list<Entry>) : Entry {
+    return Entry(name, isFolder: true, entries: entries);
+}
+
+fun makeProject() : Entry {
+    const random = math::Random(3);
+    const files = (names : list<string>) => names.map((name) => Entry(name, random.nextInt(1, 90)));
+    return folder(
+        "project",
+        [
+            folder("docs", files(["guide.md", "reference.md", "tutorial.md"])),
+            folder(
+                "examples",
+                [
+                    folder("games", files(["chess.iki", "snake.iki", "tetris.iki"])),
+                    folder("tools", files(["calculator.ikui", "converter.ikui"])),
+                    Entry("hello.iki", 1)
+                ]
+            ),
+            folder(
+                "src",
+                [
+                    folder("compiler", files(["analyzer.cpp", "parser.cpp", "scanner.cpp"])),
+                    folder(
+                        "vm",
+                        [
+                            folder("tests", files(["heap.cpp", "machine.cpp"])),
+                            Entry("heap.cpp", 48),
+                            Entry("machine.cpp", 86)
+                        ]
+                    ),
+                    Entry("main.cpp", 3)
+                ]
+            ),
+            folder("tmp", []),
+            Entry("LICENSE", 2),
+            Entry("README.md", 7)
+        ]
+    );
+}
+
+export component Main : controls::Window {
+    public const project : Entry = makeProject();
+    // How the entries of each folder are sorted.
+    property bySize : bool = false;
+    property descending : bool = false;
+    // Of each folder the entries that have what is searched in their name, or inside them, in order.
+    public property tree : ui::TreeModel<Entry> = ui::TreeModel(
+        [project],
+        (folder) => shownIn(folder),
+        hasChildren: (entry) => entry.isFolder
+    );
+    // The row chosen in the view that is shown.
+    property chosen : int = if (views.currentIndex == 0) files.currentIndex else table.currentIndex;
+    private var added : int = 0;
+
+    title: "Project";
+    width: 560.0;
+    height: 440.0;
+
+    ui::ColumnLayout {
+        anchors.fill: parent;
+        anchors.margins: controls::theme.spacingLarge;
+        spacing: controls::theme.spacing;
+
+        ui::RowLayout {
+            layout.fillWidth: true;
+            spacing: controls::theme.spacing;
+            controls::TextField {
+                id: search;
+                layout.fillWidth: true;
+                placeholder: "Name";
+                clearButton: true;
+                // What is found is seen.
+                onTextChanged(text) {
+                    if (text != "") {
+                        tree.expandAll();
+                    }
+                }
+            }
+            controls::ToolButton { id: openAll; icon: "folder-open"; text: "Open all"; onClicked { tree.expandAll(); } }
+            controls::ToolButton { id: closeAll; icon: "folder"; text: "Close all"; onClicked { tree.collapseAll(); } }
+            controls::Button { id: add; text: "Add"; icon: "plus"; onClicked { addFile(); } }
+            controls::Button {
+                id: remove;
+                text: "Remove";
+                icon: "trash-2";
+                // Not the project itself.
+                enabled: chosen > 0;
+                onClicked { removeChosen(); }
+            }
+        }
+        controls::TabBar { id: views; tabs: ["Files", "Details"]; }
+        ui::StackLayout {
+            layout.fillWidth: true;
+            layout.fillHeight: true;
+            currentIndex: views.currentIndex;
+
+            controls::TreeView {
+                id: files;
+                for (index, entry in tree) controls::ListItem {
+                    text: entry.name;
+                    icon: iconOf(entry, tree.isExpanded(index));
+                }
+                if (tree.count == 0) controls::Label { text: "No file has that name."; }
+                onActivated(index) { tree.toggle(index); }
+            }
+            controls::TableView {
+                id: table;
+                sortColumn: 0;
+                ui::TableColumn { title: "Name"; stretch: 1.0; minimumWidth: 160.0; sortable: true; }
+                ui::TableColumn { title: "Size"; width: 90.0; alignment: ui::Alignment::End; sortable: true; }
+                ui::TableColumn { title: "Kind"; width: 90.0; resizable: false; }
+                for (entry in tree) {
+                    controls::Label { text: entry.name; elide: ui::TextElide::End; }
+                    controls::Label { text: $"{entry.total()} KB"; }
+                    controls::Label {
+                        text: if (entry.isFolder) "Folder" else "File";
+                        color: controls::theme.textMuted;
+                    }
+                }
+                onActivated(index) { tree.toggle(index); }
+                onSorted(column, down) {
+                    bySize = column == 1;
+                    descending = down;
+                }
+            }
+        }
+    }
+
+    onCompleted { tree.expand(0); }
+
+    private fun shownIn(folder : Entry) : ui::Model<Entry> {
+        const found = folder.entries.filtered((entry) => entry.has(search.text));
+        return
+            if (bySize) found.sorted((entry) => entry.total(), descending)
+            else found.sorted((entry) => entry.name.toLower(), descending);
+    }
+
+    // The folder that the entries of a row are in: itself, or the one around it.
+    private fun folderAt(index : int) : Entry {
+        if (index < 0) {
+            return project;
+        }
+        const entry = tree.get(index);
+        return if (entry.isFolder) entry else folderAt(tree.parentIndex(index));
+    }
+
+    private fun addFile() {
+        added += 1;
+        const entry = Entry($"new {added}.iki", 1);
+        folderAt(chosen).entries.append(entry);
+        const row = tree.reveal(entry);
+        if (views.currentIndex == 0) {
+            files.currentIndex = row;
+        }
+        else {
+            table.currentIndex = row;
+        }
+    }
+
+    private fun removeChosen() {
+        folderAt(tree.parentIndex(chosen)).entries.remove(tree.get(chosen));
+    }
+}
+
+fun iconOf(entry : Entry, isOpen : bool) : string {
+    return if (!entry.isFolder) "file-text" else if (isOpen) "folder-open" else "folder";
+}

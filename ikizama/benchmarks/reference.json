@@ -1,0 +1,68 @@
+{
+  "date": "2026-12-05",
+  "commit": "f335370",
+  "machine": {
+    "system": "Linux 7.0.0-44-generic",
+    "processor": "11th Gen Intel(R) Core(TM) i7-1195G7 @ 2.90GHz",
+    "cpus": 8
+  },
+  "ikizama": "out/build/linux-gcc-release/ikizama/src/apps/ikizama/ikizama",
+  "runs": 11,
+  "benchmarks": {
+    "arith_int": {
+      "median": 0.1238,
+      "min": 0.1202,
+      "max": 0.1248
+    },
+    "arith_real": {
+      "median": 0.0931,
+      "min": 0.0903,
+      "max": 0.095
+    },
+    "calls": {
+      "median": 0.105,
+      "min": 0.1037,
+      "max": 0.1073
+    },
+    "closures": {
+      "median": 0.135,
+      "min": 0.1296,
+      "max": 0.1408
+    },
+    "containers": {
+      "median": 0.1938,
+      "min": 0.1913,
+      "max": 0.1976
+    },
+    "generators": {
+      "median": 0.1586,
+      "min": 0.1522,
+      "max": 0.1606
+    },
+    "loop": {
+      "median": 0.0793,
+      "min": 0.0778,
+      "max": 0.0858
+    },
+    "loop_range": {
+      "median": 0.1204,
+      "min": 0.1175,
+      "max": 0.1262
+    },
+    "objects": {
+      "median": 0.13,
+      "min": 0.1272,
+      "max": 0.138
+    },
+    "strings": {
+      "median": 0.3029,
+      "min": 0.3015,
+      "max": 0.3142
+    },
+    "trees": {
+      "median": 0.2017,
+      "min": 0.1968,
+      "max": 0.2066
+    }
+  }
+}

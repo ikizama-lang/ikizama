@@ -1,0 +1,3 @@
+// expect-error: scan 3:19 E0011 invalid digit `2` in the binary literal `0b102`
+// T89.
+const flags = 0b102;

@@ -1,0 +1,39 @@
+// The tests of the shop (T44f): run them with
+//   ikizama-dev test examples/shop/tests.iki
+// `assert` shows the two values of a failed comparison; test::snapshot compares a text with the one saved in
+// tests.snapshots/ (`ikizama-dev test --bless` writes it after a change you checked).
+
+import "lib/money.iki";
+import "inventory.iki";
+import strings;
+import test;
+
+#[test("cents are written with two digits")]
+fun formatsCents() {
+    assert(money::format(1205) == "12.05 EUR");
+    assert(money::format(1200) == "12.00 EUR");
+    assert(money::format(7) == "0.07 EUR");
+}
+
+#[test]
+fun vatIsAddedToTheNet() {
+    assert(money::tax::vat(1000) == 220);
+    assert(money::tax::withVat(1000) == 1220, "net plus vat");
+}
+
+#[test("a product sells until its stock ends")]
+fun stock() {
+    const tea = inventory::makeProduct("tea", 180, 2);
+    assert(tea(1) == 180);
+    assert(tea(5) == -1, "only one tea is left");
+    assert(tea(1) == 180);
+}
+
+#[test]
+fun priceList() {
+    const lines : list<string> = [];
+    for (cents in [99, 250, 1999]) {
+        lines.push($"{cents} cents: {money::format(cents)}");
+    }
+    test::snapshot("price-list", strings::join(lines, "\n"));
+}

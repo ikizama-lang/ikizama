@@ -1,0 +1,111 @@
+# The form of the controls, as a person fills it: no problem in its layout before, while the order is prepared and after.
+ok: 1 window
+window "Coffee" 460x640
+
+> check
+ok: no problem
+
+> click #personField
+ok
+~ @6 textbox #edit "The name to call" +focused
+
+> type "Ada"
+ok
+~ @6 textbox #edit "The name to call" +value=Ada
+
+> click RadioButton "Large"
+ok
+~ @6 textbox #edit "The name to call" -focused
+~ @17 radio "Medium" -checked
+~ @22 radio "Large" +focused +checked
+~ @74 label #summary "1 × large, here" (was "1 × medium, here")
+~ @75 heading #price "€3.00" (was "€2.40")
+
+> click #milkBox
+ok
+~ @22 radio "Large" -focused
+~ @54 checkbox #milkBox "Milk (€0.40)" +focused +checked
+~ @60 checkbox #oatBox "Oat, not cow (€0.30)" -disabled
+~ @75 heading #price "€3.40" (was "€3.00")
+
+> focus #cupsBox
+ok
+~ @29 spinbutton #cupsBox "Cups" +focused
+~ @54 checkbox #milkBox "Milk (€0.40)" -focused
+
+> key Up
+ok
+~ @29 spinbutton #cupsBox "Cups" +value=2 -value=1
+~ @74 label #summary "2 × large, here" (was "1 × large, here")
+~ @75 heading #price "€6.80" (was "€3.40")
+
+> drag #strengthSlider -80 0
+ok
+~ @29 spinbutton #cupsBox "Cups" -focused
+~ @44 label #strengthText "Strength: mild" (was "Strength: balanced")
+~ @45 slider #strengthSlider "Strength" +focused +value=1 -value=5
+
+> check
+ok: no problem
+
+> click #orderButton
+ok
+~ @6 textbox #edit "The name to call" +disabled
+~ @8 group "Cup" +disabled
+~ @12 radio "Small" +disabled
+~ @17 radio "Medium" +disabled
+~ @22 radio "Large" +disabled
+~ @28 label "Cups" +disabled
+~ @29 spinbutton #cupsBox "Cups" +disabled
+~ @44 label #strengthText "Strength: mild" +disabled
+~ @45 slider #strengthSlider "Strength" +disabled -focused
+~ @51 group "Extras" +disabled
+~ @54 checkbox #milkBox "Milk (€0.40)" +disabled
+~ @60 checkbox #oatBox "Oat, not cow (€0.30)" +disabled
+~ @66 switch #awaySwitch "Take away" +disabled
+~ @76 button #clearButton "Clear" +disabled
+~ @80 button #orderButton "Order" +disabled
++ @84 progressbar #progress [20,549.8 420x6] value=0% range=0..100
++ @86 label #status "Ada, your coffee is being prepared" [20,571.8 229.35x16.94]
+
+> check
+ok: no problem
+
+> advance 1200
+ok
+- @84 progressbar #progress
+~ @6 textbox #edit "The name to call" -disabled
+~ @8 group "Cup" -disabled
+~ @12 radio "Small" -disabled
+~ @17 radio "Medium" -disabled
+~ @22 radio "Large" -disabled
+~ @28 label "Cups" -disabled
+~ @29 spinbutton #cupsBox "Cups" -disabled
+~ @44 label #strengthText "Strength: mild" -disabled
+~ @45 slider #strengthSlider "Strength" -disabled
+~ @51 group "Extras" -disabled
+~ @54 checkbox #milkBox "Milk (€0.40)" -disabled
+~ @60 checkbox #oatBox "Oat, not cow (€0.30)" -disabled
+~ @66 switch #awaySwitch "Take away" -disabled
+~ @76 button #clearButton "Clear" -disabled
+~ @80 button #orderButton "Order" -disabled
+~ @86 label #status "Ada, your coffee is ready" (was "Ada, your coffee is being prepared")
+
+> click #clearButton
+ok
+~ @6 textbox #edit "The name to call" -value=Ada
+~ @17 radio "Medium" +checked
+~ @22 radio "Large" -checked
+~ @29 spinbutton #cupsBox "Cups" +value=1 -value=2
+~ @44 label #strengthText "Strength: balanced" (was "Strength: mild")
+~ @45 slider #strengthSlider "Strength" +value=5 -value=1
+~ @54 checkbox #milkBox "Milk (€0.40)" -checked
+~ @60 checkbox #oatBox "Oat, not cow (€0.30)" +disabled
+~ @74 label #summary "1 × medium, here" (was "2 × large, here")
+~ @75 heading #price "€2.40" (was "€6.80")
+~ @76 button #clearButton "Clear" +focused
+~ @86 label #status "Order 1 is ready" (was "Ada, your coffee is ready")
+
+> check
+ok: no problem
+

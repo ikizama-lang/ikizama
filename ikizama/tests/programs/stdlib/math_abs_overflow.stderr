@@ -1,0 +1,9 @@
+error[E0501]: integer overflow: abs(-9223372036854775808) does not fit in `int`
+ --> stdlib/math_abs_overflow.iki:5:9
+  |
+5 | var x = math::abs(smallest);
+  |         ^^^^^^^^^^^^^^^^^^^
+  |
+  = note: stack trace (innermost call first):
+            at math::abs (native)
+            at <script> (stdlib/math_abs_overflow.iki:5)

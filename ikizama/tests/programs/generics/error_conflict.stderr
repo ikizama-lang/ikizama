@@ -1,0 +1,12 @@
+error[E0323]: conflicting types for the type parameter `T` of `first`: `int` and `string`
+  --> generics/error_conflict.iki:10:23
+   |
+10 | const _bad = first(1, "a");
+   |                    -  ^^^ `T` is `string` here
+   |                    |
+   |                    `T` is `int` here
+   |
+   = note: the type of `first` is `<T>(T, T) -> T`
+   = help: if both are meant, give the type: `first<int | string>(...)`
+
+error: could not compile `generics/error_conflict.iki` due to 1 previous error

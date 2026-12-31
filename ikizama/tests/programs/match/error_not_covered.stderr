@@ -1,0 +1,117 @@
+warning[W0003]: function `f` is never used
+ --> match/error_not_covered.iki:7:5
+  |
+7 | fun f(s : Shape, c : Color, x : int | string | none, n : int, t : (bool, Color)) : int {
+  |     ^
+  |
+  = help: if this is intentional, prefix it with an underscore: `_f`
+  = fix: prefix it with an underscore (intentionally unused) (to review)
+  |
+7 - fun f(s : Shape, c : Color, x : int | string | none, n : int, t : (bool, Color)) : int {
+7 + fun _f(s : Shape, c : Color, x : int | string | none, n : int, t : (bool, Color)) : int {
+
+error[E0341]: the `match` does not cover every value of type `Shape`
+  --> match/error_not_covered.iki:9:28
+   |
+ 9 |     total = total + match (s) {
+   |                     -----  ^ no arm for `Shape::Empty` and `Shape::Rect`
+   |                     |
+   |                     a `match` must cover every value
+   |
+   = help: add arms for them, or an arm `_ => ...` for every other value
+   = fix: add the missing arms (to review)
+   |
+11 +         Shape::Empty => /* TODO */ 0,
+12 +         Shape::Rect => /* TODO */ 0,
+
+error[E0341]: the `match` does not cover every value of type `Color`
+  --> match/error_not_covered.iki:12:28
+   |
+12 |     total = total + match (c) {
+   |                     -----  ^ no arm for `Color::Green` and `Color::Blue`
+   |                     |
+   |                     a `match` must cover every value
+   |
+   = help: add arms for them, or an arm `_ => ...` for every other value
+   = fix: add the missing arms (to review)
+   |
+14 +         Color::Green => /* TODO */ 0,
+15 +         Color::Blue => /* TODO */ 0,
+
+error[E0341]: the `match` does not cover every value of type `int | string | none`
+  --> match/error_not_covered.iki:15:12
+   |
+15 |     match (x) {
+   |     -----  ^ no arm for `string` and `none`
+   |     |
+   |     a `match` must cover every value
+   |
+   = help: add arms for them, or an arm `_ => ...` for every other value
+   = fix: add the missing arms (to review)
+   |
+16 -         int => {}
+16 +         int => {},
+17 +         string => { },
+18 +         none => { },
+
+error[E0341]: the `match` does not cover every value of type `int`
+  --> match/error_not_covered.iki:18:12
+   |
+18 |     match (n) {
+   |     -----  ^ no arm for the other values
+   |     |
+   |     a `match` must cover every value
+   |
+   = help: add an arm `_ => ...` for the other values
+   = fix: add an arm for `_` (to review)
+   |
+19 -         0 | 1 => {}
+19 +         0 | 1 => {},
+20 +         _ => { },
+
+error[E0341]: the `match` does not cover every value of type `(bool, Color)`
+  --> match/error_not_covered.iki:21:28
+   |
+21 |     total = total + match (t) {
+   |                     -----  ^ no arm for `(false, Color::Green)` and `(false, Color::Blue)`
+   |                     |
+   |                     a `match` must cover every value
+   |
+   = help: add arms for them, or an arm `_ => ...` for every other value
+   = fix: add the missing arms (to review)
+   |
+24 +         (false, Color::Green) => /* TODO */ 0,
+25 +         (false, Color::Blue) => /* TODO */ 0,
+
+error[E0341]: the `match` does not cover every value of type `int | string | none`
+  --> match/error_not_covered.iki:26:12
+   |
+26 |     match (x) {
+   |     -----  ^ no arm for `string`
+   |     |
+   |     a `match` must cover every value
+   |
+   = note: an arm with a guard (`if`) does not count: its guard can be false
+   = help: add an arm `string => ...`, or `_ => ...`
+   = fix: add an arm for `string` (to review)
+   |
+29 -         none => {}
+29 +         none => {},
+30 +         string => { },
+
+error[E0341]: the `match` does not cover every value of type `Shape`
+  --> match/error_not_covered.iki:31:12
+   |
+31 |     match (s) {
+   |     -----  ^ no arm for `Shape::Rect`
+   |     |
+   |     a `match` must cover every value
+   |
+   = help: add an arm `Shape::Rect => ...`, or `_ => ...`
+   = fix: add an arm for `Shape::Rect` (to review)
+   |
+33 -         Shape::Circle(_) | Shape::Empty => {}
+33 +         Shape::Circle(_) | Shape::Empty => {},
+34 +         Shape::Rect => { },
+
+error: could not compile `match/error_not_covered.iki` due to 7 previous errors; 1 warning emitted

@@ -1,0 +1,24 @@
+warning[W0003]: function `f` is never used
+ --> returns/missing_return_empty_body.iki:3:5
+  |
+3 | fun f() : bool { }
+  |     ^
+  |
+  = help: if this is intentional, prefix it with an underscore: `_f`
+  = fix: prefix it with an underscore (intentionally unused) (to review)
+  |
+3 - fun f() : bool { }
+3 + fun _f() : bool { }
+
+error[E0400]: function `f` must return a value of type `bool` on all paths
+ --> returns/missing_return_empty_body.iki:3:18
+  |
+3 | fun f() : bool { }
+  |           ----   ^ the end of the function can be reached without a `return`
+  |           |
+  |           expected `bool` because of the return type
+  |
+  = note: the check is conservative: an `if` counts only with an `else`, a loop only when its condition is always `true` and it has no `break`
+  = help: add a `return` at the end of the function
+
+error: could not compile `returns/missing_return_empty_body.iki` due to 1 previous error; 1 warning emitted

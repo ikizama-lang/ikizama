@@ -1,0 +1,38 @@
+import ui;
+
+// The place of a text in the scale of the theme.
+export enum TextStyle {
+    Body,
+    // Smaller and less strong: a note, the unit of a value.
+    Caption,
+    Subtitle,
+    Title,
+    Heading,
+}
+
+// A text in the colors and the sizes of the theme.
+#[ui::palette("Text", icon = "label")]
+export component Label : ui::Text {
+    #[ui::metadata("Text")]
+    property style : TextStyle = TextStyle::Body;
+
+    color: if (this.disabled) theme.textDisabled else if (style == TextStyle::Caption) theme.textMuted else theme.text;
+    // U28: the titles are headings, which a screen reader goes from one to the other.
+    accessibleRole:
+        if (style == TextStyle::Subtitle || style == TextStyle::Title || style == TextStyle::Heading) ui::Role::Heading
+        else ui::Role::Automatic;
+    // A label wider than its text starts where the page does.
+    alignment: if (this.mirrored) ui::TextAlign::Right else ui::TextAlign::Start;
+    fontFamily: theme.fontFamily;
+    fontSize: match (style) {
+        TextStyle::Body => theme.fontSize,
+        TextStyle::Caption => theme.captionSize,
+        TextStyle::Subtitle => theme.subtitleSize,
+        TextStyle::Title => theme.titleSize,
+        TextStyle::Heading => theme.headingSize,
+    };
+    fontWeight: match (style) {
+        TextStyle::Body | TextStyle::Caption => theme.fontWeight,
+        TextStyle::Subtitle | TextStyle::Title | TextStyle::Heading => theme.titleWeight,
+    };
+}

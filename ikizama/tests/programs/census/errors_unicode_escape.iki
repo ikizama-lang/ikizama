@@ -1,0 +1,4 @@
+// T91, from the census of the coverage.
+const i = "\u{zz}";
+
+// expect-error: scan 2:12 E0006 invalid Unicode escape

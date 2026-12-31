@@ -1,0 +1,6 @@
+// End-to-end test (T50): `ikizamac --diagnostics-format=json`. Columns in UTF-16 code units (the emoji counts two),
+// labels, notes and help, a warning, an error in an imported module.
+import "util.iki";
+var greeting = "😀"; var count : int = greeting;
+var unused = 1;
+util::twice(1);

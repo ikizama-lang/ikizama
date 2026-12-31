@@ -1,0 +1,8 @@
+// expect-error: compile 4:10 E0201 the name `Id` is defined multiple times
+// T30: an alias is a name of its scope like the others (D3).
+typename Id = int;
+typename Id = string;
+fun f() {
+    var Local = 1;
+    typename Local = real;
+}

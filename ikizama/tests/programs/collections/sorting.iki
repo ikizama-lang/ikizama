@@ -1,0 +1,63 @@
+// expect-output: 1 2 3 3 5 8 9\n5 3 8 1 9 2 3\n9 8 5 3 3 2 1\n3 9 3 1 5 8 2\n1 2 3 3 5 8 9\n9 8 5 3 3 2 1\n1 2 3 3 5 8 9 | 9 8 5 3 3 2 1\nBanana apple fig pear\nSize::Small Size::Medium Size::Large\nVersion(major: 0, minor: 9) Version(major: 1, minor: 2) Version(major: 1, minor: 10)\n-1 1.5 2.5 inf nan\n1z 2a 2b\nBo:25 Di:25 Ed:30 Ada:36 Cy:36\nBo:25 Di:25 Ed:30 Ada:36 Cy:36\nAda:36 Cy:36 Ed:30 Bo:25 Di:25\nBo:25 Cy:36 Di:25 Ed:30 Ada:36\n4\n1 2 3 4 5\n
+// T44e: sorting, in place and in a copy; stable (equal elements keep their order), by the order of the elements, by
+// a function or by a key.
+import io;
+import math;
+use io::println;
+
+enum Size { Small, Medium, Large }
+
+#[derive(ordered, printable)]
+class Version {
+    public const major : int;
+    public const minor : int;
+    fun init(major : int, minor : int) {
+        this.major = major;
+        this.minor = minor;
+    }
+}
+
+class Person {
+    public const name : string;
+    public const age : int;
+    fun init(name : string, age : int) {
+        this.name = name;
+        this.age = age;
+    }
+}
+
+const numbers = [5, 3, 8, 1, 9, 2, 3];
+println(numbers.sorted().join(" "));
+// The copy is new: the list is not changed.
+println(numbers.join(" "));
+println(numbers.sorted((a, b) => b - a).join(" "));
+println(numbers.sortedBy((x) => x % 3).join(" "));
+numbers.sort();
+println(numbers.join(" "));
+numbers.sort(compare: (a, b) => b - a);
+println(numbers.join(" "));
+numbers.reverse();
+println(numbers.join(" ") + " | " + numbers.reversed().join(" "));
+
+// Strings by their code points, enums by their order, classes by `compare`, reals with NaN after the numbers.
+println(["pear", "apple", "Banana", "fig"].sorted().join(" "));
+println([Size::Large, Size::Small, Size::Medium].sorted().join(" "));
+println([Version(1, 10), Version(1, 2), Version(0, 9)].sorted().join(" "));
+println([2.5, math::INFINITY, -1.0, math::INFINITY - math::INFINITY, 1.5].sorted().join(" "));
+println([(2, "b"), (1, "z"), (2, "a")].sorted().map((t) => $"{t.0}{t.1}").join(" "));
+
+// Stable: people of the same age keep their order, whatever the way.
+const people = [Person("Ada", 36), Person("Bo", 25), Person("Cy", 36), Person("Di", 25), Person("Ed", 30)];
+const byAge = (list : list<Person>) => list.map((p) => $"{p.name}:{p.age}").join(" ");
+println(byAge(people.sortedBy((p) => p.age)));
+println(byAge(people.sorted((a, b) => a.age - b.age)));
+println(byAge(people.sortedBy((p) => -p.age)));
+people.sortBy((p) => p.name.length());
+println(byAge(people));
+
+// Empty and one element.
+const empty : list<int> = [];
+empty.sort();
+println(empty.sorted().length() + [4].sorted((a, b) => a - b)[0]);
+// A function that is not an order does not stop the sort: the elements are all there.
+println([3, 1, 2, 5, 4].sorted((_a, _b) => -1).sorted().join(" "));

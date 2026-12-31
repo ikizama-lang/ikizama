@@ -1,0 +1,28 @@
+// T34d: the operators of a class of a module, and a subclass that overrides an overload.
+// expect-output: Vector(x: 4, y: 6)\n11\nVector(x: 3, y: 6)\nVector(x: -1, y: -2)\nVector(x: 8, y: 12)\nVector(x: 30, y: 60)\n
+import io;
+import "geo.iki";
+use io::println;
+
+class Scaled : geo::Vector {
+    fun init(x : int, y : int) {
+        super.init(x, y);
+    }
+    override fun multiply(k : int) : geo::Vector {
+        return geo::Vector(this.x * k * 10, this.y * k * 10);
+    }
+}
+
+fun twice<T : add>(value : T) : T {
+    return value + value;
+}
+
+const v = geo::Vector(1, 2);
+const w = geo::Vector(3, 4);
+println(v + w);
+println(v * w);
+println(3 * v);
+println(-v);
+println(twice(v + w));
+const s : geo::Vector = Scaled(1, 2);
+println(s * 3);

@@ -1,0 +1,165 @@
+// The program of libraryfuzzer: gives a text that comes from outside to a part of the standard library and checks what
+// must hold for every text. The arguments: which part, the first line of the text, the lines after it, the whole text.
+import args;
+import encoding;
+import json;
+import os;
+import path;
+import regex;
+import strings;
+import time;
+import uuid;
+
+fun jsonTexts(text : string) {
+    const value = json::parse(text);
+
+    if (value is error) {
+        return;
+    }
+
+    for (indent in [0, 3]) {
+        const again = json::parse(json::stringify(value, indent));
+        assert(!(again is error), "a text written by stringify is not JSON");
+
+        if (!(again is error)) {
+            assert(again.equals(value), "the value read again is another one");
+            assert(again.toString() == value.toString(), "the text written again is another one");
+        }
+    }
+
+    assert(value.copy().equals(value), "the copy is another value");
+}
+
+fun regularExpressions(pattern : string, text : string) {
+    const expression = regex::Regex::parse(pattern, multiline: true);
+
+    if (expression is error) {
+        return;
+    }
+
+    const matches = expression.findAll(text);
+    assert(expression.contains(text) == (matches.length() > 0), "contains and findAll do not agree");
+    var end = 0;
+
+    for (found in matches) {
+        assert(found.start >= end && found.end >= found.start, "the matches overlap");
+        assert(text.substring(found.start, found.end - found.start) == found.text, "the place of the match is wrong");
+        assert(found.groups().length() == expression.groupCount, "the number of the groups is wrong");
+        end = found.end;
+    }
+
+    assert(expression.replace(text, (m) => m.text) == text, "a match replaced by itself changes the text");
+    assert(regex::Regex(regex::escape(text)).matches(text), "an escaped text does not match itself");
+    expression.split(text);
+}
+
+fun dates(pattern : string, text : string) {
+    const day = time::Date::parse(text);
+
+    if (!(day is error)) {
+        assert(time::Date::parse(day.toString()) == day, "the date read again is another one");
+    }
+
+    const instant = time::DateTime::parse(text, zone: "UTC");
+
+    if (!(instant is error)) {
+        assert(time::DateTime::parse(instant.toString()) == instant, "the instant read again is another one");
+    }
+
+    const duration = time::Duration::parse(text);
+
+    if (!(duration is error)) {
+        assert(time::Duration::parse(duration.toString()) == duration, "the duration read again is another one");
+    }
+
+    time::Date::parse(text, pattern);
+    time::DateTime::parse(text, pattern, "Europe/Rome", "it");
+    time::Date(2026, 12, 30).format(pattern);
+}
+
+fun encodings(text : string) {
+    const base64 = encoding::base64Decode(text);
+
+    if (!(base64 is error)) {
+        assert(encoding::base64Decode(encoding::base64Encode(base64)) == base64, "base64");
+    }
+
+    const base32 = encoding::base32Decode(text);
+
+    if (!(base32 is error)) {
+        assert(encoding::base32Decode(encoding::base32Encode(base32)) == base32, "base32");
+    }
+
+    const digits = encoding::hexDecode(text);
+
+    if (!(digits is error)) {
+        assert(encoding::hexEncode(digits) == text.toLower(), "hex");
+    }
+
+    assert(encoding::urlDecode(encoding::urlEncode(text)) == text, "url");
+    encoding::urlDecode(text);
+    const id = uuid::Uuid::parse(text);
+
+    if (!(id is error)) {
+        assert(uuid::Uuid::parse(id.toString()) == id, "uuid");
+    }
+}
+
+fun texts(first : string, text : string) {
+    assert(strings::join(text.split("\n"), "\n") == text, "split and join");
+    assert(strings::join(text.characters(), "") == text, "the characters are not the text");
+    assert(text.characters().length() == text.length(), "the number of the characters");
+
+    if (first != "") {
+        assert(strings::join(text.split(first), first) == text, "split and join by a text");
+        assert(text.contains(first) == (text.count(first) > 0), "contains and count do not agree");
+    }
+
+    const number = strings::parseIntOrNone(text);
+
+    if (number != none) {
+        assert(strings::parseInt(number.toString()) == number, "the int read again is another one");
+    }
+
+    const decimal = strings::parseRealOrNone(text);
+
+    if (decimal != none) {
+        assert(strings::parseReal(decimal.toString()) == decimal, "the real read again is another one");
+    }
+}
+
+fun paths(pattern : string, text : string) {
+    const normal = path::normalize(text);
+    assert(path::normalize(normal) == normal, "a normal path is normalized again");
+    path::matches(text, pattern);
+    path::join(pattern, text);
+    path::relative(normal, pattern);
+    assert(path::basename(text).length() <= text.length(), "basename");
+    path::withExtension(text, "txt");
+}
+
+fun commandLines(text : string) {
+    const parser = args::Parser("program", "A program.");
+    parser.flag("verbose", "v", "More messages");
+    parser.stringOption("output", "o", "The output file");
+    parser.intOption("count", "n", "How many");
+    parser.listOption("item", "i", "Many");
+    parser.rest("files");
+    parser.parse(text.split("\n"));
+}
+
+const given = os::args();
+
+match (given[0]) {
+    "0" => jsonTexts(given[3]),
+    "1" => regularExpressions(given[1], given[2]),
+    "2" => dates(given[1], given[2]),
+    "3" => encodings(given[3]),
+    "4" => texts(given[1], given[2]),
+    "5" => paths(given[1], given[2]),
+    "6" => commandLines(given[3]),
+    _ => {
+        // `{0}`, `{name}`, `{1:.2}`: a wrong template is a runtime error.
+        strings::format(given[1], [given[2]]);
+    }
+}

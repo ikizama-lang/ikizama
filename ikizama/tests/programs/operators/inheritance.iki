@@ -1,0 +1,57 @@
+// expect-output: Scaled(4)\nBase 3\nScaled(20)\nScaled(-4)\nScaled(7)\nScaled(10)\n
+// T34d: the operators and their methods are inherited; an override replaces the overload with the same operand, a
+// subclass can add overloads; a type parameter calls the method of the class of the instance.
+import io;
+use io::println;
+
+#[implements(add, negate)]
+class Base {
+    protected const n : int;
+    fun init(n : int) {
+        this.n = n;
+    }
+    fun add(other : Base) : Base {
+        return Base(this.n + other.n);
+    }
+    fun add(k : int) : string {
+        return "Base " + (this.n + k);
+    }
+    fun negate() : Base {
+        return Base(-this.n);
+    }
+    fun text() : string {
+        return "Base(" + this.n + ")";
+    }
+}
+
+class Scaled : Base {
+    fun init(n : int) {
+        super.init(n);
+    }
+    override fun add(other : Base) : Scaled {
+        return Scaled(this.n + other.n);
+    }
+    // A new overload.
+    fun add(_k : real) : Scaled {
+        return Scaled(this.n * 10);
+    }
+    override fun negate() : Scaled {
+        return Scaled(-this.n);
+    }
+    override fun text() : string {
+        return "Scaled(" + this.n + ")";
+    }
+}
+
+fun twice<T : add>(x : T) : T {
+    return x + x;
+}
+
+const s = Scaled(2);
+println((s + s).text());
+println(s + 1);
+println((s + 1.0).text());
+println((-twice(s)).text());
+const b : Base = s;
+println((b + Base(5)).text());
+println(twice(Scaled(5)).text());

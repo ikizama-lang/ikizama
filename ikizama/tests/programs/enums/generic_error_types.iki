@@ -1,0 +1,20 @@
+// expect-error: compile 13:13 E0325 the enum `Option` takes 1 type argument but 0 type arguments were supplied
+// T35: a generic enum is named with its type arguments, which satisfy its constraints; a variant without data needs an
+// expected type to give them (only one type of the enum: T35b); an enum without data has no type parameters.
+enum Option<T> {
+    None,
+    Some(T),
+}
+enum Sorted<T : ordered> {
+    Empty,
+    One(T),
+}
+
+var _bare : Option = Option::Some(1);
+var _unordered : Sorted<list<int>>? = none;
+const _unknown = Option::None;
+var _both : Option<int> | Option<string> = Option::None;
+enum Flag<T> {
+    On,
+    Off,
+}

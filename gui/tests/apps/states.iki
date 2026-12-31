@@ -1,0 +1,62 @@
+// The example of the states (U16), at fixed times of the virtual clock: a card that opens and closes, also interrupted on
+// its way, and the window that becomes narrow.
+import ui;
+import "../../examples/states.ikui" as app;
+
+use ui::test::advance;
+use ui::test::click;
+use ui::test::find;
+use ui::test::settle;
+use ui::test::text;
+
+app::States();
+
+#[test]
+fun cardOpensAndCloses() {
+    const card = find("#first");
+    const arrow = find("#first >> #arrow");
+    click("#first");
+    advance(100);
+    // On its way.
+    assert(card.height > 52.0 && arrow.rotation > 0.0 && arrow.rotation < 180.0);
+    ui::test::snapshot("opening", wait: false);
+    settle();
+    assert(find("Card:state=open") === card);
+    assert(card.state == "open" && card.height > 66.0 && arrow.rotation == 180.0);
+    ui::test::snapshot("open");
+    click("#first");
+    settle();
+    assert(card.state == "" && card.height == 52.0 && arrow.rotation == 0.0);
+}
+
+#[test]
+fun aTransitionIsInterrupted() {
+    const card = find("#first");
+    click("#first");
+    advance(100);
+    const reached = card.height;
+    click("#first");
+    advance(17);
+    // From where it was, back to its own height.
+    assert(card.height < reached + 8.0 && card.height > 52.0);
+    settle();
+    assert(card.height == 52.0);
+}
+
+#[test]
+fun windowBecomesNarrow() {
+    const second = find("#second");
+    assert(text("#status") == "Two columns" && second.x == 268.0);
+    ui::test::resize(400.0, 320.0);
+    settle();
+    assert(text("#status") == "One column" && second.x == 24.0 && second.y == 120.0);
+    // The place of the second card follows the first one that opens.
+    click("#first");
+    settle();
+    assert(second.y > 130.0 && second.y == 56.0 + find("#first").height + 12.0);
+    ui::test::snapshot("narrow");
+    ui::test::checkLayout();
+    ui::test::resize(520.0, 300.0);
+    settle();
+    assert(second.x == 268.0 && second.y == 56.0);
+}

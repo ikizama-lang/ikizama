@@ -1,0 +1,4 @@
+// expect-error: parse 4:15 E0100 expected `->` after the parameter types
+// `->` is one token: `- >` is not an arrow.
+
+var f : (int) - > bool;

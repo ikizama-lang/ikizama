@@ -1,0 +1,26 @@
+// U32: the components shown by the preview in its end-to-end tests (preview_session.input).
+import ui;
+
+component Card : ui::Rectangle {
+    property title : string = "Card";
+
+    width: 160.0;
+    height: 48.0;
+    color: ui::color("#f3f4f6");
+
+    ui::Text { text: title; anchors.centerIn: parent; }
+}
+
+#[ui::preview("Two cards", appearance = "dark")]
+component TwoCards : ui::Column {
+    spacing: 8.0;
+    Card { title: "A title much too long"; }
+    Card { title: "Short"; }
+}
+
+export component Main : ui::Window {
+    title: "Cards";
+    width: 300.0;
+    height: 200.0;
+    Card { title: "One"; }
+}

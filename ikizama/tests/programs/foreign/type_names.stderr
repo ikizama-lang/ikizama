@@ -1,0 +1,217 @@
+warning[W0001]: unused variable `a`
+ --> foreign/type_names.iki:2:5
+  |
+2 | var a : float = 1.0;
+  |     ^
+  |
+  = help: if this is intentional, prefix it with an underscore: `_a`
+  = fix: prefix it with an underscore (intentionally unused) (to review)
+  |
+2 - var a : float = 1.0;
+2 + var _a : float = 1.0;
+
+error[E0200]: undefined type `float`
+ --> foreign/type_names.iki:2:9
+  |
+2 | var a : float = 1.0;
+  |         ^^^^^ not found in this scope
+  |
+  = help: in Ikizama it is `real`
+  = fix: change to `real`
+  |
+2 - var a : float = 1.0;
+2 + var a : real = 1.0;
+
+warning[W0001]: unused variable `b`
+ --> foreign/type_names.iki:3:5
+  |
+3 | var b : boolean = true;
+  |     ^
+  |
+  = help: if this is intentional, prefix it with an underscore: `_b`
+  = fix: prefix it with an underscore (intentionally unused) (to review)
+  |
+3 - var b : boolean = true;
+3 + var _b : boolean = true;
+
+error[E0200]: undefined type `boolean`
+ --> foreign/type_names.iki:3:9
+  |
+3 | var b : boolean = true;
+  |         ^^^^^^^ not found in this scope
+  |
+  = help: in Ikizama it is `bool`
+  = fix: change to `bool`
+  |
+3 - var b : boolean = true;
+3 + var b : bool = true;
+
+warning[W0001]: unused variable `c`
+ --> foreign/type_names.iki:4:5
+  |
+4 | var c : str = "a";
+  |     ^
+  |
+  = help: if this is intentional, prefix it with an underscore: `_c`
+  = fix: prefix it with an underscore (intentionally unused) (to review)
+  |
+4 - var c : str = "a";
+4 + var _c : str = "a";
+
+error[E0200]: undefined type `str`
+ --> foreign/type_names.iki:4:9
+  |
+4 | var c : str = "a";
+  |         ^^^ not found in this scope
+  |
+  = help: in Ikizama it is `string`
+  = fix: change to `string`
+  |
+4 - var c : str = "a";
+4 + var c : string = "a";
+
+warning[W0001]: unused variable `d`
+ --> foreign/type_names.iki:5:5
+  |
+5 | var d : Vec<i32> = [1];
+  |     ^
+  |
+  = help: if this is intentional, prefix it with an underscore: `_d`
+  = fix: prefix it with an underscore (intentionally unused) (to review)
+  |
+5 - var d : Vec<i32> = [1];
+5 + var _d : Vec<i32> = [1];
+
+error[E0200]: undefined type `Vec`
+ --> foreign/type_names.iki:5:9
+  |
+5 | var d : Vec<i32> = [1];
+  |         ^^^^^^^^ not found in this scope
+  |
+  = help: in Ikizama it is `list`
+  = fix: change to `list`
+  |
+5 - var d : Vec<i32> = [1];
+5 + var d : list<i32> = [1];
+
+warning[W0001]: unused variable `e`
+ --> foreign/type_names.iki:6:5
+  |
+6 | var e : HashMap<String, f64> = {"a": 1.5};
+  |     ^
+  |
+  = help: if this is intentional, prefix it with an underscore: `_e`
+  = fix: prefix it with an underscore (intentionally unused) (to review)
+  |
+6 - var e : HashMap<String, f64> = {"a": 1.5};
+6 + var _e : HashMap<String, f64> = {"a": 1.5};
+
+error[E0200]: undefined type `HashMap`
+ --> foreign/type_names.iki:6:9
+  |
+6 | var e : HashMap<String, f64> = {"a": 1.5};
+  |         ^^^^^^^^^^^^^^^^^^^^ not found in this scope
+  |
+  = help: in Ikizama it is `map`
+  = fix: change to `map`
+  |
+6 - var e : HashMap<String, f64> = {"a": 1.5};
+6 + var e : map<String, f64> = {"a": 1.5};
+
+warning[W0001]: unused variable `f`
+ --> foreign/type_names.iki:7:5
+  |
+7 | var f : int | null = none;
+  |     ^
+  |
+  = help: if this is intentional, prefix it with an underscore: `_f`
+  = fix: prefix it with an underscore (intentionally unused) (to review)
+  |
+7 - var f : int | null = none;
+7 + var _f : int | null = none;
+
+error[E0200]: undefined type `null`
+ --> foreign/type_names.iki:7:9
+  |
+7 | var f : int | null = none;
+  |         ^^^^^^^^^^ not found in this scope
+  |
+  = help: in Ikizama it is `none`
+  = fix: change to `none`
+  |
+7 - var f : int | null = none;
+7 + var f : int | none = none;
+
+warning[W0003]: function `g` is never used
+ --> foreign/type_names.iki:8:5
+  |
+8 | fun g(x : Integer) : void { }
+  |     ^
+  |
+  = help: if this is intentional, prefix it with an underscore: `_g`
+  = fix: prefix it with an underscore (intentionally unused) (to review)
+  |
+8 - fun g(x : Integer) : void { }
+8 + fun _g(x : Integer) : void { }
+
+error[E0200]: undefined type `Integer`
+ --> foreign/type_names.iki:8:7
+  |
+8 | fun g(x : Integer) : void { }
+  |       ^ not found in this scope
+  |
+  = help: in Ikizama it is `int`
+  = fix: change to `int`
+  |
+8 - fun g(x : Integer) : void { }
+8 + fun g(x : int) : void { }
+
+warning[W0002]: unused parameter `x`
+ --> foreign/type_names.iki:8:7
+  |
+8 | fun g(x : Integer) : void { }
+  |       ^
+  |
+  = help: if this is intentional, prefix it with an underscore: `_x`
+  = fix: prefix it with an underscore (intentionally unused) (to review)
+  |
+8 - fun g(x : Integer) : void { }
+8 + fun g(_x : Integer) : void { }
+
+error[E0200]: undefined type `void`
+ --> foreign/type_names.iki:8:22
+  |
+8 | fun g(x : Integer) : void { }
+  |                      ^^^^ not found in this scope
+  |
+  = help: a function that returns nothing has no return type: `fun f() { ... }`
+  = fix: change to `none`
+  |
+8 - fun g(x : Integer) : void { }
+8 + fun g(x : Integer) : none { }
+
+warning[W0001]: unused constant `h`
+ --> foreign/type_names.iki:9:7
+  |
+9 | const h : list<List<char>> = [["a"]];
+  |       ^
+  |
+  = help: if this is intentional, prefix it with an underscore: `_h`
+  = fix: prefix it with an underscore (intentionally unused) (to review)
+  |
+9 - const h : list<List<char>> = [["a"]];
+9 + const _h : list<List<char>> = [["a"]];
+
+error[E0200]: undefined type `List`
+ --> foreign/type_names.iki:9:11
+  |
+9 | const h : list<List<char>> = [["a"]];
+  |           ^^^^^^^^^^^^^^^^ not found in this scope
+  |
+  = help: in Ikizama it is `list`
+  = fix: change to `list`
+  |
+9 - const h : list<List<char>> = [["a"]];
+9 + const h : list<list<char>> = [["a"]];
+
+error: could not compile `foreign/type_names.iki` due to 9 previous errors; 9 warnings emitted

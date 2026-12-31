@@ -1,0 +1,25 @@
+// Small helpers to print the report of the shop.
+
+import io;
+use io::print;
+use io::println;
+
+export fun line(width : int) {
+    for (var i = 0; i < width; i = i + 1) {
+        print("-");
+    }
+    println("");
+}
+
+export fun title(text : string) {
+    line(40);
+    println(text);
+    line(40);
+}
+
+// A function that receives another function: `body` has type `() -> none` (no parameters, no value).
+export fun section(name : string, body : () -> none) {
+    println("");
+    println("== " + name + " ==");
+    body();
+}

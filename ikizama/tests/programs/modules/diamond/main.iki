@@ -1,0 +1,13 @@
+// T26: a module imported by several modules is the same module: it runs once and its state is shared.
+// expect-output: counter starts\n
+// expect-output: left\n
+// expect-output: right\n
+// expect-value: 2
+
+import "left.iki";
+import "right.iki";
+import "counter.iki";
+
+left::touch();
+right::touch();
+counter::value;

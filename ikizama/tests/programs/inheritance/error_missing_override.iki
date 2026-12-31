@@ -1,0 +1,8 @@
+// expect-error: compile 7:9 E0232 the method `speak` of `Derived` overrides a method of `Base` without `override`
+// T34: a method with the name of a method of the base class needs `override` (E0232).
+class Base {
+    fun speak() : string { return "base"; }
+}
+class Derived : Base {
+    fun speak() : string { return "derived"; }
+}

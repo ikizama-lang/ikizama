@@ -1,0 +1,26 @@
+// expect-value: none
+// expect-output: abc
+
+import io; use io::print; fun a()
+{
+    var x : int = 1;
+    var y : int = 2;
+    print('a');
+}
+
+fun b()
+{
+    var x : int = 1;
+    print('b');
+    return;
+}
+
+fun c()
+{
+    print('c');
+    return none;
+}
+
+a();
+b();
+c();

@@ -1,0 +1,39 @@
+# The showcase, as a person uses it, with the ledger of the first start (more than 100,000 entries): a month chosen in
+# the chart, the entries of a category, a search, then in all the years, a new entry, its category changed by a drag, everything undone; no
+# problem in the layout of the pages.
+settle
+check
+click button ~"November 2026"
+settle
+click #toFood
+settle
+check
+key Ctrl+F
+settle
+type "amount>20 (market or lina)"
+settle
+get #found text
+click "All"
+settle
+get #found text
+key Ctrl+N
+settle
+check
+type "Market of the port"
+key Tab
+type "24.60"
+key Return
+settle
+key Ctrl+F
+type "of the port"
+settle
+drag TableRow >> Badge to #toTravel
+get #toTravel text
+click #undo
+settle
+click button "Undo"
+settle
+get #found text
+click #page3
+settle
+check

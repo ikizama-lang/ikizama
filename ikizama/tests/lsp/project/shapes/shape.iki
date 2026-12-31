@@ -1,0 +1,12 @@
+import colors;
+
+// A shape with an area.
+export class Shape {
+    fun area() : real {
+        return 0.0;
+    }
+
+    fun color() : string {
+        return colors::RED;
+    }
+}

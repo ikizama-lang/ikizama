@@ -1,0 +1,3 @@
+// expect-error: runtime 3:9 E0505 strings::substring: the range 2..2+5 is outside of a string of 4 character(s)
+import strings;
+var x = strings::substring("日本語!", 2, 5);

@@ -1,0 +1,5 @@
+// A compile error: the application does not start.
+import ui;
+
+const window = ui::Window(title: 42, width: 100.0, height: 100.0);
+window.content.add(ui::Text("never shown"));

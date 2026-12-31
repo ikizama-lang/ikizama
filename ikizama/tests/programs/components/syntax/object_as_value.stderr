@@ -1,0 +1,9 @@
+error[E0127]: an object is not a value
+ --> components/syntax/object_as_value.ikui:5:13
+  |
+5 |     target: io::Item { }
+  |             ^^ an object
+  |
+  = help: declare the object on its own with an `id`, then use its name here
+
+error: could not compile `components/syntax/object_as_value.ikui` due to 1 previous error

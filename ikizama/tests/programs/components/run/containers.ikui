@@ -1,0 +1,35 @@
+// U21: the objects written in an instance of a component with a container go inside it, which is their `parent`; the
+// objects of the component itself stay around it, and those of a component that extends it go inside too.
+// expect-output: in\n
+// expect-output: shown: Item [Item #first [Text "title", Item #content "in" [Text "a", Text "in", Text "x0", Text "x1", Text "yes"]], Item [Text "title", Item #content "in" [Area #inner "own", Text "own"]], Item [Item #panel [Text "title", Item #content "in" [Text "own", Text "deep"]]]]\n
+import io;
+import ui;
+
+#[container(content)]
+component Panel : ui::Item {
+    ui::Text { text: "title"; }
+    ui::Item { id: content; label: "in"; }
+}
+// Its objects go into the container of its base.
+component Framed : Panel {
+    ui::Area { id: inner; label: "own"; }
+    ui::Text { text: inner.label; }
+}
+// The container is a component with its own.
+#[container(panel)]
+component Outer : ui::Item {
+    Panel { id: panel; ui::Text { text: "own"; } }
+}
+component Main : ui::Item {
+    Panel {
+        id: first;
+        ui::Text { text: "a"; after: parent.edge; }
+        ui::Text { text: parent.label; }
+        for (x in ["x0", "x1"]) ui::Text { text: x; }
+        if (first.visible) ui::Text { text: "yes"; }
+    }
+    Framed { }
+    Outer { ui::Text { text: "deep"; } }
+    // The container is seen from outside, and never changes.
+    onCompleted { io::println(first.content.label); }
+}

@@ -1,0 +1,10 @@
+Usage: notes add [options] <title>
+
+Adds a note.
+
+Arguments:
+  <title>
+
+Options:
+  -t, --tag <text>...  a tag of the note
+  -h, --help           print this help

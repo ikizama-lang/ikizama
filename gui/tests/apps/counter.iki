@@ -1,0 +1,29 @@
+// The example of the counter, used as a person does (U12). Run by `ikizama-gui test` (CTest gui_app_tests).
+import ui;
+import test;
+import "../../examples/counter.iki" as counter;
+
+use ui::test::click;
+use ui::test::text;
+
+#[test]
+fun countsUpAndDown() {
+    click("\"+\"");
+    click("\"+\"");
+    click("\"−\"");
+    assert(text("Column > Text") == "1");
+}
+
+#[test]
+fun resets() {
+    click("\"+\"");
+    click("\"Reset\"");
+    assert(text("Column > Text") == "0");
+}
+
+#[test("a negative count is red")]
+fun negative() {
+    click("\"−\"");
+    ui::test::snapshot("negative");
+    ui::test::snapshotTree("negative");
+}

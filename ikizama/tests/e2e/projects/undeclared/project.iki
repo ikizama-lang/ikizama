@@ -1,0 +1,5 @@
+import build;
+
+const one = build::library(name: "one", sources: ["one/one.iki"]);
+const two = build::library(name: "two", sources: ["two/two.iki"], libraries: [one]);
+build::project(name: "undeclared", targets: [two]);

@@ -1,0 +1,209 @@
+// expect-output: xs.map((x) => hit(x)) = [5, 3, 1, 4, 2, 3]; push: E0511; pop: E0511; clear: E0511; sort: [5, 3, 4, 1, 3, 3]; panic: E0513\n
+// expect-output: xs.filter((x) => hit(x) > 2) = [5, 3, 4, 3]; push: E0511; pop: E0511; clear: E0511; sort: [5, 3, 4, 3, 3]; panic: E0513\n
+// expect-output: xs.reduce(0, (t, x) => t + hit(x)) = 18; push: E0511; pop: E0511; clear: E0511; sort: 19; panic: E0513\n
+// expect-output: xs.any((x) => hit(x) > 90) = false; push: E0511; pop: E0511; clear: E0511; panic: E0513\n
+// expect-output: xs.all((x) => hit(x) < 90) = true; push: E0511; pop: E0511; clear: E0511; panic: E0513\n
+// expect-output: xs.count((x) => hit(x) > 1) = 5; push: E0511; pop: E0511; clear: E0511; panic: E0513\n
+// expect-output: xs.find((x) => hit(x) == 2)?.n ?? -1 = 2; push: E0511; pop: E0511; clear: E0511; sort: -1; panic: E0513\n
+// expect-output: xs.findIndex((x) => hit(x) == 2) = 4; push: E0511; pop: E0511; clear: E0511; sort: -1; panic: E0513\n
+// expect-output: xs.sorted((a, b) => hit(a) - hit(b)) = [1, 2, 3, 3, 4, 5]; panic: E0513\n
+// expect-output: xs.sortedBy((x) => hit(x)) = [1, 2, 3, 3, 4, 5]; panic: E0513\n
+// expect-output: xs.minBy((x) => hit(x)).n = 1; push: E0511; pop: E0511; clear: E0511; sort: 4; panic: E0513\n
+// expect-output: xs.maxBy((x) => hit(x)).n = 5; push: E0511; pop: E0511; clear: E0511; panic: E0513\n
+// expect-output: xs.sumBy((x) => hit(x)) = 18; push: E0511; pop: E0511; clear: E0511; sort: 19; panic: E0513\n
+// expect-output: xs.takeWhile((x) => hit(x) != 2) = [5, 3, 1, 4]; push: E0511; pop: E0511; clear: E0511; sort: [5, 3, 1, 4, 2, 3]; panic: E0513\n
+// expect-output: xs.dropWhile((x) => hit(x) != 2) = [2, 3]; push: E0511; pop: E0511; clear: E0511; sort: []; panic: E0513\n
+// expect-output: xs.removeIf((x) => hit(x) % 2 == 0) = 2; push: E0511; pop: E0511; clear: E0511; sort: 1; panic: E0513\n
+// expect-output: xs.flatMap((x) => [hit(x), 1]) = [5, 1, 3, 1, 1, 1, 4, 1, 2, 1, 3, 1]; push: E0511; pop: E0511; clear: E0511; sort: [5, 1, 3, 1, 4, 1, 1, 1, 3, 1, 3, 1]; panic: E0513\n
+// expect-output: xs.distinctBy((x) => hit(x) % 3) = [5, 3, 1]; push: E0511; pop: E0511; clear: E0511; sort: [5, 3, 4]; panic: E0513\n
+// expect-output: xs.groupBy((x) => hit(x) % 3) = {2: [5, 2], 0: [3, 3], 1: [1, 4]}; push: E0511; pop: E0511; clear: E0511; sort: {2: [5], 0: [3, 3, 3], 1: [4, 1]}; panic: E0513\n
+// expect-output: xs.partition((x) => hit(x) > 2) = ([5, 3, 4, 3], [1, 2]); push: E0511; pop: E0511; clear: E0511; sort: ([5, 3, 4, 3, 3], [1]); panic: E0513\n
+// expect-output: xs.contains(K(3)) = true; panic: E0513\n
+// expect-output: xs.remove(K(3)) = true; push: E0511; pop: E0511; clear: E0511; panic: E0513\n
+// expect-output: xs == other = true; push: false; pop: false; clear: false; sort: false; panic: E0513\n
+// expect-output: other == xs = true; push: false; pop: false; clear: false; sort: false; panic: E0513\n
+// expect-output: xs != other = false; push: true; pop: true; clear: true; sort: true; panic: E0513\n
+// expect-output: xs.sorted() = [1, 2, 3, 3, 4, 5]; panic: E0513\n
+// expect-output: xs.max() = 5; push: E0511; pop: E0511; clear: E0511; panic: E0513\n
+// expect-output: xs.min() = 1; push: E0511; pop: E0511; clear: E0511; panic: E0513\n
+// expect-output: xs.distinct() = [5, 3, 1, 4, 2]; panic: E0513\n
+// expect-output: xs.counts() = {5: 1, 3: 2, 1: 1, 4: 1, 2: 1}; push: E0511; pop: E0511; clear: E0511; sort: {5: 1, 2: 1, 1: 1, 4: 1, 3: 2}; panic: E0513\n
+// expect-output: xs.toSet() = {5, 3, 1, 4, 2}; panic: E0513\n
+// expect-output: xs.toSet().contains(K(2)) = true; panic: E0513\n
+// expect-output: xs.join(',') = 5,3,1,4,2,3; push: E0511; pop: E0511; clear: E0511; sort: 5,3,4,1,3,3; panic: E0513\n
+// expect-output: '(xs)' = [5, 3, 1, 4, 2, 3]; push: [5, 3, 1, 4, 2, 3, 52, 55, 58]; pop: [5, 3, 1, 4, 2]; clear: [5, 3]; sort: [5, 3, 4, 1, 3, 3]; panic: E0513\n
+// expect-output: xs.reversed() = [3, 2, 4, 1, 3, 5]; panic: E0513\n
+// expect-output: for (x in xs) = done; push: E0511; pop: E0511; clear: E0511; panic: E0513\n
+// expect-output: xs.removeIf((x) => hit(x) > 3) = done; push: E0511; pop: E0511; clear: E0511; panic: E0513\n
+// T91: every operation of a deque that runs code of the program (a function given to it, or `equals`, `compare`, `hash`
+// and `toString` of the elements) while this code adds, removes, reorders, raises an error, allocates or prints the
+// same container: a result, or an error with its code; never a crash.
+import io;
+
+const ACTIONS = ["nothing", "push", "pop", "clear", "sort", "panic", "allocate", "print"];
+var action = "nothing";
+var calls = 0;
+var busy = false;
+const junk : list<string> = [];
+const xs : deque<K> = [];
+const other : deque<K> = [];
+
+// What the code called by the operation does at its second call, and then every three.
+fun mischief() {
+    if (busy) {
+        return;
+    }
+
+    calls += 1;
+
+    if (calls % 3 != 2) {
+        return;
+    }
+
+    busy = true;
+
+    try {
+        match (action) {
+            "push" => { xs.push(K(50 + calls)); }
+            "pop" => {
+                if (!xs.isEmpty()) {
+                    xs.pop();
+                }
+            }
+            "clear" => { xs.clear(); }
+            "sort" => { xs.reverse(); }
+            "panic" => { panic("mischief"); }
+            "allocate" => { junk.push($"{calls}" + "y".repeat(50)); }
+            "print" => { junk.push($"{xs}"); }
+            _ => {}
+        }
+    } finally {
+        busy = false;
+    }
+}
+
+fun hit(x : K) : int {
+    mischief();
+    return x.n;
+}
+
+#[implements(equatable, ordered, key, printable)]
+class K {
+    public const n : int;
+
+    fun init(n : int) {
+        this.n = n;
+    }
+
+    fun equals(other : K) : bool {
+        mischief();
+        return this.n == other.n;
+    }
+
+    fun compare(other : K) : int {
+        mischief();
+        return this.n - other.n;
+    }
+
+    fun hash() : int {
+        mischief();
+        return this.n % 2;
+    }
+
+    fun toString() : string {
+        mischief();
+        return $"{this.n}";
+    }
+}
+
+for (n in [5, 3, 1, 4, 2, 3]) {
+    other.push(K(n));
+}
+
+// A line for the operation: the result when the code does nothing, then the actions with another one.
+fun report(name : string, f : () -> string) {
+    var expected = "";
+    var line = name;
+
+    for (now in ACTIONS) {
+        busy = true;
+        xs.clear();
+
+        for (x in other) {
+            xs.push(x);
+        }
+
+        junk.clear();
+        calls = 0;
+        action = now;
+        busy = false;
+        var text = "";
+
+        try {
+            text = f();
+        } catch (e) {
+            text = e.code;
+        }
+
+        if (now == "nothing") {
+            expected = text;
+            line += $" = {text}";
+        } else if (text != expected) {
+            line += $"; {now}: {text}";
+        }
+    }
+
+    io::println(line);
+}
+
+report("xs.map((x) => hit(x))", () => $"{xs.map((x) => hit(x))}");
+report("xs.filter((x) => hit(x) > 2)", () => $"{xs.filter((x) => hit(x) > 2)}");
+report("xs.reduce(0, (t, x) => t + hit(x))", () => $"{xs.reduce(0, (t, x) => t + hit(x))}");
+report("xs.any((x) => hit(x) > 90)", () => $"{xs.any((x) => hit(x) > 90)}");
+report("xs.all((x) => hit(x) < 90)", () => $"{xs.all((x) => hit(x) < 90)}");
+report("xs.count((x) => hit(x) > 1)", () => $"{xs.count((x) => hit(x) > 1)}");
+report("xs.find((x) => hit(x) == 2)?.n ?? -1", () => $"{xs.find((x) => hit(x) == 2)?.n ?? -1}");
+report("xs.findIndex((x) => hit(x) == 2)", () => $"{xs.findIndex((x) => hit(x) == 2)}");
+report("xs.sorted((a, b) => hit(a) - hit(b))", () => $"{xs.sorted((a, b) => hit(a) - hit(b))}");
+report("xs.sortedBy((x) => hit(x))", () => $"{xs.sortedBy((x) => hit(x))}");
+report("xs.minBy((x) => hit(x)).n", () => $"{xs.minBy((x) => hit(x)).n}");
+report("xs.maxBy((x) => hit(x)).n", () => $"{xs.maxBy((x) => hit(x)).n}");
+report("xs.sumBy((x) => hit(x))", () => $"{xs.sumBy((x) => hit(x))}");
+report("xs.takeWhile((x) => hit(x) != 2)", () => $"{xs.takeWhile((x) => hit(x) != 2)}");
+report("xs.dropWhile((x) => hit(x) != 2)", () => $"{xs.dropWhile((x) => hit(x) != 2)}");
+report("xs.removeIf((x) => hit(x) % 2 == 0)", () => $"{xs.removeIf((x) => hit(x) % 2 == 0)}");
+report("xs.flatMap((x) => [hit(x), 1])", () => $"{xs.flatMap((x) => [hit(x), 1])}");
+report("xs.distinctBy((x) => hit(x) % 3)", () => $"{xs.distinctBy((x) => hit(x) % 3)}");
+report("xs.groupBy((x) => hit(x) % 3)", () => $"{xs.groupBy((x) => hit(x) % 3)}");
+report("xs.partition((x) => hit(x) > 2)", () => $"{xs.partition((x) => hit(x) > 2)}");
+report("xs.contains(K(3))", () => $"{xs.contains(K(3))}");
+report("xs.remove(K(3))", () => $"{xs.remove(K(3))}");
+report("xs == other", () => $"{xs == other}");
+report("other == xs", () => $"{other == xs}");
+report("xs != other", () => $"{xs != other}");
+report("xs.sorted()", () => $"{xs.sorted()}");
+report("xs.max()", () => $"{xs.max()}");
+report("xs.min()", () => $"{xs.min()}");
+report("xs.distinct()", () => $"{xs.distinct()}");
+report("xs.counts()", () => $"{xs.counts()}");
+report("xs.toSet()", () => $"{xs.toSet()}");
+report("xs.toSet().contains(K(2))", () => $"{xs.toSet().contains(K(2))}");
+report("xs.join(',')", fun () : string {
+    const result = xs.join(",");
+    return $"{result}";
+});
+report("'(xs)'", fun () : string {
+    const result = $"{xs}";
+    return $"{result}";
+});
+report("xs.reversed()", () => $"{xs.reversed()}");
+report("for (x in xs)", fun () : string {
+    for (x in xs) {
+        hit(x);
+    }
+    return "done";
+});
+report("xs.removeIf((x) => hit(x) > 3)", fun () : string {
+    xs.removeIf((x) => hit(x) > 3);
+    return "done";
+});

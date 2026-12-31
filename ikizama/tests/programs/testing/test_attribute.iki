@@ -1,0 +1,22 @@
+// expect-output: the program runs\n
+// T44f: the `#[test]` functions are functions of the program: a run that is not a test run does not call them, and
+// they are not reported as unused.
+import io;
+
+#[test]
+fun adds() {
+    assert(1 + 1 == 2);
+}
+
+#[test("the name of the test")]
+fun named() : error? {
+    return none;
+}
+
+namespace parsing {
+    #[test]
+    fun empty() {
+    }
+}
+
+io::println("the program runs");

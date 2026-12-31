@@ -1,0 +1,22 @@
+// expect-output: 4\n4\n1\n10\n3\ntrue\n2\nfirst\n
+// T35: `deque<T>`: a list that grows and shrinks at both ends, made from a list where a deque is expected.
+import io;
+use io::println;
+
+const numbers : deque<int> = [1, 2, 3];
+numbers.pushFront(0);
+numbers.push(4);
+println(numbers.popFront() + numbers.pop());
+println(numbers[0] + numbers[2]);
+numbers[1] = 10;
+for (x in numbers) {
+    println(x);
+}
+const same : deque<int> = [1, 10, 3];
+println(numbers == same);
+// A queue: first in, first out.
+var queue : deque<string>;
+queue.push("first");
+queue.push("second");
+println(queue.length());
+println(queue.popFront());

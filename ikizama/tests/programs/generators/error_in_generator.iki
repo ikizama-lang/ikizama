@@ -1,0 +1,11 @@
+// expect-error: runtime 6:15 E0500 integer division by 0
+// expect-trace: inverses:6 <script>:10
+// T43: a runtime error in a generator: its frame is in the stack trace, above the code that asked for the value.
+fun inverses(values : list<int>) : generator<int> {
+    for (v in values) {
+        yield 100 / v;
+    }
+}
+
+for (_x in inverses([1, 0])) {
+}

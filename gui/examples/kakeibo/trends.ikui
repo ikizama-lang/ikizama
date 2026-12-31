@@ -1,0 +1,182 @@
+// The page of the trends: a period and the one before it: how much each category and each payee took, and how it changed.
+import ui;
+import controls;
+import "charts.ikui";
+import "core/dates.iki";
+import "core/ledger.iki";
+import "core/money.iki";
+import "core/reports.iki";
+import "overview.ikui";
+import "store.ikui";
+
+use controls::Label;
+use controls::TextStyle;
+use controls::theme;
+use dates::Month;
+use ledger::Category;
+use money::Money;
+use overview::Card;
+use overview::Figure;
+use reports::Period;
+use reports::Span;
+use reports::Summary;
+
+export component Trends : controls::ScrollView {
+    property book : store::Book = store::Book();
+    property month : Month = Month(2000, 1);
+    property period : Period = Period(Span::Month, month, book.months);
+    property whole : Summary = period.whole(book.months);
+    property before : Summary = period.before(book.months);
+    property parts : list<Summary> = [];
+    property lived : int = period.lived(book.months);
+    signal partChosen(month : Month);
+    // A search among the entries of the period.
+    signal searched(text : string);
+
+    // How a sum changed from the time before, empty when there is nothing to compare it with.
+    private fun change(now : Money, then : Money) : string {
+        if (then <= money::zero) {
+            return "";
+        }
+
+        const percent = ((now - then).of(then) * 100.0).round();
+        return if (percent > 0) $"+{percent}%" else $"{percent}%";
+    }
+
+    padding: theme.pagePadding;
+    spacing: theme.spacingLarge;
+
+    ui::GridLayout {
+        layout.fillWidth: true;
+        layout.fillHeight: false;
+        columns: if (this.width < 640.0) 2 else 4;
+        columnSpacing: theme.spacing;
+        rowSpacing: theme.spacing;
+
+        Figure {
+            name: "income";
+            title: "Income";
+            amount: whole.income;
+            history: parts.map((part) => part.income);
+            tint: store::colorOf(Category::Income, theme.dark);
+        }
+        Figure { name: "spent"; title: "Spent"; amount: whole.spent; history: parts.map((part) => part.spent); }
+        Figure {
+            name: "balance";
+            title: "Balance";
+            amount: whole.balance();
+            history: parts.map((part) => part.balance());
+            tint: if (whole.balance() < money::zero) theme.error else theme.success;
+        }
+        Card {
+            title: "Spent in a month";
+            layout.preferredWidth: 120.0;
+            Label { name: "average"; text: whole.spent.times(1.0 / lived.toReal()).short(); style: TextStyle::Title; }
+            Label {
+                name: "change";
+                layout.fillWidth: true;
+                text:
+                    if (change(whole.spent, before.spent) == "")
+                        (if (lived == 1) "in one month" else $"in {lived} months")
+                    else $"{change(whole.spent, before.spent)} on {before.title()}";
+                style: TextStyle::Caption;
+                wrap: ui::TextWrap::Word;
+            }
+        }
+    }
+    Card {
+        title: overview::nameOf(period);
+        layout.fillHeight: false;
+        ui::RowLayout {
+            spacing: theme.spacingLarge;
+            overview::Legend { text: "In"; tint: store::colorOf(Category::Income, theme.dark); }
+            overview::Legend { text: "Out"; }
+        }
+        charts::Columns {
+            name: "columns";
+            layout.fillWidth: true;
+            layout.preferredHeight: 170.0;
+            months: parts;
+            current: month;
+            onChosen(chosen) { partChosen(chosen); }
+        }
+    }
+    ui::GridLayout {
+        layout.fillWidth: true;
+        layout.fillHeight: false;
+        columns: if (this.width < 640.0) 1 else 2;
+        columnSpacing: theme.spacing;
+        rowSpacing: theme.spacing;
+
+        Card {
+            title: "Categories";
+            for (category in ledger::spending) Part {
+                name: $"of{category.name()}";
+                text: category.name();
+                amount: whole.of(category);
+                share: whole.of(category).of(whole.spent);
+                change: change(whole.of(category), before.of(category));
+                tint: store::colorOf(category, theme.dark);
+                onClicked { searched($"category:{category.name().toLower()}"); }
+            }
+        }
+        Card {
+            title: "Paid the most";
+            for (paid in whole.largestPayees(ledger::spending.length())) Part {
+                text: paid.0;
+                amount: paid.1;
+                share: paid.1.of(whole.spent);
+                change: change(paid.1, before.payees.get(paid.0, money::zero));
+                onClicked { searched($"\"{paid.0.toLower()}\""); }
+            }
+        }
+    }
+}
+
+// A part of what was spent: its sum, how it changed, a bar as long as its share. A click finds its entries.
+component Part : controls::Control {
+    property text : string = "";
+    property amount : Money = money::zero;
+    property share : real = 0.0;
+    property change : string = "";
+    property tint : ui::Color = theme.accentText;
+
+    layout.fillWidth: true;
+    implicitHeight: lines.implicitHeight + 2.0 * theme.spacingSmall;
+    cursor: ui::Cursor::PointingHand;
+    accessibleName: if (change == "") $"{text}, {amount}" else $"{text}, {amount}, {change}";
+
+    ui::Rectangle {
+        anchors.fill: parent;
+        radius: theme.radius;
+        color: theme.text.withAlpha(if (this.pressed) 0.1 else if (this.containsMouse) 0.05 else 0.0);
+    }
+    ui::ColumnLayout {
+        id: lines;
+        anchors.fill: parent;
+        anchors.margins: theme.spacingSmall;
+        spacing: theme.spacingSmall;
+
+        ui::RowLayout {
+            layout.fillWidth: true;
+            spacing: theme.spacing;
+            Label { layout.fillWidth: true; text: text; elide: ui::TextElide::End; }
+            Label { text: change; style: TextStyle::Caption; }
+            Label { text: amount.short(); }
+        }
+        ui::Rectangle {
+            id: track;
+            layout.fillWidth: true;
+            layout.preferredHeight: 4.0;
+            radius: 2.0;
+            color: theme.control;
+            ui::Rectangle {
+                width: track.width * share;
+                height: 4.0;
+                radius: 2.0;
+                color: tint;
+                behavior width: ui::Ease(theme.durationLong, "out-cubic");
+            }
+        }
+    }
+}

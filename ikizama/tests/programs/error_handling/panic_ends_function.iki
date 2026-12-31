@@ -1,0 +1,21 @@
+// expect-output: positive\n
+// T42: `panic` never completes: a function may end with it without `return`, and the code after it is unreachable.
+import io;
+
+fun sign(n : int) : string {
+    if (n > 0) {
+        return "positive";
+    }
+    panic("not positive");
+    io::println("never");
+}
+
+fun handled(n : int) : int {
+    try {
+        return n;
+    } catch (_e) {
+        return 0;
+    }
+}
+
+io::println(sign(handled(1)));

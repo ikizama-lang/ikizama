@@ -1,0 +1,9 @@
+// expect-error: compile 6:12 E0314 cannot iterate over a value of type `int`
+// T43: generators are compared only by identity; `yield*` needs values to iterate; two generator types in a union
+// cannot be told apart.
+fun numbers() : generator<int> {
+    yield 1;
+    yield* 2;
+}
+const _same = numbers() == numbers();
+var _either : generator<int> | generator<string> = numbers();

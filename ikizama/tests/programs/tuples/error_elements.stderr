@@ -1,0 +1,17 @@
+error[E0216]: the tuple `(int, string)` has no element 5
+ --> tuples/error_elements.iki:4:14
+  |
+4 | const _e = t.5;
+  |              ^ out of the tuple
+  |
+  = note: its elements are `.0` to `.1`
+
+error[E0216]: the tuple `(int, string)` has no member `name`
+ --> tuples/error_elements.iki:5:14
+  |
+5 | const _f = t.name;
+  |              ^^^^ not an element
+  |
+  = note: its elements are `.0` to `.1`
+
+error: could not compile `tuples/error_elements.iki` due to 2 previous errors

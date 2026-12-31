@@ -1,0 +1,98 @@
+import math;
+import ui;
+
+// How much of something is done: `ProgressBar { value: 0.4; }`; `indeterminate` when nobody knows how much is left.
+#[ui::palette("Values", icon = "progress-bar")]
+export component ProgressBar : ui::Rectangle {
+    #[ui::metadata("Value")]
+    property minimum : real = 0.0;
+    #[ui::metadata("Value")]
+    property maximum : real = 1.0;
+    #[ui::metadata("Value")]
+    property value : real = 0.0;
+    // Something goes on, for an unknown time: a part of the bar runs along it.
+    #[ui::metadata("State")]
+    property indeterminate : bool = false;
+
+    private property fraction : real = fractionOf(value, minimum, maximum);
+    // U15: where the running part is, from 0 to 1, moved by a native animation while the bar is indeterminate and seen.
+    private property phase : real = 0.0;
+
+    implicitWidth: 160.0;
+    implicitHeight: 6.0;
+    radius: this.height / 2.0;
+    clip: true;
+    color: theme.controlPressed;
+    borderWidth: if (theme.highContrast) theme.borderWidth else 0.0;
+    borderColor: theme.borderStrong;
+    accessibleRole: ui::Role::ProgressBar;
+    accessibleState: if (indeterminate) "busy" else "";
+    accessibleValue: if (indeterminate) "" else $"{(fraction * 100.0).round()}%";
+
+    ui::NumberAnimation {
+        target: phase;
+        from: 0.0;
+        to: 1.0;
+        duration: 1400;
+        curve: "in-out-sine";
+        loops: ui::Animation::forever;
+        running: indeterminate && this.shown && !this.disabled;
+    }
+
+    ui::Rectangle {
+        radius: this.radius;
+        height: parent.height;
+        width: if (indeterminate) 0.35 * parent.width else fraction * parent.width;
+        x:
+            if (indeterminate) (if (this.mirrored) 1.0 - 1.35 * phase else 1.35 * phase - 0.35) * parent.width
+            else if (this.mirrored) parent.width - self.width
+            else 0.0;
+        color: if (this.disabled) theme.textDisabled else theme.accent;
+    }
+}
+
+const dots = 10;
+
+// Something goes on and takes a while: dots that turn while it is `running`, and leave their place empty when it is not.
+#[ui::palette("Values", icon = "busy-indicator")]
+export component BusyIndicator : ui::Item {
+    #[ui::metadata("State")]
+    property running : bool = true;
+
+    implicitWidth: theme.controlHeight;
+    implicitHeight: theme.controlHeight;
+    accessibleRole: ui::Role::ProgressBar;
+    accessibleState: if (running) "busy" else "";
+
+    // U15: the ring turns on the render thread (nothing reads its rotation): it goes on while the program is busy.
+    ui::NumberAnimation {
+        target: ring.rotation;
+        from: 0.0;
+        to: 360.0;
+        duration: 900;
+        curve: "linear";
+        loops: ui::Animation::forever;
+        running: running && this.shown;
+    }
+
+    ui::Item {
+        id: ring;
+        anchors.fill: parent;
+        visible: running;
+
+        for (i in range(0, dots)) ui::Rectangle {
+            width: 0.13 * ring.width;
+            height: self.width;
+            radius: self.width / 2.0;
+            x: ring.width / 2.0 * (1.0 + 0.82 * math::sin(angle(i))) - self.width / 2.0;
+            y: ring.height / 2.0 * (1.0 - 0.82 * math::cos(angle(i))) - self.height / 2.0;
+            color: theme.accent;
+            // The first is the strongest, the ones behind it fade: the ring turns them around.
+            opacity: 1.0 - 0.85 * ((dots - i) % dots).toReal() / dots.toReal();
+        }
+    }
+}
+
+fun angle(dot : int) : real {
+    return 2.0 * math::PI * dot.toReal() / dots.toReal();
+}

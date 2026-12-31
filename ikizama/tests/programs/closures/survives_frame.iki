@@ -1,0 +1,11 @@
+// expect-value: 32
+
+fun makeAdder(n : int) : (int) -> int
+{
+    fun add(x : int) : int { return x + n; }
+    return add;
+}
+
+const add10 : (int) -> int = makeAdder(10);
+const add20 : (int) -> int = makeAdder(20);
+add10(1) + add20(1);

@@ -1,0 +1,49 @@
+error[E0302]: cannot add `T` to `T`
+ --> generics/error_numeric.iki:9:14
+  |
+9 |     return a + b;
+  |            - ^ - T
+  |            |
+  |            T
+  |
+  = note: `T` is a type parameter: its values can be of any type
+  = help: declare it `T : numeric` (`int` or `real`) for the arithmetic operators
+  = help: or `T : add` for `+` alone, also with the classes that implement it
+
+error[E0302]: cannot apply unary operator `-` to type `T`
+  --> generics/error_numeric.iki:13:12
+   |
+13 |     return -a;
+   |            ^- T
+   |
+   = help: declare it `T : numeric` (`int` or `real`), or `T : negate`
+
+error[E0302]: cannot apply `&` to `T` and `T`
+  --> generics/error_numeric.iki:17:14
+   |
+17 |     return a & b;
+   |            - ^ - T
+   |            |
+   |            T
+   |
+   = note: the bitwise operators and the shifts take `int` operands
+
+error[E0324]: `string` is not numeric: it cannot be the type parameter `T` of `add`
+  --> generics/error_numeric.iki:23:20
+   |
+23 | const _texts = add("a", "b");
+   |                    ^^^ `T` is `string` here
+   |
+   = note: `add` declares `T : numeric`
+   = note: `numeric` types take the arithmetic operators: `int` and `real`
+
+error[E0324]: `int | real` is not numeric: it cannot be the type parameter `T` of `add`
+  --> generics/error_numeric.iki:24:20
+   |
+24 | const _union = add(value, value);
+   |                    ^^^^^ `T` is `int | real` here
+   |
+   = note: `add` declares `T : numeric`
+   = note: `numeric` types take the arithmetic operators: `int` and `real`
+
+error: could not compile `generics/error_numeric.iki` due to 5 previous errors

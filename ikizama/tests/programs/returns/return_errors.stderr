@@ -1,0 +1,178 @@
+warning[W0003]: function `foo` is never used
+ --> returns/return_errors.iki:6:7
+  |
+6 | { fun foo(a : real) : int { a; } } // function `foo` must return a value of type `int` on all paths
+  |       ^^^
+  |
+  = help: if this is intentional, prefix it with an underscore: `_foo`
+  = fix: prefix it with an underscore (intentionally unused) (to review)
+  |
+6 - { fun foo(a : real) : int { a; } } // function `foo` must return a value of type `int` on all paths
+6 + { fun _foo(a : real) : int { a; } } // function `foo` must return a value of type `int` on all paths
+
+error[E0400]: function `foo` must return a value of type `int` on all paths
+ --> returns/return_errors.iki:6:32
+  |
+6 | { fun foo(a : real) : int { a; } } // function `foo` must return a value of type `int` on all paths
+  |                       ---      ^ the end of the function can be reached without a `return`
+  |                       |
+  |                       expected `int` because of the return type
+  |
+  = note: the check is conservative: an `if` counts only with an `else`, a loop only when its condition is always `true` and it has no `break`
+  = help: add a `return` at the end of the function
+
+warning[W0003]: function `f` is never used
+ --> returns/return_errors.iki:7:7
+  |
+7 | { fun f() : int {
+  |       ^
+  |
+  = help: if this is intentional, prefix it with an underscore: `_f`
+  = fix: prefix it with an underscore (intentionally unused) (to review)
+  |
+7 - { fun f() : int {
+7 + { fun _f() : int {
+
+warning[W0006]: this condition is always `true`
+ --> returns/return_errors.iki:8:6
+  |
+8 |  if (true) { return 1; }
+  |      ^^^^
+
+error[E0400]: function `f` must return a value of type `int` on all paths
+ --> returns/return_errors.iki:9:1
+  |
+7 | { fun f() : int {
+  |             --- expected `int` because of the return type
+...
+9 | } } // function `f` must return a value of type `int` on all paths
+  | ^ the end of the function can be reached without a `return`
+  |
+  = note: the check is conservative: an `if` counts only with an `else`, a loop only when its condition is always `true` and it has no `break`
+  = help: add a `return` at the end of the function
+
+warning[W0003]: function `f` is never used
+  --> returns/return_errors.iki:10:7
+   |
+10 | { fun f(n : int) : int {
+   |       ^
+   |
+   = help: if this is intentional, prefix it with an underscore: `_f`
+   = fix: prefix it with an underscore (intentionally unused) (to review)
+   |
+10 - { fun f(n : int) : int {
+10 + { fun _f(n : int) : int {
+
+error[E0400]: function `f` must return a value of type `int` on all paths
+  --> returns/return_errors.iki:12:1
+   |
+10 | { fun f(n : int) : int {
+   |                    --- expected `int` because of the return type
+...
+12 | } } // function `f` must return a value of type `int` on all paths
+   | ^ the end of the function can be reached without a `return`
+   |
+   = note: the check is conservative: an `if` counts only with an `else`, a loop only when its condition is always `true` and it has no `break`
+   = help: add a `return` at the end of the function
+
+warning[W0003]: function `f` is never used
+  --> returns/return_errors.iki:13:7
+   |
+13 | { fun f() : int {
+   |       ^
+   |
+   = help: if this is intentional, prefix it with an underscore: `_f`
+   = fix: prefix it with an underscore (intentionally unused) (to review)
+   |
+13 - { fun f() : int {
+13 + { fun _f() : int {
+
+warning[W0003]: function `g` is never used
+  --> returns/return_errors.iki:14:6
+   |
+14 |  fun g() : int { return 1; }
+   |      ^
+   |
+   = help: if this is intentional, prefix it with an underscore: `_g`
+   = fix: prefix it with an underscore (intentionally unused) (to review)
+   |
+14 -  fun g() : int { return 1; }
+14 +  fun _g() : int { return 1; }
+
+error[E0400]: function `f` must return a value of type `int` on all paths
+  --> returns/return_errors.iki:15:1
+   |
+13 | { fun f() : int {
+   |             --- expected `int` because of the return type
+...
+15 | } } // function `f` must return a value of type `int` on all paths
+   | ^ the end of the function can be reached without a `return`
+   |
+   = note: the check is conservative: an `if` counts only with an `else`, a loop only when its condition is always `true` and it has no `break`
+   = help: add a `return` at the end of the function
+
+warning[W0003]: function `f` is never used
+  --> returns/return_errors.iki:16:7
+   |
+16 | { fun f() {
+   |       ^
+   |
+   = help: if this is intentional, prefix it with an underscore: `_f`
+   = fix: prefix it with an underscore (intentionally unused) (to review)
+   |
+16 - { fun f() {
+16 + { fun _f() {
+
+error[E0401]: mismatched types
+  --> returns/return_errors.iki:17:9
+   |
+16 | { fun f() {
+   |       - `f` has no return type: it returns `none`
+17 |  return 1; // mismatched types
+   |         ^ expected `none`, found `int`
+   |
+   = help: remove the value, or declare the return type: `fun f(...) : int`
+
+warning[W0003]: function `f` is never used
+  --> returns/return_errors.iki:19:7
+   |
+19 | { fun f() : real {
+   |       ^
+   |
+   = help: if this is intentional, prefix it with an underscore: `_f`
+   = fix: prefix it with an underscore (intentionally unused) (to review)
+   |
+19 - { fun f() : real {
+19 + { fun _f() : real {
+
+error[E0402]: `return` without a value in function `f`, which returns `real`
+  --> returns/return_errors.iki:20:2
+   |
+19 | { fun f() : real {
+   |             ---- expected `real` because of the return type
+20 |  return; // `return` without a value in function `f`, which returns `real`
+   |  ^^^^^^ expected a value of type `real`
+
+warning[W0003]: function `f` is never used
+  --> returns/return_errors.iki:22:7
+   |
+22 | { fun f() : int {
+   |       ^
+   |
+   = help: if this is intentional, prefix it with an underscore: `_f`
+   = fix: prefix it with an underscore (intentionally unused) (to review)
+   |
+22 - { fun f() : int {
+22 + { fun _f() : int {
+
+error[E0302]: cannot add `bool` to `int`
+  --> returns/return_errors.iki:23:11
+   |
+23 |  return 1 + true; // cannot add `bool` to `int`
+   |         - ^ ---- bool
+   |         |
+   |         int
+   |
+   = note: there are no implicit conversions between `int` and `bool`
+
+error: could not compile `returns/return_errors.iki` due to 7 previous errors; 9 warnings emitted

@@ -1,0 +1,46 @@
+warning[W0002]: unused parameter `items`
+ --> generics/error_types.iki:4:14
+  |
+4 | fun index<T>(items : list<T>) : map<T, int> {
+  |              ^^^^^
+  |
+  = help: if this is intentional, prefix it with an underscore: `_items`
+  = fix: prefix it with an underscore (intentionally unused) (to review)
+  |
+4 - fun index<T>(items : list<T>) : map<T, int> {
+4 + fun index<T>(_items : list<T>) : map<T, int> {
+
+error[E0311]: the keys of a map cannot be of type `T`
+ --> generics/error_types.iki:4:33
+  |
+4 | fun index<T>(items : list<T>) : map<T, int> {
+  |                                 ^^^^^^^^^^^ in `map<T, int>`
+  |
+  = note: the keys of a map are `int`, `string`, `bool`, an enum, a tuple of them or a class declared `key`
+  = help: declare the type parameter with the constraint `key`: `T : key`
+
+error[E0205]: variable `copy` of type `T` must be initialized
+ --> generics/error_types.iki:9:9
+  |
+9 |     var copy : T;
+  |         ^^^^   - a type parameter has no default value
+  |
+  = help: initialize it with a value of type `T`, or declare it `T?` to start with `none`
+
+error[E0225]: expected a value, found the type `T`
+  --> generics/error_types.iki:15:16
+   |
+15 |     const _t = T;
+   |                ^ a type parameter, not a value
+   |
+   = note: the values of a type parameter are the arguments of the function
+
+error[E0200]: undefined type `T`
+  --> generics/error_types.iki:19:18
+   |
+19 | const _outside : T = 1;
+   |                  ^ not found in this scope
+   |
+   = note: the types are `none`, `bool`, `int`, `real`, `string`, function types, `list`, `map`, classes, enums and the aliases declared with `typename`
+
+error: could not compile `generics/error_types.iki` due to 4 previous errors; 1 warning emitted

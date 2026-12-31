@@ -1,0 +1,21 @@
+testing_examples/geometry.iki
+  tested  (tested, testing_examples/geometry.iki:73)
+  example of `area`  (example:area, testing_examples/geometry.iki:7)
+  example 2 of `area`  (example:area#2, testing_examples/geometry.iki:15)
+  example of `Point`  (example:Point, testing_examples/geometry.iki:28)
+  example of `Point::squared`  (example:Point::squared, testing_examples/geometry.iki:42)
+  example of `fail`  (example:fail, testing_examples/geometry.iki:57)
+  example of `metres`  (example:metres, testing_examples/geometry.iki:65)
+testing_examples/units.iki
+  example of `KILO`  (example:KILO, testing_examples/units.iki:4)
+testing_examples/wrong-examples.iki
+  example of `double`  (example:double, testing_examples/wrong-examples.iki:4)
+  example 2 of `double`  (example:double#2, testing_examples/wrong-examples.iki:9)
+  example 3 of `double`  (example:double#3, testing_examples/wrong-examples.iki:13)
+  example 4 of `double`  (example:double#4, testing_examples/wrong-examples.iki:17)
+  example 5 of `double`  (example:double#5, testing_examples/wrong-examples.iki:24)
+  example of `half`  (example:half, testing_examples/wrong-examples.iki:34)
+  example 2 of `half`  (example:half#2, testing_examples/wrong-examples.iki:38)
+  example 3 of `half`  (example:half#3, testing_examples/wrong-examples.iki:41)
+  example 4 of `half`  (example:half#4, testing_examples/wrong-examples.iki:44)
+  example of `hidden`  (example:hidden, testing_examples/wrong-examples.iki:55)

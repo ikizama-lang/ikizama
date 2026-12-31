@@ -1,0 +1,3 @@
+error[E0601]: the library `geo` 2.0.0 exports `area` with type `(real, int) -> real`
+  = note: the program was compiled with `geo` 1.0.0, where it has the type `(real, real) -> real`
+  = note: compile it again with the version of the library that is installed

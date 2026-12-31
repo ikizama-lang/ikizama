@@ -1,0 +1,16 @@
+// expect-output: 4\n
+
+// T34b: `use` of a deprecated name, and a deprecated member of a namespace.
+
+import io;
+use io::println;
+
+namespace geo {
+    #[deprecated("use `geo::area`")]
+    fun surface(side : int) : int {
+        return side * side;
+    }
+}
+
+use geo::surface;
+println(surface(2));

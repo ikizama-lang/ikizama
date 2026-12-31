@@ -1,0 +1,10 @@
+// expect-error: compile 10:7 E0207 namespace `geo` has no member `are`
+// T25: a qualified name whose last part is not a member, with a suggestion.
+
+import io; use io::print; namespace geo {
+    fun area(r : int) : int {
+        return r * r;
+    }
+}
+
+print(geo::are(2));

@@ -1,0 +1,39 @@
+// expect-error: compile 6 cannot compare `() -> none` with `() -> none` using `==`
+// Functions are not operands; the arguments of a call are checked by number and type.
+// Each block is one case: the errors do not interfere with each other.
+
+// FunctionException
+{ fun a() {} fun b() {} a == b; } // cannot compare `() -> none` with `() -> none` using `==`
+{ fun a() {} fun b() {} a != b; } // cannot compare `() -> none` with `() -> none` using `!=`
+{ fun a() {} fun b() {} a < b; } // cannot compare `() -> none` with `() -> none` using `<`
+{ fun a() {} fun b() {} a <= b; } // cannot compare `() -> none` with `() -> none` using `<=`
+{ fun a() {} fun b() {} a > b; } // cannot compare `() -> none` with `() -> none` using `>`
+{ fun a() {} fun b() {} a >= b; } // cannot compare `() -> none` with `() -> none` using `>=`
+{ fun a() : int { return 42; } fun b() : int { return 43; } a + b; } // cannot add `() -> int` to `() -> int`
+{ fun a() : int { return 42; } fun b() : int { return 43; } a - b; } // cannot subtract `() -> int` from `() -> int`
+{ fun a() : int { return 42; } fun b() : int { return 43; } a * b; } // cannot multiply `() -> int` by `() -> int`
+{ fun a() : int { return 42; } fun b() : int { return 43; } a / b; } // cannot divide `() -> int` by `() -> int`
+{ fun a() : bool { return true; } !a; } // cannot apply unary operator `!` to type `() -> bool`
+{ fun a() : bool { return true; } -a; } // cannot apply unary operator `-` to type `() -> bool`
+{ fun x(a : int) { } x(42.0); } // mismatched types
+{ fun x(a : int) { } x(true); } // mismatched types
+{ fun x(a : int) { } x('test'); } // mismatched types
+{ fun x(a : int) { } x(none); } // mismatched types
+{ fun x(a : int) { } x(); } // function `x` takes 1 argument but 0 arguments were supplied
+{ fun x(a : int, b : int) { } x(42); } // function `x` takes 2 arguments but 1 argument was supplied
+{ fun x(a : int, b : int) { } x(42, 43, 44); } // function `x` takes 2 arguments but 3 arguments were supplied
+{ fun x(a : int, b : int) { } x(42.0, 43); } // mismatched types
+{ fun x(a : int, b : int) { } x(42, 43.0); } // mismatched types
+{ fun x(a : int) { } fun y() {} x(y); } // mismatched types
+
+// FunctionDeclaration
+{ fun foo() : int { return 42; } foo(1); } // function `foo` takes 0 arguments but 1 argument was supplied
+{ fun foo(a : int) : int { return a; } foo(); } // function `foo` takes 1 argument but 0 arguments were supplied
+{ fun foo(a : real) : real { return a; } foo(6 * 7); } // mismatched types
+{ bar(); } // undefined function `bar`
+
+// CallExpressionsErrors
+{ fun f() : int { return 1; } f()(2); } // expected function, found `int`
+{ (1 + 2)(); } // expected function, found `int`
+{ fun mk() : (int) -> int { fun g(x : int) : int { return x; } return g; } mk()(1, 2); } // this function takes 1 argument but 2 arguments were supplied
+{ fun mk() : (int) -> int { fun g(x : int) : int { return x; } return g; } mk()('a'); } // mismatched types

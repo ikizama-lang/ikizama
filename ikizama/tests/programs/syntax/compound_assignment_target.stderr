@@ -1,0 +1,11 @@
+error[E0103]: invalid left-hand side of assignment
+ --> syntax/compound_assignment_target.iki:3:9
+  |
+3 | (1 + 2) += 3;
+  | ------- ^^
+  | |
+  | cannot assign to this expression
+  |
+  = help: only variables, fields and elements can be assigned
+
+error: could not compile `syntax/compound_assignment_target.iki` due to 1 previous error

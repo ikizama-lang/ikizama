@@ -1,0 +1,9 @@
+// A module in a folder of its own: its images are written relative to this file (U05, DU15).
+import ui;
+
+export component Thumbnail : ui::Row {
+    spacing: 4.0;
+
+    ui::Image { source: "../heart.png"; width: 24.0; height: 24.0; smooth: false; }
+    ui::Image { source: "dot.svg"; width: 24.0; height: 24.0; }
+}

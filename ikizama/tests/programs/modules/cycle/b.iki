@@ -1,0 +1,2 @@
+import "a.iki";
+export const y = 2;

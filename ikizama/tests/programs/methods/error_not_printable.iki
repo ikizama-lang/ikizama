@@ -1,0 +1,6 @@
+// expect-error: compile 3:18 E0309 the type `T` has no members
+fun text<T>(value : T) : string {
+    return value.toString();
+}
+
+const _text = text(1);

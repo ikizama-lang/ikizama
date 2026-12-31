@@ -1,0 +1,20 @@
+error[E0322]: cannot infer the type parameters of `map`
+  --> generics/error_generic_method_value.iki:15:21
+   |
+15 | const _map = Box(1).map;
+   |                     ^^^ a generic method used as a value
+   |
+   = note: the type of `map` is `<U>((int) -> U) -> Box<U>`
+   = help: give its type arguments, `map<...>`, or use it where a value of a function type is expected
+
+error[E0325]: `get` takes no type arguments
+  --> generics/error_generic_method_value.iki:17:26
+   |
+17 | const _wrong = Box(1).get<int>;
+   |                          ^^^^^ not a generic method
+   |
+   = note: the type of `get` is `() -> int`
+   = note: after a name, `<` starts type arguments when a `>` closes them and a `(`, `)`, `,`, `;`, `]` or `}` follows
+   = help: for a comparison, add parentheses: `(get < ...)`
+
+error: could not compile `generics/error_generic_method_value.iki` due to 2 previous errors

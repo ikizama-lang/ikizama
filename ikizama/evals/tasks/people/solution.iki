@@ -1,0 +1,39 @@
+import json;
+
+#[derive(json)]
+export class Person {
+    public const name : string;
+    public const age : int;
+    public const email : string?;
+
+    fun init(name : string, age : int, email : string? = none) {
+        this.name = name;
+        this.age = age;
+        this.email = email;
+    }
+}
+
+export fun readPeople(text : string) : list<Person> | error {
+    const values = json::parse(text)?.asList();
+
+    if (values == none) {
+        return error("a list of people is needed");
+    }
+
+    const people : list<Person> = [];
+
+    for (value in values) {
+        people.push(Person::fromJson(value)?);
+    }
+
+    return people;
+}
+
+export fun table(people : list<Person>) : string {
+    if (people.isEmpty()) {
+        return "";
+    }
+
+    const width = people.map((person) => person.name.length()).max();
+    return people.map((person) => $"{person.name.padEnd(width)}  {person.age:3}  {person.email ?? "-"}").join("\n");
+}

@@ -1,0 +1,12 @@
+// expect-error: runtime 8:11 E0515 the generator is already running
+// expect-trace: selfish:8 <script>:11
+// T43: a generator cannot ask itself for its next value.
+const holder : list<generator<int>> = [];
+
+fun selfish() : generator<int> {
+    yield 1;
+    yield holder[0].next();
+}
+holder.push(selfish());
+for (_x in holder[0]) {
+}

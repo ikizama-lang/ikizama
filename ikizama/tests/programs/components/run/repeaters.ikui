@@ -1,0 +1,18 @@
+// Repeaters and conditions, one in the other, between the other children.
+// expect-output: shown: Item [Text "first", Text #row "0a0a" "0a", Text "a0", Text "a1", Text #row "1b1b" "1b", Text "two", Area, Text "last"]\n
+import ui;
+
+component Rows : ui::Item {
+    property names : list<string> = ["a", "b"];
+    property deep : bool = true;
+
+    ui::Text { text: "first"; }
+    for (i, name in names) {
+        ui::Text { id: row; text: $"{i}{name}"; label: self.text + row.text; }
+        if (deep && i == 0) for (n in range(0, 2)) ui::Text { text: $"{name}{n}"; }
+    }
+    if (names.length() > 2) ui::Text { text: "many"; }
+    elif (names.length() == 2) { ui::Text { text: "two"; } ui::Area { } }
+    else ui::Text { text: "few"; }
+    ui::Text { text: "last"; }
+}

@@ -1,0 +1,20 @@
+// U29: the names never narrowed (a function assigns them without declaring them) are those of each module: a variable
+// of the program assigned by its functions does not stop the narrowing of a local of the same name in a module.
+// expect-output: positive negative\n
+// expect-output: number text\n
+import io;
+import "lib.iki" as lib;
+
+var value = "";
+
+fun log(text : string) {
+    value += text;
+}
+
+log(lib::check(1));
+log(" ");
+log(lib::check(-1));
+io::println(value);
+const before = lib::lastText();
+lib::remember("hello");
+io::println($"{before} {lib::lastText()}");

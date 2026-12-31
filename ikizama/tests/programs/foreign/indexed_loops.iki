@@ -1,0 +1,7 @@
+// T91: the loops with an index of other languages.
+const xs = ["a", "b"];
+for ((i, x) in xs.enumerate()) { x + i; }
+for ((i, x) in xs.withIndex()) { x + i; }
+for ((i, x) in xs.entries()) { x + i; }
+
+// expect-error: compile 3:19 E0216 the type `list<string>` has no method `enumerate`

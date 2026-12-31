@@ -1,0 +1,9 @@
+error[E0002]: unterminated multi-line string
+ --> strings/error_multiline_unterminated.iki:3:12
+  |
+3 | const _a = """
+  |            ^^^ the multi-line string starts here and is never closed
+  |
+  = help: close it with the same three quotes at the start of a line of their own
+
+error: could not compile `strings/error_multiline_unterminated.iki` due to 1 previous error

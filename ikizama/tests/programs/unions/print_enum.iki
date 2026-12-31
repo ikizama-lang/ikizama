@@ -1,0 +1,18 @@
+// expect-output: Color::Red\nColor::Red\nColor::Red\nred\n[Color::Red]\n
+// T32b: a union with an enum is printed by the name of the value (the values of an enum carry it).
+import io;
+
+enum Color {
+    Red
+}
+
+var value : Color | string = Color::Red;
+io::println(value);
+io::println($"{value}");
+if (value is Color) {
+    io::println(value);
+}
+value = "red";
+io::println(value);
+const values : list<Color | string> = [Color::Red];
+io::println($"[{values[0]}]");

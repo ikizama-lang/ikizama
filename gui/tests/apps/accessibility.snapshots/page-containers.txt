@@ -1,0 +1,75 @@
+window "Gallery" [0,0 940x720]
+  tablist #pages [20,8 680x36] value=Containers
+    tab "Buttons" [20,8 79.38x36]
+    tab "Choices" [99.38,8 82.52x36]
+    tab "Values" [181.9,8 72.84x36]
+    tab "Fields" [254.73,8 67.72x36]
+    tab "Containers" [322.46,8 101.06x36] focused selected
+    tab "Lists" [423.51,8 59.17x36]
+    tab "Texts" [482.68,8 64.2x36]
+    tab "Images" [546.87,8 76.64x36]
+    tab "Motion" [623.51,8 74.4x36]
+    tab "Dialogs" [697.91,8 77.78x36]
+    tab "Menus" [775.69,8 73.38x36] offscreen
+    tab "Drag and drop" [849.08,8 123.48x36] offscreen
+    tab "Desktop" [972.56,8 83.43x36] offscreen
+    button #next "Next tabs" [674,8 26x35]
+  group "Pane, Frame and Separator" [20,64 680x139.82]
+    label "A pane" [52,123.36 46.6x16.94]
+    separator [52,148.3 277.18x1]
+    label "its content" [52,157.3 59.38x14.52]
+    label "A frame" [377.18,123.36 52.34x16.94]
+    separator [377.18,148.3 290.82x1]
+    label "with an edge" [377.18,157.3 73.03x14.52]
+  group "SplitView and ScrollView" [20,219.82 680x239.36]
+    label "Line 1" [44,271.18 37.37x16.94]
+    label "Line 2" [44,292.12 40.22x16.94]
+    label "Line 3" [44,313.06 40.33x16.94]
+    label "Line 4" [44,334 40.72x16.94]
+    label "Line 5" [44,354.94 39.98x16.94]
+    label "Line 6" [44,375.88 40.36x16.94]
+    label "Line 7" [44,396.81 39.6x16.94]
+    label "Line 8" [44,417.75 40.34x16.94]
+    label "Line 9" [44,438.69 40.36x16.94]
+    label "Line 10" [44,459.63 46.2x16.94] offscreen
+    label "Line 11" [44,480.57 43.07x16.94] offscreen
+    label "Line 12" [44,501.51 45.91x16.94] offscreen
+    label "Line 13" [44,522.45 46.02x16.94] offscreen
+    label "Line 14" [44,543.39 46.42x16.94] offscreen
+    label "Line 15" [44,564.33 45.68x16.94] offscreen
+    label "Line 16" [44,585.27 46.05x16.94] offscreen
+    label "Line 17" [44,606.21 45.29x16.94] offscreen
+    label "Line 18" [44,627.15 46.03x16.94] offscreen
+    label "Line 19" [44,648.09 46.05x16.94] offscreen
+    label "Line 20" [44,669.03 49.05x16.94] offscreen
+    label "Line 21" [44,689.97 45.91x16.94] offscreen
+    label "Line 22" [44,710.91 48.75x16.94] offscreen
+    label "Line 23" [44,731.85 48.86x16.94] offscreen
+    label "Line 24" [44,752.79 49.04x16.94] offscreen
+    label "Line 25" [44,773.72 48.52x16.94] offscreen
+    label "Line 26" [44,794.66 48.9x16.94] offscreen
+    label "Line 27" [44,815.6 48.14x16.94] offscreen
+    label "Line 28" [44,836.54 48.88x16.94] offscreen
+    label "Line 29" [44,857.48 48.9x16.94] offscreen
+    label "Line 30" [44,878.42 49.16x16.94] offscreen
+    label "Drag the border" [251,279.18 417x16.94]
+    label "or give it the focus and use the arrows" [251,304.12 417x14.52]
+    splitter [226,263.18 9x180]
+  heading "Appearance" [736,16 118.75x24.2]
+  label "Scheme" [736,56.2 46.15x14.52]
+  radio #light "Light" [736,78.72 58.75x32] checked
+  radio #dark "Dark" [736,110.72 57.14x32]
+  label "Density" [736,158.72 42.89x14.52]
+  radio "Compact" [736,181.24 86.03x32]
+  radio "Normal" [736,213.24 73.95x32] checked
+  radio "Touch" [736,245.24 66.89x32]
+  label "Accent" [736,293.24 40x14.52]
+  button #accent0 "Indigo" [736,315.76 26x26] checked
+  button #accent1 "Blue" [766,315.76 26x26]
+  button #accent2 "Teal" [796,315.76 26x26]
+  button #accent3 "Green" [826,315.76 26x26]
+  button #accent4 "Amber" [856,315.76 26x26]
+  button #accent5 "Rose" [886,315.76 26x26]
+  switch #paper "Paper theme" [736,357.76 124.59x32]
+  switch #contrast "High contrast" [736,397.76 129.34x32]
+  switch #mirror "Right to left" [736,437.76 115.79x32]

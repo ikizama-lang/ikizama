@@ -1,0 +1,8 @@
+// expect-error: compile 5:9 E0326 the type `T` cannot be tested at run time
+// T32a: the types given to a type parameter are not known at run time.
+fun f<T>(x : T | string) : int {
+    return match (x) {
+        T => 1,
+        string => 2,
+    };
+}

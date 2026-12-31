@@ -1,0 +1,19 @@
+warning[W0009]: use of the deprecated function `surface`
+  --> attributes/deprecated_use.iki:15:5
+   |
+ 9 |     #[deprecated("use `geo::area`")]
+   |     -------------------------------- deprecated here
+...
+15 | use geo::surface;
+   |     ^^^^^^^^^^^^ use `geo::area`
+
+warning[W0009]: use of the deprecated function `surface`
+  --> attributes/deprecated_use.iki:16:9
+   |
+ 9 |     #[deprecated("use `geo::area`")]
+   |     -------------------------------- deprecated here
+...
+16 | println(surface(2));
+   |         ^^^^^^^ use `geo::area`
+
+warning: `attributes/deprecated_use.iki` generated 2 warnings

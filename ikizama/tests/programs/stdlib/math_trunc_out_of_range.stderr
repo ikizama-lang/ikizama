@@ -1,0 +1,9 @@
+error[E0505]: math::trunc(1e+30) does not fit in `int`
+ --> stdlib/math_trunc_out_of_range.iki:4:13
+  |
+4 | io::println(math::trunc(1000000000000000000000000000000.0));
+  |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |
+  = note: stack trace (innermost call first):
+            at math::trunc (native)
+            at <script> (stdlib/math_trunc_out_of_range.iki:4)

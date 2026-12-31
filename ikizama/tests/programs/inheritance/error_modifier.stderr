@@ -1,0 +1,45 @@
+error[E0119]: `public` is written twice
+ --> inheritance/error_modifier.iki:4:12
+  |
+4 |     public public var x : int;
+  |     ------ ^^^^^^ again
+  |     |
+  |     already here
+
+error[E0119]: a member has one visibility: `public` and `private`
+ --> inheritance/error_modifier.iki:5:12
+  |
+5 |     public private fun f() { }
+  |     ------ ^^^^^^^ again
+  |     |
+  |     already here
+
+error[E0119]: `abstract` is not allowed on a field: only methods can be abstract
+ --> inheritance/error_modifier.iki:6:5
+  |
+6 |     abstract var y : int;
+  |     ^^^^^^^^ not allowed here
+
+error[E0119]: `override` is not allowed on `init`: a constructor calls the one of the base class with `super.init(...)`
+ --> inheritance/error_modifier.iki:7:5
+  |
+7 |     override fun init() { }
+  |     ^^^^^^^^ not allowed here
+
+error[E0119]: `public` can only be written before a member of a class
+ --> inheritance/error_modifier.iki:9:1
+  |
+9 | public fun g() { }
+  | ^^^^^^ outside a class
+  |
+  = note: the declarations of a module are private to it unless they are exported with `export`
+
+error[E0119]: `abstract` can only declare a class or a method of a class
+  --> inheritance/error_modifier.iki:10:1
+   |
+10 | abstract fun h() { }
+   | ^^^^^^^^ not before `class`
+   |
+   = help: declare an abstract class with `abstract class Name { ... }`
+
+error: could not compile `inheritance/error_modifier.iki` due to 6 previous errors

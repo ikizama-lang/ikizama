@@ -1,0 +1,9 @@
+error[E0311]: the keys of a map cannot be of type `real`
+ --> aliases/invalid_map_key.iki:3:19
+  |
+3 | typename Scores = map<real, int>;
+  |                   ^^^^^^^^^^^^^^ in `map<real, int>`
+  |
+  = note: the keys of a map are `int`, `string`, `bool`, an enum, a tuple of them or a class declared `key`
+
+error: could not compile `aliases/invalid_map_key.iki` due to 1 previous error

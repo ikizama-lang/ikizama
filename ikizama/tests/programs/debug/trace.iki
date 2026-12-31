@@ -1,0 +1,23 @@
+// T44h: debug::trace is the trace of an error made there.
+// expect-output: 3\ntrue\ninner outer <script> \n
+import io;
+import debug;
+
+fun inner() : (string, string) {
+    return (debug::trace(), error("here").trace);
+}
+
+fun outer() : (string, string) {
+    return inner();
+}
+
+const (trace, expected) = outer();
+const lines = trace.split("\n");
+io::println(lines.length());
+io::println(trace == expected);
+
+for (line in lines) {
+    io::print(line.split(" ")[0] + " ");
+}
+
+io::println();

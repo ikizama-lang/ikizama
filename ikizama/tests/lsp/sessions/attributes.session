@@ -1,0 +1,32 @@
+# T34b: the attributes: completion after `#[`, the hover of an attribute and of a deprecated declaration, the
+# completion item and the diagnostic of a deprecated name (tagged: the editors strike it through).
+{"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {"processId": null, "rootUri": "${ROOT}", "capabilities": {}}}
+{"jsonrpc": "2.0", "method": "initialized", "params": {}}
+{"jsonrpc": "2.0", "method": "textDocument/didOpen", "params": {"textDocument": {"uri": "${ROOT}/attributes.iki", "languageId": "ikizama", "version": 1, "text": "// The surface of a square.\n#[deprecated(\"use `area`\")]\nfun surface(w : int) : int { return w * w; }\nconst s = surface(2);\ns;\n"}}}
+
+# The hover of the attribute, of the deprecated function at its use.
+{"jsonrpc": "2.0", "id": 2, "method": "textDocument/hover", "params": {"textDocument": {"uri": "${ROOT}/attributes.iki"}, "position": {"line": 1, "character": 5}}}
+{"jsonrpc": "2.0", "id": 3, "method": "textDocument/hover", "params": {"textDocument": {"uri": "${ROOT}/attributes.iki"}, "position": {"line": 3, "character": 12}}}
+
+# `#[d` on a new line: the attributes.
+{"jsonrpc": "2.0", "method": "textDocument/didChange", "params": {"textDocument": {"uri": "${ROOT}/attributes.iki", "version": 2}, "contentChanges": [{"range": {"start": {"line": 5, "character": 0}, "end": {"line": 5, "character": 0}}, "text": "#[d"}]}}
+{"jsonrpc": "2.0", "id": 4, "method": "textDocument/completion", "params": {"textDocument": {"uri": "${ROOT}/attributes.iki"}, "position": {"line": 5, "character": 3}}}
+# T34c: the arguments of `#[derive(` and `#[implements(`: the constraints not written yet.
+{"jsonrpc": "2.0", "method": "textDocument/didChange", "params": {"textDocument": {"uri": "${ROOT}/attributes.iki", "version": 3}, "contentChanges": [{"range": {"start": {"line": 5, "character": 0}, "end": {"line": 5, "character": 3}}, "text": "#[derive("}]}}
+{"jsonrpc": "2.0", "id": 10, "method": "textDocument/completion", "params": {"textDocument": {"uri": "${ROOT}/attributes.iki"}, "position": {"line": 5, "character": 9}}}
+{"jsonrpc": "2.0", "method": "textDocument/didChange", "params": {"textDocument": {"uri": "${ROOT}/attributes.iki", "version": 4}, "contentChanges": [{"range": {"start": {"line": 5, "character": 0}, "end": {"line": 5, "character": 9}}, "text": "#[implements(equatable, "}]}}
+{"jsonrpc": "2.0", "id": 11, "method": "textDocument/completion", "params": {"textDocument": {"uri": "${ROOT}/attributes.iki"}, "position": {"line": 5, "character": 24}}}
+{"jsonrpc": "2.0", "method": "textDocument/didChange", "params": {"textDocument": {"uri": "${ROOT}/attributes.iki", "version": 5}, "contentChanges": [{"range": {"start": {"line": 5, "character": 0}, "end": {"line": 5, "character": 24}}, "text": "#[derive(printable, ke"}]}}
+{"jsonrpc": "2.0", "id": 12, "method": "textDocument/completion", "params": {"textDocument": {"uri": "${ROOT}/attributes.iki"}, "position": {"line": 5, "character": 22}}}
+
+# The parameters of `#[deprecated(` not given yet, by name or by position; nothing inside a string.
+{"jsonrpc": "2.0", "method": "textDocument/didChange", "params": {"textDocument": {"uri": "${ROOT}/attributes.iki", "version": 6}, "contentChanges": [{"range": {"start": {"line": 5, "character": 0}, "end": {"line": 5, "character": 22}}, "text": "#[deprecated("}]}}
+{"jsonrpc": "2.0", "id": 13, "method": "textDocument/completion", "params": {"textDocument": {"uri": "${ROOT}/attributes.iki"}, "position": {"line": 5, "character": 13}}}
+{"jsonrpc": "2.0", "method": "textDocument/didChange", "params": {"textDocument": {"uri": "${ROOT}/attributes.iki", "version": 7}, "contentChanges": [{"range": {"start": {"line": 5, "character": 0}, "end": {"line": 5, "character": 13}}, "text": "#[deprecated(\"use area\", "}]}}
+{"jsonrpc": "2.0", "id": 14, "method": "textDocument/completion", "params": {"textDocument": {"uri": "${ROOT}/attributes.iki"}, "position": {"line": 5, "character": 25}}}
+{"jsonrpc": "2.0", "method": "textDocument/didChange", "params": {"textDocument": {"uri": "${ROOT}/attributes.iki", "version": 8}, "contentChanges": [{"range": {"start": {"line": 5, "character": 0}, "end": {"line": 5, "character": 25}}, "text": "#[deprecated(since = \"1.2\", "}]}}
+{"jsonrpc": "2.0", "id": 15, "method": "textDocument/completion", "params": {"textDocument": {"uri": "${ROOT}/attributes.iki"}, "position": {"line": 5, "character": 28}}}
+{"jsonrpc": "2.0", "method": "textDocument/didChange", "params": {"textDocument": {"uri": "${ROOT}/attributes.iki", "version": 9}, "contentChanges": [{"range": {"start": {"line": 5, "character": 0}, "end": {"line": 5, "character": 28}}, "text": "#[deprecated(\"use "}]}}
+{"jsonrpc": "2.0", "id": 16, "method": "textDocument/completion", "params": {"textDocument": {"uri": "${ROOT}/attributes.iki"}, "position": {"line": 5, "character": 18}}}
+{"jsonrpc": "2.0", "id": 5, "method": "shutdown", "params": null}
+{"jsonrpc": "2.0", "method": "exit", "params": null}

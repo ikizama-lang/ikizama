@@ -1,0 +1,15 @@
+{"type":"response","request_seq":1,"success":true,"command":"initialize","body":{"supportsConfigurationDoneRequest":true,"supportsConditionalBreakpoints":true,"supportsHitConditionalBreakpoints":true,"supportsLogPoints":true,"supportsEvaluateForHovers":true,"supportsSetVariable":true,"supportsExceptionInfoRequest":true,"supportsTerminateRequest":true,"supportsRestartFrame":true,"exceptionBreakpointFilters":[{"filter":"uncaught","label":"Uncaught errors","description":"Stop at the runtime errors that no `try` catches","default":true},{"filter":"all","label":"All errors","description":"Stop at every runtime error, also the ones a `try` catches","default":false}]},"seq":1}
+{"type":"response","request_seq":2,"success":true,"command":"launch","seq":2}
+{"type":"event","event":"initialized","seq":3}
+{"type":"response","request_seq":3,"success":true,"command":"setBreakpoints","body":{"breakpoints":[{"id":1,"verified":true,"line":20,"source":{"path":"${ROOT}/main.iki"}}]},"seq":4}
+{"type":"response","request_seq":4,"success":true,"command":"configurationDone","seq":5}
+{"type":"event","event":"stopped","body":{"reason":"breakpoint","threadId":1,"allThreadsStopped":true,"hitBreakpointIds":[1]},"seq":6}
+{"type":"response","request_seq":5,"success":true,"command":"stackTrace","body":{"stackFrames":[{"id":0,"name":"total","canRestart":true,"source":{"name":"main.iki","path":"${ROOT}/main.iki"},"line":20,"column":1,"endLine":20,"endColumn":2}],"totalFrames":2},"seq":7}
+{"type":"response","request_seq":6,"success":true,"command":"scopes","body":{"scopes":[{"name":"Locals","variablesReference":1,"expensive":false,"presentationHint":"locals"},{"name":"Globals","variablesReference":2,"expensive":false}]},"seq":8}
+{"type":"response","request_seq":7,"success":true,"command":"variables","body":{"variables":[{"name":"(return value)","value":"6","type":"int","variablesReference":0},{"name":"values","value":"[1, 2, 3]","type":"list<int>","variablesReference":3},{"name":"sum","value":"6","type":"int","variablesReference":0}]},"seq":9}
+{"type":"response","request_seq":8,"success":true,"command":"continue","body":{"allThreadsContinued":true},"seq":10}
+{"type":"event","event":"output","body":{"category":"stdout","output":"6\n"},"seq":11}
+{"type":"event","event":"output","body":{"category":"stdout","output":"13\n"},"seq":12}
+{"type":"event","event":"exited","body":{"exitCode":0},"seq":13}
+{"type":"event","event":"terminated","seq":14}
+{"type":"response","request_seq":9,"success":true,"command":"disconnect","seq":15}

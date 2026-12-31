@@ -1,0 +1,87 @@
+// expect-output: int 42\nstring of 4\nnothing\nlength 3\nE1: empty\ndog Rex\ncat Tom\nanimal Ada\nthe rest: true\nyes\nvalue 1\nnone\nvalue 2\n
+// T32a: `match` on the types of a union: a statement and an expression, the narrowing of the matched variable, names
+// with a type (`n : int`), errors, classes and their subclasses, `none`, `_` with the rest of the types.
+import io;
+use io::println;
+
+fun describe(x : int | string | none) : string {
+    match (x) {
+        int => {
+            return $"int {x + 1}";
+        }
+        string => {
+            return $"string of {x.length()}";
+        }
+        none => {}
+    }
+    return "nothing";
+}
+
+fun parse(text : string) : int | error {
+    if (text == "") {
+        return error("empty", "E1");
+    }
+    return text.length();
+}
+
+class Animal {
+    public var name : string;
+    fun init(name : string) {
+        this.name = name;
+    }
+}
+class Dog : Animal {
+    fun init(name : string) {
+        super.init(name);
+    }
+}
+class Cat : Animal {
+    fun init(name : string) {
+        super.init(name);
+    }
+}
+
+fun kind(a : Animal) : string {
+    return match (a) {
+        Dog => "dog " + a.name,
+        Cat => "cat " + a.name,
+        _ => "animal " + a.name,
+    };
+}
+
+println(describe(41));
+println(describe("four"));
+println(describe(none));
+
+for (text in ["abc", ""]) {
+    match (parse(text)) {
+        n : int => println($"length {n}"),
+        e : error => println($"{e.code}: {e.message}"),
+    }
+}
+
+println(kind(Dog("Rex")));
+println(kind(Cat("Tom")));
+println(kind(Animal("Ada")));
+
+// `_` (and a name alone) take the types that the arms before have not matched.
+var value : int | string | bool | none = "hello";
+value = true;
+const rest = match (value) {
+    none => "none",
+    int | string => "int or string",
+    other => $"the rest: {other}",
+};
+println(rest);
+match (value) {
+    bool => println(if (value) "yes" else "no"),
+    _ => {}
+}
+// A type written with `?`, a union in a name.
+const kinds : list<int?> = [1, none, 2];
+for (k in kinds) {
+    println(match (k) {
+        n : int | string => $"value {n}",
+        none => "none",
+    });
+}

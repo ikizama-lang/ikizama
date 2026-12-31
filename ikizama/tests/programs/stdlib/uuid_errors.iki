@@ -1,0 +1,7 @@
+// expect-error: compile 6:1 E0307 no overload of function `uuid::v5`
+// T83: a UUID is made by the functions of the module, a name needs its namespace.
+import uuid;
+
+const id = uuid::v4();
+uuid::v5("tea");
+id.version = 4;

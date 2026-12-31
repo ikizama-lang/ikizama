@@ -1,0 +1,6 @@
+// expect-error: runtime 6 shift by 64 bits: the count must be between 0 and 63
+// T41: a shift by a count outside of 0-63 is an error (E0512).
+import io;
+var count = 64;
+io::println(1 << 63);
+io::println(1 << count);

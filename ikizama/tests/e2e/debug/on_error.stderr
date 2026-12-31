@@ -1,0 +1,17 @@
+[error] E0509: index 10 out of range for a list of length 3
+  at debug/program.iki:26:12 in item
+    xs: list<int> = [1, 2, 3]
+    i: int = 5
+    wanted: int = 10
+  at debug/program.iki:38:16 in <script>
+    total: int = 10
+    point: Point = Point {x: 7}
+error[E0509]: index 10 out of range for a list of length 3
+  --> debug/program.iki:26:12
+   |
+26 |     return xs[wanted];
+   |            ^^^^^^^^^^
+   |
+   = note: stack trace (innermost call first):
+             at item (debug/program.iki:26)
+             at <script> (debug/program.iki:38)

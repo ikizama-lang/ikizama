@@ -1,0 +1,53 @@
+warning[W0010]: this alternative is never reached
+  --> match/unreachable.iki:10:17
+   |
+10 |         1 | 2 | 1 => "small",
+   |                 ^ no value reaches this pattern
+   |
+   = note: the patterns before it match all its values
+
+warning[W0010]: this arm is never reached
+  --> match/unreachable.iki:13:9
+   |
+13 |         string => "never",
+   |         ^^^^^^ no value reaches this pattern
+   |
+   = note: the arms before it match all its values
+
+warning[W0001]: unused constant `a`
+  --> match/unreachable.iki:19:10
+   |
+19 |         (a, _b) => 1,
+   |          ^
+   |
+   = help: if this is intentional, prefix it with an underscore: `_a`
+   = fix: prefix it with an underscore (intentionally unused) (to review)
+   |
+19 -         (a, _b) => 1,
+19 +         (_a, _b) => 1,
+
+warning[W0010]: this arm is never reached
+  --> match/unreachable.iki:31:9
+   |
+31 |         Dog => "never",
+   |         ^^^ no value reaches this pattern
+   |
+   = note: the arms before it match all its values
+
+warning[W0010]: this alternative is never reached
+  --> match/unreachable.iki:32:16
+   |
+32 |         Bird | Dog => "bird",
+   |                ^^^ no value reaches this pattern
+   |
+   = note: the patterns before it match all its values
+
+warning[W0010]: this arm is never reached
+  --> match/unreachable.iki:52:9
+   |
+52 |         Pair => "never",
+   |         ^^^^ no value reaches this pattern
+   |
+   = note: the arms before it match all its values
+
+warning: `match/unreachable.iki` generated 6 warnings

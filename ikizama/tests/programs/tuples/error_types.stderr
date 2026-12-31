@@ -1,0 +1,70 @@
+error[E0205]: variable `u` of type `(int, int)` must be initialized
+ --> tuples/error_types.iki:3:5
+  |
+3 | var u : (int, int);
+  |     ^   ---------- tuples have no default value
+  |
+  = help: initialize it with a tuple: `(...)`
+
+warning[W0001]: unused variable `u`
+ --> tuples/error_types.iki:3:5
+  |
+3 | var u : (int, int);
+  |     ^
+  |
+  = help: if this is intentional, prefix it with an underscore: `_u`
+  = fix: prefix it with an underscore (intentionally unused) (to review)
+  |
+3 - var u : (int, int);
+3 + var _u : (int, int);
+
+error[E0311]: the keys of a map cannot be of type `(int, list<int>)`
+ --> tuples/error_types.iki:4:15
+  |
+4 | const _keys : map<(int, list<int>), int> = {};
+  |               ^^^^^^^^^^^^^^^^^^^^^^^^^^ in `map<(int, list<int>), int>`
+  |
+  = note: the keys of a map are `int`, `string`, `bool`, an enum, a tuple of them or a class declared `key`
+
+error[E0302]: cannot compare `((int) -> int, int)` with `((int) -> int, int)` using `==`
+ --> tuples/error_types.iki:5:35
+  |
+5 | const _same = ((n : int) => n, 1) == ((n : int) => n, 1);
+  |               ------------------- ^^ ------------------- ((int) -> int, int)
+  |               |
+  |               ((int) -> int, int)
+  |
+  = note: tuples are compared element by element: `==` needs elements that can be compared (not functions), the order elements of one type that is ordered (no unions)
+
+error[E0302]: cannot compare `(int, real)` with `(int, none)` using `<`
+ --> tuples/error_types.iki:6:25
+  |
+6 | const _order = (1, 2.5) < (1, none);
+  |                -------- ^ --------- (int, none)
+  |                |
+  |                (int, real)
+  |
+  = note: tuples are compared element by element: `==` needs elements that can be compared (not functions), the order elements of one type that is ordered (no unions)
+
+warning[W0003]: function `f` is never used
+ --> tuples/error_types.iki:7:5
+  |
+7 | fun f<T>(_x : (T, int) | (int, int)) {}
+  |     ^
+  |
+  = help: if this is intentional, prefix it with an underscore: `_f`
+  = fix: prefix it with an underscore (intentionally unused) (to review)
+  |
+7 - fun f<T>(_x : (T, int) | (int, int)) {}
+7 + fun _f<T>(_x : (T, int) | (int, int)) {}
+
+error[E0317]: the types `(T, int)` and `(int, int)` of a union cannot be told apart at run time
+ --> tuples/error_types.iki:7:10
+  |
+7 | fun f<T>(_x : (T, int) | (int, int)) {}
+  |          ^^ in `(T, int) | (int, int)`
+  |
+  = note: a type parameter can be any type: `(T, int)` and `(int, int)` can be the same type
+  = help: wrap one of them in a class
+
+error: could not compile `tuples/error_types.iki` due to 5 previous errors; 2 warnings emitted

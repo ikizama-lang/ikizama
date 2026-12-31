@@ -1,0 +1,10 @@
+error[E0505]: regex::Regex: "(a" is not a regular expression: a parenthesis without the other one (at the index 0)
+ --> stdlib/regex_wrong_pattern.iki:5:12
+  |
+5 |     return regex::Regex(pattern);
+  |            ^^^^^^^^^^^^^^^^^^^^^
+  |
+  = note: stack trace (innermost call first):
+            at regex::Regex::init (native)
+            at make (stdlib/regex_wrong_pattern.iki:5)
+            at <script> (stdlib/regex_wrong_pattern.iki:7)

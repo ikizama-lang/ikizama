@@ -1,0 +1,32 @@
+// T44h: a value inside itself is written `...`; the same value twice, one next to the other, is written twice.
+// expect-output: Node(name: "a", next: [Node(name: "b", next: [Node(...)])])\n[[1], [1]]\n[Tree::Leaf, Tree::Many([...])]\n
+import io;
+
+#[derive(printable)]
+class Node {
+    var name : string;
+    var next : list<Node> = [];
+
+    fun init(name : string) {
+        this.name = name;
+    }
+
+    fun link(other : Node) {
+        this.next.push(other);
+    }
+}
+
+enum Tree { Leaf, Many(list<Tree>) }
+
+const a = Node("a");
+const b = Node("b");
+a.link(b);
+b.link(a);
+io::println(a);
+
+const one = [1];
+io::println([one, one]);
+
+const trees : list<Tree> = [Tree::Leaf];
+trees.push(Tree::Many(trees));
+io::println(trees);

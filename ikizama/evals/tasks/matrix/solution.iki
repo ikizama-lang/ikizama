@@ -1,0 +1,28 @@
+export typename Matrix = list<list<real>>;
+
+export fun identity(size : int) : Matrix {
+    return range(0, size).map((i) => range(0, size).map((j) => if (i == j) 1.0 else 0.0));
+}
+
+export fun transpose(matrix : Matrix) : Matrix {
+    return range(0, matrix[0].length()).map((column) => matrix.map((row) => row[column]));
+}
+
+export fun multiply(a : Matrix, b : Matrix) : Matrix | error {
+    if (a[0].length() != b.length()) {
+        return error($"{a[0].length()} columns by {b.length()} rows");
+    }
+
+    const columns = transpose(b);
+    return a.map((row) => columns.map((column) => dot(row, column)));
+}
+
+fun dot(a : list<real>, b : list<real>) : real {
+    var total = 0.0;
+
+    for (i, value in a) {
+        total += value * b[i];
+    }
+
+    return total;
+}

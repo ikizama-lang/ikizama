@@ -1,0 +1,25 @@
+// expect-value: 15
+// A method used as a value is bound to its instance.
+class Counter {
+    public var count : int;
+    public var step : int = 1;
+
+    fun next() : int {
+        this.count = this.count + this.step;
+        return this.count;
+    }
+}
+
+fun repeat(times : int, f : () -> int) : int {
+    var last = 0;
+    for (var i = 0; i < times; i = i + 1) {
+        last = f();
+    }
+    return last;
+}
+
+const counter = Counter();
+counter.step = 3;
+const next = counter.next;
+repeat(4, next);
+counter.next();

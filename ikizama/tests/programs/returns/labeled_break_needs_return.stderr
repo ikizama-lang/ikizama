@@ -1,0 +1,13 @@
+error[E0400]: function `f` must return a value of type `int` on all paths
+  --> returns/labeled_break_needs_return.iki:12:1
+   |
+ 4 | fun f(n : int) : int {
+   |                  --- expected `int` because of the return type
+...
+12 | }
+   | ^ the end of the function can be reached without a `return`
+   |
+   = note: the check is conservative: an `if` counts only with an `else`, a loop only when its condition is always `true` and it has no `break`
+   = help: add a `return` at the end of the function
+
+error: could not compile `returns/labeled_break_needs_return.iki` due to 1 previous error

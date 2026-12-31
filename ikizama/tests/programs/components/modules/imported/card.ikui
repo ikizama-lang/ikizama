@@ -1,0 +1,19 @@
+import ui;
+
+export component Card : ui::Item {
+    property caption : string = "card";
+    property sizes : list<int> = [1, 2];
+    property total : int = sizes.sum();
+    signal pressed(who : string);
+    ui::Text { text: caption; }
+    ui::Area { onClicked(_x, who) { pressed(who); } }
+}
+export component Values {
+    property n : int = 1;
+    property double : int = n * 2;
+}
+export fun make(caption : string) : Card {
+    const made = Card();
+    made.caption = caption;
+    return made;
+}

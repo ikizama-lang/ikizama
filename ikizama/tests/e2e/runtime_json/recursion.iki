@@ -1,0 +1,10 @@
+// T66: a recursion too deep: the frames of the trace that repeat are one member.
+fun even(n : int) : bool {
+    return odd(n + 1);
+}
+
+fun odd(n : int) : bool {
+    return !even(n + 1);
+}
+
+even(0);

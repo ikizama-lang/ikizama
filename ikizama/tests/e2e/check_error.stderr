@@ -1,0 +1,33 @@
+warning[W0001]: unused constant `wrong`
+ --> check/first.iki:4:7
+  |
+4 | const wrong : int = "text";
+  |       ^^^^^
+  |
+  = help: if this is intentional, prefix it with an underscore: `_wrong`
+  = fix: prefix it with an underscore (intentionally unused) (to review)
+  |
+4 - const wrong : int = "text";
+4 + const _wrong : int = "text";
+
+error[E0300]: mismatched types
+ --> check/first.iki:4:21
+  |
+4 | const wrong : int = "text";
+  |               ---   ^^^^^^ expected `int`, found `string`
+  |               |
+  |               expected due to this
+
+warning[W0001]: unused variable `unused`
+ --> shared.iki:2:9
+  |
+2 |     var unused = 1;
+  |         ^^^^^^
+  |
+  = help: if this is intentional, prefix it with an underscore: `_unused`
+  = fix: prefix it with an underscore (intentionally unused) (to review)
+  |
+2 -     var unused = 1;
+2 +     var _unused = 1;
+
+error: could not compile `check/first.iki` due to 1 previous error; 2 warnings emitted

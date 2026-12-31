@@ -1,0 +1,8 @@
+// expect-error: compile 5:11 E0230 the class `A` cannot extend `int`
+// T34: a base that is not a class (E0230).
+enum Color { Red }
+typename Number = int;
+class A : int { }
+class B : Color { }
+class C : Number { }
+class D : Missing { }

@@ -1,0 +1,57 @@
+error[E0304]: the signal `moved` takes 2 arguments but 1 argument was supplied
+ --> components/errors/signals.ikui:9:9
+  |
+9 |         moved(1);
+  |         ^^^^^^^^ expected 2 arguments
+  |
+  = note: the type of the function is `(int, string) -> none`
+
+error[E0300]: mismatched types
+  --> components/errors/signals.ikui:10:15
+   |
+10 |         moved("a", 1);
+   |               ^^^ expected `int`, found `string`
+   |
+   = note: argument 1 of the call
+
+error[E0300]: mismatched types
+  --> components/errors/signals.ikui:10:20
+   |
+10 |         moved("a", 1);
+   |                    ^ expected `string`, found `int`
+   |
+   = note: argument 2 of the call
+
+error[E0333]: the signal `moved` has no parameter `z`
+  --> components/errors/signals.ikui:11:23
+   |
+11 |         moved(y: "a", z: 1);
+   |                       ^ unknown parameter
+   |
+   = help: a parameter with a similar name exists: `x`
+   = fix: change to `x` (to review)
+   |
+11 -         moved(y: "a", z: 1);
+11 +         moved(y: "a", x: 1);
+
+error[E0304]: the signal `empty` takes 0 arguments but 1 argument was supplied
+  --> components/errors/signals.ikui:12:9
+   |
+12 |         empty(1);
+   |         ^^^^^^^^ expected 0 arguments
+   |
+   = note: the type of the function is `() -> none`
+
+error[E0206]: cannot assign to the constant field `moved`
+  --> components/errors/signals.ikui:14:9
+   |
+ 5 |     signal moved(x : int, y : string);
+   |            ----- `moved` is declared here
+...
+14 |         moved = moved;
+   |         ^^^^^ cannot assign to a constant field
+   |
+   = note: a `const` field gets its value once: in its declaration, or by an assignment at the top level of the `init` of `Shown`
+   = help: to change its value, declare it with `var`
+
+error: could not compile `components/errors/signals.ikui` due to 6 previous errors

@@ -1,0 +1,6 @@
+// expect-error: parse 5:2 E0118 `try` without `catch` or `finally`
+// T42: a `try` needs a `catch`, a `finally` or both.
+try {
+    var _x = 1;
+}
+var _after = 2;

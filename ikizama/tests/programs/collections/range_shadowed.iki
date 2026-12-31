@@ -1,0 +1,20 @@
+// expect-output: #0\n#1\n#2\n4\n
+// T44e: `range` is not a keyword: a declaration of the name hides the built-in one, also in a `for` loop.
+import io;
+use io::println;
+
+fun range(n : int) : list<string> {
+    const items : list<string> = [];
+    for (var i = 0; i < n; i += 1) {
+        items.push($"#{i}");
+    }
+    return items;
+}
+
+for (x in range(3)) {
+    println(x);
+}
+{
+    const range = 2;
+    println(range * 2);
+}

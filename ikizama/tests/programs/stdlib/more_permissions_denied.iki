@@ -1,0 +1,21 @@
+// expect-output: walk: E0518\nglob: E0518\nglob of a file: E0518\nmodifiedAt: E0518\nmove: E0518\ncopyAll: E0518\nwriteLines: E0518\nappendBytes: E0518\ncreateTempFile: E0518\ncreateTempDirectory: E0518\nenvNames: E0518\n
+// T82: the new functions of `fs` and `os` need their permissions too, before they do anything.
+import fs;
+import io;
+import os;
+
+fun show(name : string, result : none | int | string | list<string> | error) {
+    io::println($"{name}: {if (result is error) result.code else "allowed"}");
+}
+
+show("walk", fs::walk("."));
+show("glob", fs::glob("*.iki"));
+show("glob of a file", fs::glob("data.txt"));
+show("modifiedAt", fs::modifiedAt("data.txt"));
+show("move", fs::move("data.txt", "other.txt"));
+show("copyAll", fs::copyAll(".", "other"));
+show("writeLines", fs::writeLines("out.txt", ["a"]));
+show("appendBytes", fs::appendBytes("out.txt", b"a"));
+show("createTempFile", fs::createTempFile());
+show("createTempDirectory", fs::createTempDirectory());
+show("envNames", os::envNames());

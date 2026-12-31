@@ -1,0 +1,30 @@
+// Calls and recursion: the naive Fibonacci numbers and a function with several arguments.
+import io;
+
+fun fibonacci(n : int) : int {
+    if (n < 2) {
+        return n;
+    }
+    return fibonacci(n - 1) + fibonacci(n - 2);
+}
+
+fun clamp(value : int, low : int, high : int) : int {
+    if (value < low) {
+        return low;
+    }
+    if (value > high) {
+        return high;
+    }
+    return value;
+}
+
+fun clamped(n : int) : int {
+    var total = 0;
+    for (var i = 0; i < n; i = i + 1) {
+        total = total + clamp(i % 100, 10, 90);
+    }
+    return total;
+}
+
+io::println(fibonacci(30));
+io::println(clamped(2000000));

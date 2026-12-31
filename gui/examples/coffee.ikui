@@ -1,0 +1,198 @@
+// An order at the café (U21): a form made of the controls, whose values are properties of the page that the summary and the
+// button follow.
+//
+//     ikizama-gui gui/examples/coffee.ikui
+import ui;
+import controls;
+
+use controls::Button;
+use controls::CheckBox;
+use controls::GroupBox;
+use controls::Label;
+use controls::ProgressBar;
+use controls::RadioButton;
+use controls::Separator;
+use controls::Slider;
+use controls::SpinBox;
+use controls::Switch;
+use controls::TextField;
+use controls::TextStyle;
+use controls::theme;
+
+export enum Size {
+    Small,
+    Medium,
+    Large,
+}
+
+fun sizeName(size : Size) : string {
+    return match (size) {
+        Size::Small => "Small",
+        Size::Medium => "Medium",
+        Size::Large => "Large",
+    };
+}
+
+// In cents.
+fun priceOf(size : Size) : int {
+    return match (size) {
+        Size::Small => 180,
+        Size::Medium => 240,
+        Size::Large => 300,
+    };
+}
+
+fun euros(cents : int) : string {
+    const rest = cents % 100;
+    return $"€{cents / 100}.{if (rest < 10) "0" else ""}{rest}";
+}
+
+// What the cup is called, from its strength.
+fun strengthName(strength : int) : string {
+    return if (strength < 3) "mild" else if (strength < 7) "balanced" else "strong";
+}
+
+export component Coffee : controls::Window {
+    // The order.
+    property person : string = "";
+    property size : Size = Size::Medium;
+    property cups : int = 1;
+    property strength : int = 5;
+    property milk : bool = false;
+    property oat : bool = false;
+    property takeAway : bool = false;
+    property total : int = cups * (priceOf(size) + (if (milk) 40 else 0) + (if (milk && oat) 30 else 0));
+
+    // The orders made, and the one being prepared: how much is done.
+    property orders : int = 0;
+    property preparing : bool = false;
+    property done : real = 0.0;
+    private var timer : ui::Timer? = none;
+
+    title: "Coffee";
+    width: 460.0;
+    height: 640.0;
+    minimumWidth: 400.0;
+    minimumHeight: 640.0;
+
+    fun order() {
+        orders += 1;
+        preparing = true;
+        done = 0.0;
+        timer = ui::every(100, () => prepare());
+    }
+
+    private fun prepare() {
+        done = done + 0.1;
+        if (done >= 0.99) {
+            timer?.stop();
+            preparing = false;
+        }
+    }
+
+    fun clear() {
+        person = "";
+        size = Size::Medium;
+        cups = 1;
+        strength = 5;
+        milk = false;
+        oat = false;
+        takeAway = false;
+    }
+
+    ui::ColumnLayout {
+        anchors.fill: parent;
+        anchors.margins: theme.pagePadding;
+        spacing: theme.spacingLarge;
+
+        Label { text: "Your coffee"; style: TextStyle::Title; }
+        TextField {
+            id: personField;
+            layout.fillWidth: true;
+            placeholder: "The name to call";
+            maximumLength: 20;
+            enabled: !preparing;
+            text: person;
+            onEdited(t) { person = t; }
+            onAccepted { if (person != "") { order(); } }
+        }
+        GroupBox {
+            title: "Cup";
+            layout.fillWidth: true;
+            enabled: !preparing;
+
+            ui::Row {
+                spacing: theme.spacingLarge;
+                for (s in [Size::Small, Size::Medium, Size::Large]) RadioButton {
+                    text: sizeName(s);
+                    checked: size == s;
+                    onToggled(on) { if (on) { size = s; } }
+                }
+            }
+            ui::GridLayout {
+                columns: 2;
+                columnSpacing: theme.spacingLarge;
+                rowSpacing: theme.spacing;
+
+                Label { text: "Cups"; }
+                SpinBox {
+                    id: cupsBox;
+                    minimum: 1;
+                    maximum: 8;
+                    value: cups;
+                    accessibleName: "Cups";
+                    onModified(n) { cups = n; }
+                }
+                Label { id: strengthText; text: $"Strength: {strengthName(strength)}"; layout.preferredWidth: 150.0; }
+                Slider {
+                    id: strengthSlider;
+                    layout.fillWidth: true;
+                    maximum: 10.0;
+                    step: 1.0;
+                    value: strength.toReal();
+                    accessibleName: "Strength";
+                    onMoved(v) { strength = v.round(); }
+                }
+            }
+        }
+        GroupBox {
+            title: "Extras";
+            layout.fillWidth: true;
+            enabled: !preparing;
+
+            CheckBox { id: milkBox; text: "Milk (€0.40)"; checked: milk; onToggled(on) { milk = on; } }
+            CheckBox {
+                id: oatBox;
+                layout.leftMargin: theme.spacingLarge;
+                text: "Oat, not cow (€0.30)";
+                enabled: milk;
+                checked: oat;
+                onToggled(on) { oat = on; }
+            }
+            Switch { id: awaySwitch; text: "Take away"; checked: takeAway; onToggled(on) { takeAway = on; } }
+        }
+        Separator { }
+        ui::RowLayout {
+            spacing: theme.spacing;
+            ui::Column {
+                layout.fillWidth: true;
+                Label {
+                    id: summary;
+                    text: $"{cups} × {sizeName(size).toLower()}, {if (takeAway) "to go" else "here"}";
+                    style: TextStyle::Caption;
+                }
+                Label { id: price; text: euros(total); style: TextStyle::Subtitle; }
+            }
+            Button { id: clearButton; text: "Clear"; flat: true; enabled: !preparing; onClicked { clear(); } }
+            Button { id: orderButton; text: "Order"; primary: true; enabled: !preparing; onClicked { order(); } }
+        }
+        ProgressBar { id: progress; layout.fillWidth: true; value: done; visible: preparing; }
+        Label {
+            id: status;
+            text: $"{if (person == "") $"Order {orders}" else $"{person}, your coffee"} is {if (preparing) "being prepared" else "ready"}";
+            visible: orders > 0;
+            color: if (preparing) theme.textMuted else theme.success;
+        }
+        ui::Item { layout.fillHeight: true; }
+    }
+}

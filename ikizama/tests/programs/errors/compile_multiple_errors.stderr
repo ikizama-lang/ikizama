@@ -1,0 +1,68 @@
+warning[W0001]: unused variable `x`
+ --> errors/compile_multiple_errors.iki:4:5
+  |
+4 | var x : int = a;
+  |     ^
+  |
+  = help: if this is intentional, prefix it with an underscore: `_x`
+  = fix: prefix it with an underscore (intentionally unused) (to review)
+  |
+4 - var x : int = a;
+4 + var _x : int = a;
+
+error[E0200]: undefined variable `a`
+ --> errors/compile_multiple_errors.iki:4:15
+  |
+4 | var x : int = a;
+  |               ^ not found in this scope
+  |
+  = help: did you mean `f`?
+  = fix: change to `f` (to review)
+  |
+4 - var x : int = a;
+4 + var x : int = f;
+
+warning[W0001]: unused variable `y`
+ --> errors/compile_multiple_errors.iki:5:5
+  |
+5 | var y : bool = 1;
+  |     ^
+  |
+  = help: if this is intentional, prefix it with an underscore: `_y`
+  = fix: prefix it with an underscore (intentionally unused) (to review)
+  |
+5 - var y : bool = 1;
+5 + var _y : bool = 1;
+
+error[E0300]: mismatched types
+ --> errors/compile_multiple_errors.iki:5:16
+  |
+5 | var y : bool = 1;
+  |         ----   ^ expected `bool`, found `int`
+  |         |
+  |         expected due to this
+
+warning[W0003]: function `f` is never used
+ --> errors/compile_multiple_errors.iki:6:5
+  |
+6 | fun f() : int { }
+  |     ^
+  |
+  = help: if this is intentional, prefix it with an underscore: `_f`
+  = fix: prefix it with an underscore (intentionally unused) (to review)
+  |
+6 - fun f() : int { }
+6 + fun _f() : int { }
+
+error[E0400]: function `f` must return a value of type `int` on all paths
+ --> errors/compile_multiple_errors.iki:6:17
+  |
+6 | fun f() : int { }
+  |           ---   ^ the end of the function can be reached without a `return`
+  |           |
+  |           expected `int` because of the return type
+  |
+  = note: the check is conservative: an `if` counts only with an `else`, a loop only when its condition is always `true` and it has no `break`
+  = help: add a `return` at the end of the function
+
+error: could not compile `errors/compile_multiple_errors.iki` due to 3 previous errors; 3 warnings emitted

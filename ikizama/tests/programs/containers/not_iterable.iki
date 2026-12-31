@@ -1,0 +1,3 @@
+// expect-error: compile 2:11 E0314 cannot iterate over a value of type `int`
+for (x in 42) {
+}

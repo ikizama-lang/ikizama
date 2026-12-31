@@ -1,0 +1,8 @@
+error[E0509]: pop from an empty list
+ --> containers/pop_empty.iki:3:1
+  |
+3 | items.pop();
+  | ^^^^^^^^^^^
+  |
+  = note: stack trace (innermost call first):
+            at <script> (containers/pop_empty.iki:3)

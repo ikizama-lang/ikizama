@@ -1,0 +1,42 @@
+// expect-output: check 1\ncheck 2\nsecond\ncheck 1\ncheck 2\ncheck 3\nnone of them\nmedium\nlarge\nsmall\n
+// The conditions of an `if`/`elif` chain are evaluated in order, each only when the ones before were false; `if`
+// as an expression nests in its branches.
+import io;
+
+var calls = 0;
+fun check(result : bool) : bool {
+    calls += 1;
+    io::println($"check {calls}");
+    return result;
+}
+
+if (check(false)) {
+    io::println("first");
+}
+elif (check(true)) {
+    io::println("second");
+}
+elif (check(true)) {
+    io::println("third");
+}
+
+calls = 0;
+if (check(false)) {
+    io::println("first");
+}
+elif (check(false)) {
+    io::println("second");
+}
+elif (check(false)) {
+    io::println("third");
+}
+else {
+    io::println("none of them");
+}
+
+fun size(n : int) : string {
+    return if (n < 10) "small" else if (n < 100) (if (n < 50) "medium" else "large") else "huge";
+}
+io::println(size(42));
+io::println(size(73));
+io::println(size(3));

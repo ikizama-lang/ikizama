@@ -1,0 +1,65 @@
+// T37: `break @label` and `continue @label` act on an enclosing loop, leaving the inner ones (their variables and
+// captured upvalues included); the `else` of the labeled loop is skipped by `break`.
+// compile-flags: -A W0007
+// expect-output: (0,0) (1,0) (2,0) (2,1) (2,2) \n
+// expect-output: found 3 * 4 = 12\n
+// expect-output: 1 2 3\n
+// expect-value: 12
+
+import io; use io::print; use io::println; @rows: for (var i = 0; i < 3; i = i + 1) {
+    for (var j = 0; j < 3; j = j + 1) {
+        if (j > 0 and i < 2) {
+            continue @rows;
+        }
+        print("(" + i + "," + j + ") ");
+    }
+}
+println("");
+
+var product = 0;
+@search: for (var a = 1; a < 10; a = a + 1) {
+    var b = 1;
+    while (b < 10) {
+        var candidate = a * b;
+        if (candidate == 12 and a == 3) {
+            println("found " + a + " * " + b + " = " + candidate);
+            product = candidate;
+            break @search;
+        }
+        b = b + 1;
+    }
+}
+else {
+    println("not found");
+}
+
+fun minusOne() : int {
+    return -1;
+}
+
+var first = minusOne;
+var second = minusOne;
+var third = minusOne;
+var round = 0;
+@outer: while (true) {
+    round = round + 1;
+    for (var k = 0; k < 5; k = k + 1) {
+        var captured = round;
+        fun get() : int {
+            return captured;
+        }
+        if (round == 1) {
+            first = get;
+            continue @outer;
+        }
+        if (round == 2) {
+            second = get;
+            continue @outer;
+        }
+        third = get;
+        break @outer;
+    }
+}
+println(first() + " " + second() + " " + third());
+
+product;

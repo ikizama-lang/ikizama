@@ -1,0 +1,6 @@
+// expect-error: compile 4:17 E0226 the type alias `Tree` names itself
+// T30: an alias cannot contain itself, also through other aliases (a recursive type is a class).
+import io;
+typename Tree = list<Tree>;
+typename A = B;
+typename B = map<string, A>;

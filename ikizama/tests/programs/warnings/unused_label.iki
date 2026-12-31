@@ -1,0 +1,10 @@
+// T37: a label that no `break` or `continue` uses (W0008); `@_name` silences it.
+// expect-value: 3
+
+var n = 0;
+@counting: while (n < 3) {
+    n = n + 1;
+}
+@_quiet: while (n < 0) {
+}
+n;

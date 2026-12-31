@@ -1,0 +1,5 @@
+// expect-error: compile 5:11 E0200 undefined type `Calback`
+// T30: an undefined name in an alias, with a suggestion among the classes and the aliases.
+typename Callback = (int) -> none;
+fun ignore(x : int) {}
+const c : list<Calback> = [ignore];

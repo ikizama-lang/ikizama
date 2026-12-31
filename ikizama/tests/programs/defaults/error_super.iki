@@ -1,0 +1,15 @@
+// expect-error: compile 13:16 E0338 a call through `super` must give every argument
+
+class Shape {
+    fun init() {}
+    fun scaled(factor : real = 2.0) : real {
+        return factor;
+    }
+}
+class Square : Shape {
+    fun init() {}
+    override fun scaled(factor : real) : real {
+        const _base = super.scaled(factor);
+        return super.scaled() * factor;
+    }
+}

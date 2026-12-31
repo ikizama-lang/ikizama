@@ -1,0 +1,23 @@
+// expect-error: compile 8:9 E0342 the pattern `string` never matches a value of type `int?`
+// T32a: a pattern that no value of the type can match: another type, a literal of another type, a tuple of another
+// size, a variant of another enum.
+enum Shape { Empty, Circle(real) }
+
+fun f(x : int?, t : (int, int), r : real) : int {
+    match (x) {
+        string => {}
+        "a" => {}
+        (a, b) => {}
+        Shape::Circle(c) => {}
+        _ => {}
+    }
+    match (t) {
+        (a, b, c) => {}
+        _ => {}
+    }
+    match (r) {
+        0 => {}
+        _ => {}
+    }
+    return 0;
+}

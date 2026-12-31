@@ -1,0 +1,21 @@
+warning[W0001]: unused constant `f`
+  --> classes/method_without_instance.iki:10:7
+   |
+10 | const f = Point::length;
+   |       ^
+   |
+   = help: if this is intentional, prefix it with an underscore: `_f`
+   = fix: prefix it with an underscore (intentionally unused) (to review)
+   |
+10 - const f = Point::length;
+10 + const _f = Point::length;
+
+error[E0217]: the method `length` needs an instance
+  --> classes/method_without_instance.iki:10:11
+   |
+10 | const f = Point::length;
+   |           ^^^^^^^^^^^^^ a method, not a function
+   |
+   = help: call it on an instance: `this.length(...)` or `object.length(...)`
+
+error: could not compile `classes/method_without_instance.iki` due to 1 previous error; 1 warning emitted

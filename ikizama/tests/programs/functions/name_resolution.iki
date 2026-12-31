@@ -1,0 +1,62 @@
+// expect-output: 2\n10\n8\n6\n42\na=1\n2\n
+// T07 / D3: one namespace for variables, parameters and functions; the innermost declaration wins, also over the
+// functions of the top level.
+// compile-flags: -A W0007
+import io;
+use io::println;
+
+// A local variable of function type shadows a top-level function with the same name.
+fun f() : int { return 1; }
+fun localShadows() : int {
+    fun two() : int { return 2; }
+    var f : () -> int = two;
+    return f();
+}
+println(localShadows());
+
+// A parameter shadows a top-level function.
+fun h() : int { return 1; }
+fun call(h : () -> int) : int { return h(); }
+fun ten() : int { return 10; }
+println(call(ten));
+
+// A nested function shadows a top-level one, also when it is reached as an upvalue.
+fun outer() : int {
+    fun f() : int { return 7; }
+    fun inner() : int { return f(); }
+    return inner();
+}
+println(outer() + f());
+
+// Shadowing in nested blocks.
+var a : int = 1;
+var b : int = 0;
+{
+    var a : int = 5;
+    b = a;
+}
+println(a + b);
+
+var r : int = 0;
+{
+    var f : int = 41;
+    r = f;
+}
+println(r + f());
+
+var s : int = 1;
+{
+    var s : string = 'x';
+    s = s + 'y';
+}
+println('a=' + s);
+
+// A captured variable is updated through the upvalue.
+fun counter() : int {
+    var n : int = 0;
+    fun inc() { n = n + 1; }
+    inc();
+    inc();
+    return n;
+}
+println(counter());

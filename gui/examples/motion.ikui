@@ -1,0 +1,69 @@
+// The animations (U15): a card that comes and goes with a spring, a dot that pulses with a sequence, a spinner that turns
+// on the render thread, buttons whose hover fades.
+//
+//     ikizama-gui gui/examples/motion.ikui
+import controls;
+import ui;
+
+use controls::BusyIndicator;
+use controls::Button;
+use controls::Label;
+use controls::theme;
+
+// A card that slides in from the left as a spring, and fades: every change of `x` and of `opacity` is animated.
+component Card : ui::Rectangle {
+    property title : string = "Hello";
+
+    width: 220.0;
+    height: 90.0;
+    radius: theme.radius * 2.0;
+    color: theme.surface;
+    borderWidth: theme.borderWidth;
+    borderColor: theme.border;
+    behavior x: ui::Spring(500, 0.25);
+    behavior opacity: ui::Ease(theme.duration, theme.curve);
+
+    Label { anchors.centerIn: parent; text: title; }
+}
+
+export component Motion : controls::Window {
+    title: "Motion";
+    width: 480.0;
+    height: 300.0;
+
+    property shown : bool = false;
+    property busy : bool = true;
+    property pulses : int = 0;
+
+    ui::Row {
+        x: 24.0;
+        y: 20.0;
+        spacing: 12.0;
+        Button { id: showButton; text: if (shown) "Hide" else "Show"; onClicked { shown = !shown; } }
+        Button { id: pulseButton; text: "Pulse"; onClicked { pulse.restart(); } }
+        Button { id: busyButton; text: if (busy) "Stop" else "Spin"; onClicked { busy = !busy; } }
+    }
+
+    Card { id: card; x: if (shown) 24.0 else -240.0; y: 90.0; opacity: if (shown) 1.0 else 0.0; }
+
+    ui::Rectangle {
+        id: dot;
+        x: 300.0;
+        y: 110.0;
+        width: 48.0;
+        height: 48.0;
+        radius: 24.0;
+        color: theme.accent;
+    }
+    // Bigger, then back with a bounce: the parts one after the other, each from where the scale is.
+    ui::SequentialAnimation {
+        id: pulse;
+        ui::NumberAnimation { target: dot.scale; to: 1.5; duration: 150; curve: "out-quad"; }
+        ui::NumberAnimation { target: dot.scale; to: 1.0; duration: 600; curve: "out-elastic"; }
+        onFinished { pulses += 1; }
+    }
+
+    BusyIndicator { id: spinner; x: 400.0; y: 112.0; running: busy; }
+
+    Label { id: status; x: 24.0; y: 240.0; text: $"Pulses: {pulses}"; }
+}

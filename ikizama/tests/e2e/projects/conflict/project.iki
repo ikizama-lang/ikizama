@@ -1,0 +1,5 @@
+import build;
+
+const chain = build::path("../chain", version: ">=1");
+
+build::project(name: "conflict", targets: [chain.library("text")]);

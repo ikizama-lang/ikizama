@@ -1,0 +1,15 @@
+// expect-output: 6\n6\n6\n11\nnone\n2\n1\n
+// T03: every statement leaves the stack as it found it; a function without `return` gives `none`.
+// Each block is one case; its last expression is printed.
+// compile-flags: -A W0007
+import io;
+use io::println;
+
+// StackDiscipline
+{ var a : int = 0; var b : int = 0; a = b = 3; println(a + b); }
+{ var a : int = 1; println((a = 5) + 1); }
+{ var s : int = 0; for (var i : int = 0; i < 4; i = i + 1) s = s + i; println(s); }
+{ var s : int = 0; for (var i : int = 0; i < 2; i = i + 1) { var t : int = i; s = s + t; } for (var i : int = 10; i < 11; i = i + 1) s = s + i; println(s); }
+{ fun f() { var a : int = 1; } println(f()); }
+{ fun f(b : bool) : int { if (b) return 1; return 2; } println(f(false)); }
+{ fun f(b : bool) : int { if (b) return 1; return 2; } println(f(true)); }

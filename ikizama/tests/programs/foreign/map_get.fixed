@@ -1,0 +1,6 @@
+// T91: `get` of a map with only the key.
+const ages = {"Hana": 17};
+const _a = ages.getOrNone("Ren");
+
+// expect-error: compile 3:12 E0304 method `get` takes 2 arguments but 1 argument was supplied
+// expect-fixed: review

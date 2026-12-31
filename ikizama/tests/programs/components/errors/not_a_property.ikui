@@ -1,0 +1,13 @@
+// expect-error: compile 8:5 E0254 `hits` is a field of `Shown`, not a property
+import ui;
+
+component Shown : ui::Item {
+    property count : int = 0;
+    var hits : int = 0;
+    signal moved();
+    hits: 3;
+    moved: none;
+    describe: none;
+    ui::Text { width: hits.toReal(); depth: 3; }
+    depth: count;
+}

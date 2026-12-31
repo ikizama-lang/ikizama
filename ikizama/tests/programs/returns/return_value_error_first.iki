@@ -1,0 +1,6 @@
+// expect-error: compile 5:12 undefined variable `y`
+
+fun f() : int
+{
+    return y + 1;
+}

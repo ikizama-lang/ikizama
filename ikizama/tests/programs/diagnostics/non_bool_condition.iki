@@ -1,0 +1,6 @@
+// expect-error: compile 5:8 E0301 the condition must be of type `bool`, found `int`
+// T16d: there is no truthiness; the help suggests an explicit comparison.
+
+var n : int = 3;
+while (n) { n = n - 1; }
+if ('text') { }

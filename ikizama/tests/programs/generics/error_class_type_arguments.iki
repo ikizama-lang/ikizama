@@ -1,0 +1,15 @@
+// expect-error: compile 13:16 E0325 the class `Box` takes 1 type argument but 0 type arguments were supplied
+// T35: a generic class is named with as many type arguments as its type parameters; a class that is not generic takes
+// none.
+class Box<T> {
+    public var value : T;
+    fun init(value : T) {
+        this.value = value;
+    }
+}
+
+class Point {}
+
+var _missing : Box = Box(1);
+var _many : Box<int, int> = Box(1);
+var _point : Point<int> = Point();

@@ -1,0 +1,6 @@
+// expect-value: 3
+// D1: only the last top-level expression statement is the value of the script.
+
+1;
+2;
+3;

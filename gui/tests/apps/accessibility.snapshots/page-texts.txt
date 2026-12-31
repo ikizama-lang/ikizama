@@ -1,0 +1,77 @@
+window "Gallery" [0,0 940x720]
+  tablist #pages [20,8 680x36] value=Texts
+    tab "Buttons" [20,8 79.38x36]
+    tab "Choices" [99.38,8 82.52x36]
+    tab "Values" [181.9,8 72.84x36]
+    tab "Fields" [254.73,8 67.72x36]
+    tab "Containers" [322.46,8 101.06x36]
+    tab "Lists" [423.51,8 59.17x36]
+    tab "Texts" [482.68,8 64.2x36] focused selected
+    tab "Images" [546.87,8 76.64x36]
+    tab "Motion" [623.51,8 74.4x36]
+    tab "Dialogs" [697.91,8 77.78x36]
+    tab "Menus" [775.69,8 73.38x36] offscreen
+    tab "Drag and drop" [849.08,8 123.48x36] offscreen
+    tab "Desktop" [972.56,8 83.43x36] offscreen
+    button #next "Next tabs" [674,8 26x35]
+  group #styles "Label" [20,64 666x225.2]
+    heading "Heading" [36,107.36 113.87x33.88]
+    heading "Title" [36,149.24 43.07x24.2]
+    heading "Subtitle" [36,181.44 59.95x19.36]
+    label "Body, the text of everything else" [36,208.8 213.97x16.94]
+    label "Caption, what matters less" [36,233.74 150.53x14.52]
+    label "Disabled" [36,256.26 57.44x16.94] disabled
+  group "Colors" [20,305.2 666x151.12]
+    label "A link" [36,348.55 36.33x16.94]
+    label "An error" [36,373.49 54.22x16.94]
+    label "A warning" [36,398.43 66.92x16.94]
+    label "It worked" [36,423.37 61.67x16.94]
+  group #japanese "日本語" [20,472.31 666x190.38]
+    heading "おはようございます。今日はいい天気ですね。" [36,515.67 275.62x24.2]
+    label "ひらがな　カタカナ　漢字　ﾊﾝｶｸ　ＡＢＣ　１２３" [36,547.87 253.75x16.94]
+    label "この文章は、漢字とかな、Latin文字、数字の123を混ぜて、行の折り返しを確かめるためのものです。窓の幅を変えると、行…" [36,572.81 634x33.88]
+    button #saveJapanese "保存" [36,614.69 46.38x32]
+    button "キャンセル" [90.38,614.69 73.94x32]
+    checkbox "通知を受け取る" [172.31,614.69 90.31x32] checked
+    switch "音を出す" [270.62,614.69 77.15x32]
+  group #scripts "Other scripts" [20,678.69 666x325.69]
+    label "Chinese" [36,723.26 46.18x14.52] offscreen
+    label "你好，今天过得怎么样？" [118.77,722.05 551.23x16.94] offscreen
+    label "Korean" [36,748.2 40.04x14.52] offscreen
+    label "안녕하세요, 만나서 반갑습니다." [118.77,746.99 551.23x16.94] offscreen
+    label "Arabic" [36,773.14 36.64x14.52] offscreen
+    label "صباح الخير، كيف حالك اليوم؟" [118.77,771.93 551.23x16.94] offscreen
+    label "Hebrew" [36,798.08 44.18x14.52] offscreen
+    label "בוקר טוב, מה שלומך היום?" [118.77,796.87 551.23x16.94] offscreen
+    label "Hindi" [36,823.02 29.17x14.52] offscreen
+    label "नमस्ते, आप कैसे हैं?" [118.77,821.81 551.23x16.94] offscreen
+    label "Thai" [36,847.96 24.49x14.52] offscreen
+    label "สวัสดี วันนี้เป็นอย่างไรบ้าง" [118.77,846.75 551.23x16.94] offscreen
+    label "Greek" [36,872.9 33.85x14.52] offscreen
+    label "Καλημέρα, τι κάνετε;" [118.77,871.69 551.23x16.94] offscreen
+    label "Russian" [36,897.83 44.22x14.52] offscreen
+    label "Доброе утро, как дела?" [118.77,896.62 551.23x16.94] offscreen
+    label "Vietnamese" [36,922.77 66.77x14.52] offscreen
+    label "Xin chào, bạn có khỏe không?" [118.77,921.56 551.23x16.94] offscreen
+    label "Both ways" [36,947.71 58.9x14.52] offscreen
+    label "Table 12: شاي 3, קפה 2, 紅茶 1" [118.77,946.5 551.23x16.94] offscreen
+    label "Emoji" [36,972.65 30.73x14.52] offscreen
+    label "☕ 🍰 🚲 👍🏽 👩‍🚀 👨‍👩‍👧 🇮🇹 🇯🇵" [118.77,971.44 551.23x16.94] offscreen
+  heading "Appearance" [736,16 118.75x24.2]
+  label "Scheme" [736,56.2 46.15x14.52]
+  radio #light "Light" [736,78.72 58.75x32] checked
+  radio #dark "Dark" [736,110.72 57.14x32]
+  label "Density" [736,158.72 42.89x14.52]
+  radio "Compact" [736,181.24 86.03x32]
+  radio "Normal" [736,213.24 73.95x32] checked
+  radio "Touch" [736,245.24 66.89x32]
+  label "Accent" [736,293.24 40x14.52]
+  button #accent0 "Indigo" [736,315.76 26x26] checked
+  button #accent1 "Blue" [766,315.76 26x26]
+  button #accent2 "Teal" [796,315.76 26x26]
+  button #accent3 "Green" [826,315.76 26x26]
+  button #accent4 "Amber" [856,315.76 26x26]
+  button #accent5 "Rose" [886,315.76 26x26]
+  switch #paper "Paper theme" [736,357.76 124.59x32]
+  switch #contrast "High contrast" [736,397.76 129.34x32]
+  switch #mirror "Right to left" [736,437.76 115.79x32]

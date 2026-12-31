@@ -1,0 +1,106 @@
+/// What a module can declare, for its outline.
+
+/// A point, with `=` by value.
+#[derive(equatable, printable)]
+export class Point {
+    public var x : int;
+    public const y : int;
+    protected var sum : list<int>;
+    var hidden : int = 0;
+    static const secret : int = 3;
+    public static const origin : int = 0;
+    protected static var made : int = 0;
+
+    /// A point from its coordinates.
+    fun init(x : int, y : int = 2) {
+        this.x = x;
+        this.y = y;
+        this.sum = [];
+    }
+
+    static fun make(n : int = 3) : Point {
+        return Point(n);
+    }
+
+    fun moved(by : int) : Point {
+        return Point(this.x + by, this.y);
+    }
+
+    private fun helper() {}
+}
+
+export abstract class Shape<T : ordered> {
+    abstract fun area(key : T) : real;
+
+    fun twice(key : T) : real {
+        return 2.0 * this.area(key);
+    }
+
+    protected fun sides() : int {
+        return 4;
+    }
+}
+
+export class Square : Shape<int> {
+    override fun area(key : int) : real {
+        return 1.0;
+    }
+}
+
+/// A color.
+export enum Color {
+    Red = 1,
+    /// Like the sea.
+    Blue
+}
+
+export enum Figure {
+    Circle(real),
+    Rect { width : real, height : real },
+    Empty
+}
+
+export namespace tools {
+    fun same<K>(value : K) : K {
+        return value;
+    }
+
+    namespace deep {
+        const LIMIT = 10;
+    }
+}
+
+export typename Ids = list<int>;
+export var (first, second) = (1, "two");
+export const double = (x : int) => x * 2;
+export const NAME = "sample";
+
+/// The largest of two values.
+///
+/// ```ikizama
+/// larger(1, 2); // => 2
+/// ```
+#[deprecated(note = "use max", since = "1.2")]
+export fun larger<T : ordered>(a : T, b : T) : T {
+    if (a < b) {
+        return b;
+    }
+
+    return a;
+}
+
+export fun apply(f : (int) -> int, times : int = 1) : int {
+    return f(times);
+}
+
+fun notExported() {}
+
+const point = Point(1);
+
+fun describe(value : int | string) : int {
+    if (value is int) {
+        return value;
+    }
+
+    return value.length();
+}

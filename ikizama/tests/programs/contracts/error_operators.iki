@@ -1,0 +1,14 @@
+// expect-error: compile 9:20 E0302 cannot compare `Plain` with `Plain` using `<`
+// T34c: the order, the keys of the maps and the text of the instances need the constraints of their class; `===` and
+// `!==` compare objects only.
+import io;
+
+class Plain {
+}
+
+const _x = Plain() < Plain();
+const _m : map<Plain, int> = {};
+io::println($"{Plain()}");
+io::println(1 === 1);
+io::println("a" !== "b");
+io::println(Plain() === none);

@@ -1,0 +1,146 @@
+// expect-output: done\n
+// T91: what is written is read back the same, on random values.
+import bytes;
+import encoding;
+import io;
+import json;
+import math;
+import regex;
+import strings;
+import utf8;
+import uuid;
+
+const random = math::Random(2026);
+// Characters of one to four bytes, combining ones, the ones to escape.
+const LETTERS = ["a", "Z", "0", " ", "\"", "\\", "\n", "\t", "\u{0}", "\u{1f}", "\u{7f}", "é", "e\u{301}", "ß", "日", "\u{ffff}",
+    "\u{10ffff}", "😀", "👨‍👩‍👧", "+", "/", "=", "%", "&", "{", "}", "[", "]", "<", ",", ":", "\u{2028}", "\u{feff}", "."];
+
+fun text(limit : int) : string {
+    var made = "";
+
+    for (_ in range(0, random.nextInt(0, limit))) {
+        made += random.choice(LETTERS);
+    }
+
+    return made;
+}
+
+fun data(limit : int) : bytes {
+    const values : list<int> = [];
+
+    for (_ in range(0, random.nextInt(0, limit))) {
+        values.push(random.nextInt(0, 255));
+    }
+
+    return bytes::fromList(values);
+}
+
+fun anyInt() : int {
+    return match (random.nextInt(0, 3)) {
+        0 => random.nextInt(-10, 10),
+        1 => math::MIN_INT + random.nextInt(0, 3),
+        2 => math::MAX_INT - random.nextInt(0, 3),
+        _ => random.nextInt(math::MIN_INT, math::MAX_INT),
+    };
+}
+
+fun anyReal() : real {
+    const x = match (random.nextInt(0, 4)) {
+        0 => random.nextReal(),
+        1 => random.nextGaussian() * 1000000000000000000000.0,
+        2 => random.nextInt(-100, 100).toReal(),
+        3 => random.nextReal() / math::MAX_REAL,
+        _ => math::pow(2.0, random.nextInt(-1074, 1023).toReal()),
+    };
+
+    return x;
+}
+
+fun value(depth : int) : json::Value {
+    match (random.nextInt(0, if (depth > 3) 5 else 7)) {
+        0 => { return json::null(); }
+        1 => { return json::of(random.nextBool()); }
+        2 => { return json::of(anyInt()); }
+        3 => { return json::of(anyReal()); }
+        4 | 5 => { return json::of(text(6)); }
+        6 => {
+            const list = json::array();
+
+            for (_ in range(0, random.nextInt(0, 4))) {
+                list.push(value(depth + 1));
+            }
+
+            return list;
+        }
+        _ => {
+            const object = json::object();
+
+            for (_ in range(0, random.nextInt(0, 4))) {
+                object.set(text(4), value(depth + 1));
+            }
+
+            return object;
+        }
+    }
+}
+
+fun check(what : string, ok : bool, value : string) {
+    if (!ok) {
+        io::println($"{what} failed: {value}");
+    }
+}
+
+for (_ in range(0, 1500)) {
+    const n = anyInt();
+    check("the text of an int", n.toString().toInt() == n, $"{n}");
+    const base = random.nextInt(2, 36);
+    check("a base", strings::parseInt(strings::toBase(n, base), base) == n, $"{n} in base {base}");
+    const x = anyReal();
+    check("the text of a real", x.toString().toReal() == x, $"{x}");
+    const size = random.choice([1, 2, 4, 8]);
+    const small = if (size == 8) n else n % (1 << (size * 8 - 1));
+    const big = random.nextBool();
+    check("bytes of an int", bytes::readInt(bytes::fromInt(small, size, big), 0, size, true, big) == small, $"{small} in {size}");
+    check("bytes of a real", bytes::readReal(bytes::fromReal(x, 8, big), 0, 8, big) == x, $"{x}");
+
+    const s = text(12);
+    const d = data(20);
+    check("UTF-8", s.toBytes().toText() == s, s);
+    check("base64", encoding::base64Decode(encoding::base64Encode(d)) == d, $"{d}");
+    check("base64 of a URL", encoding::base64Decode(encoding::base64Encode(d, url: true), url: true) == d, $"{d}");
+    check("base32", encoding::base32Decode(encoding::base32Encode(d)) == d, $"{d}");
+    check("hex", encoding::hexDecode(encoding::hexEncode(d)) == d, $"{d}");
+    check("URL", encoding::urlDecode(encoding::urlEncode(s)) == s, s);
+    check("characters", s.characters().join("") == s and s.characters().length() == s.length(), s);
+    check("graphemes", utf8::graphemes(s).join("") == s, s);
+    check("code points", utf8::fromCodePoints(utf8::codePoints(s)) == s, s);
+    check("words", utf8::words(s).length() <= s.length(), s);
+    check("reversed", s.reversed().reversed() == s, s);
+    check("nfc", utf8::nfc(utf8::nfd(s)) == utf8::nfc(s), s);
+    const separator = random.choice(LETTERS);
+    check("split", s.split(separator).join(separator) == s, s);
+    check("replace", s.replace(separator, separator) == s, s);
+    check("find", s.find(separator) >= 0 == s.contains(separator), s);
+    check("escape", regex::Regex(regex::escape(s)).matches(s), s);
+    const start = random.nextInt(0, s.length());
+    check("substring", s.substring(0, start) + s.substring(start) == s, s);
+    const id = uuid::v4(random);
+    check("uuid", uuid::Uuid::parse(id.toString()) == id and uuid::Uuid::fromBytes(id.toBytes()) == id, $"{id}");
+}
+
+for (_ in range(0, 400)) {
+    const v = value(0);
+    const compact = json::stringify(v);
+    const read = json::parse(compact);
+
+    if (read is error) {
+        io::println($"json: {read.message}: {compact}");
+    } else {
+        check("json", read == v and json::stringify(read) == compact, compact);
+    }
+
+    const indented = json::parse(json::stringify(v, 2));
+    check("json with an indent", !(indented is error) and indented == v, compact);
+}
+
+io::println("done");

@@ -1,0 +1,22 @@
+// expect-output: before\n
+// expect-error: runtime 13 E0519 the program exited with code 3
+// expect-trace: os::exit stop:13 <script>:21
+// os::exit (T44b) ends the program: no `catch` handles it and the `finally` blocks do not run. The tools exit with its
+// code and print nothing (tests/e2e); the test harness sees the error E0519.
+import io;
+import os;
+
+fun stop() {
+    try {
+        try {
+            io::println("before");
+            os::exit(3);
+        } finally {
+            io::println("finally");
+        }
+    } catch (_e) {
+        io::println("caught");
+    }
+}
+stop();
+io::println("after");

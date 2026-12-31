@@ -1,0 +1,106 @@
+error[E0265]: `Settings` has no states
+ --> components/errors/states.ikui:7:5
+  |
+7 |     states { on when (dark) { dark: false; } }
+  |     ^^^^^^ states of an object that takes none
+  |
+  = note: the items and the windows have states
+
+error[E0216]: the class `Card` has no member `widht`
+  --> components/errors/states.ikui:14:16
+   |
+14 |         oepn { widht: 1.0; }
+   |                ^^^^^ not a field or a method of `Card`
+   |
+   = help: did you mean `width`?
+   = fix: change to `width`
+   |
+14 -         oepn { widht: 1.0; }
+14 +         oepn { width: 1.0; }
+
+error[E0300]: mismatched types
+  --> components/errors/states.ikui:15:20
+   |
+15 |         open when (1) { width: "wide"; caption.text: 3; depth: 2; }
+   |                    ^ expected `bool`, found `int`
+   |
+   = note: the condition of the state `open` is of type `bool`
+
+error[E0300]: mismatched types
+  --> components/errors/states.ikui:15:32
+   |
+15 |         open when (1) { width: "wide"; caption.text: 3; depth: 2; }
+   |                                ^^^^^^ expected `real`, found `string`
+   |
+   = note: the property `width` of `Card` is of type `real`
+
+error[E0300]: mismatched types
+  --> components/errors/states.ikui:15:54
+   |
+15 |         open when (1) { width: "wide"; caption.text: 3; depth: 2; }
+   |                                                      ^ expected `string`, found `int`
+   |
+   = note: the property `text` of `ui::Text` is of type `string`
+
+error[E0251]: cannot assign to the read-only property `depth`
+  --> components/errors/states.ikui:15:57
+   |
+15 |         open when (1) { width: "wide"; caption.text: 3; depth: 2; }
+   |                                                         ^^^^^ a read-only property
+   |
+   = note: the property `depth` of `ui::Item` is given by the host (the application that runs the script), which does not let the scripts change it
+
+error[E0254]: `caption` is an object of `Card`, not a property
+  --> components/errors/states.ikui:16:17
+   |
+16 |         other { caption: 3; }
+   |                 ^^^^^^^ not a property
+   |
+   = note: the tree of a component gives values to properties: `name: value;`
+
+error[E0300]: mismatched types
+  --> components/errors/states.ikui:16:26
+   |
+16 |         other { caption: 3; }
+   |                          ^ expected `ui::Text`, found `int`
+   |
+   = note: the property `caption` of `Card` is of type `ui::Text`
+
+error[E0264]: no state is named `opne`
+  --> components/errors/states.ikui:19:14
+   |
+19 |         * -> opne { width: ui::Ease(80); caption.text: ui::Ease(80); }
+   |              ^^^^ not a state of the object
+   |
+   = note: the states of an object are those of its `states { ... }`; `*` is any state, and none
+   = help: did you mean `open`?
+   = fix: change to `open`
+   |
+19 -         * -> opne { width: ui::Ease(80); caption.text: ui::Ease(80); }
+19 +         * -> open { width: ui::Ease(80); caption.text: ui::Ease(80); }
+
+error[E0262]: the property `text` of type `string` cannot be animated
+  --> components/errors/states.ikui:19:50
+   |
+19 |         * -> opne { width: ui::Ease(80); caption.text: ui::Ease(80); }
+   |                                                  ^^^^ a `string`
+   |
+   = note: a transition animates the properties of type `real`, `int`, `ui::Color`
+
+error[E0300]: mismatched types
+  --> components/errors/states.ikui:20:28
+   |
+20 |         open -> * { width: 80; }
+   |                            ^^ expected `ui::Motion?`, found `int`
+   |
+   = note: the motion of `width` is of type `ui::Motion?`
+
+error[E0265]: `ui::Animation` has no states
+  --> components/errors/states.ikui:22:21
+   |
+22 |     ui::Animation { states { a { to: 1.0; } } }
+   |                     ^^^^^^ states of an object that takes none
+   |
+   = note: the items and the windows have states
+
+error: could not compile `components/errors/states.ikui` due to 12 previous errors

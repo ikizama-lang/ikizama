@@ -1,0 +1,21 @@
+// expect-output: 2 4 6\nsquare 9\nnegate -3\n
+// Closures kept in lists and maps survive the collections (the programs also run with a collection after every
+// allocation) and keep their captured variables.
+import io;
+
+fun multiplier(factor : int) : (int) -> int {
+    const label = "x" + factor;
+    return (value) => value * factor + (label.length() - 2);
+}
+
+const multipliers = [multiplier(1), multiplier(2), multiplier(3)];
+var _garbage = "";
+for (var i = 0; i < 50; i += 1) {
+    _garbage = "g" + i;
+}
+io::println($"{multipliers[0](2)} {multipliers[1](2)} {multipliers[2](2)}");
+
+const operations : map<string, (int) -> int> = {"square": (x) => x * x, "negate": (x) => -x};
+for (name in ["square", "negate"]) {
+    io::println($"{name} {operations[name](3)}");
+}

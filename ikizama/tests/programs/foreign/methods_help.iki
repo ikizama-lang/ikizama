@@ -1,0 +1,10 @@
+// T84: the methods that are written another way.
+const xs = [1];
+xs.forEach((x) => x);
+const a = xs.get(0);
+const b = "abc".slice(0, 2);
+const c = "a".concat("b");
+const d = 1.5.floor();
+const e = {"a": 1}.put("b", 2);
+
+// expect-error: compile 3:4 E0216 the type `list<int>` has no method `forEach`

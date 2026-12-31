@@ -1,0 +1,20 @@
+error[E0202]: cannot assign to function `math::abs`
+ --> stdlib/assign_to_library_function.iki:3:1
+  |
+2 | import math;
+  |        ---- `math::abs` is declared as a function here
+3 | math::abs = math::abs;
+  | ^^^^^^^^^ cannot assign to a function
+
+error[E0308]: function `math::abs` has several overloads: which one is meant?
+ --> stdlib/assign_to_library_function.iki:3:13
+  |
+3 | math::abs = math::abs;
+  |             ^^^^^^^^^ ambiguous
+  |
+  = note: the overloads of `math::abs` are:
+            `(int) -> int`
+            `(real) -> real`
+  = help: declare the type of the value to choose one, for example `var f : (int) -> int = math::abs;`
+
+error: could not compile `stdlib/assign_to_library_function.iki` due to 2 previous errors

@@ -1,0 +1,12 @@
+# Formatting (T52): the edits of the whole document (the changed lines only), of a range of lines, none for a document
+# with syntax errors; the width of initializationOptions.
+{"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {"processId": null, "rootUri": "${ROOT}", "capabilities": {}, "initializationOptions": {"format": {"width": 40}}}}
+{"jsonrpc": "2.0", "method": "initialized", "params": {}}
+{"jsonrpc": "2.0", "method": "textDocument/didOpen", "params": {"textDocument": {"uri": "${ROOT}/format.iki", "languageId": "ikizama", "version": 1, "text": "import io;\nfun   f(x:int):int{return x*2;}\nio::println(f(1));\nio::println(f(2)+f(3)+f(4)+f(5)+f(6)+f(70));\nconst   last=1;"}}}
+{"jsonrpc": "2.0", "id": 2, "method": "textDocument/formatting", "params": {"textDocument": {"uri": "${ROOT}/format.iki"}, "options": {"tabSize": 4, "insertSpaces": true}}}
+{"jsonrpc": "2.0", "id": 3, "method": "textDocument/rangeFormatting", "params": {"textDocument": {"uri": "${ROOT}/format.iki"}, "range": {"start": {"line": 3, "character": 0}, "end": {"line": 3, "character": 5}}, "options": {"tabSize": 4, "insertSpaces": true}}}
+{"jsonrpc": "2.0", "method": "textDocument/didOpen", "params": {"textDocument": {"uri": "${ROOT}/broken.iki", "languageId": "ikizama", "version": 1, "text": "fun f( {\n"}}}
+{"jsonrpc": "2.0", "id": 4, "method": "textDocument/formatting", "params": {"textDocument": {"uri": "${ROOT}/broken.iki"}, "options": {"tabSize": 4, "insertSpaces": true}}}
+{"jsonrpc": "2.0", "id": 5, "method": "textDocument/formatting", "params": {"textDocument": {"uri": "${ROOT}/unknown.iki"}, "options": {"tabSize": 4, "insertSpaces": true}}}
+{"jsonrpc": "2.0", "id": 6, "method": "shutdown", "params": null}
+{"jsonrpc": "2.0", "method": "exit", "params": null}

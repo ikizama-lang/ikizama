@@ -1,0 +1,17 @@
+import test;
+import "../geometry.iki" as geometry;
+
+#[test]
+fun areaOfARectangle() {
+    assert(geometry::Rectangle(2.0, 3.0).area() == 6.0);
+}
+
+#[test]
+fun nothingHasNoArea() {
+    assert(geometry::total([]) == 1.0);
+}
+
+#[test]
+fun written() {
+    test::snapshot("total", $"{geometry::total([geometry::Rectangle(2.0, 3.0)])}");
+}

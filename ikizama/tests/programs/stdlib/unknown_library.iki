@@ -1,0 +1,2 @@
+// expect-error: compile 2:8 E0214 unknown library `mth`
+import mth;

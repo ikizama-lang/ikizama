@@ -1,0 +1,126 @@
+// expect-output: 0: E0505 json::stringify: the indentation 17 is not between 0 and 16\n
+// expect-output: 1: E0505 json::stringify: the indentation -1 is not between 0 and 16\n
+// expect-output: 2: E0505 json::Value.set: the value is an array, not an object\n
+// expect-output: 3: E0505 json::Value.push: the value is an object, not an array\n
+// expect-output: 4: E0505 json::of: the keys of a map converted to JSON are strings (or the values of an enum), not 1\n
+// expect-output: 5: E0505 json::of: JSON has no number for nan\n
+// expect-output: 6: E0505 json::of: JSON has no number for inf\n
+// expect-output: 7: E0505 math::Random.chance: the probability 1.5 is not between 0 and 1\n
+// expect-output: 8: E0505 math::Random.chance: the probability nan is not between 0 and 1\n
+// expect-output: 9: E0505 math::Random.permutation: -1 is not between 0 and 16777216\n
+// expect-output: 10: E0505 math::Random.nextInt: the lower bound 2 is greater than the upper bound 1\n
+// expect-output: 11: E0505 math::clamp: the lower bound 3 is greater than the upper bound 2\n
+// expect-output: 12: E0505 math::clamp: the lower bound 3 is not less than or equal to the upper bound 2\n
+// expect-output: 13: E0505 math::clamp: the lower bound nan is not less than or equal to the upper bound 2\n
+// expect-output: 14: E0505 math::pow of an int with a negative exponent (-1): use the overload of real\n
+// expect-output: 15: E0501 integer overflow: math::pow(3, 41) does not fit in `int`\n
+// expect-output: 16: E0501 integer overflow: abs(-9223372036854775808) does not fit in `int`\n
+// expect-output: 17: E0505 math::round(nan) does not fit in `int`\n
+// expect-output: 18: E0505 math::trunc(9223372036854775808) does not fit in `int`\n
+// expect-output: 19: E0505 path::withExtension: the path \"..\" has no file name\n
+// expect-output: 20: E0505 path::withExtension: the path \"/\" has no file name\n
+// expect-output: 21: E0505 path::toAbsolute: the base \"b\" is not absolute\n
+// expect-output: 22: E0505 path::relative: one of \"/a\" and \"b\" is absolute and the other one is not\n
+// expect-output: 23: E0505 time::Date: the month 2 of 2025 has no day 29\n
+// expect-output: 24: E0505 time::Date: the year 0 is not between 1 and 9999\n
+// expect-output: 25: E0505 time::Date.plusDays: the result is out of the calendar (the years 1 to 9999)\n
+// expect-output: 26: E0505 time::Date.plusDays: the result is out of the calendar (the years 1 to 9999)\n
+// expect-output: 27: E0505 time::Date.plusMonths: the result is out of the calendar (the years 1 to 9999)\n
+// expect-output: 28: E0505 time::Date.plusYears: the result is out of the calendar (the years 1 to 9999)\n
+// expect-output: 29: E0505 time::DateTime: the hour 24 is not between 0 and 23\n
+// expect-output: 30: E0505 time::DateTime: there is no time zone \"Mars/Base\" (e.g. \"Europe/Rome\", \"UTC\", \"+02:00\", \"local\")\n
+// expect-output: 31: E0505 time::DateTime + time::Duration: the result is out of the calendar (the years 1 to 9999)\n
+// expect-output: 32: E0501 integer overflow: the duration does not fit in an `int` of milliseconds\n
+// expect-output: 33: E0501 integer overflow: the duration does not fit in an `int` of milliseconds\n
+// expect-output: 34: 2024 open\n
+// expect-output: 35: E0505 strings::repeat: the count -1 is negative\n
+// expect-output: 36: E0505 strings::repeat: the result would be longer than 268435456 bytes\n
+// expect-output: 37: E0505 strings::padStart: the result would be longer than 268435456 bytes\n
+// expect-output: 38: E0505 strings::padStart: the text to fill with is empty\n
+// expect-output: 39: E0505 strings::substring: the range 2..2+-1 is outside of a string of 3 character(s)\n
+// expect-output: 40: E0505 strings::substring: the start 4 is outside of a string of 3 character(s)\n
+// expect-output: 41: E0505 strings::truncate: the length -1 is negative\n
+// expect-output: 42: E0505 strings::toBase: the base 1 is not between 2 and 36\n
+// expect-output: 43: E0505 strings::parseInt: the base 37 is not between 2 and 36\n
+// expect-output: 44: E0505 strings::format: the placeholder `{name}` has a name: the values are a list, the placeholders are `{0}`, `{1}`... or `{}`\n
+// expect-output: 45: E0505 strings::format: a `{` without its `}` at byte 0 of the template (write `{{`)\n
+// expect-output: 46: E0505 strings::format: a `}` without its `{` at byte 0 of the template (write `}}`)\n
+// expect-output: 47: a\n
+// expect-output: 48: E0505 strings::compare: \"xx-notalanguage-toolong\" is not a language tag (e.g. \"en\", \"tr\", \"ja-JP\")\n
+// T91, from the census of the coverage: the errors of the functions of the library for the arguments out of their limits.
+import encoding;
+import io;
+import json;
+import math;
+import path;
+import strings;
+import time;
+
+typename Action = () -> string;
+
+const actions : list<Action> = [
+    () => json::stringify(json::null(), indent: 17),
+    () => json::stringify(json::null(), indent: -1),
+    fun () : string {
+        json::array().set("a", json::null());
+        return "set";
+    },
+    fun () : string {
+        json::object().push(json::null());
+        return "pushed";
+    },
+    () => json::of({1: 2}).toString(),
+    () => json::of(math::NAN).toString(),
+    () => json::of([1.5, math::INFINITY]).toString(),
+    () => math::Random(1).chance(1.5).toString(),
+    () => math::Random(1).chance(math::NAN).toString(),
+    () => math::Random(1).permutation(-1).join(","),
+    () => math::Random(1).nextInt(2, 1).toString(),
+    () => math::clamp(1, 3, 2).toString(),
+    () => math::clamp(1.0, 3.0, 2.0).toString(),
+    () => math::clamp(1.0, math::NAN, 2.0).toString(),
+    () => math::pow(2, -1).toString(),
+    () => math::pow(3, 41).toString(),
+    () => math::abs(math::MIN_INT).toString(),
+    () => math::NAN.round().toString(),
+    () => 9223372036854775808.0.trunc().toString(),
+    () => path::withExtension("..", "txt"),
+    () => path::withExtension("/", "txt"),
+    () => path::toAbsolute("a", "b"),
+    () => path::relative("/a", "b"),
+    () => time::Date(2025, 2, 29).toString(),
+    () => time::Date(0, 1, 1).toString(),
+    () => time::Date(9999, 12, 31).plusDays(1).toString(),
+    () => time::Date(1, 1, 1).plusDays(-1).toString(),
+    () => time::Date(2024, 1, 1).plusMonths(math::MAX_INT).toString(),
+    () => time::Date(2024, 1, 1).plusYears(math::MIN_INT).toString(),
+    () => time::DateTime(2024, 1, 1, 24, zone: "UTC").toString(),
+    () => time::DateTime(2024, 1, 1, zone: "Mars/Base").toString(),
+    () => (time::DateTime(9999, 12, 31, 23, zone: "UTC") + time::Duration::hours(1)).toString(),
+    () => time::Duration::days(math::MAX_INT).toString(),
+    () => (time::Duration::milliseconds(math::MAX_INT) + time::Duration::milliseconds(1)).toString(),
+    () => time::Date(2024, 1, 1).format("yyyy 'open"),
+    () => "x".repeat(-1),
+    () => "x".repeat(1 << 62),
+    () => "abc".padStart(1 << 62),
+    () => "abc".padStart(5, ""),
+    () => "abc".substring(2, -1),
+    () => "abc".substring(4),
+    () => "abc".truncate(-1),
+    () => strings::toBase(5, 1),
+    () => strings::parseInt("5", 37).toString(),
+    () => strings::format("{name}", ["a"]),
+    () => strings::format("{0", ["a"]),
+    () => strings::format("}", ["a"]),
+    () => strings::format("{0:.2}", ["a"]),
+    () => "a".compare("b", "xx-notalanguage-toolong").toString(),
+];
+
+for (i, action in actions) {
+    try {
+        io::println($"{i}: {action()}");
+    }
+    catch (e) {
+        io::println($"{i}: {e.code} {e.message}");
+    }
+}

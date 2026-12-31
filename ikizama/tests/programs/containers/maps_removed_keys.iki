@@ -1,0 +1,72 @@
+// T88: the keys removed leave no trace: the order, the search, the loops and the copies.
+// expect-output: 0 99 100\n
+// expect-output: {1: 10, 5: 50, 3: 31}\n
+// expect-output: 1 5 3 | 10 50 31 | 1\n
+// expect-output: {5: 50, 3: 31, 1: 11}\n
+// expect-output: true true\n
+// expect-output: 1000 59000 59999\n
+// expect-output: {} 0\n
+// expect-output: E0511\n
+import io;
+
+const many : map<int, int> = {};
+
+for (i in range(0, 200)) {
+    many[i] = i;
+}
+
+many.removeIf((key, _) => key % 2 == 1);
+io::println($"{many.keys()[0]} {many.keys()[99] / 2} {many.length()}");
+
+const small = {1: 10, 2: 20, 3: 30, 4: 40, 5: 50};
+small.remove(2);
+small.remove(3);
+small.remove(4);
+small[3] = 31;
+io::println($"{small}");
+const keys : list<string> = [];
+const values : list<string> = [];
+
+for (key, value in small) {
+    keys.push(key.toString());
+    values.push(value.toString());
+}
+
+io::println($"{keys.join(" ")} | {values.join(" ")} | {small.keys()[0]}");
+small.remove(1);
+small[1] = 11;
+io::println($"{small}");
+const copied = small.copy();
+small.remove(5);
+io::println($"{copied == {1: 11, 3: 31, 5: 50}} {small == {1: 11, 3: 31}}");
+
+// A queue: the first key removed again and again.
+const queue : set<int> = {};
+
+for (i in range(0, 60_000)) {
+    queue.add(i);
+
+    if (queue.length() > 1000) {
+        for (first in queue) {
+            queue.remove(first);
+            break;
+        }
+    }
+}
+
+io::println($"{queue.length()} {queue.first() ?? -1} {queue.last() ?? -1}");
+
+for (i in range(59_000, 60_000)) {
+    queue.remove(i);
+}
+
+io::println($"{queue} {queue.length()}");
+
+try {
+    for (key, _ in copied) {
+        copied.remove(key);
+    }
+}
+catch (e) {
+    io::println(e.code);
+}

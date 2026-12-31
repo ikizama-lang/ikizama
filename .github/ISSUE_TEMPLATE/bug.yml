@@ -1,0 +1,46 @@
+name: Bug
+description: Something does not do what it should, or a message did not help you.
+labels: [bug]
+body:
+  - type: dropdown
+    id: area
+    attributes:
+      label: Where
+      options:
+        - The language (compiler, virtual machine, standard library)
+        - The GUI library
+        - The tools or the extension of VS Code
+        - The C++ API
+        - The documentation
+    validations:
+      required: true
+  - type: textarea
+    id: program
+    attributes:
+      label: The program
+      description: As short as you can make it, or the steps to see the problem.
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: What you expected, and what happened
+      description: With the whole message, if there is one. For the GUI an image helps.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: What `ikizama-dev --version` prints (`ikizama-gui --version` for the GUI).
+      placeholder: ikizama-dev 0.9.0 (.ikb format 4.28)
+    validations:
+      required: true
+  - type: input
+    id: system
+    attributes:
+      label: System
+      placeholder: Ubuntu 24.04 x64, Wayland
+    validations:
+      required: true

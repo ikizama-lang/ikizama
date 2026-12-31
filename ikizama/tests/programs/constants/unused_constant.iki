@@ -1,0 +1,6 @@
+// expect-value: 1
+// T36: an unused constant is reported like an unused variable (W0001); constants are never W0007.
+
+const unused = 2;
+const used = 1;
+used;

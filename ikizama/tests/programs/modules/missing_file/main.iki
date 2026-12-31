@@ -1,0 +1,4 @@
+// expect-error: compile 4:8 E0210 cannot find the module `nowhere.iki`
+// T26: an import of a file that does not exist.
+
+import "nowhere.iki";

@@ -1,0 +1,13 @@
+error[E0107]: undeclared label `@colums`
+ --> errors/label_undeclared.iki:6:15
+  |
+6 |         break @colums;
+  |               ^^^^^^^ not a label of an enclosing loop
+  |
+  = help: did you mean `@columns`?
+  = fix: change to `@columns`
+  |
+6 -         break @colums;
+6 +         break @columns;
+
+error: could not compile `errors/label_undeclared.iki` due to 1 previous error

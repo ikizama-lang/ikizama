@@ -1,0 +1,10 @@
+// Edit and continue (T53b): the test changes greet while the program is paused.
+import io;
+
+fun greet(name : string) : string {
+    return "hello " + name;
+}
+
+for (name in ["ana", "bo"]) {
+    io::println(greet(name));
+}

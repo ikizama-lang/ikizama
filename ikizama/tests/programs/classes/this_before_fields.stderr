@@ -1,0 +1,12 @@
+error[E0220]: `this` is used before the field `owner` is assigned
+ --> classes/this_before_fields.iki:9:9
+  |
+3 |     public var owner : Person;
+  |                ----- it has no default value
+...
+9 |         this.describe();
+  |         ^^^^ used here
+  |
+  = help: assign the fields of class and function types and of type parameters at the beginning of `init`
+
+error: could not compile `classes/this_before_fields.iki` due to 1 previous error

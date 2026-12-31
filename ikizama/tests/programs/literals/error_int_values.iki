@@ -1,0 +1,27 @@
+// expect-error: compile 10:18 E0300 mismatched types
+// compile-flags: -A W0001
+// T90: only a literal becomes a real, not a value nor an expression of literals; and only where a real is expected, not
+// as an operand (as in Rust).
+fun scale(x : real) : real {
+    return x;
+}
+
+const n = 3;
+const a : real = 1 + 2;
+const b : real = n;
+const c = scale(n);
+const d : real = -n;
+const e : real = ~1;
+const f = 1.5 * 2;
+const g = 1_000 + 1.5;
+const h = 1.5 > -0xff;
+const i = n + 1.5;
+var j = 0.5;
+j += 1;
+const k : real = 7 / 2;
+const l = [1, 2.5];
+const m : int = 1.0;
+const o = match (j) {
+    1 => "one",
+    _ => "other"
+};

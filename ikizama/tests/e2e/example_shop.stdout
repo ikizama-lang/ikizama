@@ -1,0 +1,27 @@
+inventory module ready
+----------------------------------------
+Ikizama shop
+----------------------------------------
+
+== Orders ==
+  3 x coffee at 2.50 EUR
+  1 x tea at 1.80 EUR
+  not enough tea: 1 left, 5 asked
+  2 x coffee at 2.50 EUR
+
+== Bill ==
+net:   14.30 EUR
+vat:   3.14 EUR
+total: 17.44 EUR
+
+== Loyalty ==
+1 1 2 3 points
+
+== Search ==
+3 coffees and 2 teas
+
+== Countdown ==
+4 2 0 liftoff
+
+----------------------------------------
+4 operations, 17.44 EUR cashed

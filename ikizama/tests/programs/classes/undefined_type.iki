@@ -1,0 +1,3 @@
+// expect-error: compile 2:9 E0200 undefined type `Pont`
+var p : Pont;
+class Point {}

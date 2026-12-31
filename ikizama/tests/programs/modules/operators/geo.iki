@@ -1,0 +1,26 @@
+// T34d: a class of a module with operators and overloads.
+#[derive(printable)]
+#[implements(add, multiply, negate)]
+export class Vector {
+    public const x : int;
+    public const y : int;
+    fun init(x : int, y : int) {
+        this.x = x;
+        this.y = y;
+    }
+    fun add(other : Vector) : Vector {
+        return Vector(this.x + other.x, this.y + other.y);
+    }
+    fun multiply(k : int) : Vector {
+        return Vector(this.x * k, this.y * k);
+    }
+    fun multiply(other : Vector) : int {
+        return this.x * other.x + this.y * other.y;
+    }
+    fun multiplyRight(k : int) : Vector {
+        return Vector(k * this.x, k * this.y);
+    }
+    fun negate() : Vector {
+        return Vector(-this.x, -this.y);
+    }
+}

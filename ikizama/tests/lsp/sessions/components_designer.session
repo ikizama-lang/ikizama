@@ -1,0 +1,34 @@
+# The requests of the visual editor (`ikui/designer/...`): the objects of a document, the properties of an
+# object with their metadata and values, the palette, the operations as WorkspaceEdits; what is refused (U35).
+{"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {"processId": null, "rootUri": "${ROOT}", "capabilities": {}}}
+{"jsonrpc": "2.0", "method": "initialized", "params": {}}
+{"jsonrpc": "2.0", "method": "textDocument/didOpen", "params": {"textDocument": {"uri": "${ROOT}/designer.ikui", "languageId": "ikizama", "version": 1, "text": "import ui;\n\n#[ui::palette(\"Cards\", icon = \"square\")]\ncomponent Card : ui::Item {\n    #[ui::metadata(\"Text\", minimum = 1.0)]\n    property title : string = \"Card\";\n    signal opened();\n\n    width: 160.0;\n\n    ui::Text { id: caption; text: title; }\n    ui::Area {\n        id: area;\n        onClicked { caption.text = \"!\"; }\n    }\n    for (n in [\"a\", \"b\"]) ui::Text { text: n; }\n}\n\nexport component Main : ui::Window {\n    Card { title: \"Main\"; onOpened { } }\n}\n"}}}
+
+# The objects, the properties of an object and of a component (with their metadata, their values and their
+# handlers), the palette.
+{"jsonrpc": "2.0", "id": 2, "method": "ikui/designer/model", "params": {"textDocument": {"uri": "${ROOT}/designer.ikui"}}}
+{"jsonrpc": "2.0", "id": 3, "method": "ikui/designer/properties", "params": {"textDocument": {"uri": "${ROOT}/designer.ikui"}, "object": "Card/Text"}}
+{"jsonrpc": "2.0", "id": 4, "method": "ikui/designer/properties", "params": {"textDocument": {"uri": "${ROOT}/designer.ikui"}, "object": "Main/Card"}}
+{"jsonrpc": "2.0", "id": 5, "method": "ikui/designer/palette", "params": {"textDocument": {"uri": "${ROOT}/designer.ikui"}}}
+
+# Operations: an object inserted (the one made is told), a property given that names another object (its id is
+# made), an object moved.
+{"jsonrpc": "2.0", "id": 6, "method": "ikui/designer/apply", "params": {"textDocument": {"uri": "${ROOT}/designer.ikui"}, "version": 1, "operation": {"kind": "insert", "place": {"parent": "Card", "index": 1}, "class": "ui::Text"}}}
+{"jsonrpc": "2.0", "id": 7, "method": "ikui/designer/apply", "params": {"textDocument": {"uri": "${ROOT}/designer.ikui"}, "operation": {"kind": "setProperty", "object": "Card/Text#2", "name": "width", "target": "Card/Area", "value": "width"}}}
+{"jsonrpc": "2.0", "id": 8, "method": "ikui/designer/apply", "params": {"textDocument": {"uri": "${ROOT}/designer.ikui"}, "operation": {"kind": "move", "object": "Card/Area", "place": {"parent": "Card", "index": 0}}}}
+
+# Refused: what does not compile (an object whose id is used, a property that the class has not), an older
+# version of the document, an object that is not there; an operation that is not one is an error.
+{"jsonrpc": "2.0", "id": 9, "method": "ikui/designer/apply", "params": {"textDocument": {"uri": "${ROOT}/designer.ikui"}, "operation": {"kind": "remove", "object": "Card/Text"}}}
+{"jsonrpc": "2.0", "id": 10, "method": "ikui/designer/apply", "params": {"textDocument": {"uri": "${ROOT}/designer.ikui"}, "operation": {"kind": "setProperty", "object": "Card/Text", "name": "colour", "value": "none"}}}
+{"jsonrpc": "2.0", "id": 11, "method": "ikui/designer/apply", "params": {"textDocument": {"uri": "${ROOT}/designer.ikui"}, "version": 0, "operation": {"kind": "remove", "object": "Card/Area"}}}
+{"jsonrpc": "2.0", "id": 12, "method": "ikui/designer/apply", "params": {"textDocument": {"uri": "${ROOT}/designer.ikui"}, "operation": {"kind": "remove", "object": "Card/Button"}}}
+{"jsonrpc": "2.0", "id": 13, "method": "ikui/designer/apply", "params": {"textDocument": {"uri": "${ROOT}/designer.ikui"}, "operation": {"kind": "explode"}}}
+{"jsonrpc": "2.0", "id": 14, "method": "ikui/designer/properties", "params": {"textDocument": {"uri": "${ROOT}/designer.ikui"}, "object": "Nothing"}}
+
+# U36: several values in one change, the numbers written as their types write them (`12.0`, a real); a handler made
+# with the parameters of its signal.
+{"jsonrpc": "2.0", "id": 16, "method": "ikui/designer/apply", "params": {"textDocument": {"uri": "${ROOT}/designer.ikui"}, "operation": {"kind": "setProperty", "object": "Card/Text", "values": {"width": 12, "label": "\"x\""}}}}
+{"jsonrpc": "2.0", "id": 17, "method": "ikui/designer/apply", "params": {"textDocument": {"uri": "${ROOT}/designer.ikui"}, "operation": {"kind": "addHandler", "object": "Card", "name": "onOpened"}}}
+{"jsonrpc": "2.0", "id": 15, "method": "shutdown", "params": null}
+{"jsonrpc": "2.0", "method": "exit", "params": null}

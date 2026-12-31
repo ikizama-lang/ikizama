@@ -1,0 +1,53 @@
+// expect-output: {4, 1, 3} {4, 1, 3, 9} false 4 3 [4, 1] [1, 3]\n{9} true false true false\n3 {4} false true\n([4, 3], [1]) {true: [4], false: [1, 3]} 2.6666666666666665 1\n7 1 true [1, 3, 2, 7] 2 [3, 7] {1, 2, 3} [1, 2, 3]\n1 2 [1, 2] [3, 2] false\n1 3 false [1, 2, 3]\n25 none 0 false\n{"zoe": "31y", "al": "25y", "max": "40y"}\n{"zoe": 31}\n{"zoe": 31, "al": 26, "max": 40, "bo": 3} {"zoe": 31, "al": 25, "max": 40}\n2 {"zoe": 31, "max": 40} false 40\n{"zoe": 31, "max": 40, "al": 1}\nclosed\n[3, 4]\nclosed\n[0, 1, 2, 3]\nclosed\n[]\nclosed\n6\nclosed\n3 true 7 true\nclosed\n3\n
+// T82: more methods of the sets, deques, heaps, maps and generators.
+import io;
+use io::println;
+
+const s = {4, 1, 3};
+const more = s.copy();
+more.addAll([1, 9, 9]);
+println($"{s} {more} {s.isEmpty()} {s.first()} {s.last()} {s.take(2)} {s.drop(1)}");
+println($"{s.symmetricDifference(more)} {s.isSubsetOf(more)} {more.isSubsetOf(s)} {s.isDisjoint({5})} {s.isDisjoint({3, 5})}");
+println($"{more.removeIf((x) => x % 2 == 1)} {more} {more.contains(9)} {more.contains(4)}");
+println($"{s.partition((x) => x > 2)} {s.groupBy((x) => x % 2 == 0)} {s.average()} {s.maxBy((x) => -x)}");
+
+const d : deque<int> = [1, 2, 3, 2];
+const e = d.copy();
+e.pushAll([7]);
+println($"{e.peek()} {e.peekFront()} {e.remove(2)} {e} {e.removeIf((x) => x < 3)} {e.toList()} {d.toSet()} {d.distinct()}");
+println($"{d.first()} {d.last()} {d.takeWhile((x) => x < 3)} {d.dropWhile((x) => x < 3)} {d.isEmpty()}");
+
+const h : heap<int> = [3, 1, 2];
+const g = h.copy();
+println($"{g.pop()} {h.length()} {g.isEmpty()} {h.toList()}");
+
+const ages = {"zoe": 31, "al": 25, "max": 40};
+println($"{ages.getOrNone("al")} {ages.getOrNone("bo")} {ages.getOrNone("bo") ?? 0} {ages.isEmpty()}");
+println(ages.mapValues((age) => age.toString() + "y"));
+println(ages.filter((name, age) => age > 30 && name != "max"));
+const others = ages.copy();
+others.setAll({"al": 26, "bo": 3});
+others.setAll(others);
+println($"{others} {ages}");
+println($"{others.removeIf((name, _age) => name.length() == 2)} {others} {others.contains("al")} {others["max"]}");
+others["al"] = 1;
+println(others);
+
+fun count() : generator<int> {
+    var i = 0;
+    try {
+        while (true) {
+            yield i;
+            i = i + 1;
+        }
+    } finally {
+        println("closed");
+    }
+}
+println(count().drop(3).take(2).toList());
+println(count().takeWhile((x) => x < 4).toList());
+println(count().take(2).drop(5).toList());
+println(count().take(4).reduce(0, (a, x) => a + x));
+const c = count();
+println($"{c.find((x) => x > 2)} {c.any((x) => x > 5)} {c.next()} {c.take(3).all((x) => x > 0)}");
+println(count().take(5).count((x) => x % 2 == 0));

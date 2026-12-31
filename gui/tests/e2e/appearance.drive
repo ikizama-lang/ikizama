@@ -1,0 +1,11 @@
+# U20: the appearance changed from outside, without starting again (DU15).
+appearance
+get #save height
+appearance dark touch
+get #shown text
+get #save height
+appearance #e11d48 high-contrast
+get #save > Rectangle color
+appearance system normal default-accent normal-contrast
+get #shown text
+appearance darker

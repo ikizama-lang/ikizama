@@ -1,0 +1,10 @@
+// T84: the operators without a fix.
+var i = 0;
+const a = i++;
+const b = 2 ** 3;
+const c : int | none = 1;
+const d = c!;
+const e = c!! + 1;
+const f = 1 if i == 0 else 2;
+
+// expect-error: parse 3:12 E0134 a variable is incremented with `x += 1`

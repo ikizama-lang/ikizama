@@ -1,0 +1,15 @@
+// expect-value: "game::Level::High 10 [game::Level::Low, game::Level::High] -1"
+// T31: an enum in a namespace, with negative values; a constant made of enum values is a constant.
+import strings;
+
+namespace game {
+    enum Level { Low = -1, High = 10 }
+    const start = Level::Low;
+}
+
+const names : list<string> = [];
+for (level in game::Level::values()) {
+    names.push(level.toString());
+}
+const top = game::Level::High;
+$"{top} {top.toInt()} [{strings::join(names, ", ")}] {game::start.toInt()}";

@@ -1,0 +1,4 @@
+// expect-value: 3
+// The result of a library function is an argument of another one.
+import math;
+math::max(math::min(3, 4), math::abs(-2));

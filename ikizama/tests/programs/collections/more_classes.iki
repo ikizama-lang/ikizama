@@ -1,0 +1,34 @@
+// expect-output: [Tile(x: 1, y: 2), Tile(x: 0, y: 5), Tile(x: 3, y: 0)]\n3 2 3\ntrue [Tile(x: 0, y: 5), Tile(x: 1, y: 2), Tile(x: 3, y: 0)]\n3\n{Tile(x: 0, y: 0): [Tile(x: 0, y: 5)], Tile(x: 1, y: 0): [Tile(x: 1, y: 2)], Tile(x: 3, y: 0): [Tile(x: 3, y: 0)]}\n{Tile(x: 0, y: 5), Tile(x: 1, y: 2), Tile(x: 9, y: 9)}\ntrue false\nTile(x: 0, y: 5)\ntrue\nints tiles ints\nnone 1 false\n
+// T82: the new methods with the instances of classes, compared, hashed and copied by reference.
+import io;
+use io::println;
+
+#[derive(key, ordered, printable)]
+class Tile {
+    public const x : int;
+    public const y : int;
+    fun init(x : int, y : int) {
+        this.x = x;
+        this.y = y;
+    }
+}
+const tiles = [Tile(1, 2), Tile(0, 5), Tile(1, 2), Tile(3, 0)];
+println(tiles.distinct());
+println($"{tiles.toSet().length()} {tiles.lastIndexOf(Tile(1, 2))} {tiles.sorted().binarySearch(Tile(3, 0))}");
+println($"{tiles.remove(Tile(1, 2))} {tiles}");
+println(tiles.map((t) => (t, t.x + t.y)).toMap()[Tile(1, 2)]);
+println(tiles.groupBy((t) => Tile(t.x, 0)));
+println(tiles.toSet().symmetricDifference({Tile(3, 0), Tile(9, 9)}));
+println($"{tiles.toSet().isSubsetOf(tiles.toSet())} {tiles.toSet().isDisjoint({Tile(3, 0)})}");
+println(tiles.minBy((t) => t));
+println(tiles.copy().first() === tiles.first());
+
+// The results take the type of the union they go into.
+fun kindOf(value : list<int> | list<Tile> | none) : string {
+    return if (value is list<int>) "ints" else if (value is list<Tile>) "tiles" else "nothing";
+}
+println($"{kindOf([1, 2].take(1))} {kindOf(tiles.drop(1))} {kindOf([[1]].first())}");
+
+// A list may hold `none`: `first()` does not tell it from an empty one, `length()` does.
+const holes : list<int?> = [none, 1];
+println($"{holes.first()} {holes.last()} {holes.isEmpty()}");

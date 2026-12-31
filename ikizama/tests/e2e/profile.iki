@@ -1,0 +1,24 @@
+import io;
+import os;
+
+// A function that has all the time (T93: the tests of --profile).
+fun busy() : int {
+    var total = 0;
+    for (var i = 0; i < 50000; i += 1) {
+        total += i % 7;
+    }
+    return total;
+}
+
+var total = 0;
+for (_i in range(0, 20)) {
+    total += busy();
+}
+const mode = if (os::args().length() > 0) os::args()[0] else "";
+if (mode == "error") {
+    panic("stopped");
+}
+if (mode == "exit") {
+    os::exit(3);
+}
+io::println(total);

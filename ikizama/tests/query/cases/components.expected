@@ -1,0 +1,71 @@
+$ symbols card.ikui
+card.ikui:4:18: class Card
+card.ikui:6:14:   property title : string
+card.ikui:7:14:   property clicks : int
+card.ikui:9:12:   signal opened : (int, string) -> none
+card.ikui:12:5:   object caption : ui::Text
+card.ikui:13:5:   object area : ui::Area
+card.ikui:19:9:   method reset : () -> none
+card.ikui:25:18: class Main
+card.ikui:26:5:   object first : Card
+card.ikui:32:5:   object caption : ui::Text
+card.ikui:33:30:   object each : Card
+$ outline card.ikui
+// What a card shows.
+export component Card : ui::Item {
+    // Its title.
+    property title : string;
+
+    property clicks : int;
+
+    // Somebody opened it.
+    signal opened(times : int, name : string);
+
+    // Starts again.
+    fun reset();
+}
+
+export component Main : ui::Window {}
+$ outline card.ikui --all
+// What a card shows.
+export component Card : ui::Item {
+    // Its title.
+    property title : string;
+
+    property clicks : int;
+
+    // Somebody opened it.
+    signal opened(times : int, name : string);
+
+    // Starts again.
+    fun reset();
+}
+
+export component Main : ui::Window {}
+$ definition card.ikui Card
+card.ikui:4:18: component Card : ui::Item
+    // What a card shows.
+$ members card.ikui Card
+property title : string
+property clicks : int
+signal opened(times : int, name : string)
+fun describe() : string
+property after : ui::Item | ui::Line | none
+property box : ui::Box
+property color : ui::Color?
+property depth : int
+property edge : ui::Line
+property label : string
+property state : string
+property visible : bool
+property width : real
+fun reset()
+$ references card.ikui Card.title
+card.ikui:6:14: declaration: property title : string = "Card";
+card.ikui:12:38: read: ui::Text { id: caption; text: $"{title} ({clicks})"; }
+card.ikui:15:49: read: onClicked { clicks += 1; opened(clicks, title); }
+card.ikui:21:24: read: caption.text = title;
+card.ikui:28:9: write: title: "One";
+card.ikui:30:9: read: onTitleChanged(t) { caption.text = t; }
+card.ikui:33:47: write: for (name in ["a", "b"]) Card { id: each; title: each.title + name; }
+card.ikui:33:59: read: for (name in ["a", "b"]) Card { id: each; title: each.title + name; }

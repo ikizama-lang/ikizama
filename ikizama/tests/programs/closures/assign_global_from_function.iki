@@ -1,0 +1,18 @@
+// expect-value: true
+
+import io; use io::println; var closure : int = 41;
+
+fun inc()
+{
+    closure = closure + 1;
+}
+
+inc();
+
+if (closure != 42)
+{
+    println(('closure is not 42 but ' + closure));
+    return false;
+}
+
+return true;

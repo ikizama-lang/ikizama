@@ -1,0 +1,33 @@
+# Normalize line endings: sources, tests and expected outputs are LF on every platform (D7).
+* text=auto eol=lf
+
+# Windows-only scripts keep CRLF.
+*.bat text eol=crlf
+*.cmd text eol=crlf
+*.ps1 text eol=crlf
+
+# Test programs that check CRLF handling: committed byte for byte.
+ikizama/tests/programs/**/crlf_*.iki -text
+# T52: the formatter keeps the CRLF line breaks of a file.
+ikizama/tests/format/crlf.* -text
+
+# Binary files.
+*.ikb binary
+*.ikl binary
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.webp binary
+*.ico binary
+
+# T51: the sessions of the language server on stdin, byte for byte (Content-Length counts the bytes).
+ikizama/tests/e2e/*.input -text
+gui/tests/e2e/*.input -text
+
+# U03: the compiled shaders of the GUI (SDL_shadercross, gui/cmake/Shaders.cmake), small: in git, not in LFS.
+gui/shaders/compiled/*.spv binary
+gui/shaders/compiled/*.dxil binary
+
+# U04: the fonts of the GUI (the embedded Inter and the fonts of the tests) in Git LFS.
+gui/**/*.ttf filter=lfs diff=lfs merge=lfs -text
+gui/**/*.otf filter=lfs diff=lfs merge=lfs -text

@@ -1,0 +1,16 @@
+// expect-output: 3\n
+// T61b: the methods, the constructor and the static functions are public by default: `public` written on them is
+// redundant (W0011); on a field or a static variable it is not.
+import io;
+
+abstract class Shape {
+    public var sides : int = 0;
+    public static const SIDES = 4;
+    public fun init() { }
+    public abstract fun area() : int;
+    public static fun make() : Square { return Square(); }
+}
+class Square : Shape {
+    public override fun area() : int { return 3; }
+}
+io::println(Shape::make().area());

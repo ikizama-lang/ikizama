@@ -1,0 +1,38 @@
+// expect-output: ["a , b,c"]\n["a", "b,c"]\n["a", "b", "c"]\n["a", "b", "c"]\n["a", "b", "c"]\n[""]\n["に", "ほん"]\n1 22 333\n<1> 22 333\n<1> <22> 333\n<1> <22> <333>\n1 2 333\n2\nE0505 regex::Regex::split: the limit 0 is less than 1\nE0505 regex::Regex::replace: the count -1 is less than 0\nE0505 regex::Regex::replace: "$7": there is no group `7`: the pattern has 0 group(s)\n
+// T82: `split` with at most some parts, `replace` of the first matches only, as the ones of `strings`.
+import debug;
+import io;
+import regex;
+use io::println;
+
+const comma = regex::Regex(r"\s*,\s*");
+println(debug::inspect(comma.split("a , b,c", 1)));
+println(debug::inspect(comma.split("a , b,c", 2)));
+println(debug::inspect(comma.split("a , b,c", limit: 3)));
+println(debug::inspect(comma.split("a , b,c", 9)));
+println(debug::inspect(comma.split("a , b,c", none)));
+println(debug::inspect(comma.split("", 1)));
+// An empty match.
+println(debug::inspect(regex::Regex("").split("にほん", 2)));
+
+const digits = regex::Regex(r"\d+");
+println(digits.replace("1 22 333", "<$0>", 0));
+println(digits.replace("1 22 333", "<$0>", 1));
+println(digits.replace("1 22 333", "<$0>", count: 2));
+println(digits.replace("1 22 333", "<$0>", 9));
+var calls = 0;
+println(digits.replace("1 22 333", fun (m) { calls += 1; return $"{m.text.length()}"; }, count: 2));
+println(calls);
+
+fun attempt(action : () -> none) {
+    try {
+        action();
+    } catch (e) {
+        println($"{e.code} {e.message}");
+    }
+}
+
+attempt(fun () { comma.split("a,b", 0); });
+attempt(fun () { digits.replace("1", "", -1); });
+// The replacement is checked also when nothing is replaced.
+attempt(fun () { digits.replace("1", "$7", 0); });

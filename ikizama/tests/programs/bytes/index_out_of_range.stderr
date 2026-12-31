@@ -1,0 +1,8 @@
+error[E0509]: index 3 out of range for a bytes value of length 3
+ --> bytes/index_out_of_range.iki:4:15
+  |
+4 | const _byte = data[3];
+  |               ^^^^^^^
+  |
+  = note: stack trace (innermost call first):
+            at <script> (bytes/index_out_of_range.iki:4)

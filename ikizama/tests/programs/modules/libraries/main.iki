@@ -1,0 +1,11 @@
+// expect-value: 12.0
+// expect-output: area 12\n
+// T27: every module imports the libraries it uses; `use` reaches the exported members of a module too.
+import "shapes.iki";
+import io as out;
+use shapes::area;
+use out::print;
+
+print("area ");
+out::println(area(3.0, 4.0));
+area(3.0, 4.0);

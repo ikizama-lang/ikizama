@@ -1,0 +1,12 @@
+// T84: the conversions of other languages.
+const x = 1;
+const s = "1";
+const a = x.toReal();
+const b = x.toString();
+const c = ((x + 1).toString());
+const d = s.toReal();
+const e = x.toString().length();
+const f = (x + 1).toReal();
+
+// expect-error: parse 4:13 E0134 a conversion is a method of the value: `x.toReal()`
+// expect-fixed: safe

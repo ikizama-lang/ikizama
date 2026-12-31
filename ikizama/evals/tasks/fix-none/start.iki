@@ -1,0 +1,21 @@
+export class Address {
+    public var city : string? = none;
+}
+
+export class Person {
+    public var address : Address? = none;
+}
+
+export fun cityOf(people : map<string, Person>, name : string) : string {
+    const person = people[name];
+
+    if (person == none) {
+        return "UNKNOWN";
+    }
+
+    if (person.address != none and person.address.city != none) {
+        return person.address.city.toUpper();
+    }
+
+    return "UNKNOWN";
+}

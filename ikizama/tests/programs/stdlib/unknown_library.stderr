@@ -1,0 +1,14 @@
+error[E0214]: unknown library `mth`
+ --> stdlib/unknown_library.iki:2:8
+  |
+2 | import mth;
+  |        ^^^ not a library
+  |
+  = note: to import a file, write its path in quotes: `import "mth.iki";`
+  = help: did you mean `math`?
+  = fix: change to `math` (to review)
+  |
+2 - import mth;
+2 + import math;
+
+error: could not compile `stdlib/unknown_library.iki` due to 1 previous error

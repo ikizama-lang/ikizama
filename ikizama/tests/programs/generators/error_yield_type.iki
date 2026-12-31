@@ -1,0 +1,6 @@
+// expect-error: compile 4:11 E0407 mismatched types
+// T43: the values of `yield` and `yield*` have the type of the values of the generator.
+fun _numbers() : generator<int> {
+    yield "one";
+    yield* ["two"];
+}

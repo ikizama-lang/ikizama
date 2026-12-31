@@ -1,0 +1,33 @@
+warning[W0003]: function `outer` is never used
+ --> diagnostics/too_many_captured_variables.iki:5:31
+  |
+5 | import io; use io::print; fun outer() : none {
+  |                               ^^^^^
+  |
+  = help: if this is intentional, prefix it with an underscore: `_outer`
+  = fix: prefix it with an underscore (intentionally unused) (to review)
+  |
+5 - import io; use io::print; fun outer() : none {
+5 + import io; use io::print; fun _outer() : none {
+
+warning[W0003]: function `inner` is never used
+   --> diagnostics/too_many_captured_variables.iki:262:9
+    |
+262 |     fun inner() : none {
+    |         ^^^^^
+    |
+    = help: if this is intentional, prefix it with an underscore: `_inner`
+    = fix: prefix it with an underscore (intentionally unused) (to review)
+    |
+262 -     fun inner() : none {
+262 +     fun _inner() : none {
+
+error[E0204]: function `inner` captures more than 255 variables
+   --> diagnostics/too_many_captured_variables.iki:518:15
+    |
+518 |         print(v255);
+    |               ^^^^ one capture too many
+    |
+    = help: pass some values as parameters instead of capturing them
+
+error: could not compile `diagnostics/too_many_captured_variables.iki` due to 1 previous error; 2 warnings emitted

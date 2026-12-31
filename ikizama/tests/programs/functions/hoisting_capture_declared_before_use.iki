@@ -1,0 +1,8 @@
+// expect-value: 2
+// compile-flags: -A W0007
+
+// f captures x: it can be used anywhere after the declaration of x, even before its own declaration.
+var x : int = 1;
+var y : int = f();
+fun f() : int { return x + 1; }
+y;

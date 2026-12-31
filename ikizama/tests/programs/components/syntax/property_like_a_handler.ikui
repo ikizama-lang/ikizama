@@ -1,0 +1,7 @@
+// expect-error: parse 5:14 E0261 `onAccent` is the name of a handler, not of a property
+import io;
+
+component Badge : io::Item {
+    property onAccent : int = 0;
+    property once : bool = false;
+}

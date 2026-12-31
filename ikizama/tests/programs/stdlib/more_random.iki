@@ -1,0 +1,42 @@
+// expect-output: (true, true, true)\n(none, 50, false, true)\n(3, 3, true, ["a", "b", "c", "d", "e"])\n([], ["a", "b", "c", "d", "e"])\n(true, true)\n(5, 0, true)\n([], [])\n([2, 4, 8, 6, 5, 1, 7, 3], [5, 2, 6], 3)\n0.079000364\n
+import debug;
+import io;
+import math;
+use io::println;
+
+// T82: more methods of `math::Random`; the same seed gives the same values.
+const a = math::Random(42);
+const b = math::Random(42);
+const letters = ["a", "b", "c", "d", "e"];
+
+println(debug::inspect((a.choice(letters) == b.choice(letters), letters.contains(a.choice(letters)), [7].any((n) => n == a.choice([7])))));
+
+const ordered = range(0, 50).map((n) => n);
+const numbers = ordered.map((n) => n);
+const result : none = a.shuffle(numbers);
+println(debug::inspect((result, numbers.length(), numbers == ordered, numbers.sorted() == ordered)));
+
+const drawn = a.sample(letters, 3);
+println(debug::inspect((drawn.length(), drawn.distinct().length(), drawn.all((x) => letters.contains(x)), letters)));
+println(debug::inspect((a.sample(letters, 0), a.sample(letters, 5).sorted())));
+
+var sum = 0.0;
+var squares = 0.0;
+for (_i in range(0, 10000)) {
+    const x = a.nextGaussian(10.0, 2.0);
+    sum += x;
+    squares += (x - 10.0) * (x - 10.0);
+}
+println(debug::inspect((math::abs(sum / 10000.0 - 10.0) < 0.1, math::abs(squares / 10000.0 - 4.0) < 0.3)));
+println(debug::inspect((a.nextGaussian(5.0, 0.0), a.nextGaussian(deviation: 0.0), math::abs(a.nextGaussian()) < 10.0)));
+
+const empty : list<int> = [];
+a.shuffle(empty);
+println(debug::inspect((empty, a.sample(empty, 0))));
+
+// The values of a seed are part of the library: the same on every platform.
+const fixed = math::Random(7);
+const order = [1, 2, 3, 4, 5, 6, 7, 8];
+fixed.shuffle(order);
+println(debug::inspect((order, fixed.sample(order, 3), fixed.choice(order))));
+println($"{fixed.nextGaussian():.9}");

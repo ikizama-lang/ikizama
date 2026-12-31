@@ -1,0 +1,5 @@
+// expect-error: compile 4:8 E0250 `geo.ikl` is a compiled library, not a module
+// A compiled library imported with a path in quotes, as a module: it is imported by its name.
+
+import "geo.ikl";
+import "app.ikb";

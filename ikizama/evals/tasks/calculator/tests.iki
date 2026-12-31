@@ -1,0 +1,47 @@
+import "solution.iki";
+import math;
+
+fun check(text : string, expected : real) {
+    const value = solution::evaluate(text);
+    assert(value is real, text);
+
+    if (value is real) {
+        assert(math::abs(value - expected) < 0.000001, text);
+    }
+}
+
+fun problem(text : string) : (string, string) {
+    const value = solution::evaluate(text);
+    return if (value is error) (value.code, value.message) else ("", "");
+}
+
+#[test]
+fun precedence() {
+    check("1 + 2 * 3", 7.0);
+    check("(1 + 2) * 3", 9.0);
+    check("8 / 4 / 2", 1.0);
+    check("10 - 4 - 3", 3.0);
+    check(" 0.5*4 ", 2.0);
+}
+
+#[test]
+fun unaryMinus() {
+    check("-3 + 5", 2.0);
+    check("2 * -3", -6.0);
+    check("-(1 + 2) * 2", -6.0);
+    check("--2", 2.0);
+}
+
+#[test]
+fun syntaxErrors() {
+    for ((text, position) in [("1 + ", 4), ("1 + * 2", 4), ("(1 + 2", 6), ("1 2", 2), ("a", 0), ("", 0)]) {
+        const (code, message) = problem(text);
+        assert(code == "syntax", text);
+        assert(message.endsWith($"at {position}"), $"{text}: {message}");
+    }
+}
+
+#[test]
+fun divisionByZero() {
+    assert(problem("1 / (2 - 2)").0 == "division");
+}

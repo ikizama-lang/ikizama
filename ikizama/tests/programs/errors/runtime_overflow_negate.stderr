@@ -1,0 +1,8 @@
+error[E0501]: integer overflow: -(-9223372036854775808) does not fit in `int`
+ --> errors/runtime_overflow_negate.iki:4:15
+  |
+4 | var x : int = -min;
+  |               ^^^^
+  |
+  = note: stack trace (innermost call first):
+            at <script> (errors/runtime_overflow_negate.iki:4)

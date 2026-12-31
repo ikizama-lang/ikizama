@@ -1,0 +1,6 @@
+// expect-value: "Element::Fire beats Element::Wind: true"
+// T31: an exported enum used by another module: its values, its functions, its type in a signature.
+import "elements.iki";
+
+const fire = elements::Element::fromInt(0);
+$"{fire} beats {elements::Element::Wind}: {elements::beats(fire, elements::Element::Wind)}";

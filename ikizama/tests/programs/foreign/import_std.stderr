@@ -1,0 +1,13 @@
+error[E0135]: a library is imported with `import io;`, a file with `import "file.iki";`
+ --> foreign/import_std.iki:1:8
+  |
+1 | import std::io;
+  |        ^^^^^ an import of another language
+  |
+  = help: `use io::println;` after the imports gives a short name; without it, `io::println(...)`
+  = fix: write `import io;`
+  |
+1 - import std::io;
+1 + import io;
+
+error: could not compile `foreign/import_std.iki` due to 1 previous error

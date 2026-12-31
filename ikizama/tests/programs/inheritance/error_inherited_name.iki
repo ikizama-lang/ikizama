@@ -1,0 +1,10 @@
+// expect-error: compile 8:9 E0235 the field `size` of `Derived` has the name of a member of `Base`
+// T34: a field with the name of a member of the base class, a method with the name of a field (E0235).
+class Base {
+    public var size : int;
+    fun area() : int { return 0; }
+}
+class Derived : Base {
+    var size : int;
+    var area : int;
+}

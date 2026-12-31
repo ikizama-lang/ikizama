@@ -1,0 +1,35 @@
+// T57: a value that can be an error and none: the error propagated first, then chained over none.
+// expect-output: Kai\nnone\nno user\n
+import io;
+use io::println;
+
+class User {
+    public var name : string;
+    fun init(name : string) {
+        this.name = name;
+    }
+}
+
+fun load(id : int) : User? | error {
+    if (id == 1) {
+        return User("Kai");
+    }
+    if (id == 2) {
+        return none;
+    }
+    return error("no user");
+}
+
+fun nameOf(id : int) : string? | error {
+    return (load(id)?)?.name;
+}
+
+for (id in [1, 2, 3]) {
+    const name = nameOf(id);
+    if (name is error) {
+        println(name.message);
+    }
+    else {
+        println(name);
+    }
+}

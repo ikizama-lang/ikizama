@@ -1,0 +1,20 @@
+outline sample.iki
+outline sample.iki --all
+members sample.iki Point
+members sample.iki Point --all
+definition sample.iki larger
+signature sample.iki apply
+type sample.iki Ids
+type sample.iki Figure::Circle
+type sample.iki first
+members sample.iki Color
+# The type that a condition leaves.
+type sample.iki describe
+type sample.iki:102:16
+type sample.iki:105:12
+definition sample.iki:36:27
+definition sample.iki Shape.area
+references sample.iki Shape.area
+outline nothing/like/this
+outline missing.ikl
+outline sample.txt

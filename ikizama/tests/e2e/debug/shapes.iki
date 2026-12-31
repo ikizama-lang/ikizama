@@ -1,0 +1,11 @@
+export class Square {
+    public const side : int;
+
+    fun init(side : int) {
+        this.side = side;
+    }
+
+    fun area() : int {
+        return this.side * this.side;
+    }
+}

@@ -1,0 +1,5 @@
+// expect-error: parse 5:12 E0015 a comment starts with `//`, not with `#`
+
+// T34b: `#` alone is not a token; T84: it starts a comment in other languages.
+
+var x = 2; # 1

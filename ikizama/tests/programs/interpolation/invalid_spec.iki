@@ -1,0 +1,8 @@
+// expect-error: compile 5:21 E0315 invalid format specification
+// T44a: a precision does not apply to an int (and the specification is checked for every type).
+import io;
+var count = 3;
+io::println($"{count:.2}");
+io::println($"{1.5:x}");
+io::println($"{"text":+}");
+io::println($"{count:zz}");

@@ -1,0 +1,17 @@
+error[E0130]: a file of components has only declarations
+ --> components/syntax/statement_at_top.ikui:8:1
+  |
+8 | f();
+  | ^ a statement
+  |
+  = note: a `.ikui` file declares components, functions, classes, constants and variables; the statements go in the functions and in the handlers
+
+error[E0130]: a file of components has only declarations
+ --> components/syntax/statement_at_top.ikui:9:1
+  |
+9 | if (count > 0) { f(); }
+  | ^^ a statement
+  |
+  = note: a `.ikui` file declares components, functions, classes, constants and variables; the statements go in the functions and in the handlers
+
+error: could not compile `components/syntax/statement_at_top.ikui` due to 2 previous errors

@@ -1,0 +1,4 @@
+// expect-error: runtime 4 integer overflow: -9223372036854775808 - 1 does not fit in `int`
+
+var min : int = -9223372036854775807 - 1;
+var x : int = min - 1;

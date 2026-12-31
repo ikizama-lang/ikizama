@@ -1,0 +1,9 @@
+// expect-error: compile 8:1 function `f` must return a value of type `int` on all paths
+// A loop that may end does not guarantee a `return` (only a loop whose condition is always `true` does, T17).
+fun f(n : int) : int
+{
+    while (n < 10) {
+        return 1;
+    }
+}
+f(1);

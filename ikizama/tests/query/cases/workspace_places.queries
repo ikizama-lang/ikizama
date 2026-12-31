@@ -1,0 +1,28 @@
+# The type of an expression: the start of the expression, and its value when the compiler knows it.
+type main.iki:21:25
+type main.iki:21:20
+type main.iki:21:29
+type main.iki:21:30
+type main.iki:23:9
+# A place in a comment, on the first line, at the end of a line, outside of the file.
+type main.iki:5:3
+type main.iki:1:1
+type main.iki:13:1
+type main.iki:1:200
+type main.iki:100:1
+definition main.iki:28:19
+definition main.iki:27:4
+definition main.iki:27:9
+definition main.iki:2:8
+definition main.iki:1:8
+definition main.iki:16:18
+references main.iki:14:11
+references main.iki:22:33
+members main.iki:28:19
+members main.iki:20:5
+members main.iki:27:9
+signature main.iki:21:30
+signature main.iki:27:21
+signature main.iki:27:4
+signature main.iki:20:5
+visible main.iki:16:9

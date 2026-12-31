@@ -1,0 +1,95 @@
+error[E0307]: no overload of function `io::println` takes the arguments `(string, int)`
+ --> foreign/print_several.iki:6:1
+  |
+6 | io::println("total:", total);
+  | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^ no matching overload
+  |
+  = note: the overloads of `io::println` are:
+            `(none) -> none`
+            `(bool) -> none`
+            `(int) -> none`
+            `(real) -> none`
+            `(string) -> none`
+            `() -> none`
+  = help: `io::println` takes one value: write several in a text, `$"{a} {b}"`
+  = fix: write one text (to review)
+  |
+6 - io::println("total:", total);
+6 + io::println($"total: {total}");
+
+error[E0307]: no overload of function `io::println` takes the arguments `(int, real, string)`
+ --> foreign/print_several.iki:7:1
+  |
+7 | io::println(total, 1.5, names.join(", "));
+  | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ no matching overload
+  |
+  = note: the overloads of `io::println` are:
+            `(none) -> none`
+            `(bool) -> none`
+            `(int) -> none`
+            `(real) -> none`
+            `(string) -> none`
+            `() -> none`
+  = help: `io::println` takes one value: write several in a text, `$"{a} {b}"`
+  = fix: write one text (to review)
+  |
+7 - io::println(total, 1.5, names.join(", "));
+7 + io::println($"{total} {1.5} {names.join(", ")}");
+
+error[E0307]: no overload of function `io::print` takes the arguments `(string, string)`
+ --> foreign/print_several.iki:8:1
+  |
+8 | io::print("a", "b");
+  | ^^^^^^^^^^^^^^^^^^^ no matching overload
+  |
+  = note: the overloads of `io::print` are:
+            `(none) -> none`
+            `(bool) -> none`
+            `(int) -> none`
+            `(real) -> none`
+            `(string) -> none`
+  = help: `io::print` takes one value: write several in a text, `$"{a} {b}"`
+  = fix: write one text (to review)
+  |
+8 - io::print("a", "b");
+8 + io::print($"a b");
+
+error[E0307]: no overload of function `io::println` takes the arguments `(int, string)`
+ --> foreign/print_several.iki:9:1
+  |
+9 | io::println(total, "items");
+  | ^^^^^^^^^^^^^^^^^^^^^^^^^^^ no matching overload
+  |
+  = note: the overloads of `io::println` are:
+            `(none) -> none`
+            `(bool) -> none`
+            `(int) -> none`
+            `(real) -> none`
+            `(string) -> none`
+            `() -> none`
+  = help: `io::println` takes one value: write several in a text, `$"{a} {b}"`
+  = fix: write one text (to review)
+  |
+9 - io::println(total, "items");
+9 + io::println($"{total} items");
+
+error[E0307]: no overload of function `io::println` takes the arguments `(string, int)`
+  --> foreign/print_several.iki:10:1
+   |
+10 | io::println("{", total);
+   | ^^^^^^^^^^^^^^^^^^^^^^^ no matching overload
+   |
+   = note: the overloads of `io::println` are:
+             `(none) -> none`
+             `(bool) -> none`
+             `(int) -> none`
+             `(real) -> none`
+             `(string) -> none`
+             `() -> none`
+   = help: `io::println` takes one value: write several in a text, `$"{a} {b}"`
+   = fix: write one text (to review)
+   |
+10 - io::println("{", total);
+10 + io::println($"{"{"} {total}");
+
+error: could not compile `foreign/print_several.iki` due to 5 previous errors

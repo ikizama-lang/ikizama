@@ -1,0 +1,45 @@
+warning[W0007]: variable `count` is never reassigned
+ --> interpolation/invalid_spec.iki:4:5
+  |
+4 | var count = 3;
+  |     ^^^^^
+  |
+  = help: declare it with `const`: `const count = ...`
+  = fix: declare it with `const`
+  |
+4 - var count = 3;
+4 + const count = 3;
+
+error[E0315]: invalid format specification
+ --> interpolation/invalid_spec.iki:5:21
+  |
+5 | io::println($"{count:.2}");
+  |                     ^^^ `.2` (the precision) does not apply to a value of type `int`
+  |
+  = note: the form is `[[fill]align][+][0][width][.precision][kind]`, e.g. `:>8`, `:.2`, `:+05`, `:x`; see docs/grammar.md
+
+error[E0315]: invalid format specification
+ --> interpolation/invalid_spec.iki:6:19
+  |
+6 | io::println($"{1.5:x}");
+  |                   ^^ `x` (a base of the integers) does not apply to a value of type `real`
+  |
+  = note: the form is `[[fill]align][+][0][width][.precision][kind]`, e.g. `:>8`, `:.2`, `:+05`, `:x`; see docs/grammar.md
+
+error[E0315]: invalid format specification
+ --> interpolation/invalid_spec.iki:7:22
+  |
+7 | io::println($"{"text":+}");
+  |                      ^^ `+` (the sign of the positive numbers) does not apply to a value of type `string`
+  |
+  = note: the form is `[[fill]align][+][0][width][.precision][kind]`, e.g. `:>8`, `:.2`, `:+05`, `:x`; see docs/grammar.md
+
+error[E0315]: invalid format specification
+ --> interpolation/invalid_spec.iki:8:21
+  |
+8 | io::println($"{count:zz}");
+  |                     ^^^ unexpected `z` in the format specification `zz` (the form is [[fill]align][+][0][width][.precision][kind])
+  |
+  = note: the form is `[[fill]align][+][0][width][.precision][kind]`, e.g. `:>8`, `:.2`, `:+05`, `:x`; see docs/grammar.md
+
+error: could not compile `interpolation/invalid_spec.iki` due to 4 previous errors; 1 warning emitted

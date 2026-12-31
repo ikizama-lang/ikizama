@@ -1,0 +1,5 @@
+import build;
+
+const app = build::executable(name: "app", main: "app.iki");
+build::project(name: "first", targets: [app]);
+build::project(name: "second", targets: [app]);

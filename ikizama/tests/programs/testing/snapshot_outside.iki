@@ -1,0 +1,9 @@
+// expect-error: runtime 6:5 E0528 test::snapshot works only in the tests run by the test runner
+// T44f: the snapshots are kept by the test runner (`ikizama-dev test`): elsewhere test::snapshot cannot compare them.
+import test;
+
+fun report() {
+    test::snapshot("report", 42);
+}
+
+report();

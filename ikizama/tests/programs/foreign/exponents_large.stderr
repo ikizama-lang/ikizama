@@ -1,0 +1,25 @@
+error[E0016]: a number has no exponent: `1e300`
+ --> foreign/exponents_large.iki:2:11
+  |
+2 | const x = 1e300 + 1e-300 + 1e99999999999999999999;
+  |           ^^^^^ the notation of other languages
+  |
+  = help: a text can have one: `"1e300".toReal()`
+
+error[E0016]: a number has no exponent: `1e-300`
+ --> foreign/exponents_large.iki:2:19
+  |
+2 | const x = 1e300 + 1e-300 + 1e99999999999999999999;
+  |                   ^^^^^^ the notation of other languages
+  |
+  = help: a text can have one: `"1e-300".toReal()`
+
+error[E0016]: a number has no exponent: `1e99999999999999999999`
+ --> foreign/exponents_large.iki:2:28
+  |
+2 | const x = 1e300 + 1e-300 + 1e99999999999999999999;
+  |                            ^^^^^^^^^^^^^^^^^^^^^^ the notation of other languages
+  |
+  = help: a text can have one: `"1e99999999999999999999".toReal()`
+
+error: could not compile `foreign/exponents_large.iki` due to 3 previous errors

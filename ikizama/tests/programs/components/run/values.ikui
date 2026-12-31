@@ -1,0 +1,39 @@
+// Values of properties: the default ones, objects of the tree, functions, views, anchors; a value in place.
+// expect-output: y 3 set true 0 4\n
+// expect-output: 1.5 2.5 -0.5 4.5\n
+// expect-output: true true true\n
+// expect-output: shown: Item [Text #first "first", Text "!" "second"]\n
+import io;
+import ui;
+
+component Settings {
+    property names : list<string>;
+    property sizes : map<string, int>;
+    property title : string;
+    property on : bool;
+    property rate : real;
+    property maybe : int?;
+    // T90: int literals for reals, given once, in a binding and by an instance.
+    property ratio : real = 3;
+    property scale : real = if (on) 5 else 7;
+    property offset : real = -1;
+    property size : real?;
+}
+export component Shown : ui::Item {
+    property target : ui::Item = first;
+    property wrapped : ui::Item = this;
+    Settings { id: settings; title: "set"; maybe: 4; on: true; size: 9; }
+    ui::Text { id: first; text: "first"; after: parent; }
+    ui::Text { text: "second"; after: first.edge; color: ui::Color("red"); box.margin: 2.5; label: $"{first.label}!"; }
+    onCompleted {
+        settings.names.push("x");
+        settings.names[0] = "y";
+        settings.sizes["a"] = 1;
+        settings.sizes["a"] += 2;
+        io::println($"{settings.names[0]} {settings.sizes["a"]} {settings.title} {settings.on} {settings.rate} {settings.maybe}");
+        const size = settings.size ?? 0;
+        io::println(
+            $"{settings.ratio / 2.0} {settings.scale / 2.0} {settings.offset / 2.0} {size / 2.0}");
+        io::println($"{target === first} {wrapped === this} {first.after === this}");
+    }
+}

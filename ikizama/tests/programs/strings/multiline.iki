@@ -1,0 +1,36 @@
+// T57: multi-line strings: the text from the line after the opening quotes to the line before the closing ones, without
+// the indentation of the closing quotes; escapes, interpolation, a backslash at the end of a line joins the next one.
+// expect-output: first line\n  indented\nlast "quoted" 'too'\n--\n\nempty lines kept\n\n--\none line, joined\n--\nvalue: 4\n{braces}\n--\n[]\n--\n😀\n
+import io;
+use io::println;
+
+const text = """
+    first line
+      indented
+    last "quoted" 'too'
+    """;
+println(text);
+println("--");
+println('''
+
+    empty lines kept
+
+    ''');
+println("--");
+println("""
+    one line, \
+    joined
+    """);
+println("--");
+const n = 4;
+println($"""
+    value: {n}
+    {{braces}}
+    """);
+println("--");
+println("[" + """
+    """ + "]");
+println("--");
+println("""
+\u{1F600}
+""");

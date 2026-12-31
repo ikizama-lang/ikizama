@@ -1,0 +1,36 @@
+import io;
+
+enum Event {
+    Key(string),
+    Click { x : int, y : int },
+    Quit,
+}
+
+fun handle(event : Event) : string | error {
+    return match (event) {
+        Event::Key("q") | Event::Quit => error("closed", "quit"),
+        Event::Key(name) if name.length() > 1 => name.toUpper(),
+        Event::Key(name) => name,
+        Event::Click { x: 0 } => "edge",
+        Event::Click { x, y } => $"{x * y}",
+    };
+}
+
+fun all(events : list<Event>) : string | error {
+    var text = "";
+
+    for (event in events) {
+        text += handle(event)? + ";";
+        io::println(text);
+    }
+
+    return text;
+}
+
+const first = all([Event::Key("a"), Event::Key("tab"), Event::Click(x: 0, y: 4), Event::Click(3, 5)]);
+io::println(first is string);
+const second = all([Event::Click(2, 2), Event::Key("q"), Event::Key("z")]);
+io::println(match (second) {
+    e : error => $"{e.code} {e.message}",
+    text : string => text,
+});

@@ -1,0 +1,6 @@
+import io;
+use io::println;
+
+var count = 1;
+var unused = 2;
+println(cuont);

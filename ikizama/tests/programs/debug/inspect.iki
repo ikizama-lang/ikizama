@@ -1,0 +1,61 @@
+// T44h: debug::inspect takes any value.
+// expect-output: "a\\tb\\u{1b}"\n1\n1.5\nnone\nColor::Red\n[Plain(x: 1, f: <function>, me: Plain(...))]\n
+// expect-output: Written!\n[Written!]\n<function twice>\n<function>\n<function math::sqrt>\n<function get>\n<generator>\n
+// expect-output: error("no", "E1")\nerror("no")\n<math::Random>\n[1, 3, 2]\n{"a": (1, <function twice>)}\n
+import io;
+import debug;
+import math;
+
+enum Color { Red, Green }
+
+class Plain {
+    var x : int = 1;
+    public var f : (int) -> int = (x) => x;
+    public var me : Plain? = none;
+
+    fun get() : int {
+        return this.x;
+    }
+}
+
+#[implements(printable)]
+class Written {
+    fun toString() : string {
+        return "Written!";
+    }
+}
+
+fun twice(x : int) : int {
+    return x * 2;
+}
+
+fun one() : generator<int> {
+    yield 1;
+}
+
+fun show<T>(value : T) {
+    io::println(debug::inspect(value));
+}
+
+show("a\tb\u{1b}");
+show(1);
+show(1.5);
+show(none);
+show(Color::Red);
+const plain = Plain();
+plain.me = plain;
+show([plain]);
+show(Written());
+show([Written()]);
+show(twice);
+show((x : int) => x);
+const root : (real) -> real = math::sqrt;
+show(root);
+show(plain.get);
+show(one());
+show(error("no", "E1"));
+show(error("no"));
+show(math::Random(1));
+const numbers : heap<int> = [3, 1, 2];
+show(numbers);
+show({"a": (1, twice)});

@@ -1,0 +1,4 @@
+#include <iostream>
+#define SIZE 3
+
+// expect-error: parse 1:1 E0015 there is no preprocessor

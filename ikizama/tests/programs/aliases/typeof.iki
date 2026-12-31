@@ -1,0 +1,34 @@
+// expect-output: none\nbool\nint\nreal\nstring\nlist<string>\nmap<string, list<int>>\n(int, real) -> bool\nPoint\n() -> Point\n(int) -> none\nint\n
+// T30: typeof(expression) is the type of the expression as a string, known to the compiler: the structure of the
+// type, without the aliases. The expression is not evaluated.
+import io;
+
+class Point {
+    public var x : int = 0;
+}
+fun predicate(_a : int, _b : real) : bool {
+    return true;
+}
+fun make() : Point {
+    io::println("not printed: typeof does not evaluate");
+    return Point();
+}
+typename Callback = (int) -> none;
+fun ignore(_x : int) {}
+const callback : Callback = ignore;
+const names = ["a"];
+const scores : map<string, list<int>> = {};
+io::println(typeof(none));
+io::println(typeof(1 < 2));
+io::println(typeof(1 + 2));
+io::println(typeof(2.5));
+io::println(typeof("s"));
+io::println(typeof(names));
+io::println(typeof(scores));
+io::println(typeof(predicate));
+io::println(typeof(make()));
+io::println(typeof(make));
+io::println(typeof(callback));
+// A constant: usable where a constant is required.
+const kind = typeof(names.length());
+io::println(kind);

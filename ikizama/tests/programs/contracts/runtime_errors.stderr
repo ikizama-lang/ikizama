@@ -1,0 +1,9 @@
+error[E0513]: no text
+  --> contracts/runtime_errors.iki:23:9
+   |
+23 |         panic("no text");
+   |         ^^^^^^^^^^^^^^^^^
+   |
+   = note: stack trace (innermost call first):
+             at toString (contracts/runtime_errors.iki:23)
+             at <script> (contracts/runtime_errors.iki:46)

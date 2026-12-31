@@ -1,0 +1,15 @@
+// expect-error: compile 4:14 E0311 the elements of a set cannot be of type `list<int>`
+// T35: the elements of a set are keys (E0311), the elements of a heap are ordered (E0349); a heap is not iterated
+// (E0314), a set and a heap have no positions (E0312), a heap is not compared by its content (E0302).
+var _lists : set<list<int>>;
+var _bools : heap<bool>;
+const _inferred = {[1]};
+const _unordered : heap<(int) -> int> = [];
+const numbers : heap<int> = [3, 1];
+for (_x in numbers) {}
+const letters : set<string> = {"a"};
+letters[0];
+numbers[0];
+const _same = numbers == numbers;
+const functions = [(x : int) => x];
+const _compared = functions == functions;

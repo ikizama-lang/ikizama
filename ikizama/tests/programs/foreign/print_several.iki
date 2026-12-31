@@ -1,0 +1,13 @@
+// T91: several values given to a function that prints one.
+import io;
+
+const total = 3;
+const names = ["a", "b"];
+io::println("total:", total);
+io::println(total, 1.5, names.join(", "));
+io::print("a", "b");
+io::println(total, "items");
+io::println("{", total);
+
+// expect-error: compile 6:1 E0307 no overload of function `io::println` takes the arguments `(string, int)`
+// expect-fixed: review

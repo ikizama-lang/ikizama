@@ -1,0 +1,6 @@
+// A module of the sessions of the debug adapter.
+
+export fun square(side : int) : int {
+    const area = side * side;
+    return area;
+}

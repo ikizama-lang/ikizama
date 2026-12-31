@@ -1,0 +1,41 @@
+error[E0201]: the name `Id` is defined multiple times
+ --> aliases/redefinition.iki:4:10
+  |
+3 | typename Id = int;
+  |          -- previous definition of the type alias `Id`
+4 | typename Id = string;
+  |          ^^ `Id` redefined here
+  |
+  = note: variables, parameters and functions share one namespace in each scope
+
+warning[W0003]: function `f` is never used
+ --> aliases/redefinition.iki:5:5
+  |
+5 | fun f() {
+  |     ^
+  |
+  = help: if this is intentional, prefix it with an underscore: `_f`
+  = fix: prefix it with an underscore (intentionally unused) (to review)
+  |
+5 - fun f() {
+5 + fun _f() {
+
+warning[W0001]: unused variable `Local`
+ --> aliases/redefinition.iki:6:9
+  |
+6 |     var Local = 1;
+  |         ^^^^^
+  |
+  = help: if this is intentional, prefix it with an underscore: `_Local`
+
+error[E0201]: the name `Local` is defined multiple times
+ --> aliases/redefinition.iki:7:14
+  |
+6 |     var Local = 1;
+  |         ----- previous definition of the variable `Local`
+7 |     typename Local = real;
+  |              ^^^^^ `Local` redefined here
+  |
+  = note: variables, parameters and functions share one namespace in each scope
+
+error: could not compile `aliases/redefinition.iki` due to 2 previous errors; 2 warnings emitted

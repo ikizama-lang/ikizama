@@ -1,0 +1,41 @@
+// expect-output: b\"\\xe6\\x97\\xa5\\xe6\\x9c\\xac\\xe8\\xaa\\x9e ok\"\n12\ntext: 日本語 ok\ntext: \ntext: plain ASCII\nE0517: the bytes are not UTF-8: invalid byte 0x80 at position 1\nE0517: the bytes are not UTF-8: invalid byte 0xc0 at position 0\nE0517: the bytes are not UTF-8: invalid byte 0xed at position 0\nE0517: the bytes are not UTF-8: invalid byte 0xe6 at position 0\nE0517: the bytes are not UTF-8: invalid byte 0xf5 at position 0\na�b\n�!\n���\n日本語 ok\n日本語\n
+// T65: bytes and text: `s.toBytes()` (UTF-8), `b.toText()` (`string | error`, E0517 when not UTF-8), `toTextLossy()`.
+import io;
+use io::println;
+
+fun show(data : bytes) {
+    const text = data.toText();
+    if (text is error) {
+        println($"{text.code}: {text.message}");
+    }
+    else {
+        println($"text: {text}");
+    }
+}
+
+const encoded = "日本語 ok".toBytes();
+println(encoded);
+println(encoded.length());
+show(encoded);
+show(b"");
+show(b"plain ASCII");
+// Invalid: a lone continuation byte, an overlong form, a surrogate, a truncated sequence, a byte above F4.
+show(b"a\x80b");
+show(b"\xc0\x80");
+show(b"\xed\xa0\x80");
+show(b"\xe6\x97");
+show(b"\xf5\x80\x80\x80");
+// Each maximal invalid part becomes one U+FFFD.
+println(b"a\x80b".toTextLossy());
+println(b"\xe6\x97!".toTextLossy());
+println(b"\xed\xa0\x80".toTextLossy());
+println(encoded.toTextLossy());
+// Through `?`.
+fun firstWord(data : bytes) : string | error {
+    const text = data.toText()?;
+    return text.split(" ")[0];
+}
+const word = firstWord(encoded);
+if (word is string) {
+    println(word);
+}

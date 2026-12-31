@@ -1,0 +1,3 @@
+// expect-error: parse 3:21 E0100 expected `}` to close the placeholder, found number `2`
+// T44a: a placeholder is one expression.
+const text = $"a {1 2} b";

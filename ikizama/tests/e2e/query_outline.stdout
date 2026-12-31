@@ -1,0 +1,6 @@
+// The area of a rectangle.
+export fun area(w : real, h : real) : real;
+
+export class Shape {
+    public var size : int;
+}

@@ -1,0 +1,221 @@
+error[E0133]: the header of a `for` is written in parentheses
+ --> foreign/loops.iki:5:5
+  |
+5 | for x in xs { io::println(x); }
+  |     ^^^^^^^ without parentheses
+  |
+  = fix: add the parentheses
+  |
+5 - for x in xs { io::println(x); }
+5 + for (x in xs) { io::println(x); }
+
+error[E0133]: a loop over the elements is `for (x in values)`, without a declaration
+ --> foreign/loops.iki:6:6
+  |
+6 | for (const x of xs) { io::println(x); }
+  |      ^^^^^^^^^^ the header of another language
+  |
+  = fix: write `for (x in values)`
+  |
+6 - for (const x of xs) { io::println(x); }
+6 + for (x in xs) { io::println(x); }
+
+error[E0133]: a loop over the elements is `for (x in values)`, without a declaration
+ --> foreign/loops.iki:7:6
+  |
+7 | for (let x in xs) { io::println(x); }
+  |      ^^^^^^^^ the header of another language
+  |
+  = fix: write `for (x in values)`
+  |
+7 - for (let x in xs) { io::println(x); }
+7 + for (x in xs) { io::println(x); }
+
+error[E0133]: a loop over the elements is `for (x in values)`, without a declaration
+ --> foreign/loops.iki:8:6
+  |
+8 | for (var x of xs) { io::println(x); }
+  |      ^^^^^^^^ the header of another language
+  |
+  = fix: write `for (x in values)`
+  |
+8 - for (var x of xs) { io::println(x); }
+8 + for (x in xs) { io::println(x); }
+
+error[E0133]: a loop over the elements is `for (x in values)`, without a declaration
+ --> foreign/loops.iki:9:6
+  |
+9 | for (int x : xs) { io::println(x); }
+  |      ^^^^^^^ the header of another language
+  |
+  = fix: write `for (x in values)`
+  |
+9 - for (int x : xs) { io::println(x); }
+9 + for (x in xs) { io::println(x); }
+
+error[E0133]: a loop over the elements is `for (x in values)`, without a declaration
+  --> foreign/loops.iki:10:6
+   |
+10 | for (x : xs) { io::println(x); }
+   |      ^^^ the header of another language
+   |
+   = fix: write `for (x in values)`
+   |
+10 - for (x : xs) { io::println(x); }
+10 + for (x in xs) { io::println(x); }
+
+error[E0133]: the header of a `for` is written in parentheses
+  --> foreign/loops.iki:11:5
+   |
+11 | for (n, s) in pairs { io::println(s + n); }
+   |     ^^^^^^^^^^^^^^^ without parentheses
+   |
+   = fix: add the parentheses
+   |
+11 - for (n, s) in pairs { io::println(s + n); }
+11 + for ((n, s) in pairs) { io::println(s + n); }
+
+error[E0133]: a loop over the elements is `for (x in values) { ... }`
+  --> foreign/loops.iki:12:1
+   |
+12 | foreach (x in xs) { io::println(x); }
+   | ^^^^^^^ a keyword of another language
+   |
+   = fix: change to `for`
+   |
+12 - foreach (x in xs) { io::println(x); }
+12 + for (x in xs) { io::println(x); }
+
+error[E0134]: the ints from `a` up to `b`, excluded, are `range(a, b)`
+  --> foreign/loops.iki:13:11
+   |
+13 | for i in 0..3 { io::println(i); }
+   |           ^^ not an operator of Ikizama
+   |
+   = fix: write `range(a, b)`
+   |
+13 - for i in 0..3 { io::println(i); }
+13 + for i in range(0, 3) { io::println(i); }
+
+error[E0133]: the header of a `for` is written in parentheses
+  --> foreign/loops.iki:13:5
+   |
+13 | for i in 0..3 { io::println(i); }
+   |     ^^^^^^^^^ without parentheses
+   |
+   = fix: add the parentheses
+   |
+13 - for i in 0..3 { io::println(i); }
+13 + for (i in 0..3) { io::println(i); }
+
+error[E0134]: the ints from `a` to `b`, included, are `range(a, b + 1)`
+  --> foreign/loops.iki:14:12
+   |
+14 | for (i in 0..=3) { io::println(i); }
+   |            ^^^ not an operator of Ikizama
+   |
+   = fix: write `range(a, b + 1)`
+   |
+14 - for (i in 0..=3) { io::println(i); }
+14 + for (i in range(0, 3 + 1)) { io::println(i); }
+
+error[E0134]: the ints from `a` up to `b`, excluded, are `range(a, b)`
+  --> foreign/loops.iki:15:12
+   |
+15 | for (i in 0..<3) { io::println(i); }
+   |            ^^^ not an operator of Ikizama
+   |
+   = fix: write `range(a, b)`
+   |
+15 - for (i in 0..<3) { io::println(i); }
+15 + for (i in range(0, 3)) { io::println(i); }
+
+error[E0132]: a variable is declared with its type after the name: `var i : int`
+  --> foreign/loops.iki:16:6
+   |
+16 | for (int i = 0; i < 3; i++) { io::println(i); }
+   |      ^^^^^ the type comes after the name
+   |
+   = fix: write `var i : int`
+   |
+16 - for (int i = 0; i < 3; i++) { io::println(i); }
+16 + for (var i : int = 0; i < 3; i++) { io::println(i); }
+
+error[E0134]: a variable is incremented with `x += 1`: there is no `++`
+  --> foreign/loops.iki:16:25
+   |
+16 | for (int i = 0; i < 3; i++) { io::println(i); }
+   |                         ^^ not an operator of Ikizama
+   |
+   = fix: write `+= 1`
+   |
+16 - for (int i = 0; i < 3; i++) { io::println(i); }
+16 + for (int i = 0; i < 3; i += 1) { io::println(i); }
+
+error[E0132]: a variable is declared with `var`, not with `let`
+  --> foreign/loops.iki:17:6
+   |
+17 | for (let i = 0; i < 3; ++i) { io::println(i); }
+   |      ^^^ a keyword of another language
+   |
+   = fix: change to `var`
+   |
+17 - for (let i = 0; i < 3; ++i) { io::println(i); }
+17 + for (var i = 0; i < 3; ++i) { io::println(i); }
+
+error[E0134]: a variable is incremented with `x += 1`: there is no `++`
+  --> foreign/loops.iki:17:24
+   |
+17 | for (let i = 0; i < 3; ++i) { io::println(i); }
+   |                        ^^ not an operator of Ikizama
+   |
+   = fix: write `+= 1`
+   |
+17 - for (let i = 0; i < 3; ++i) { io::println(i); }
+17 + for (let i = 0; i < 3; i += 1) { io::println(i); }
+
+error[E0132]: a variable is declared with `var`: `var i = ...;`
+  --> foreign/loops.iki:18:8
+   |
+18 | for (i := 0; i < 3; i++) { io::println(i); }
+   |        ^^ not an operator of Ikizama
+   |
+   = fix: declare it with `var`
+   |
+18 - for (i := 0; i < 3; i++) { io::println(i); }
+18 + for (var i = 0; i < 3; i++) { io::println(i); }
+
+error[E0134]: a variable is incremented with `x += 1`: there is no `++`
+  --> foreign/loops.iki:18:22
+   |
+18 | for (i := 0; i < 3; i++) { io::println(i); }
+   |                      ^^ not an operator of Ikizama
+   |
+   = fix: write `+= 1`
+   |
+18 - for (i := 0; i < 3; i++) { io::println(i); }
+18 + for (i := 0; i < 3; i += 1) { io::println(i); }
+
+error[E0133]: a label starts with `@`: `@outer:`
+  --> foreign/loops.iki:19:1
+   |
+19 | outer: for (x in xs) { break outer; }
+   | ^^^^^ a label
+   |
+   = fix: write `@outer`
+   |
+19 - outer: for (x in xs) { break outer; }
+19 + @outer: for (x in xs) { break outer; }
+
+error[E0133]: a label starts with `@`: `@outer`
+  --> foreign/loops.iki:19:30
+   |
+19 | outer: for (x in xs) { break outer; }
+   |                              ^^^^^ a label
+   |
+   = fix: write `@outer`
+   |
+19 - outer: for (x in xs) { break outer; }
+19 + outer: for (x in xs) { break @outer; }
+
+error: could not compile `foreign/loops.iki` due to 20 previous errors

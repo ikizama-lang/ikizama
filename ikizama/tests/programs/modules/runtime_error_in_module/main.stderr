@@ -1,0 +1,10 @@
+error[E0500]: integer division by 0
+ --> math.iki:2:12
+  |
+2 |     return a / b;
+  |            ^^^^^
+  |
+  = note: stack trace (innermost call first):
+            at divide (math.iki:2)
+            at average (math.iki:5)
+            at <script> (modules/runtime_error_in_module/main.iki:7)

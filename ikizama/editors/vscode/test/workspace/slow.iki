@@ -1,0 +1,13 @@
+import io;
+import time;
+
+fun busy(n : int) : int {
+    var total = 0;
+    for (i in range(0, n)) {
+        total = (total + i * 7) % 1000;
+    }
+    return total;
+}
+
+io::println(busy(300000));
+time::sleep(time::Duration::milliseconds(20));

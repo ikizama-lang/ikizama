@@ -1,0 +1,45 @@
+// Signals with no, one and more values; handlers that take less; changes of properties.
+// expect-output: empty\n
+// expect-output: one a\n
+// expect-output: one again\n
+// expect-output: two 1 b\n
+// expect-output: two 2 c\n
+// expect-output: two 3 d\n
+// expect-output: function 3d\n
+// expect-output: seen 6\n
+// expect-output: level 4\n
+// expect-output: width\n
+// expect-output: shown: Item [Item #source]\n
+import io;
+import ui;
+
+component Source : ui::Item {
+    property level : int = 0;
+    signal empty();
+    signal one(value : string);
+    signal two(x : int, y : string);
+    fun fire() { empty(); one("a"); two(1, "b"); two(y: "c", x: 2); }
+}
+
+export component Target : ui::Item {
+    property seen : int = 0;
+    Source {
+        id: source;
+        onEmpty { io::println("empty"); }
+        onOne(v) { io::println($"one {v}"); }
+        onOne { io::println("one again"); }
+        onTwo(x, y) { io::println($"two {x} {y}"); }
+        onTwo(x : int) { seen += x; }
+        onLevelChanged(now) { io::println($"level {now}"); }
+        onWidthChanged { io::println("width"); }
+    }
+    onSeenChanged(n) { io::println($"seen {n}"); }
+    onCompleted {
+        source.fire();
+        source.two.connect((v) => io::println($"function {v.0}{v.1}"));
+        this.source.two(3, "d");
+        source.level = 4;
+        source.width = 2.0;
+        ui::settle();
+    }
+}

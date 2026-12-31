@@ -1,0 +1,8 @@
+// expect-error: runtime 8:12 E0505 take: the count -1 is negative
+// expect-trace: <script>:8
+// T43: take() needs a count of 0 or more.
+fun values() : generator<int> {
+    yield 1;
+}
+
+const _g = values().take(-1);

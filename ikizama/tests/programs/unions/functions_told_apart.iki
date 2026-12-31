@@ -1,0 +1,35 @@
+// expect-output: 20\n3\n(int) -> int\n(string) -> string\n(int) -> int\n3\n7\n
+// T32b: functions of different types in one union. A generic function used as two types gives two values.
+import io;
+import strings;
+use io::println;
+
+fun apply(f : ((int) -> int) | ((string) -> int)) : int {
+    if (f is (int) -> int) {
+        return f(10);
+    }
+    return f("abc");
+}
+
+fun id<T>(x : T) : T {
+    return x;
+}
+
+println(apply((n : int) => n * 2));
+println(apply((s : string) => s.length()));
+const g : (int) -> int = id;
+const h : (string) -> string = id;
+var fs : ((int) -> int) | ((string) -> string) = g;
+println(typeof(fs));
+fs = h;
+println(typeof(fs));
+fs = g;
+println(typeof(fs));
+println(apply(strings::length));
+class Counter {
+    public var n : int = 7;
+    fun get(_x : string) : int {
+        return this.n;
+    }
+}
+println(apply(Counter().get));

@@ -1,0 +1,4 @@
+// expect-error: compile 4:15 E0500 integer division by 0
+
+import io; use io::println; println(('never printed: the program does not compile'));
+var x : int = (40 + 2) / (3 - 3);

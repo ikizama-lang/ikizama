@@ -1,0 +1,6 @@
+// expect-error: parse 4:22 E0120 an abstract method cannot have a body
+// T34: an abstract method with a body, a method without one (E0120).
+abstract class A {
+    abstract fun f() { }
+    fun g();
+}

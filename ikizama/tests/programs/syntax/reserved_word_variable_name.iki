@@ -1,0 +1,16 @@
+// expect-error: parse 5:5 E0100 expected variable name, found reserved word `async`
+
+// T55: the words reserved for a future version of the language cannot be names, even if they mean nothing yet.
+
+var async = 1;
+var await = 1;
+var interface = 1;
+var trait = 1;
+var impl = 1;
+var defer = 1;
+var operator = 1;
+var macro = 1;
+const type = 1;
+const module = 1;
+const where = 1;
+const struct = 1;

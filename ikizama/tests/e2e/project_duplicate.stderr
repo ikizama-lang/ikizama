@@ -1,0 +1,9 @@
+error[E0801]: two targets of the project have the name `app`
+ --> project.iki:5:1
+  |
+5 | build::project(name: "duplicate", targets: [one, two]);
+  | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |
+  = note: stack trace (innermost call first):
+            at build::project (native)
+            at <script> (project.iki:5)

@@ -1,0 +1,129 @@
+// The theme of the controls (U20): the page of the example in every appearance, changed while the application runs, the
+// buttons with the mouse and the keyboard.
+import ui;
+import controls;
+import "../../examples/theme.ikui" as page;
+
+use controls::theme;
+use ui::test::click;
+use ui::test::has;
+use ui::test::pressKey;
+use ui::test::text;
+
+page::ThemePage();
+
+const appearance = ui::appearance();
+
+#[test]
+fun light() {
+    assert(!appearance.dark);
+    ui::test::checkLayout();
+    ui::test::snapshot("light");
+}
+
+#[test]
+fun dark() {
+    click("Button \"Dark\"");
+    assert(appearance.dark && theme.dark);
+    assert(text("#shown") == "Dark, normal");
+    pressKey("Tab");
+    ui::test::checkLayout();
+    ui::test::snapshot("dark");
+}
+
+#[test]
+fun compact() {
+    click("Button \"Compact\"");
+    assert(theme.controlHeight == 26.0);
+    ui::test::checkLayout();
+    ui::test::snapshot("compact");
+}
+
+#[test]
+fun touch() {
+    ui::test::resize(720.0, 760.0);
+    click("Button \"Touch\"");
+    assert(ui::test::find("#save").height == 44.0);
+    ui::test::checkLayout();
+    ui::test::snapshot("touch");
+}
+
+#[test]
+fun highContrast() {
+    appearance.highContrast = true;
+    appearance.scheme = ui::ColorScheme::Dark;
+    ui::test::settle();
+    assert(theme.text.contrast(theme.background) == 21.0);
+    ui::test::checkLayout();
+    ui::test::snapshot("high_contrast");
+}
+
+#[test]
+fun anotherTheme() {
+    click("Button \"Paper theme\"");
+    assert(theme.radius == 2.0);
+    // It follows the appearance like the default one.
+    click("Button \"Dark\"");
+    ui::test::snapshot("paper_dark");
+    click("Button \"Default theme\"");
+    assert(theme.radius == 6.0);
+}
+
+#[test]
+fun accent() {
+    const before = theme.accent;
+    appearance.accent = ui::color("#facc15");
+    ui::test::settle();
+    assert(theme.accent == ui::color("#facc15"));
+    // A light accent: its text is dark, as a text it is darker.
+    assert(theme.textOnAccent == ui::color("#111114"));
+    assert(theme.accentText.contrast(theme.background) >= 4.5);
+    appearance.accent = none;
+    assert(theme.accent == before);
+}
+
+#[test]
+fun readableColors() {
+    for (accent in ["#5750d9", "#e11d48", "#f97316", "#facc15", "#16a34a", "#0ea5e9", "#111827", "#f5f5f5"]) {
+        for (scheme in [ui::ColorScheme::Light, ui::ColorScheme::Dark]) {
+            appearance.accent = ui::color(accent);
+            appearance.scheme = scheme;
+            assert(theme.textOnAccent.contrast(theme.accent) >= 4.5, accent);
+            for (shade in [theme.background, theme.surface, theme.raised]) {
+                assert(theme.text.contrast(shade) >= 7.0);
+                assert(theme.textMuted.contrast(shade) >= 4.5);
+                assert(theme.borderStrong.contrast(shade) >= 3.0);
+                assert(theme.accentText.contrast(shade) >= 4.5, accent);
+                assert(theme.error.contrast(shade) >= 4.5);
+                assert(theme.warning.contrast(shade) >= 4.5);
+                assert(theme.success.contrast(shade) >= 4.5);
+            }
+        }
+    }
+}
+
+#[test]
+fun buttonWithTheMouse() {
+    click("#save");
+    assert(text("#status") == "Saved 1 times");
+    // A click gives the focus without the ring.
+    assert(has("#save", "focused") && !has("#save", "visible-focus"));
+    ui::test::press("#save");
+    ui::test::snapshot("button_pressed", "#save");
+    ui::test::release();
+}
+
+#[test]
+fun buttonWithTheKeyboard() {
+    ui::test::focus("#save");
+    pressKey("Space");
+    pressKey("Return");
+    assert(text("#status") == "Saved 2 times");
+    pressKey("Tab");
+    assert(has("Button \"Cancel\"", "visible-focus"));
+    pressKey("Space");
+    assert(text("#status") == "Not saved");
+    // The disabled one is not in the chain of Tab.
+    pressKey("Tab");
+    assert(!has("Button \"Nothing to undo\"", "focused"));
+}

@@ -1,0 +1,6 @@
+// expect-error: compile 3:11 E0231 the class `A` extends itself
+// T34: classes that extend each other (E0231).
+class A : C { }
+class B : A { }
+class C : B { }
+class D : D { }

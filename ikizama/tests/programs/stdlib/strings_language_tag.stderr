@@ -1,0 +1,9 @@
+error[E0505]: strings::toUpper: "not a tag!" is not a language tag (e.g. "en", "tr", "ja-JP")
+ --> stdlib/strings_language_tag.iki:4:1
+  |
+4 | strings::toUpper("x", "not a tag!");
+  | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |
+  = note: stack trace (innermost call first):
+            at strings::toUpper (native)
+            at <script> (stdlib/strings_language_tag.iki:4)

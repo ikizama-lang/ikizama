@@ -1,0 +1,34 @@
+// expect-error: compile 6:12 E0401 mismatched types
+// T66: the conversions proposed where a value is given back: a real from a division of ints is to review, an int from a
+// real has two answers, a literal has its own.
+import io;
+fun half(n : int) : real {
+    return n / 2;
+}
+fun size(x : real) : int {
+    return x * 2.0;
+}
+fun wide(n : int) : real {
+    return n;
+}
+fun steps() : generator<real> {
+    const n = 1;
+    yield n;
+}
+class Shape {
+    static const SIDES = 4;
+    var side : int = 1;
+    fun area() : int {
+        return side * SIDES;
+    }
+}
+fun kind(n : int | string | none) {
+    match (n) { int => { } }
+    match (n) {
+        string => { io::println("text"); }
+        none => { }
+    }
+}
+io::println($"{half(1)} {size(1.0)} {wide(1)} {Shape().area()}");
+for (x in steps()) { io::println(x); }
+kind(1);

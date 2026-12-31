@@ -1,0 +1,3 @@
+// expect-error: parse 3:8 E0100 expected `:` after the parameter name, found `)`
+
+fun f(a) { }

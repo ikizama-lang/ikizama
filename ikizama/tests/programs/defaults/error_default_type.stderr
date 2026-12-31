@@ -1,0 +1,11 @@
+error[E0300]: mismatched types
+ --> defaults/error_default_type.iki:4:33
+  |
+4 | fun f(a : int, label : string = a) : string {
+  |                -----            ^ expected `string`, found `int`
+  |                |
+  |                expected due to the type of the parameter
+  |
+  = note: the default value of the parameter `label`
+
+error: could not compile `defaults/error_default_type.iki` due to 1 previous error

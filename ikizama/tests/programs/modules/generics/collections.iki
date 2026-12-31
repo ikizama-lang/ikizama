@@ -1,0 +1,30 @@
+// A module with generic functions.
+
+export fun largest<T : ordered>(items : list<T>) : T {
+    var best = items[0];
+    for (x in items) {
+        if (x > best) {
+            best = x;
+        }
+    }
+    return best;
+}
+
+export namespace lists {
+    fun last<T>(items : list<T>) : T {
+        return items[items.length() - 1];
+    }
+
+    // Insertion sort.
+    fun sorted<T : ordered>(items : list<T>) : list<T> {
+        const result : list<T> = [];
+        for (x in items) {
+            var i = 0;
+            while (i < result.length() and result[i] < x) {
+                i += 1;
+            }
+            result.insert(i, x);
+        }
+        return result;
+    }
+}

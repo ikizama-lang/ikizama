@@ -1,0 +1,17 @@
+// expect-error: compile 7 function `f` cannot be used before the declaration of variable `x`
+// T10: a hoisted function cannot be used before the variables it captures are declared.
+// Each block is one case: the errors do not interfere with each other.
+
+// FunctionSemanticsErrors
+{ fun outer() {
+ f(); // function `f` cannot be used before the declaration of variable `x`
+ var x : int = 1;
+ fun f() { x; }
+} }
+{ {
+ var a : () -> none = f; // function `f` cannot be used before the declaration of variable `x`
+ var x : int = 1;
+ fun f() { x; }
+} }
+{ var x : int = f(); // function `f` cannot be used before the declaration of variable `x`
+fun f() : int { return x; } }

@@ -1,0 +1,36 @@
+// Values, bindings, handlers and children: what runs when; `onCompleted` of the inner objects first.
+// expect-output: given value\n
+// expect-output: part completed 5\n
+// expect-output: given value\n
+// expect-output: ready 5\n
+// expect-output: whole value\n
+// expect-output: given value\n
+// expect-output: given value\n
+// expect-output: first completed 7 5 5\n
+// expect-output: whole completed\n
+// expect-output: ready 9\n
+// expect-output: shown: given value\n
+// expect-output: Item [Item #first "part 5"]\n
+import io;
+import ui;
+
+component Part : ui::Item {
+    property value : int = say("part value", 1);
+    signal ready(value : int);
+    label: $"part {value}";
+    onCompleted { io::println($"part completed {value}"); ready(value); }
+}
+
+export component Whole : ui::Item {
+    property value : int = say("whole value", 7);
+    Part {
+        id: first;
+        value: say("given value", 5);
+        // What the component says when it is complete, with the value given here.
+        onReady(v) { io::println($"ready {v}"); }
+        onCompleted { io::println($"first completed {this.value} {self.value} {first.value}"); }
+    }
+    onCompleted { io::println("whole completed"); first.ready(9); }
+}
+
+fun say(what : string, value : int) : int { io::println(what); return value; }

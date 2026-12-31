@@ -1,0 +1,82 @@
+// expect-output: red\nnot red\n0\n12\n3\n14\n0\n-7\ntrue\ntrue\nfalse\nfalse\nempty\n
+// T32a: `match` on enums and enums with data: values, variants with their fields (by position and by name, fields left
+// out), nested variants, a recursive enum, the narrowing in the arms.
+import io;
+use io::println;
+
+enum Color { Red, Green = 5, Blue }
+
+enum Shape {
+    Empty,
+    Circle(real),
+    Rect { width : real, height : real },
+}
+
+enum Expr {
+    Number(int),
+    Add(Expr, Expr),
+    Mul(Expr, Expr),
+    Neg(Expr),
+}
+
+fun name(c : Color) : string {
+    return match (c) {
+        Color::Red => "red",
+        Color::Green | Color::Blue => "not red",
+    };
+}
+
+fun area(s : Shape) : real {
+    return match (s) {
+        Shape::Empty => 0.0,
+        Shape::Circle(r) => 3.0 * r * r,
+        Shape::Rect { width, height: h } => width * h,
+    };
+}
+
+fun eval(e : Expr) : int {
+    return match (e) {
+        Expr::Number(n) => n,
+        Expr::Add(a, b) => eval(a) + eval(b),
+        Expr::Mul(Expr::Number(0), _) | Expr::Mul(_, Expr::Number(0)) => 0,
+        Expr::Mul(a, b) => eval(a) * eval(b),
+        Expr::Neg(Expr::Neg(inner)) => eval(inner),
+        Expr::Neg(inner) => -eval(inner),
+    };
+}
+
+fun wide(s : Shape) : bool {
+    match (s) {
+        Shape::Rect { width } if width > 2.0 => {
+            return true;
+        }
+        Shape::Rect => {
+            // Narrowed: the fields of the variant.
+            return s.width > s.height;
+        }
+        _ => {
+            return false;
+        }
+    }
+}
+
+println(name(Color::Red));
+println(name(Color::Blue));
+println(area(Shape::Empty));
+println(area(Shape::Circle(2.0)));
+println(area(Shape::Rect(width: 2.0, height: 1.5)));
+const e = Expr::Add(Expr::Number(2), Expr::Mul(Expr::Number(3), Expr::Neg(Expr::Neg(Expr::Number(4)))));
+println(eval(e));
+println(eval(Expr::Mul(Expr::Number(0), e)));
+println(eval(Expr::Neg(Expr::Number(7))));
+println(wide(Shape::Rect(width: 3.0, height: 5.0)));
+println(wide(Shape::Rect(width: 2.0, height: 1.0)));
+println(wide(Shape::Rect(width: 1.0, height: 2.0)));
+println(wide(Shape::Circle(9.0)));
+// A variant without data in a union with other types.
+const maybe : Shape | int = Shape::Empty;
+println(match (maybe) {
+    Shape::Empty => "empty",
+    Shape => "a shape",
+    int => "an int",
+});

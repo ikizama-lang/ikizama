@@ -1,0 +1,22 @@
+// expect-value: true
+// expect-output: 2\n2\nfalse\n
+// Instances are shared by reference; `==` compares the identity.
+import io;
+use io::println;
+
+class Box {
+    public var value : int;
+}
+
+const a = Box();
+const b = a;
+b.value = 2;
+println(a.value);
+fun set(box : Box, value : int) {
+    box.value = value;
+}
+const c = Box();
+set(c, 2);
+println(c.value);
+println(a == c);
+a == b and a != c;

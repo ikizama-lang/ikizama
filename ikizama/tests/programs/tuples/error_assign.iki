@@ -1,0 +1,8 @@
+// expect-error: compile 6:2 E0206 cannot assign to constant `k`
+// T62: `(a, b) = value` assigns variables of the right types.
+const k = 1;
+var m = 2;
+var s = "s";
+(k, m) = (3, 4);
+(m, s) = (1, 2);
+(m, undefined) = (1, 2);

@@ -1,0 +1,9 @@
+error[E0505]: math::Random.nextInt: the lower bound 6 is greater than the upper bound 1
+ --> stdlib/math_random_bounds.iki:5:1
+  |
+5 | rng.nextInt(6, 1);
+  | ^^^^^^^^^^^^^^^^^
+  |
+  = note: stack trace (innermost call first):
+            at math::Random::nextInt (native)
+            at <script> (stdlib/math_random_bounds.iki:5)

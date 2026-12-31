@@ -1,0 +1,44 @@
+// expect-output: 25\n42\n20\nevaluated 2 times\na1true\n7\n
+// T41: `x op= v` is `x = x op v`, with the target (the object of a field, the container and the index of an element)
+// evaluated once.
+import io;
+use io::println;
+
+var x = 10;
+x += 5;
+x -= 1;
+x *= 2;
+x /= 4;
+x %= 4;
+x <<= 3;
+x |= 1;
+println(x);
+
+class Counter {
+    public var value : int = 1;
+}
+var calls = 0;
+fun get(c : Counter) : Counter {
+    calls += 1;
+    return c;
+}
+fun at(i : int) : int {
+    calls += 1;
+    return i;
+}
+const counter = Counter();
+get(counter).value += 41;
+println(counter.value);
+const items = [1, 2, 3];
+items[at(1)] *= 10;
+println(items[1]);
+println("evaluated " + calls + " times");
+
+var text = "a";
+text += 1;
+text += true;
+println(text);
+
+// The value of a compound assignment is the new value.
+var y = 3;
+println(y += 4);

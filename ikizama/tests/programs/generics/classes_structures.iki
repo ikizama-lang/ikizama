@@ -1,0 +1,94 @@
+// expect-output: 2\nb\na\n-\n2\ntrue\nWrapper(item: "x")\n3\n3.5\n42\n
+// T35: data structures written as generic classes: a stack of linked nodes, a pair with a constrained key; the
+// constraints of the classes and their operators with type parameters.
+import io;
+use io::println;
+
+class Node<T> {
+    public var value : T;
+    public var next : Node<T>? = none;
+    fun init(value : T) {
+        this.value = value;
+    }
+}
+
+class Stack<T> {
+    var top : Node<T>? = none;
+    var size : int = 0;
+    fun push(value : T) {
+        const node = Node(value);
+        node.next = this.top;
+        this.top = node;
+        this.size += 1;
+    }
+    fun pop() : T? {
+        const top = this.top;
+        if (top is none) {
+            return none;
+        }
+        this.top = top.next;
+        this.size -= 1;
+        return top.value;
+    }
+    fun count() : int {
+        return this.size;
+    }
+}
+
+const stack = Stack<string>();
+stack.push("a");
+stack.push("b");
+println(stack.count());
+println(stack.pop() ?? "-");
+println(stack.pop() ?? "-");
+println(stack.pop() ?? "-");
+
+class Pair<K : key, V> {
+    public var key : K;
+    public var value : V;
+    fun init(key : K, value : V) {
+        this.key = key;
+        this.value = value;
+    }
+    fun toMap() : map<K, V> {
+        return {this.key: this.value};
+    }
+}
+println(Pair("a", [1, 2]).toMap()["a"][1]);
+
+#[derive(equatable, printable)]
+class Wrapper<T : equatable + printable> {
+    public var item : T;
+    fun init(item : T) {
+        this.item = item;
+    }
+}
+println(Wrapper(1) == Wrapper(1));
+println(Wrapper("x"));
+
+#[implements(add)]
+class Vector<T : numeric> {
+    public var x : T;
+    fun init(x : T) {
+        this.x = x;
+    }
+    fun add(other : Vector<T>) : Vector<T> {
+        return Vector(this.x + other.x);
+    }
+}
+println((Vector(1) + Vector(2)).x);
+fun sum<U : add>(a : U, b : U) : U {
+    return a + b;
+}
+println(sum(Vector(1.5), Vector(2.0)).x);
+
+class Lazy<T> {
+    var make : () -> T;
+    fun init(make : () -> T) {
+        this.make = make;
+    }
+    fun get() : T {
+        return this.make();
+    }
+}
+println(Lazy(() => 42).get());

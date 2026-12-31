@@ -1,0 +1,28 @@
+error[E0324]: `list<int>` is not ordered: it cannot be the type parameter `T` of `max`
+  --> generics/error_constraint.iki:12:20
+   |
+12 | const _lists = max([1], [2]);
+   |                    ^^^ `T` is `list<int>` here
+   |
+   = note: `max` declares `T : ordered`
+   = note: `ordered` types are compared with `<`, `<=`, `>` and `>=`: `int`, `real`, `string` and the enums
+
+error[E0324]: `bool` is not ordered: it cannot be the type parameter `T` of `max`
+  --> generics/error_constraint.iki:13:19
+   |
+13 | const _flags = max<bool>(true, false);
+   |                   ^^^^^^ `T` is `bool` here
+   |
+   = note: `max` declares `T : ordered`
+   = note: `ordered` types are compared with `<`, `<=`, `>` and `>=`: `int`, `real`, `string` and the enums
+
+error[E0324]: `(int) -> none` is not equatable: it cannot be the type parameter `T` of `same`
+  --> generics/error_constraint.iki:17:25
+   |
+17 | const _functions = same(noop, noop);
+   |                         ^^^^ `T` is `(int) -> none` here
+   |
+   = note: `same` declares `T : equatable`
+   = note: `equatable` types are compared with `==` and `!=`: every type but the function types
+
+error: could not compile `generics/error_constraint.iki` due to 3 previous errors

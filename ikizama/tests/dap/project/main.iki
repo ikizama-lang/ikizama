@@ -1,0 +1,5 @@
+import io;
+import shapes;
+
+io::println(shapes::square(3));
+io::println(shapes::half(1, 0));

@@ -1,0 +1,91 @@
+// expect-output: join: \"a/b/c.txt\"\n
+// expect-output: join slash: \"a/b/c.txt\"\n
+// expect-output: join absolute: \"/etc/x\"\n
+// expect-output: join empty base: \"x\"\n
+// expect-output: join empty path: \"a\"\n
+// expect-output: join list: \"a/b/c\"\n
+// expect-output: join list empty: \"\"\n
+// expect-output: dirname: \"a/b\"\n
+// expect-output: dirname name: \".\"\n
+// expect-output: dirname root: \"/\"\n
+// expect-output: dirname top: \"/\"\n
+// expect-output: dirname slashes: \"a\"\n
+// expect-output: dirname empty: \".\"\n
+// expect-output: basename: \"c.txt\"\n
+// expect-output: basename slash: \"b\"\n
+// expect-output: basename root: \"\"\n
+// expect-output: extension: \".gz\"\n
+// expect-output: extension none: \"\"\n
+// expect-output: extension dotfile: \"\"\n
+// expect-output: extension dot: \".\"\n
+// expect-output: stem: \"c.tar\"\n
+// expect-output: stem dotfile: \".profile\"\n
+// expect-output: withExtension: \"a/notes.html\"\n
+// expect-output: withExtension dot: \"a/notes.txt\"\n
+// expect-output: withExtension remove: \"notes\"\n
+// expect-output: normalize: \"/a/c/d\"\n
+// expect-output: normalize relative: \"../../b\"\n
+// expect-output: normalize above root: \"/x\"\n
+// expect-output: normalize empty: \".\"\n
+// expect-output: normalize dot: \".\"\n
+// expect-output: true\n
+// expect-output: false\n
+// expect-output: false\n
+// expect-output: /|usr|lib|x\n
+// expect-output: a|b\n
+// expect-output: docs\n
+// expect-output: toAbsolute: \"/home/a/c/d.txt\"\n
+// expect-output: toAbsolute absolute: \"/x/z\"\n
+// expect-output: toAbsolute above: \"/b\"\n
+// expect-output: toAbsolute current absolute: \"/etc\"\n
+// The module `path` (T44b): paths as text, without the disk. `/` separates the elements on every platform.
+import io;
+import path;
+
+fun show(label : string, value : string) {
+    io::println($"{label}: \"{value}\"");
+}
+
+show("join", path::join("a/b", "c.txt"));
+show("join slash", path::join("a/b/", "c.txt"));
+show("join absolute", path::join("a/b", "/etc/x"));
+show("join empty base", path::join("", "x"));
+show("join empty path", path::join("a", ""));
+show("join list", path::join(["a", "b", "c"]));
+const noParts : list<string> = [];
+show("join list empty", path::join(noParts));
+show("dirname", path::dirname("a/b/c.txt"));
+show("dirname name", path::dirname("c.txt"));
+show("dirname root", path::dirname("/"));
+show("dirname top", path::dirname("/a"));
+show("dirname slashes", path::dirname("a//b//"));
+show("dirname empty", path::dirname(""));
+show("basename", path::basename("a/b/c.txt"));
+show("basename slash", path::basename("a/b/"));
+show("basename root", path::basename("/"));
+show("extension", path::extension("a/b/c.tar.gz"));
+show("extension none", path::extension("a.d/README"));
+show("extension dotfile", path::extension(".profile"));
+show("extension dot", path::extension("name."));
+show("stem", path::stem("a/c.tar.gz"));
+show("stem dotfile", path::stem(".profile"));
+show("withExtension", path::withExtension("a/notes.md", "html"));
+show("withExtension dot", path::withExtension("a/notes", ".txt"));
+show("withExtension remove", path::withExtension("notes.md", ""));
+show("normalize", path::normalize("/a/./b/../c//d/"));
+show("normalize relative", path::normalize("../a/../../b/./"));
+show("normalize above root", path::normalize("/../x"));
+show("normalize empty", path::normalize(""));
+show("normalize dot", path::normalize("a/.."));
+io::println(path::isAbsolute("/a"));
+io::println(path::isAbsolute("a/b"));
+io::println(path::isAbsolute(""));
+io::println(path::elements("/usr//lib/x").join("|"));
+io::println(path::elements("a/b").join("|"));
+const file = "docs/guide.md";
+io::println(path::basename(path::dirname(file)));
+show("toAbsolute", path::toAbsolute("./c/d.txt", "/home/a/"));
+show("toAbsolute absolute", path::toAbsolute("/x/y/../z", "/home/a"));
+show("toAbsolute above", path::toAbsolute("../../../b", "/home/a"));
+const current = path::toAbsolute("/etc/");
+show("toAbsolute current absolute", if (current is error) current.code else current);

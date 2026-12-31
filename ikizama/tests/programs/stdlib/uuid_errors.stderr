@@ -1,0 +1,21 @@
+error[E0307]: no overload of function `uuid::v5` takes the arguments `(string)`
+ --> stdlib/uuid_errors.iki:6:1
+  |
+6 | uuid::v5("tea");
+  | ^^^^^^^^^^^^^^^ no matching overload
+  |
+  = note: the overloads of `uuid::v5` are:
+            `(uuid::Uuid, string) -> uuid::Uuid`
+            `(uuid::Namespace, string) -> uuid::Uuid`
+            `(uuid::Uuid, bytes) -> uuid::Uuid`
+            `(uuid::Namespace, bytes) -> uuid::Uuid`
+
+error[E0251]: cannot assign to the read-only property `version`
+ --> stdlib/uuid_errors.iki:7:4
+  |
+7 | id.version = 4;
+  |    ^^^^^^^ a read-only property
+  |
+  = note: the property `version` of `uuid::Uuid` is given by the host (the application that runs the script), which does not let the scripts change it
+
+error: could not compile `stdlib/uuid_errors.iki` due to 2 previous errors

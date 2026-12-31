@@ -1,0 +1,6 @@
+// expect-error: runtime 4:11 E0511 the set changed during a loop over it
+// T35: a set (or a deque) changed during a `for` over it is a runtime error, like a list.
+const letters : set<string> = {"a", "b"};
+for (x in letters) {
+    letters.add(x + "!");
+}

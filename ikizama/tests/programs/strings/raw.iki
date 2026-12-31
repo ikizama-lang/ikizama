@@ -1,0 +1,12 @@
+// T57: raw strings, without escapes: `r"..."`, `r'...'`, `r"""..."""`, and interpolated `$r"..."`.
+// expect-output: C:\\dir\\new\nsay "hi"\n\\d+\\.\\d*\n  a\\tb\n2 \\n {}\n
+import io;
+use io::println;
+
+println(r"C:\dir\new");
+println(r'say "hi"');
+println(r"""
+    \d+\.\d*
+      a\tb
+    """);
+println($r"{1 + 1} \n {{}}");

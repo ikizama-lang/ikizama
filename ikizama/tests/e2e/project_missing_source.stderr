@@ -1,0 +1,9 @@
+error[E0800]: the source `src/app.iki` of `app` is not a file of the project
+ --> project.iki:3:13
+  |
+3 | const app = build::executable(name: "app", main: "src/app.iki");
+  |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |
+  = note: stack trace (innermost call first):
+            at build::executable (native)
+            at <script> (project.iki:3)

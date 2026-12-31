@@ -1,0 +1,12 @@
+// T84: the names of the types of other languages.
+var a : real = 1.0;
+var b : bool = true;
+var c : string = "a";
+var d : list<int> = [1];
+var e : map<string, real> = {"a": 1.5};
+var f : int | none = none;
+fun g(x : int) : none { }
+const h : list<list<string>> = [["a"]];
+
+// expect-error: compile 2:9 E0200 undefined type `float`
+// expect-fixed: safe

@@ -1,0 +1,9 @@
+error[E0505]: strings::parseReal: "1.5x" is not a number
+ --> stdlib/strings_parse_real_invalid.iki:6:1
+  |
+6 | strings::parseReal("1.5x");
+  | ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |
+  = note: stack trace (innermost call first):
+            at strings::parseReal (native)
+            at <script> (stdlib/strings_parse_real_invalid.iki:6)

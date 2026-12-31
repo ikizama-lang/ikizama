@@ -1,0 +1,15 @@
+// expect-output: 90\n7\n1\n3\n4\nnone\nnone\n
+// T09: `return` from every kind of statement; a function without a value gives `none`.
+// Each block is one case; its last expression is printed.
+// compile-flags: -A W0007
+import io;
+use io::println;
+
+// Returns
+{ fun f(x : int) : int { if (x > 0) { return 1; } elif (x < 0) { return -1; } else { return 0; } } println(f(5) * 100 + f(-5) * 10 + f(0)); }
+{ fun f() : int { { return 7; } } println(f()); }
+{ fun f() : int { while (true) { return 1; } return 2; } println(f()); }
+{ fun f() : int { while (true) { return 3; } } println(f()); }
+{ fun f() : int { for (;;) { return 4; } } println(f()); }
+{ fun f() { var a : int = 1; var b : int = 2; } println(f()); }
+{ fun f() { return none; } println(f()); }

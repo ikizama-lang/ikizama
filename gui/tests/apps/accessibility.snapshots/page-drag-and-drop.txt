@@ -1,0 +1,49 @@
+window "Gallery" [0,0 940x720]
+  tablist #pages [20,8 680x36] value="Drag and drop"
+    tab "Buttons" [-296.56,8 79.38x36] offscreen
+    tab "Choices" [-217.18,8 82.52x36] offscreen
+    tab "Values" [-134.67,8 72.84x36] offscreen
+    tab "Fields" [-61.83,8 67.72x36] offscreen
+    tab "Containers" [5.9,8 101.06x36]
+    tab "Lists" [106.95,8 59.17x36]
+    tab "Texts" [166.12,8 64.2x36]
+    tab "Images" [230.31,8 76.64x36]
+    tab "Motion" [306.95,8 74.4x36]
+    tab "Dialogs" [381.35,8 77.78x36]
+    tab "Menus" [459.13,8 73.38x36]
+    tab "Drag and drop" [532.52,8 123.48x36] focused selected
+    tab "Desktop" [656,8 83.43x36]
+    button #previous "Previous tabs" [20,8 26x35]
+    button #next "Next tabs" [674,8 26x35]
+  group "Lists" [20,64 680x209.88]
+    list #todo "To do" [36,107.36 316x128] rows=3
+      listitem "Write the report" [36,107.36 302x32] 1/3
+      listitem "Call the bank" [36,139.36 302x32] 2/3
+      listitem "Buy coffee" [36,171.36 302x32] 3/3
+    list #done "Done" [368,107.36 316x128] rows=1
+      listitem "Water the plants" [368,107.36 302x32] 1/1
+    label "Drag a row to another place, or to the other list (with Ctrl…" [36,243.36 648x14.52]
+  group "An item dragged" [20,289.88 680x115.36]
+    button #parcel "Parcel" [36,345.24 93.45x32]
+    label #boxTold "Delivered: 0" [195.76,352.77 79.38x16.94]
+  group "From other applications" [20,421.24 680x145.88]
+    label #droppedTold "Nothing dropped yet" [44,488.13 632x16.94]
+    label "Drop files from the file manager, or a text from another app…" [36,536.6 648x14.52]
+  heading "Appearance" [736,16 118.75x24.2]
+  label "Scheme" [736,56.2 46.15x14.52]
+  radio #light "Light" [736,78.72 58.75x32] checked
+  radio #dark "Dark" [736,110.72 57.14x32]
+  label "Density" [736,158.72 42.89x14.52]
+  radio "Compact" [736,181.24 86.03x32]
+  radio "Normal" [736,213.24 73.95x32] checked
+  radio "Touch" [736,245.24 66.89x32]
+  label "Accent" [736,293.24 40x14.52]
+  button #accent0 "Indigo" [736,315.76 26x26] checked
+  button #accent1 "Blue" [766,315.76 26x26]
+  button #accent2 "Teal" [796,315.76 26x26]
+  button #accent3 "Green" [826,315.76 26x26]
+  button #accent4 "Amber" [856,315.76 26x26]
+  button #accent5 "Rose" [886,315.76 26x26]
+  switch #paper "Paper theme" [736,357.76 124.59x32]
+  switch #contrast "High contrast" [736,397.76 129.34x32]
+  switch #mirror "Right to left" [736,437.76 115.79x32]

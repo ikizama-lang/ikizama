@@ -1,0 +1,15 @@
+call query {"question": "type", "file": "main.iki", "line": 5, "column": 7}
+call query {"question": "references", "file": "geometry.iki", "name": "Rectangle.area"}
+call query {"question": "definition", "file": "main.iki", "name": "geometry::total"}
+call query {"question": "members", "file": "main.iki", "name": "shapes"}
+call query {"question": "symbols", "file": "geometry.iki"}
+call query {"question": "type", "file": "main.iki"}
+call query {"question": "type", "file": "main.iki", "line": 5}
+call query {"question": "definition", "file": "main.iki", "name": "nothing"}
+call query {"question": "why", "file": "main.iki"}
+call outline {"target": "geometry.iki"}
+call outline {"target": "hash"}
+call query {"question": "symbols", "file": "main.iki", "name": "shapes"}
+call query {"question": "visible", "file": "main.iki", "name": "shapes"}
+call outline {"target": "--help"}
+call outline {"target": "missing.iki"}

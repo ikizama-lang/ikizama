@@ -1,0 +1,163 @@
+// expect-output: xs[K(3)] = 3; add: E0511; remove: E0511; clear: E0511; panic: E0513\n
+// expect-output: xs.contains(K(2)) = true; add: E0511; remove: E0511; clear: E0511; panic: E0513\n
+// expect-output: xs.get(K(2), -1) = 2; add: E0511; remove: E0511; clear: E0511; panic: E0513\n
+// expect-output: xs.get(K(9), -1) = -1; add: E0511; remove: E0511; clear: E0511; panic: E0513\n
+// expect-output: xs.remove(K(3)) = true; add: E0511; remove: E0511; clear: E0511; panic: E0513\n
+// expect-output: xs == other = true; add: false; remove: false; clear: false; assign: false; panic: E0513\n
+// expect-output: other == xs = true; add: E0511; remove: E0511; clear: E0511; assign: false; panic: E0513\n
+// expect-output: xs = {5: 5, 3: 3, 1: 1, 4: 4, 2: 2}; add: {5: 5, 3: 3, 1: 1, 4: 4, 2: 2, 52: 0, 55: 0}; remove: {5: 5, 3: 3, 1: 1, 2: 2}; clear: {5: 5, 3: 3}; assign: {5: 5, 3: 3, 1: 1, 4: 40, 2: 2}; panic: E0513\n
+// expect-output: xs.filter((k, v) => hit(k) + v > 4) = {5: 5, 3: 3, 4: 4}; add: E0511; remove: E0511; clear: E0511; assign: {5: 5, 3: 3, 4: 40}; panic: E0513\n
+// expect-output: xs.mapValues((v) => v + xs.length()) = {5: 10, 3: 8, 1: 6, 4: 9, 2: 7}; add: E0511; remove: E0511; clear: E0511; assign: {5: 10, 3: 8, 1: 6, 4: 45, 2: 7}; panic: E0513\n
+// expect-output: xs.removeIf((k, v) => hit(k) + v > 4) = 3; add: E0511; remove: E0511; clear: E0511; panic: E0513\n
+// expect-output: xs.keys() = [5, 3, 1, 4, 2]; panic: E0513\n
+// expect-output: xs[K(3)] = 30 = done; add: E0511; remove: E0511; clear: E0511; panic: E0513\n
+// expect-output: xs[K(9)] = 90 = done; add: E0511; remove: E0511; clear: E0511; panic: E0513\n
+// expect-output: xs[K(3)] += 1 = done; add: E0511; remove: E0511; clear: E0511; panic: E0513\n
+// expect-output: for (k, _v in xs) ( hit(k); ) = done; add: E0511; remove: E0511; clear: E0511; panic: E0513\n
+// T91: every operation of a map that runs code of the program (a function given to it, or `equals`, `compare`, `hash`
+// and `toString` of the elements) while this code adds, removes, reorders, raises an error, allocates or prints the
+// same container: a result, or an error with its code; never a crash.
+import io;
+
+const ACTIONS = ["nothing", "add", "remove", "clear", "assign", "panic", "allocate", "print"];
+var action = "nothing";
+var calls = 0;
+var busy = false;
+const junk : list<string> = [];
+const xs : map<K, int> = {};
+const other : map<K, int> = {};
+
+// What the code called by the operation does at its second call, and then every three.
+fun mischief() {
+    if (busy) {
+        return;
+    }
+
+    calls += 1;
+
+    if (calls % 3 != 2) {
+        return;
+    }
+
+    busy = true;
+
+    try {
+        match (action) {
+            "add" => { xs[K(50 + calls)] = 0; }
+            "remove" => { xs.remove(K(4)); }
+            "clear" => { xs.clear(); }
+            "assign" => { xs[K(4)] = 40; }
+            "panic" => { panic("mischief"); }
+            "allocate" => { junk.push($"{calls}" + "y".repeat(50)); }
+            "print" => { junk.push($"{xs}"); }
+            _ => {}
+        }
+    } finally {
+        busy = false;
+    }
+}
+
+fun hit(x : K) : int {
+    mischief();
+    return x.n;
+}
+
+#[implements(equatable, ordered, key, printable)]
+class K {
+    public const n : int;
+
+    fun init(n : int) {
+        this.n = n;
+    }
+
+    fun equals(other : K) : bool {
+        mischief();
+        return this.n == other.n;
+    }
+
+    fun compare(other : K) : int {
+        mischief();
+        return this.n - other.n;
+    }
+
+    fun hash() : int {
+        mischief();
+        return this.n % 2;
+    }
+
+    fun toString() : string {
+        mischief();
+        return $"{this.n}";
+    }
+}
+
+for (n in [5, 3, 1, 4, 2]) {
+    other[K(n)] = n;
+}
+
+// A line for the operation: the result when the code does nothing, then the actions with another one.
+fun report(name : string, f : () -> string) {
+    var expected = "";
+    var line = name;
+
+    for (now in ACTIONS) {
+        busy = true;
+        xs.clear();
+
+        for (x, n in other) {
+            xs[x] = n;
+        }
+
+        junk.clear();
+        calls = 0;
+        action = now;
+        busy = false;
+        var text = "";
+
+        try {
+            text = f();
+        } catch (e) {
+            text = e.code;
+        }
+
+        if (now == "nothing") {
+            expected = text;
+            line += $" = {text}";
+        } else if (text != expected) {
+            line += $"; {now}: {text}";
+        }
+    }
+
+    io::println(line);
+}
+
+report("xs[K(3)]", () => $"{xs[K(3)]}");
+report("xs.contains(K(2))", () => $"{xs.contains(K(2))}");
+report("xs.get(K(2), -1)", () => $"{xs.get(K(2), -1)}");
+report("xs.get(K(9), -1)", () => $"{xs.get(K(9), -1)}");
+report("xs.remove(K(3))", () => $"{xs.remove(K(3))}");
+report("xs == other", () => $"{xs == other}");
+report("other == xs", () => $"{other == xs}");
+report("xs", () => $"{xs}");
+report("xs.filter((k, v) => hit(k) + v > 4)", () => $"{xs.filter((k, v) => hit(k) + v > 4)}");
+report("xs.mapValues((v) => v + xs.length())", () => $"{xs.mapValues((v) => v + xs.length())}");
+report("xs.removeIf((k, v) => hit(k) + v > 4)", () => $"{xs.removeIf((k, v) => hit(k) + v > 4)}");
+report("xs.keys()", () => $"{xs.keys()}");
+report("xs[K(3)] = 30", fun () : string {
+    xs[K(3)] = 30;
+    return "done";
+});
+report("xs[K(9)] = 90", fun () : string {
+    xs[K(9)] = 90;
+    return "done";
+});
+report("xs[K(3)] += 1", fun () : string {
+    xs[K(3)] += 1;
+    return "done";
+});
+report("for (k, _v in xs) ( hit(k); )", fun () : string {
+    for (k, _v in xs) {
+        hit(k);
+    }
+    return "done";
+});

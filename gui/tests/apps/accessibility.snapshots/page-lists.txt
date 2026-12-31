@@ -1,0 +1,103 @@
+window "Gallery" [0,0 940x720]
+  tablist #pages [20,8 680x36] value=Lists
+    tab "Buttons" [20,8 79.38x36]
+    tab "Choices" [99.38,8 82.52x36]
+    tab "Values" [181.9,8 72.84x36]
+    tab "Fields" [254.73,8 67.72x36]
+    tab "Containers" [322.46,8 101.06x36]
+    tab "Lists" [423.51,8 59.17x36] focused selected
+    tab "Texts" [482.68,8 64.2x36]
+    tab "Images" [546.87,8 76.64x36]
+    tab "Motion" [623.51,8 74.4x36]
+    tab "Dialogs" [697.91,8 77.78x36]
+    tab "Menus" [775.69,8 73.38x36] offscreen
+    tab "Drag and drop" [849.08,8 123.48x36] offscreen
+    tab "Desktop" [972.56,8 83.43x36] offscreen
+    button #next "Next tabs" [674,8 26x35]
+  group "ListView" [20,64 374.03x345]
+    button #addPlanet "Add" [36,107.36 78.72x32]
+    button #removePlanet "Remove" [122.72,107.36 105.33x32] disabled
+    list #planetList [36,147.36 342.03x245.64] rows=8
+      heading "Rocky" [36,147.36 328.03x22.52]
+      listitem "Mercury 58 million km" [36,169.88 328.03x39.46] 1/8
+      listitem "Venus 108 million km" [36,209.34 328.03x39.46] 2/8
+      listitem "Earth 150 million km" [36,248.8 328.03x39.46] 3/8
+      listitem "Mars 228 million km" [36,288.26 328.03x39.46] 4/8
+      heading "Giants and dwarfs" [36,327.71 328.03x22.52]
+      listitem "Jupiter 778 million km" [36,350.23 328.03x39.46] 5/8
+      listitem "Saturn 1427 million km" [36,389.69 328.03x39.46] 6/8
+      listitem "Uranus 2871 million km" [36,429.15 328.03x39.46] offscreen 7/8
+      listitem "Neptune 4498 million km" [36,468.61 328.03x39.46] offscreen 8/8
+  group "GridView" [410.03,64 289.97x345]
+    label #chosenShade "Shade 3" [426.03,107.36 46.66x14.52]
+    list #shades [426.03,129.88 257.97x263.12] rows=100000
+      listitem "Shade 0" [426.03,129.88 42.39x42] 1/100000
+      listitem "Shade 1" [476.42,129.88 42.39x42] 2/100000
+      listitem "Shade 2" [526.82,129.88 42.39x42] 3/100000
+      listitem "Shade 3" [577.21,129.88 42.39x42] selected 4/100000
+      listitem "Shade 4" [627.61,129.88 42.39x42] 5/100000
+      listitem "Shade 5" [426.03,179.88 42.39x42] 6/100000
+      listitem "Shade 6" [476.42,179.88 42.39x42] 7/100000
+      listitem "Shade 7" [526.82,179.88 42.39x42] 8/100000
+      listitem "Shade 8" [577.21,179.88 42.39x42] 9/100000
+      listitem "Shade 9" [627.61,179.88 42.39x42] 10/100000
+      listitem "Shade 10" [426.03,229.88 42.39x42] 11/100000
+      listitem "Shade 11" [476.42,229.88 42.39x42] 12/100000
+      listitem "Shade 12" [526.82,229.88 42.39x42] 13/100000
+      listitem "Shade 13" [577.21,229.88 42.39x42] 14/100000
+      listitem "Shade 14" [627.61,229.88 42.39x42] 15/100000
+      listitem "Shade 15" [426.03,279.88 42.39x42] 16/100000
+      listitem "Shade 16" [476.42,279.88 42.39x42] 17/100000
+      listitem "Shade 17" [526.82,279.88 42.39x42] 18/100000
+      listitem "Shade 18" [577.21,279.88 42.39x42] 19/100000
+      listitem "Shade 19" [627.61,279.88 42.39x42] 20/100000
+      listitem "Shade 20" [426.03,329.88 42.39x42] 21/100000
+      listitem "Shade 21" [476.42,329.88 42.39x42] 22/100000
+      listitem "Shade 22" [526.82,329.88 42.39x42] 23/100000
+      listitem "Shade 23" [577.21,329.88 42.39x42] 24/100000
+      listitem "Shade 24" [627.61,329.88 42.39x42] 25/100000
+      listitem "Shade 25" [426.03,379.88 42.39x42] 26/100000
+      listitem "Shade 26" [476.42,379.88 42.39x42] 27/100000
+      listitem "Shade 27" [526.82,379.88 42.39x42] 28/100000
+      listitem "Shade 28" [577.21,379.88 42.39x42] 29/100000
+      listitem "Shade 29" [627.61,379.88 42.39x42] 30/100000
+      listitem "Shade 30" [426.03,429.88 42.39x42] offscreen 31/100000
+      listitem "Shade 31" [476.42,429.88 42.39x42] offscreen 32/100000
+      listitem "Shade 32" [526.82,429.88 42.39x42] offscreen 33/100000
+      listitem "Shade 33" [577.21,429.88 42.39x42] offscreen 34/100000
+      listitem "Shade 34" [627.61,429.88 42.39x42] offscreen 35/100000
+  group "TreeView" [20,425 220x275]
+    tree #bodyTree [36,468.36 188x215.64] rows=2
+      treeitem "Rocky" [36,468.36 174x32] collapsed level=1 1/2
+      treeitem "Giants" [36,500.36 174x32] collapsed level=1 2/2
+  group "TableView" [256,425 444x275]
+    table #planetTable [272,468.36 412x215.64] multiselectable rows=8 columns=3
+      columnheader "Name" [272,468.36 168x32] ascending
+      columnheader "Distance" [440,468.36 130x32]
+      columnheader "Moons" [570,468.36 100x32]
+      row "Earth 150 1" [272,500.36 398x28.94] 1/8
+      row "Jupiter 778 95" [272,529.3 398x28.94] 2/8
+      row "Mars 228 2" [272,558.24 398x28.94] 3/8
+      row "Mercury 58 0" [272,587.18 398x28.94] 4/8
+      row "Neptune 4498 16" [272,616.12 398x28.94] 5/8
+      row "Saturn 1427 146" [272,645.06 398x28.94] 6/8
+      row "Uranus 2871 28" [272,674 398x28.94] 7/8
+      row "Venus 108 0" [272,702.94 398x28.94] offscreen 8/8
+  heading "Appearance" [736,16 118.75x24.2]
+  label "Scheme" [736,56.2 46.15x14.52]
+  radio #light "Light" [736,78.72 58.75x32] checked
+  radio #dark "Dark" [736,110.72 57.14x32]
+  label "Density" [736,158.72 42.89x14.52]
+  radio "Compact" [736,181.24 86.03x32]
+  radio "Normal" [736,213.24 73.95x32] checked
+  radio "Touch" [736,245.24 66.89x32]
+  label "Accent" [736,293.24 40x14.52]
+  button #accent0 "Indigo" [736,315.76 26x26] checked
+  button #accent1 "Blue" [766,315.76 26x26]
+  button #accent2 "Teal" [796,315.76 26x26]
+  button #accent3 "Green" [826,315.76 26x26]
+  button #accent4 "Amber" [856,315.76 26x26]
+  button #accent5 "Rose" [886,315.76 26x26]
+  switch #paper "Paper theme" [736,357.76 124.59x32]
+  switch #contrast "High contrast" [736,397.76 129.34x32]
+  switch #mirror "Right to left" [736,437.76 115.79x32]

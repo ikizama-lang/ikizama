@@ -1,0 +1,6 @@
+// A compiled library of the sessions of the debug adapter: compiled by sessiontests.cpp into geo.ikl, with this
+// directory as its source root.
+export fun area(width : real, height : real) : real {
+    const result = width * height;
+    return result;
+}

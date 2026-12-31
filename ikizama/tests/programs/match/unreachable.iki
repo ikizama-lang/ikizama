@@ -1,0 +1,68 @@
+// expect-output: small\nother\n1\nmammal\nmammal\nbird\nanimal\nmixed\nmixed\nother\ndog\nmammal\n
+// T32a: the arms and the alternatives that no value reaches are warnings (W0010); the names of an arm that are never
+// used too (W0001, not for the names that start with `_`). T32c: an arm that tests a subclass after its class, or a
+// tuple type inside one tested before, is never reached.
+import io;
+use io::println;
+
+fun size(n : int | string) : string {
+    return match (n) {
+        1 | 2 | 1 => "small",
+        int => "other",
+        _ => "string",
+        string => "never",
+    };
+}
+
+fun unused(t : (int, int)) : int {
+    return match (t) {
+        (a, _b) => 1,
+    };
+}
+
+class Animal { }
+class Mammal : Animal { }
+class Dog : Mammal { }
+class Bird : Animal { }
+
+fun kind(a : Animal) : string {
+    return match (a) {
+        Mammal => "mammal",
+        Dog => "never",
+        Bird | Dog => "bird",
+        _ => "animal",
+    };
+}
+
+// A subclass before its class: both are reached.
+fun first(a : Animal) : string {
+    return match (a) {
+        Dog => "dog",
+        Mammal => "mammal",
+        _ => "animal",
+    };
+}
+
+typename Pair = (int, int);
+typename Keyed = (int | string, int);
+
+fun pairs(t : (int | string | real, int)) : string {
+    return match (t) {
+        Keyed => "mixed",
+        Pair => "never",
+        _ => "other",
+    };
+}
+
+println(size(1));
+println(size(5));
+println(unused((1, 2)));
+println(kind(Mammal()));
+println(kind(Dog()));
+println(kind(Bird()));
+println(kind(Animal()));
+println(pairs((1, 2)));
+println(pairs(("a", 2)));
+println(pairs((1.5, 2)));
+println(first(Dog()));
+println(first(Mammal()));

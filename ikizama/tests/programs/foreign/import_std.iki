@@ -1,0 +1,5 @@
+import std::io;
+io::println("a");
+
+// expect-error: parse 1:8 E0135 a library is imported with `import io;`
+// expect-fixed: safe

@@ -1,0 +1,17 @@
+export fun mean(values : list<int>) : real {
+    var total = 0;
+
+    for (value in values) {
+        total += value;
+    }
+
+    return total.toReal() / values.length().toReal();
+}
+
+export fun percent(part : int, whole : int) : string {
+    return $"{part.toReal() / whole.toReal() * 100.0:.1}%";
+}
+
+export fun clamp(value : real, low : int, high : int) : real {
+    return if (value < low.toReal()) low.toReal() elif (value > high.toReal()) high.toReal() else value;
+}

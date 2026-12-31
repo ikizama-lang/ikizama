@@ -1,0 +1,15 @@
+// expect-value: 39
+
+fun find(n : int) : int
+{
+    var i : int = 0;
+    while (i < 10) {
+        if (i == n) {
+            return i;
+        }
+        i = i + 1;
+    }
+    return -1;
+}
+
+find(4) * 10 + find(20);

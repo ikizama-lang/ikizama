@@ -1,0 +1,15 @@
+// expect-error: compile 7:15 E0200 undefined variable `missing`
+// compile-flags: -A W0007
+// One error for each real problem (T16c): an expression with an error has the internal Error type, which is
+// compatible with everything, and a variable whose declaration has an error is still declared.
+
+import io; use io::print; fun f(x : int) : int { return x; }
+var a : int = missing + 1;
+var b = missing;
+var c : int = a + b * 2;
+b = 'text';
+print(-b + f(b) + f(a));
+if (b) { print(b); }
+var d : int = f(unknown(1, 2) + 3) + true;
+var e : string = notCallable(f(true));
+print(e + 1);

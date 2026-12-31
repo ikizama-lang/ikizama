@@ -1,0 +1,7 @@
+// T91: the fields with names of a variant are in braces.
+enum Shape {
+    Circle(radius : real),
+    Empty
+}
+
+// expect-error: parse 3:19 E0100 expected `)` to close the fields of the variant, found `:`

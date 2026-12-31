@@ -1,0 +1,43 @@
+export fun shortest(graph : map<string, list<(string, int)>>, from : string, to : string) : (int, list<string>)? {
+    const distances : map<string, int> = {from: 0};
+    const previous : map<string, string> = {};
+    const waiting : heap<(int, string)> = [];
+    waiting.push((0, from));
+
+    while (!waiting.isEmpty()) {
+        const (distance, node) = waiting.pop();
+
+        if (node == to) {
+            return (distance, pathTo(to, previous));
+        }
+
+        if (distance > distances[node]) {
+            continue;
+        }
+
+        for ((next, length) in graph.get(node, [])) {
+            const total = distance + length;
+            const known = distances.getOrNone(next);
+
+            if (known == none or total < known) {
+                distances[next] = total;
+                previous[next] = node;
+                waiting.push((total, next));
+            }
+        }
+    }
+
+    return none;
+}
+
+fun pathTo(node : string, previous : map<string, string>) : list<string> {
+    const path = [node];
+    var before = previous.getOrNone(node);
+
+    while (before != none) {
+        path.push(before);
+        before = previous.getOrNone(before);
+    }
+
+    return path.reversed();
+}

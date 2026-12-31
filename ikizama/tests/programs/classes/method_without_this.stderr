@@ -1,0 +1,13 @@
+error[E0200]: undefined variable `count`
+ --> classes/method_without_this.iki:6:16
+  |
+6 |         return count;
+  |                ^^^^^ not found in this scope
+  |
+  = help: the members of the class are reached through `this`: `this.count`
+  = fix: change to `this.count`
+  |
+6 -         return count;
+6 +         return this.count;
+
+error: could not compile `classes/method_without_this.iki` due to 1 previous error

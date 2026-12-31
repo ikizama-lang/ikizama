@@ -1,0 +1,79 @@
+import io;
+use io::println as p;
+#[deprecated("old")]
+export fun old(a : int, b : string = "x") : int {
+    return a;
+}
+abstract class Shape<T : equatable> : Base<int> {
+    public var name : string;
+    static const ORIGIN = 0;
+    #[test]
+    abstract fun area() : real;
+    public override fun describe(x : int = 1) : string {
+        return $"{name}{x:>5}";
+    }
+}
+enum Option<T> {
+    Some(T),
+    None,
+    Rect { w : real, h : real },
+}
+typename F = (int, list<map<string, int>>) -> int | none;
+fun gen() : generator<int> {
+    yield 1;
+    yield* [2, 3];
+}
+@outer: for (var i = 0; i < 3; i += 1) {
+    for ((a, _) in pairs) {
+        if (a) break @outer;
+        elif (b) {
+            continue;
+        }
+        else {}
+    }
+}
+while (x < 3) {
+    x = x + 1;
+}
+else {
+    p("done");
+}
+try {
+    panic("x");
+}
+catch (e) {
+    p(e.message);
+}
+finally {
+    p("f");
+}
+const (q, r) = divmod(7, 2);
+(q, r) = (r, q);
+var t = typeof(x);
+var o = obj?.field?.call() ?? -1;
+var n = !flag && -x > ~y;
+var l = (x : int) => x * 2;
+var g = fun (x) {
+    return x;
+};
+var v = if (a) 1 elif (b) 2 else 3;
+match (shape) {
+    Shape::Circle(r) if r > 1.0 => p("big"),
+    Shape::Rect { w, h: height } => {
+        p("rect");
+    }
+    (1 | 2) => p("x"),
+    n : int => p(n),
+    _ => {}
+}
+x.y.z[0] = -5;
+m["a"] += 1;
+this.count -= 1;
+super.init(1, 2);
+var b2 = b"\x00ab";
+var s = r"raw\n";
+var big = first<int>([1], 2);
+var q2 = a is list<int>? and !(b is string);
+const mask = 0xFF_ff & ~0b1010 | 0O17;
+const big = 1_000_000;
+const pi2 = 6.283_185;

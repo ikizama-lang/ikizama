@@ -1,0 +1,63 @@
+# A release: started by the push of a tag `v<version>` (RELEASING.md). It checks the tag against the sources, runs the whole CI on
+# that commit and collects its packages in a draft of a GitHub release, which a maintainer reads and publishes by hand.
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: Version and changelog
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check the tag, the version and the changelog
+        run: python3 tools/releasenotes.py "$GITHUB_REF_NAME" > /dev/null
+
+  ci:
+    needs: check
+    uses: ./.github/workflows/ci.yml
+
+  draft:
+    name: Draft of the release
+    needs: ci
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Download the archives of the tools
+        uses: actions/download-artifact@v4
+        with:
+          pattern: tools-*
+          path: packages
+          merge-multiple: true
+
+      - name: Download the extensions of VS Code
+        uses: actions/download-artifact@v4
+        with:
+          pattern: vscode-*
+          path: packages
+          merge-multiple: true
+
+      - name: Count the packages and write their checksums
+        working-directory: packages
+        run: |
+          test "$(ls ikizama-*.tar.gz ikizama-*.zip | wc -l)" = 5
+          test "$(ls ikizama-*.vsix | wc -l)" = 5
+          sha256sum ikizama-* > SHA256SUMS
+          cat SHA256SUMS
+
+      - name: Create the draft
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 tools/releasenotes.py "$GITHUB_REF_NAME" > notes.md
+          gh release create "$GITHUB_REF_NAME" --draft --verify-tag --title "Ikizama ${GITHUB_REF_NAME#v}" \
+            --notes-file notes.md packages/*

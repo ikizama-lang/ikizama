@@ -1,0 +1,191 @@
+// The library of a reader (U23, docs/lists.md): a model of books, made from it the ones found and in order, shown by a list
+// with sections, by a grid and by a table with sortable columns; the rows that are chosen go away with Delete.
+import controls;
+import math;
+import ui;
+
+export class Book {
+    public const title : string;
+    public const author : string;
+    public const year : int;
+    public const pages : int;
+
+    fun init(title : string, author : string, year : int, pages : int) {
+        this.title = title;
+        this.author = author;
+        this.year = year;
+        this.pages = pages;
+    }
+}
+
+// As many books as asked, the same ones every time.
+fun makeBooks(count : int) : list<Book> {
+    const random = math::Random(7);
+    const subjects = ["Garden", "River", "Winter", "Machine", "Letter", "Harbour", "Night", "Map", "Orchard", "Signal"];
+    const kinds = [
+        "The Last",
+        "A Quiet",
+        "Notes on the",
+        "The Other",
+        "Beyond the",
+        "Return to the",
+        "An Early",
+        "The Blue"
+    ];
+    const names = [
+        "Ada Moreau",
+        "Bruno Silva",
+        "Chiara Conti",
+        "Daniel Okafor",
+        "Elif Demir",
+        "Farah Haddad",
+        "Goro Ito"
+    ];
+    return range(0, count).map(
+        (_i) => Book(
+            $"{kinds[random.nextInt(0, kinds.length() - 1)]} {subjects[random.nextInt(0, subjects.length() - 1)]}",
+            names[random.nextInt(0, names.length() - 1)],
+            random.nextInt(1900, 2026),
+            random.nextInt(80, 900)
+        )
+    );
+}
+
+export component Main : controls::Window {
+    public const books : ui::ListModel<Book> = ui::ListModel(makeBooks(5000));
+    property found : ui::Model<Book> = books.filtered((book) => contains(book, search.text));
+    // The list is by author, the table by the column chosen.
+    property byAuthor : ui::Model<Book> = found.sorted((book) => book.title).sorted((book) => book.author);
+    property rows : ui::SortedModel<Book> = found.sorted((book) => book.title);
+
+    title: "Library";
+    width: 760.0;
+    height: 520.0;
+
+    ui::ColumnLayout {
+        anchors.fill: parent;
+        anchors.margins: controls::theme.spacingLarge;
+        spacing: controls::theme.spacing;
+
+        ui::RowLayout {
+            layout.fillWidth: true;
+            spacing: controls::theme.spacing;
+            controls::TextField {
+                id: search;
+                layout.fillWidth: true;
+                placeholder: "Title or author";
+                clearButton: true;
+            }
+            controls::Label { id: count; text: $"{found.count} of {books.count}"; style: controls::TextStyle::Caption; }
+            controls::Button {
+                id: add;
+                text: "Add";
+                icon: "plus";
+                onClicked { books.insert(0, Book("A New Book", "Ada Moreau", 2026, 100)); }
+            }
+        }
+        controls::TabBar { id: views; tabs: ["Authors", "Covers", "Table"]; }
+        ui::StackLayout {
+            layout.fillWidth: true;
+            layout.fillHeight: true;
+            currentIndex: views.currentIndex;
+
+            controls::ListView {
+                id: authors;
+                section: (index) => byAuthor.get(index).author;
+                for (book in byAuthor) {
+                    controls::ListItem {
+                        text: book.title;
+                        detail: $"{book.pages} pages";
+                        icon: "bookmark";
+                        controls::Label { text: $"{book.year}"; style: controls::TextStyle::Caption; }
+                    }
+                }
+                if (byAuthor.count == 0) controls::Label { text: "No book has that."; }
+            }
+            controls::GridView {
+                id: covers;
+                cellWidth: 110.0;
+                cellHeight: 140.0;
+                fillWidth: true;
+                for (book in found) Cover { book: book; }
+            }
+            controls::TableView {
+                id: table;
+                selectionMode: ui::SelectionMode::Multiple;
+                sortColumn: 0;
+                ui::TableColumn { title: "Title"; stretch: 2.0; minimumWidth: 120.0; sortable: true; }
+                ui::TableColumn { title: "Author"; stretch: 1.0; minimumWidth: 100.0; sortable: true; }
+                ui::TableColumn { title: "Year"; width: 80.0; alignment: ui::Alignment::End; sortable: true; }
+                ui::TableColumn { title: "Pages"; width: 80.0; alignment: ui::Alignment::End; sortable: true; }
+                for (book in rows) {
+                    controls::Label { text: book.title; elide: ui::TextElide::End; }
+                    controls::Label { text: book.author; elide: ui::TextElide::End; }
+                    controls::Label { text: $"{book.year}"; }
+                    controls::Label { text: $"{book.pages}"; }
+                }
+                onSorted(column, descending) {
+                    if (column == 0) {
+                        rows.sortBy((book) => book.title, descending);
+                    }
+                    elif (column == 1) {
+                        rows.sortBy((book) => book.author, descending);
+                    }
+                    elif (column == 2) {
+                        rows.sortBy((book) => book.year, descending);
+                    }
+                    else {
+                        rows.sortBy((book) => book.pages, descending);
+                    }
+                }
+                onKeyPressed(event) {
+                    if (event.key == ui::Key::Delete) {
+                        removeSelected();
+                    }
+                    else {
+                        event.ignore();
+                    }
+                }
+            }
+        }
+    }
+
+    // The books of the rows selected leave the model: the views follow.
+    private fun removeSelected() {
+        const chosen = table.selectedIndexes.map((index) => rows.get(index));
+        books.removeWhere((book) => chosen.contains(book));
+    }
+}
+
+fun contains(book : Book, text : string) : bool {
+    const wanted = text.toLower();
+    return book.title.toLower().contains(wanted) || book.author.toLower().contains(wanted);
+}
+
+component Cover : ui::Rectangle {
+    property book : Book = Book("", "", 0, 0);
+
+    radius: 6.0;
+    color: controls::theme.surface.mix(controls::theme.accent, 0.08 + (book.year % 7).toReal() * 0.04);
+    borderWidth: 1.0;
+    borderColor: controls::theme.border;
+
+    controls::Label {
+        anchors.fill: parent;
+        anchors.margins: 10.0;
+        text: book.title;
+        wrap: ui::TextWrap::Word;
+        fontWeight: controls::theme.titleWeight;
+    }
+    controls::Label {
+        anchors.left: parent.left;
+        anchors.right: parent.right;
+        anchors.bottom: parent.bottom;
+        anchors.margins: 10.0;
+        text: book.author;
+        style: controls::TextStyle::Caption;
+        // U28: on the tint of the cover the muted color is too light (4.5:1).
+        color: controls::theme.text;
+        elide: ui::TextElide::End;
+    }
+}

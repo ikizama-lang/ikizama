@@ -1,0 +1,29 @@
+import "solution.iki";
+
+#[test]
+fun firstFifteen() {
+    const expected = [
+        "1",
+        "2",
+        "Fizz",
+        "4",
+        "Buzz",
+        "Fizz",
+        "7",
+        "8",
+        "Fizz",
+        "Buzz",
+        "11",
+        "Fizz",
+        "13",
+        "14",
+        "FizzBuzz",
+    ];
+    assert(solution::fizzbuzz(15) == expected);
+}
+
+#[test]
+fun nothingToCount() {
+    assert(solution::fizzbuzz(0).isEmpty());
+    assert(solution::fizzbuzz(-3).isEmpty());
+}

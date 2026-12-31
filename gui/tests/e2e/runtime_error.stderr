@@ -1,0 +1,8 @@
+error[E0509]: index 2 out of range for a list of length 2
+ --> runtime_error.iki:6:41
+  |
+6 | window.content.add(ui::Rectangle(width: sizes[2], height: 10.0));
+  |                                         ^^^^^^^^
+  |
+  = note: stack trace (innermost call first):
+            at <script> (runtime_error.iki:6)

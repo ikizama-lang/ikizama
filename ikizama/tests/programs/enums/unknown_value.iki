@@ -1,0 +1,4 @@
+// expect-error: compile 4:11 E0207 enum `Color` has no member `Gren`
+// T31: a value that does not exist, with a suggestion.
+enum Color { Red, Green }
+const c = Color::Gren;

@@ -1,0 +1,11 @@
+Usage: wordcount [options] [files...]
+
+Counts the lines, words and characters of files or of the standard input.
+
+Arguments:
+  [files...]       the files to read (the standard input without one)
+
+Options:
+  -l, --lines      print only the number of lines
+  -t, --top <int>  also print the <int> most frequent words
+  -h, --help       print this help

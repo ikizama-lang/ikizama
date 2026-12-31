@@ -1,0 +1,48 @@
+// expect-output: [\"deque<int>\", \"deque<string>\", \"list<int>\"]\n
+// expect-output: [3, 4]\n
+// expect-output: 7\n
+// T91: the analysis and the types at run time, from the mistakes put in the code on purpose that no test noticed.
+import io;
+
+enum Shape {
+    Circle(real),
+    Rect { width : real, height : real }
+}
+
+// The kind of a container is not enough: its elements too.
+fun kind(x : deque<int> | deque<string> | list<int>) : string {
+    if (x is deque<int>) {
+        return "deque<int>";
+    }
+
+    return if (x is deque<string>) "deque<string>" else "list<int>";
+}
+
+const numbers : deque<int> = [1];
+const words : deque<string> = ["a"];
+numbers.push(2);
+words.push("b");
+io::println([kind(numbers), kind(words), kind([1])]);
+
+// What the first arm takes whole is not in the ones after it; a part of it is.
+fun width(shape : Shape) : real {
+    return match (shape) {
+        Shape::Circle(r) => r * 2.0,
+        other => other.width
+    };
+}
+
+io::println([width(Shape::Circle(1.5)), width(Shape::Rect(width: 4.0, height: 1.0))]);
+
+// A parameter with the name of a variable outside is another variable: the one outside is still narrowed.
+var size : int? = none;
+size = 3;
+
+fun grown(size : int) : int {
+    size = size + 1;
+    return size;
+}
+
+if (size != none) {
+    io::println(size + grown(size));
+}

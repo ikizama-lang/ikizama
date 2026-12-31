@@ -1,0 +1,34 @@
+warning[W0002]: unused parameter `x`
+ --> aliases/undefined.iki:4:12
+  |
+4 | fun ignore(x : int) {}
+  |            ^
+  |
+  = help: if this is intentional, prefix it with an underscore: `_x`
+  = fix: prefix it with an underscore (intentionally unused) (to review)
+  |
+4 - fun ignore(x : int) {}
+4 + fun ignore(_x : int) {}
+
+warning[W0001]: unused constant `c`
+ --> aliases/undefined.iki:5:7
+  |
+5 | const c : list<Calback> = [ignore];
+  |       ^
+  |
+  = help: if this is intentional, prefix it with an underscore: `_c`
+  = fix: prefix it with an underscore (intentionally unused) (to review)
+  |
+5 - const c : list<Calback> = [ignore];
+5 + const _c : list<Calback> = [ignore];
+
+error[E0200]: undefined type `Calback`
+ --> aliases/undefined.iki:5:11
+  |
+5 | const c : list<Calback> = [ignore];
+  |           ^^^^^^^^^^^^^ not found in this scope
+  |
+  = note: the types are `none`, `bool`, `int`, `real`, `string`, function types, `list`, `map`, classes, enums and the aliases declared with `typename`
+  = help: did you mean `Callback`?
+
+error: could not compile `aliases/undefined.iki` due to 1 previous error; 2 warnings emitted

@@ -1,0 +1,6 @@
+// expect-error: compile 3:23 E0308 method `format` has several overloads: it can only be called
+// T58: `format` has several overloads, chosen by the arguments of a call.
+const _format = "{0}".format;
+const _text = "{0}".format(3);
+const _wrong = "a".repeat("b");
+const _named = "abc".find("b", start: 1);

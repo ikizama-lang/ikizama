@@ -1,0 +1,21 @@
+error[E0333]: function `build::executable` has no parameter `mian`
+ --> project.iki:3:44
+  |
+3 | const app = build::executable(name: "app", mian: "app.iki");
+  |                                            ^^^^ unknown parameter
+  |
+  = help: a parameter with a similar name exists: `main`
+  = fix: change to `main`
+  |
+3 - const app = build::executable(name: "app", mian: "app.iki");
+3 + const app = build::executable(name: "app", main: "app.iki");
+
+error[E0300]: mismatched types
+ --> project.iki:4:38
+  |
+4 | build::project(name: "app", version: 1, targets: [app]);
+  |                                      ^ expected `string`, found `int`
+  |
+  = note: argument `version` of the call
+
+error: could not compile `project.iki` due to 2 previous errors

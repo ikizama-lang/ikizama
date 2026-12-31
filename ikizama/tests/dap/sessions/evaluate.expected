@@ -1,0 +1,26 @@
+{"type":"response","request_seq":1,"success":true,"command":"initialize","body":{"supportsConfigurationDoneRequest":true,"supportsConditionalBreakpoints":true,"supportsHitConditionalBreakpoints":true,"supportsLogPoints":true,"supportsEvaluateForHovers":true,"supportsSetVariable":true,"supportsExceptionInfoRequest":true,"supportsTerminateRequest":true,"supportsRestartFrame":true,"exceptionBreakpointFilters":[{"filter":"uncaught","label":"Uncaught errors","description":"Stop at the runtime errors that no `try` catches","default":true},{"filter":"all","label":"All errors","description":"Stop at every runtime error, also the ones a `try` catches","default":false}]},"seq":1}
+{"type":"response","request_seq":2,"success":true,"command":"launch","seq":2}
+{"type":"event","event":"initialized","seq":3}
+{"type":"response","request_seq":3,"success":true,"command":"setBreakpoints","body":{"breakpoints":[{"id":1,"verified":true,"line":17,"source":{"path":"${ROOT}/main.iki"}},{"id":2,"verified":true,"line":19,"source":{"path":"${ROOT}/main.iki"}},{"id":3,"verified":true,"line":10,"source":{"path":"${ROOT}/main.iki"}}]},"seq":4}
+{"type":"response","request_seq":4,"success":true,"command":"configurationDone","seq":5}
+{"type":"event","event":"stopped","body":{"reason":"breakpoint","threadId":1,"allThreadsStopped":true,"hitBreakpointIds":[1]},"seq":6}
+{"type":"response","request_seq":5,"success":true,"command":"evaluate","body":{"result":"1","type":"int","variablesReference":0},"seq":7}
+{"type":"response","request_seq":6,"success":true,"command":"evaluate","body":{"result":"21","type":"int","variablesReference":0},"seq":8}
+{"type":"response","request_seq":7,"success":true,"command":"evaluate","body":{"result":"[1, 2, 3]","type":"list<int>","variablesReference":1},"seq":9}
+{"type":"response","request_seq":8,"success":true,"command":"evaluate","body":{"result":"100","type":"int","variablesReference":0},"seq":10}
+{"type":"response","request_seq":9,"success":false,"command":"evaluate","message":"undefined variable `nothing`","body":{"error":{"id":1,"format":"undefined variable `nothing`","showUser":false}},"seq":11}
+{"type":"response","request_seq":10,"success":false,"command":"evaluate","message":"index 10 out of range for a list of length 3","body":{"error":{"id":1,"format":"index 10 out of range for a list of length 3","showUser":false}},"seq":12}
+{"type":"response","request_seq":11,"success":true,"command":"scopes","body":{"scopes":[{"name":"Locals","variablesReference":2,"expensive":false,"presentationHint":"locals"},{"name":"Globals","variablesReference":3,"expensive":false}]},"seq":13}
+{"type":"response","request_seq":12,"success":true,"command":"setVariable","body":{"value":"7","type":"int","variablesReference":0},"seq":14}
+{"type":"response","request_seq":13,"success":true,"command":"variables","body":{"variables":[{"name":"values","value":"[1, 2, 3]","type":"list<int>","variablesReference":4},{"name":"sum","value":"100","type":"int","variablesReference":0},{"name":"value","value":"7","type":"int","variablesReference":0}]},"seq":15}
+{"type":"response","request_seq":14,"success":true,"command":"continue","body":{"allThreadsContinued":true},"seq":16}
+{"type":"event","event":"output","body":{"category":"console","output":"sum is 110\n"},"seq":17}
+{"type":"event","event":"output","body":{"category":"stdout","output":"110\n"},"seq":18}
+{"type":"event","event":"output","body":{"category":"console","output":"the condition of the breakpoint `this.x +` failed: expected expression, found `)`\n"},"seq":19}
+{"type":"event","event":"stopped","body":{"reason":"breakpoint","threadId":1,"allThreadsStopped":true,"hitBreakpointIds":[3]},"seq":20}
+{"type":"response","request_seq":15,"success":true,"command":"stackTrace","body":{"stackFrames":[{"id":0,"name":"Point::sum","canRestart":true,"source":{"name":"main.iki","path":"${ROOT}/main.iki"},"line":10,"column":9,"endLine":10,"endColumn":32}],"totalFrames":2},"seq":21}
+{"type":"response","request_seq":16,"success":true,"command":"continue","body":{"allThreadsContinued":true},"seq":22}
+{"type":"event","event":"output","body":{"category":"stdout","output":"13\n"},"seq":23}
+{"type":"event","event":"exited","body":{"exitCode":0},"seq":24}
+{"type":"event","event":"terminated","seq":25}
+{"type":"response","request_seq":17,"success":true,"command":"disconnect","seq":26}

@@ -1,0 +1,23 @@
+--- Values
+answer: 42
+pi: 3.14159
+yes and no: false
+yes or no: true
+'a test string' in Japanese is テスト文字列
+--- Operators
+answer + one: 43
+answer - one == 41: true
+answer / 5 (integer division): 8
+pi * 2.0: 6.28318
+-answer: -42
+!yes: false
+--- Scopes
+inner v: 2
+outer v: 1
+outer v after the assignment: 2
+--- Control flow
+i is 0
+i is 1
+i is 2
+i is 3
+1 + 2 + ... + 10 = 55

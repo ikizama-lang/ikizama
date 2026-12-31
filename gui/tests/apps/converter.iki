@@ -1,0 +1,115 @@
+// U29: the converter of units: the two fields that follow each other, the units chosen, swapped, the digits, a text that
+// is not a number; the functions of its conversions; its look.
+import ui;
+import controls;
+import "../../examples/converter.ikui" as app;
+
+use ui::test::click;
+use ui::test::has;
+use ui::test::pressKey;
+use ui::test::settle;
+use ui::test::text;
+use ui::test::typeText;
+
+const page = app::Main();
+
+fun write(field : string, value : string) {
+    click(field);
+    pressKey("Ctrl+A");
+    typeText(value);
+}
+
+#[test]
+fun theConversions() {
+    const miles = app::unitsOf(0)[4];
+    const kilometres = app::unitsOf(0)[1];
+    assert(app::shown(app::convert(26.2, miles, kilometres), 4) == "42.1648");
+    const celsius = app::unitsOf(2)[0];
+    const fahrenheit = app::unitsOf(2)[1];
+    const kelvin = app::unitsOf(2)[2];
+    assert(app::shown(app::convert(100.0, celsius, fahrenheit), 4) == "212");
+    assert(app::shown(app::convert(-40.0, fahrenheit, celsius), 4) == "-40");
+    assert(app::shown(app::convert(0.0, kelvin, celsius), 2) == "-273.15");
+    assert(app::numberOf(" 2,5 ") == 2.5 && app::numberOf("2.5e1") == 25.0);
+    assert(app::numberOf("abc") == none && app::numberOf("") == none);
+    assert(app::shown(0.00001, 4) == "0" && app::shown(1.5, 0) == "2");
+}
+
+#[test]
+fun withTheMouse() {
+    assert(text("#fromField") == "1" && text("#toField") == "1.6093");
+    write("#fromField", "26.2");
+    assert(text("#toField") == "42.1648");
+    // The other field decides too.
+    write("#toField", "10");
+    assert(text("#fromField") == "6.2137");
+    // The field written keeps its number: the other one follows the unit.
+    click("#toUnit");
+    click("Popup >> ListRow \"metre\"");
+    settle();
+    assert(text("#toField") == "10" && text("#fromField") == "0.0062", text("#fromField"));
+    assert(text("#rule") == "1 mi = 1609.344 m", text("#rule"));
+    click("#fromUnit");
+    click("Popup >> ListRow \"yard\"");
+    settle();
+    assert(text("#fromField") == "10.9361", text("#fromField"));
+    click("#swapButton");
+    assert(text("#fromField") == "10" && text("#toField") == "10.9361" && text("#rule") == "1 m = 1.093613 yd");
+    ui::test::checkLayout();
+    ui::test::snapshot("length");
+    // Another quantity starts again.
+    click("tab \"Temperature\"");
+    write("#fromField", "37");
+    assert(text("#toField") == "98.6");
+    ui::test::checkLayout();
+}
+
+#[test]
+fun notANumber() {
+    write("#fromField", "twelve");
+    assert(text("#toField") == "1.6093");
+    // Told once the field is left, and while it stays wrong.
+    assert(!has("#fromField", "invalid"));
+    pressKey("Tab");
+    settle();
+    assert(has("#fromField", "invalid") && text("#fromError") == "Not a number");
+    ui::test::checkLayout();
+    ui::test::snapshot("invalid");
+    write("#fromField", "12");
+    settle();
+    assert(!has("#fromField", "invalid") && text("#toField") == "19.3121");
+}
+
+#[test]
+fun withTheKeyboard() {
+    // The tabs, then the field.
+    pressKey("Tab");
+    assert(has("#kinds", "focused"));
+    pressKey("Right");
+    assert(page.quantity == 1 && text("#toField") == "1000");
+    pressKey("Tab");
+    pressKey("Ctrl+A");
+    typeText("2");
+    assert(text("#toField") == "2000");
+    // The unit, opened with Down and chosen with Return.
+    pressKey("Tab");
+    pressKey("Down");
+    pressKey("Down");
+    pressKey("Return");
+    settle();
+    assert(page.from == 2 && text("#toField") == "2000000", text("#toField"));
+    pressKey("Tab");
+    pressKey("Space");
+    assert(page.from == 1 && page.to == 2 && text("#fromField") == "2000000" && text("#toField") == "2");
+    ui::test::checkLayout();
+}
+
+#[test]
+fun digits() {
+    ui::test::focus("#digitsBox");
+    pressKey("Down");
+    pressKey("Down");
+    assert(page.digits == 2 && text("#toField") == "1.61");
+    pressKey("Home");
+    assert(text("#toField") == "2");
+}

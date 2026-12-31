@@ -1,0 +1,7 @@
+# T44b: the arguments of the program (`args` of `launch`), what it writes on its error stream (category stderr) and
+# its exit code (os::exit, the `exited` event, without stopping at it as at an error).
+{"command": "initialize", "arguments": {"clientID": "tests", "adapterID": "ikizama", "linesStartAt1": true, "columnsStartAt1": true}}
+{"command": "launch", "arguments": {"program": "${ROOT}/system.iki", "args": ["a", 1]}}
+{"command": "launch", "arguments": {"program": "${ROOT}/system.iki", "args": ["a b", "日本", "--flag"]}}
+{"command": "configurationDone"}
+{"command": "disconnect", "arguments": {}}

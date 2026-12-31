@@ -1,0 +1,33 @@
+error[E0100]: expected expression, found reserved word `await`
+ --> syntax/reserved_word_statement.iki:7:13
+  |
+7 | var x = 1 + await;
+  |             ^^^^^ expected expression
+  |
+  = help: `await` is reserved for a future version of the language and cannot be used as a name: choose another one
+
+error[E0100]: expected statement, found reserved word `impl`
+ --> syntax/reserved_word_statement.iki:8:1
+  |
+8 | impl Point {
+  | ^^^^ expected statement
+  |
+  = help: `impl` is reserved for a future version of the language and cannot be used as a name: choose another one
+
+error[E0100]: expected statement, found reserved word `defer`
+  --> syntax/reserved_word_statement.iki:12:5
+   |
+12 |     defer close();
+   |     ^^^^^ expected statement
+   |
+   = help: `defer` is reserved for a future version of the language and cannot be used as a name: choose another one
+
+error[E0100]: expected member name after `.`, found reserved word `operator`
+  --> syntax/reserved_word_statement.iki:15:11
+   |
+15 | var q = p.operator;
+   |           ^^^^^^^^ expected member name after `.`
+   |
+   = help: `operator` is reserved for a future version of the language and cannot be used as a name: choose another one, for example `op`
+
+error: could not compile `syntax/reserved_word_statement.iki` due to 4 previous errors

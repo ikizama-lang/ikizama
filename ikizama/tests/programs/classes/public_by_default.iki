@@ -1,0 +1,33 @@
+// expect-output: 2\n5\nbase\n7\n
+// T61b: the methods and the static functions are public by default, the fields and the static variables private; an
+// override of a protected method written without a modifier is public (more visible: allowed); `private` and
+// `protected` still restrict a method.
+import io;
+
+class Counter {
+    var count : int = 0;
+    static var created = 0;
+    fun init() { Counter::created += 1; }
+    fun add(n : int) { this.count += n; }
+    fun value() : int { return this.count; }
+    static fun total() : int { return Counter::created; }
+    private fun reset() { this.count = 0; }
+    fun clear() { this.reset(); }
+}
+
+class Base {
+    protected fun name() : string { return "base"; }
+    fun describe() : string { return this.name(); }
+}
+class Derived : Base {
+    override fun name() : string { return "derived"; }
+}
+
+const a = Counter();
+const b = Counter();
+a.add(5);
+b.clear();
+io::println(Counter::total());
+io::println(a.value());
+io::println(Base().describe());
+io::println(Derived().name().length() + b.value());

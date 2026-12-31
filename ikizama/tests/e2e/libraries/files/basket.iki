@@ -1,0 +1,11 @@
+export class Basket {
+    var items : list<Item> = [];
+
+    fun add(item : Item) {
+        this.items.push(item);
+    }
+
+    fun first() : Item {
+        return this.items[0];
+    }
+}

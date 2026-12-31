@@ -1,0 +1,6 @@
+// expect-error: runtime 6:13 E0509 a slice from 2 to 1: the start is after the end
+// T44e: the bounds of a slice are positions from 0 to `length()`, the start before the end.
+import io;
+
+io::println([1, 2, 3].slice(1, 3).length());
+io::println([1, 2, 3].slice(2, 1).length());

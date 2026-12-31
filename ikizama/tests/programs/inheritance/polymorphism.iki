@@ -1,0 +1,53 @@
+// expect-output: circle: 3\nsquare: 4\nsquare: 9\n16\n
+// T34: an abstract base class, overrides called through the base class (dynamic dispatch), a method of the base
+// class that calls an override.
+import io;
+use io::println;
+
+abstract class Shape {
+    protected var name : string;
+
+    fun init(name : string) {
+        this.name = name;
+    }
+
+    abstract fun area() : real;
+
+    fun describe() : string {
+        return this.name + ": " + this.area();
+    }
+}
+
+class Circle : Shape {
+    var radius : real;
+
+    fun init(radius : real) {
+        super.init("circle");
+        this.radius = radius;
+    }
+
+    override fun area() : real {
+        return 3.0 * this.radius * this.radius;
+    }
+}
+
+class Square : Shape {
+    public var side : real;
+
+    fun init(side : real) {
+        super.init("square");
+        this.side = side;
+    }
+
+    override fun area() : real {
+        return this.side * this.side;
+    }
+}
+
+const shapes : list<Shape> = [Circle(1.0), Square(2.0), Square(3.0)];
+var total = 0.0;
+for (shape in shapes) {
+    println(shape.describe());
+    total += shape.area();
+}
+println(total);

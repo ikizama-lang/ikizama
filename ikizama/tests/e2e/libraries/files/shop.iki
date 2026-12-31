@@ -1,0 +1,11 @@
+export class Item {
+    public var price : int;
+
+    fun init(price : int) {
+        this.price = price;
+    }
+}
+
+export fun basket() : Basket {
+    return Basket();
+}

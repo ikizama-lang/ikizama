@@ -1,0 +1,81 @@
+# The counter of gui/examples driven by ikizama-gui drive (U12b): the transcript is drive_counter.transcript.
+ok: 1 window
+window "Counter" 360x240
+
+> tree --interactive
+ok
+@7 button "One less" [36,139.88 88x44]
+@10 button "Reset" [136,139.88 88x44]
+@13 button "One more" [236,139.88 88x44]
+
+> click "+"
+ok
+~ @3 label "1" (was "0")
+
+> click "+"
+ok
+~ @3 label "2" (was "1")
+
+> get Column > Text text
+ok
+2
+
+> double-click "−"
+ok
+~ @3 label "0" (was "2")
+
+> find Rectangle
+ok: 3 items
+@5 Rectangle [36,139.88 88x44]
+@8 Rectangle [136,139.88 88x44]
+@11 Rectangle [236,139.88 88x44]
+
+> hover "Reset"
+ok
+
+> tree --visible Row
+ok
+@4 none [36,139.88 288x44]
+  @6 label "−" [72.6,148.57 14.8x26.62]
+  @7 button "One less" [36,139.88 88x44]
+  @9 label "Reset" [150.03,148.57 59.94x26.62]
+  @10 button "Reset" [136,139.88 88x44]
+  @12 label "+" [272.6,148.57 14.8x26.62]
+  @13 button "One more" [236,139.88 88x44]
+
+> key Tab Return
+ok
+
+> advance 100
+ok
+
+> settle
+ok
+
+> wait "0"
+ok
+
+> wait Rectangle:nth(2) > MouseArea --state hovered --timeout 200
+ok
+
+> check --ignore tab
+ok: no problem
+
+> resize 300 200
+ok
+~ size 300x200 (was 360x240)
+
+> windows
+ok
+window "Counter" 300x200
+
+> log
+ok: nothing yet
+
+> click "Reset"
+ok
+
+> quit
+ok
+the application ended with the exit code 0
+

@@ -1,0 +1,5 @@
+uses 0.1.0
+  project chain 0.2.0: ../chain
+  library core 1.0.0 of chain: core/core.iki
+  library text 0.0.0 of chain: text/text.iki (uses core)
+  executable uses: main.iki (uses text)

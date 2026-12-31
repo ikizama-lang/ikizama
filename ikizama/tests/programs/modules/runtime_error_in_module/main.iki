@@ -1,0 +1,7 @@
+// expect-error: runtime 2 E0500 integer division by 0
+// expect-trace: divide:2 average:5 <script>:7
+// T26: the stack trace of a runtime error goes through the modules, each frame with its file.
+
+import "math.iki"; import io; use io::println;
+println("before");
+math::average(10, 0);

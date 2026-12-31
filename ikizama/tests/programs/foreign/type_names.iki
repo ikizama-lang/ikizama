@@ -1,0 +1,12 @@
+// T84: the names of the types of other languages.
+var a : float = 1.0;
+var b : boolean = true;
+var c : str = "a";
+var d : Vec<i32> = [1];
+var e : HashMap<String, f64> = {"a": 1.5};
+var f : int | null = none;
+fun g(x : Integer) : void { }
+const h : list<List<char>> = [["a"]];
+
+// expect-error: compile 2:9 E0200 undefined type `float`
+// expect-fixed: safe

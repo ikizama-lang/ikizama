@@ -1,0 +1,24 @@
+# Code being typed and wrong requests: the server answers and goes on (T51).
+{"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {"processId": null, "rootUri": "${ROOT}", "capabilities": {}}}
+{"jsonrpc": "2.0", "method": "initialized", "params": {}}
+
+# Unicode before the positions (UTF-16), a scanner error, a syntax error.
+{"jsonrpc": "2.0", "method": "textDocument/didOpen", "params": {"textDocument": {"uri": "${ROOT}/unicode.iki", "languageId": "ikizama", "version": 1, "text": "var s = \"😀\"; var n = s;\nvar t = \"open\nvar u = (n\n"}}}
+{"jsonrpc": "2.0", "id": 2, "method": "textDocument/hover", "params": {"textDocument": {"uri": "${ROOT}/unicode.iki"}, "position": {"line": 0, "character": 23}}}
+{"jsonrpc": "2.0", "id": 3, "method": "textDocument/completion", "params": {"textDocument": {"uri": "${ROOT}/unicode.iki"}, "position": {"line": 2, "character": 10}}}
+
+# Positions out of the text, a change past its end.
+{"jsonrpc": "2.0", "id": 4, "method": "textDocument/hover", "params": {"textDocument": {"uri": "${ROOT}/unicode.iki"}, "position": {"line": 99, "character": 99}}}
+{"jsonrpc": "2.0", "method": "textDocument/didChange", "params": {"textDocument": {"uri": "${ROOT}/unicode.iki", "version": 2}, "contentChanges": [{"range": {"start": {"line": 50, "character": 0}, "end": {"line": 60, "character": 0}}, "text": "var w = 1;\n"}]}}
+{"jsonrpc": "2.0", "id": 5, "method": "textDocument/documentSymbol", "params": {"textDocument": {"uri": "${ROOT}/unicode.iki"}, "position": {"line": 0, "character": 0}}}
+
+# Every request on an empty document.
+{"jsonrpc": "2.0", "method": "textDocument/didOpen", "params": {"textDocument": {"uri": "${ROOT}/empty.iki", "languageId": "ikizama", "version": 1, "text": ""}}}
+{"jsonrpc": "2.0", "id": 6, "method": "textDocument/hover", "params": {"textDocument": {"uri": "${ROOT}/empty.iki"}, "position": {"line": 0, "character": 0}}}
+{"jsonrpc": "2.0", "id": 7, "method": "textDocument/completion", "params": {"textDocument": {"uri": "${ROOT}/empty.iki"}, "position": {"line": 0, "character": 0}}}
+{"jsonrpc": "2.0", "id": 8, "method": "textDocument/definition", "params": {"textDocument": {"uri": "${ROOT}/empty.iki"}, "position": {"line": 0, "character": 0}}}
+{"jsonrpc": "2.0", "id": 9, "method": "textDocument/references", "params": {"textDocument": {"uri": "${ROOT}/empty.iki"}, "position": {"line": 0, "character": 0}}}
+{"jsonrpc": "2.0", "id": 10, "method": "textDocument/signatureHelp", "params": {"textDocument": {"uri": "${ROOT}/empty.iki"}, "position": {"line": 0, "character": 0}}}
+{"jsonrpc": "2.0", "id": 11, "method": "textDocument/documentHighlight", "params": {"textDocument": {"uri": "${ROOT}/empty.iki"}, "position": {"line": 0, "character": 0}}}
+{"jsonrpc": "2.0", "id": 12, "method": "shutdown", "params": null}
+{"jsonrpc": "2.0", "method": "exit", "params": null}

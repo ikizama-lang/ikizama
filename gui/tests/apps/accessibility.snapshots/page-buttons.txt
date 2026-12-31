@@ -1,0 +1,51 @@
+window "Gallery" [0,0 940x720]
+  tablist #pages [20,8 680x36] value=Buttons
+    tab "Buttons" [20,8 79.38x36] focused selected
+    tab "Choices" [99.38,8 82.52x36]
+    tab "Values" [181.9,8 72.84x36]
+    tab "Fields" [254.73,8 67.72x36]
+    tab "Containers" [322.46,8 101.06x36]
+    tab "Lists" [423.51,8 59.17x36]
+    tab "Texts" [482.68,8 64.2x36]
+    tab "Images" [546.87,8 76.64x36]
+    tab "Motion" [623.51,8 74.4x36]
+    tab "Dialogs" [697.91,8 77.78x36]
+    tab "Menus" [775.69,8 73.38x36] offscreen
+    tab "Drag and drop" [849.08,8 123.48x36] offscreen
+    tab "Desktop" [972.56,8 83.43x36] offscreen
+    button #next "Next tabs" [674,8 26x35]
+  group "Button" [20,64 680x113.88]
+    button #primary "Primary" [36,107.36 80.1x32]
+    button #plain "Plain" [124.1,107.36 60.41x32]
+    button "Flat" [192.51,107.36 52.49x32]
+    button "Disabled" [253.01,107.36 86.18x32] disabled
+    button "Primary, disabled" [347.19,107.36 144.08x32] disabled
+    label #count "Not clicked yet" [36,147.36 84.53x14.52]
+  group "ToolBar and ToolButton" [20,193.88 680x125.3]
+    toolbar [36,237.24 648x41]
+      button "New" [44,241.24 46.99x32]
+      button "Open" [94.99,241.24 52.83x32]
+      separator [155.82,245.24 1x24]
+      button #bold "Bold" [164.82,241.24 46.63x32] checked
+      button #italic "Italic" [215.45,241.24 48.74x32]
+      button "Not now" [268.19,241.24 72.59x32] disabled
+      button "Help" [628.37,241.24 47.63x32]
+    label #sample "The text of the document" [36,286.24 171.86x16.94]
+  heading "Appearance" [736,16 118.75x24.2]
+  label "Scheme" [736,56.2 46.15x14.52]
+  radio #light "Light" [736,78.72 58.75x32] checked
+  radio #dark "Dark" [736,110.72 57.14x32]
+  label "Density" [736,158.72 42.89x14.52]
+  radio "Compact" [736,181.24 86.03x32]
+  radio "Normal" [736,213.24 73.95x32] checked
+  radio "Touch" [736,245.24 66.89x32]
+  label "Accent" [736,293.24 40x14.52]
+  button #accent0 "Indigo" [736,315.76 26x26] checked
+  button #accent1 "Blue" [766,315.76 26x26]
+  button #accent2 "Teal" [796,315.76 26x26]
+  button #accent3 "Green" [826,315.76 26x26]
+  button #accent4 "Amber" [856,315.76 26x26]
+  button #accent5 "Rose" [886,315.76 26x26]
+  switch #paper "Paper theme" [736,357.76 124.59x32]
+  switch #contrast "High contrast" [736,397.76 129.34x32]
+  switch #mirror "Right to left" [736,437.76 115.79x32]

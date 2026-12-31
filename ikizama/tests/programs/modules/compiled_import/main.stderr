@@ -1,0 +1,21 @@
+error[E0250]: `geo.ikl` is a compiled library, not a module
+ --> modules/compiled_import/main.iki:4:8
+  |
+4 | import "geo.ikl";
+  |        ^^^^^^^^^ a path in quotes imports a source file
+  |
+  = help: import the library by its name, without quotes: `import geo;`
+  = fix: import the library `geo`
+  |
+4 - import "geo.ikl";
+4 + import geo;
+
+error[E0250]: `app.ikb` is a compiled program, not a module
+ --> modules/compiled_import/main.iki:5:8
+  |
+5 | import "app.ikb";
+  |        ^^^^^^^^^ a path in quotes imports a source file
+  |
+  = note: a program cannot be imported: import its source (`.iki`), or compile it as a library (`ikizamac --lib`)
+
+error: could not compile `modules/compiled_import/main.iki` due to 2 previous errors

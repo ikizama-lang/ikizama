@@ -1,0 +1,4 @@
+// expect-error: runtime 4:1 E0505 strings::format: a `{` without its `}`
+// T44a: an invalid template (here a `{` that should be `{{`).
+import strings;
+strings::format("a { b", ["x"]);

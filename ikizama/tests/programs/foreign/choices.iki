@@ -1,0 +1,14 @@
+// T84: `when` of Kotlin and the arms of other languages.
+const x = 1;
+const a = when (x) { 1 -> "one", else -> "many" };
+const b = match x { 1 => "one", _ => "many" };
+const c = match (x) { case 1 => "one", else => "many" };
+var n = 0;
+when (x) {
+    1 -> n += 1
+    2 -> { n += 2; }
+    else -> n++
+}
+
+// expect-error: parse 3:11 E0133 the choice among values is `match
+// expect-fixed: safe

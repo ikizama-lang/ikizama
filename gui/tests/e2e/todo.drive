@@ -1,0 +1,22 @@
+# The things to do, as a person uses them: tasks added with Return and with the button, one checked, the filters, one
+# renamed and one removed, the done ones cleared; no problem in the layout before and after.
+check
+click #newTask
+type "Buy milk"
+key Return
+type "Call the bank"
+key Return
+type "Write the report"
+click #addButton
+click checkbox "Buy milk"
+click tab "Active"
+click tab "Done"
+click tab "All"
+click button "Rename Call the bank"
+type "Call the bank today"
+key Return
+click button "Remove Write the report"
+advance 500
+click #clearButton
+advance 500
+check

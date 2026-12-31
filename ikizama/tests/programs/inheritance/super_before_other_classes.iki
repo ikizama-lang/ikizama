@@ -1,0 +1,43 @@
+// U20: `super.init()` and `super.m()` run the methods of the base class only: the instance of a global constant is made
+// before the methods of the other classes that use the constant exist.
+// expect-output: base cur\nbase button cur\nbase shown button of cur\n
+import io;
+
+class Base {
+    public var name : string;
+
+    fun init(name : string) {
+        this.name = name;
+        io::println("base " + name);
+    }
+
+    fun show() : string {
+        return "shown " + this.name;
+    }
+}
+
+class Current : Base {
+    fun init() {
+        super.init("cur");
+    }
+
+    override fun show() : string {
+        return super.show();
+    }
+}
+
+const current = Current();
+
+class Button : Base {
+    fun init() {
+        super.init("button " + current.name);
+    }
+
+    override fun show() : string {
+        return "base " + super.show() + " of " + current.name;
+    }
+}
+
+const button = Button();
+button.name = "button";
+io::println(button.show());

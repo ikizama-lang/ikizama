@@ -1,0 +1,14 @@
+// T84: the declarations of functions of other languages.
+fun a(x: int) : int { return x; }
+fun _b(x : int, y : string) : int { return x + y.length(); }
+fun _c(x: int): int { return x; }
+fun _d(x : int, y : string) : int { return x + y.length(); }
+fun _e(x : int, y : list<string>) : int { return x + y.length(); }
+fun _f(x : int) { a(x); }
+fun _g(x : int) : int { return x; }
+fun _h(x : int) : int { return x + 1; }
+export fun i<T>(x: T) : T { return x; }
+export fun j() { }
+
+// expect-error: parse 2:1 E0132 a function is declared with `fun`, not with `fn`
+// expect-fixed: review

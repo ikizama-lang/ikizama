@@ -1,0 +1,11 @@
+# Commands that fail, and the ones that are wrong: the script goes on, its exit code is 2.
+click "Nope"
+get #nothing
+wait "7" --timeout 200
+wait
+frobnicate
+click "+" --button middle
+drag "+"
+key Ctrl+Nothing
+click "+"
+get Column > Text text

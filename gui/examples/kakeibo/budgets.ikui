@@ -1,0 +1,129 @@
+// The page of the budgets: what each category may take in a month, and how much of it is gone.
+import ui;
+import controls;
+import "store.ikui";
+import "core/dates.iki";
+import "core/ledger.iki";
+import "core/money.iki";
+import "core/reports.iki";
+import "overview.ikui";
+
+use controls::Label;
+use controls::TextStyle;
+use controls::theme;
+use ledger::Category;
+use money::Money;
+use reports::Summary;
+
+export component Budgets : controls::ScrollView {
+    property book : store::Book = store::Book();
+    property now : Summary = Summary(dates::Month(2000, 1), []);
+    // The months of the period shown: as many budgets.
+    property lived : int = 1;
+    signal categoryChosen(category : Category);
+
+    padding: theme.pagePadding;
+    spacing: theme.spacingLarge;
+
+    ui::GridLayout {
+        layout.fillWidth: true;
+        layout.fillHeight: false;
+        layout.verticalAlignment: ui::Alignment::Start;
+        columns: if (this.width < 560.0) 1 else if (this.width < 900.0) 2 else 3;
+        columnSpacing: theme.spacing;
+        rowSpacing: theme.spacing;
+
+        for (category in ledger::spending) Budget {
+            category: category;
+            spent: now.of(category);
+            monthly: book.budgets.get(category, money::zero);
+            months: lived;
+            onChosen { categoryChosen(category); }
+            onModified(budget) { book.setBudget(category, budget); }
+        }
+    }
+}
+
+component Budget : overview::Card {
+    property category : Category = Category::Food;
+    property spent : Money = money::zero;
+    property monthly : Money = money::zero;
+    property months : int = 1;
+    // For all the months.
+    property budget : Money = monthly.times(months.toReal());
+    property rest : Money = budget - spent;
+    signal chosen();
+    signal modified(budget : Money);
+
+    title: category.name();
+
+    ui::RowLayout {
+        layout.fillWidth: true;
+        spacing: theme.spacing;
+        ui::Rectangle {
+            width: 40.0;
+            height: 40.0;
+            radius: 20.0;
+            color: store::colorOf(category, theme.dark).withAlpha(0.2);
+            ui::Icon {
+                anchors.centerIn: parent;
+                width: 20.0;
+                height: 20.0;
+                source: store::iconOf(category);
+                color: theme.text;
+            }
+        }
+        ui::Column {
+            layout.fillWidth: true;
+            Label { text: spent.toString(); style: TextStyle::Subtitle; }
+            Label {
+                id: note;
+                text: if (rest < money::zero) $"{rest.size()} over" else $"{rest} left";
+                style: TextStyle::Caption;
+            }
+        }
+        controls::ToolButton {
+            text: "";
+            icon: "search";
+            toolTip: $"The entries of {category.name()}";
+            onClicked { chosen(); }
+        }
+    }
+    ui::Rectangle {
+        id: track;
+        layout.fillWidth: true;
+        layout.preferredHeight: 8.0;
+        radius: 4.0;
+        color: theme.control;
+
+        ui::Rectangle {
+            id: fill;
+            height: 8.0;
+            radius: 4.0;
+            width: track.width * (if (spent > budget) 1.0 else spent.of(budget));
+            color: theme.success;
+        }
+    }
+    ui::RowLayout {
+        layout.fillWidth: true;
+        spacing: theme.spacing;
+        Label { layout.fillWidth: true; text: "Monthly budget"; style: TextStyle::Caption; }
+        controls::SpinBox {
+            maximum: 100000;
+            step: 10;
+            prefix: "€";
+            value: monthly.cents / 100;
+            accessibleName: $"Budget of {category.name()}";
+            onModified(units) { modified(Money(units * 100)); }
+        }
+    }
+
+    // How it goes is a state: the colors change together, and slowly.
+    states {
+        over when (spent > budget) { fill.color: theme.error; note.color: theme.error; }
+        near when (spent > budget.times(0.8)) { fill.color: theme.warning; note.color: theme.warning; }
+    }
+    transitions {
+        * -> * { fill.color: ui::Ease(theme.durationLong); note.color: ui::Ease(theme.durationLong); }
+    }
+}

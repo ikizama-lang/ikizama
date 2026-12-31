@@ -1,0 +1,5 @@
+// T85: a program that waits for an input that does not come: an interruption does not reach it.
+import io;
+
+io::println("waiting");
+io::println(io::readLine() ?? "the input ended");

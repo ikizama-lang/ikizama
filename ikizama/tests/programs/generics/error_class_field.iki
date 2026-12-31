@@ -1,0 +1,9 @@
+// expect-error: compile 5:9 E0219 the field `value` of type `T` is not initialized
+// T35: a field of the type of a type parameter has no default value: `init` assigns it (or it is `T?`, which starts
+// with `none`).
+class Box<T> {
+    var value : T;
+    var maybe : T? = none;
+}
+
+const _box = Box<int>();

@@ -1,0 +1,8 @@
+// expect-error: compile 6:16 E0316 a value of type `list<Point>` cannot be interpolated
+import io;
+class Point {
+}
+const items = [Point()];
+io::println($"{items}");
+fun f() {}
+io::println($"{f}");

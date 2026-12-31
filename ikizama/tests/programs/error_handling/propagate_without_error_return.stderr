@@ -1,0 +1,32 @@
+error[E0405]: `?` in a function that cannot return an error
+ --> error_handling/propagate_without_error_return.iki:9:22
+  |
+8 | fun _total() : int {
+  |                --- the return type `int` has no `error`
+9 |     return parse("1")? + 1;
+  |                      ^ this returns the error from the function
+  |
+  = help: add `error` to the return type: `error | int`
+  = help: or handle the error: `if (x is error) { ... }`
+
+error[E0405]: `?` in a function that cannot return an error
+  --> error_handling/propagate_without_error_return.iki:13:26
+   |
+12 | fun _nothing() {
+   |     -------- `_nothing` returns `none`
+13 |     const _n = parse("2")?;
+   |                          ^ this returns the error from the function
+   |
+   = help: declare the return type: `: error?`
+   = help: or handle the error: `if (x is error) { ... }`
+
+error[E0405]: `?` in a function that cannot return an error
+  --> error_handling/propagate_without_error_return.iki:20:32
+   |
+20 |         this.size = parse(text)?;
+   |                                ^ this returns the error from the function
+   |
+   = note: `init` returns the instance, it cannot return an error
+   = help: or handle the error: `if (x is error) { ... }`
+
+error: could not compile `error_handling/propagate_without_error_return.iki` due to 3 previous errors

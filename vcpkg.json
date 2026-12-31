@@ -1,0 +1,62 @@
+{
+  "dependencies": [
+    "magic-enum",
+    "icu"
+  ],
+  "features": {
+    "gui": {
+      "description": "The widget GUI library (gui/, DU6 of docs/GUI-PLAN.md): SDL3 (window, input, GPU, threads, tray, file dialogs, clipboard; dbus only for the input methods on Linux, without its default feature systemd: SDL loads the system libdbus at run time), SDL3_image (PNG, JPEG and WebP), lunasvg (with plutovg: SVG icons and images), freetype and harfbuzz (glyphs and shaping). ICU comes with the language. AccessKit is added by U28.",
+      "dependencies": [
+        {
+          "name": "sdl3",
+          "features": [
+            "vulkan",
+            {
+              "name": "dbus",
+              "platform": "linux"
+            }
+          ]
+        },
+        {
+          "name": "dbus",
+          "default-features": false,
+          "platform": "linux"
+        },
+        {
+          "name": "sdl3-image",
+          "default-features": false,
+          "features": [
+            "png",
+            "jpeg",
+            "webp"
+          ]
+        },
+        {
+          "name": "freetype",
+          "default-features": false,
+          "features": [
+            "png",
+            "zlib"
+          ]
+        },
+        {
+          "name": "harfbuzz",
+          "default-features": false,
+          "features": [
+            "freetype"
+          ]
+        },
+        "lunasvg"
+      ]
+    },
+    "shader-tools": {
+      "description": "SDL_shadercross, to compile the HLSL shaders of the GUI (gui/shaders) into SPIR-V, MSL and DXIL; only who changes the shaders needs it (IKIZAMA_GUI_SHADER_TOOLS=ON). Not available on macOS (directx-dxc).",
+      "dependencies": [
+        {
+          "name": "sdl3-shadercross",
+          "platform": "(windows | linux) & x64"
+        }
+      ]
+    }
+  }
+}

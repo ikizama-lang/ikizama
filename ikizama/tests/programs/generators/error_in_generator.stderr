@@ -1,0 +1,9 @@
+error[E0500]: integer division by 0
+ --> generators/error_in_generator.iki:6:15
+  |
+6 |         yield 100 / v;
+  |               ^^^^^^^
+  |
+  = note: stack trace (innermost call first):
+            at inverses (generators/error_in_generator.iki:6)
+            at <script> (generators/error_in_generator.iki:10)

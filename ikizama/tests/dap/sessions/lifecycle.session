@@ -1,0 +1,29 @@
+# The life of the adapter: requests before `initialize`, unknown requests, programs that cannot be launched, requests
+# that need a paused program (T53).
+{"command": "threads"}
+{"command": "initialize", "arguments": {"clientID": "tests", "adapterID": "ikizama", "linesStartAt1": true, "columnsStartAt1": true}}
+{"command": "initialize", "arguments": {}}
+{"command": "restartFrame", "arguments": {"frameId": 0}}
+{"command": "attach", "arguments": {}}
+{"command": "setBreakpoints", "arguments": {"source": {"path": "${ROOT}/main.iki"}, "breakpoints": [{"line": 3}]}}
+{"command": "configurationDone"}
+
+# A launch without a program, of a file that does not exist, of a program with errors.
+{"command": "launch", "arguments": {}}
+{"command": "launch", "arguments": {"program": "${ROOT}/missing.iki"}}
+{"command": "launch", "arguments": {"program": "${ROOT}/broken.iki"}}
+# T69: permissions that are not options of the command line.
+{"command": "launch", "arguments": {"program": "${ROOT}/main.iki", "permissions": ["--allow-disk"]}}
+{"command": "launch", "arguments": {"program": "${ROOT}/main.iki", "permissions": ["--allow-env="]}}
+
+# The requests about a paused program, while it is not.
+{"command": "stackTrace", "arguments": {"threadId": 1}}
+{"command": "evaluate", "arguments": {"expression": "1 + 2", "context": "repl"}}
+{"command": "continue", "arguments": {"threadId": 1}}
+
+# A program that runs to its end without stopping (with permissions), then a second launch.
+{"command": "launch", "arguments": {"program": "${ROOT}/main.iki", "permissions": ["--allow-read=${ROOT}", "--allow-env"]}}
+{"command": "launch", "arguments": {"program": "${ROOT}/main.iki"}}
+{"command": "configurationDone"}
+{"command": "configurationDone"}
+{"command": "disconnect", "arguments": {}}

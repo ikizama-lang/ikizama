@@ -1,0 +1,7 @@
+rectangle 3 x 4: 12
+square 5: 25
+circle of radius 2: 12.566, perimeter 12.566
+from (0, 0) to (3, 4): 5
+perimeter of the triangle: 12
+shapes measured by the library: 4
+after the reset: 0

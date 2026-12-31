@@ -1,0 +1,13 @@
+warning[W0006]: this condition is always `false`
+ --> errors/compile_error_in_unreachable_code.iki:4:5
+  |
+4 | if (false) { missing; }
+  |     ^^^^^  ------------ this branch is never executed
+
+error[E0200]: undefined variable `missing`
+ --> errors/compile_error_in_unreachable_code.iki:4:14
+  |
+4 | if (false) { missing; }
+  |              ^^^^^^^ not found in this scope
+
+error: could not compile `errors/compile_error_in_unreachable_code.iki` due to 1 previous error; 1 warning emitted

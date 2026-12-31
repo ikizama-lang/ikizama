@@ -1,0 +1,5 @@
+// expect-error: compile 4:6 E0202 cannot assign to method `length`
+// T58: the members of the basic types are methods.
+var text = "a";
+text.length = 3;
+text = "b";

@@ -1,0 +1,29 @@
+// T84: the declarations of classes of other languages.
+class Point { var x: int; var y: int = 0; }
+
+class Shape {
+    var name: string;
+    var sides : int = 0;
+    var color : string = "red";
+    var readonly : bool = true;
+
+    fun init(name: string) { this.name = name; }
+    fun area(): real { return 0.0; }
+    fun scale(by: real) : real { return this.area() * by; }
+    fun sides_of() : int { return this.sides; }
+    fun corners() : int { return this.sides; }
+}
+
+class Circle : Shape {
+    fun init() { super.init("circle"); }
+}
+
+class Square : Shape {
+    fun init() { super.init("square"); }
+}
+
+typename Names = list<string>;
+enum Color { Red, Green }
+
+// expect-error: parse 2:1 E0132 a type with fields is declared with `class`
+// expect-fixed: safe

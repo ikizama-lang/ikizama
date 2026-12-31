@@ -1,0 +1,22 @@
+# Edit and continue (T53b): the changes of a file applied while the program is paused (a change that the running program
+# cannot take is refused with its error), the stopped frame runs the old code until it is restarted.
+{"command": "initialize", "arguments": {"clientID": "tests", "adapterID": "ikizama", "linesStartAt1": true, "columnsStartAt1": true}}
+copy ${ROOT}/reload.iki ${WORK}/reload.iki
+{"command": "launch", "arguments": {"program": "${WORK}/reload.iki"}}
+{"command": "setBreakpoints", "arguments": {"source": {"path": "${WORK}/reload.iki"}, "breakpoints": [{"line": 5}]}}
+{"command": "configurationDone"}
+{"command": "continue", "arguments": {"threadId": 1}}
+copy ${ROOT}/reload-refused.iki ${WORK}/reload.iki
+{"command": "applyChanges"}
+copy ${ROOT}/reload-changed.iki ${WORK}/reload.iki
+{"command": "applyChanges"}
+{"command": "stackTrace", "arguments": {"threadId": 1}}
+{"command": "evaluate", "arguments": {"expression": "name", "frameId": 0, "context": "repl"}}
+{"command": "restartFrame", "arguments": {"frameId": 1}}
+{"command": "restartFrame", "arguments": {"frameId": 0}}
+{"command": "stackTrace", "arguments": {"threadId": 1}}
+{"command": "evaluate", "arguments": {"expression": "name", "frameId": 0, "context": "repl"}}
+{"command": "setBreakpoints", "arguments": {"source": {"path": "${WORK}/reload.iki"}, "breakpoints": []}}
+{"command": "continue", "arguments": {"threadId": 1}}
+{"command": "applyChanges"}
+{"command": "disconnect", "arguments": {}}

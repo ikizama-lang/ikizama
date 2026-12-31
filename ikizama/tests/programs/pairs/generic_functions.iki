@@ -1,0 +1,107 @@
+// expect-output: tried 3\n
+// expect-output: 5\n
+// expect-output: tried 2\n
+// expect-output: error(\"none of 2\", \"NONE\")\n
+// expect-output: tried 2\n
+// expect-output: error(\"unlucky\", \"LUCK\")\n
+// expect-output: 6\n
+// expect-output: (\"abcdef\", 3)\n
+// expect-output: x: 1-2\n
+// expect-output: z: 3-3\n
+// expect-output: 3\n
+// expect-output: #1 #2 @a\n
+// T91: pairs of features. Generic functions with `?`, `finally`, destructuring, loops left early, default and named
+// arguments, aliases, static members and enums with data.
+import debug;
+import io;
+
+typename Row = (string, list<int>);
+
+enum Tree<T> {
+    Leaf(T),
+    Fork(Tree<T>, Tree<T>)
+}
+
+fun firstOf<T>(items : list<T>, accepted : (T) -> bool | error, limit : int = 10) : T | error {
+    var tried = 0;
+
+    try {
+        for (i, item in items) {
+            if (i >= limit) {
+                break;
+            }
+
+            tried += 1;
+
+            if (!accepted(item)?) {
+                continue;
+            }
+
+            return item;
+        }
+
+        return error($"none of {tried}", "NONE");
+    } finally {
+        io::println($"tried {tried}");
+    }
+}
+
+fun positive(n : int) : bool | error {
+    return if (n == 13) error("unlucky", "LUCK") else n > 0;
+}
+
+io::println(debug::inspect(firstOf([-1, 0, 5, 13], positive)));
+io::println(debug::inspect(firstOf([-1, 0, 5], positive, limit: 2)));
+io::println(debug::inspect(firstOf(limit: 3, accepted: positive, items: [-1, 13, 5])));
+
+fun fold<T, R>(tree : Tree<T>, leaf : (T) -> R, fork : (R, R) -> R) : R {
+    return match (tree) {
+        Tree::Leaf(value) => leaf(value),
+        Tree::Fork(left, right) => fork(fold(left, leaf, fork), fold(right, leaf, fork)),
+    };
+}
+
+const tree = Tree::Fork(Tree::Leaf("ab"), Tree::Fork(Tree::Leaf("c"), Tree::Leaf("def")));
+io::println(fold(tree, (s) => s.length(), (a, b) => a + b));
+io::println(fold(tree, (s) => (s, 1), (a, b) => (a.0 + b.0, a.1 + b.1)));
+
+fun swapped<A, B>(pairs : list<(A, B)>) : list<(B, A)> {
+    const result : list<(B, A)> = [];
+
+    for ((a, b) in pairs) {
+        result.push((b, a));
+    }
+
+    return result;
+}
+
+const rows : list<Row> = [("x", [1, 2]), ("y", []), ("z", [3])];
+
+for ((numbers, name) in swapped(rows)) {
+    if (numbers.isEmpty()) {
+        continue;
+    }
+
+    const (first, last) = (numbers[0], numbers[numbers.length() - 1]);
+    io::println($"{name}: {first}-{last}");
+}
+
+class Registry {
+    private static const ALL : list<string> = [];
+
+    static fun each<T : printable>(items : list<T>, prefix : string = "#") : int {
+        for (item in items) {
+            Registry::ALL.push($"{prefix}{item}");
+        }
+
+        return Registry::ALL.length();
+    }
+
+    static fun text() : string {
+        return Registry::ALL.join(" ");
+    }
+}
+
+Registry::each([1, 2]);
+io::println(Registry::each(prefix: "@", items: ["a"]));
+io::println(Registry::text());

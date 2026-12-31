@@ -1,0 +1,20 @@
+// T85: a program that stays below its limits; its `catch` does not stop the limit of the time, but the one of the memory.
+import io;
+
+var sum = 0;
+
+for (i in range(0, 1000)) {
+    sum += i;
+}
+
+io::println(sum);
+
+try {
+    var text = "0123456789";
+
+    while (true) {
+        text = text + text;
+    }
+} catch (e) {
+    io::println(e.code);
+}

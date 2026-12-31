@@ -1,0 +1,10 @@
+// expect-error: compile 6:5 E0216 the class `Shown` has no member `labl`
+import ui;
+
+component Shown : ui::Item {
+    property count : int = 0;
+    labl: "a";
+    box.margn: 1.0;
+    cuont: 3;
+    ui::Text { text: cuont.toString(); txt: $"{count}"; width: this.countt; }
+}

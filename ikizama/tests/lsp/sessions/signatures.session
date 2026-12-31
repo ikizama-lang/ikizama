@@ -1,0 +1,17 @@
+# Signature help while a call is typed, overloads of a native function (T51).
+{"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {"processId": null, "rootUri": "${ROOT}", "capabilities": {}}}
+{"jsonrpc": "2.0", "method": "initialized", "params": {}}
+{"jsonrpc": "2.0", "method": "textDocument/didOpen", "params": {"textDocument": {"uri": "${ROOT}/sig.iki", "languageId": "ikizama", "version": 1, "text": "/// The area of a rectangle.\nfun area(w : real, h : real) : real {\n    return w * h;\n}\nvar a = area("}}}
+{"jsonrpc": "2.0", "id": 2, "method": "textDocument/signatureHelp", "params": {"textDocument": {"uri": "${ROOT}/sig.iki"}, "position": {"line": 4, "character": 13}}}
+{"jsonrpc": "2.0", "method": "textDocument/didChange", "params": {"textDocument": {"uri": "${ROOT}/sig.iki", "version": 2}, "contentChanges": [{"range": {"start": {"line": 4, "character": 13}, "end": {"line": 4, "character": 13}}, "text": "1.0, "}]}}
+{"jsonrpc": "2.0", "id": 3, "method": "textDocument/signatureHelp", "params": {"textDocument": {"uri": "${ROOT}/sig.iki"}, "position": {"line": 4, "character": 18}}}
+{"jsonrpc": "2.0", "method": "textDocument/didChange", "params": {"textDocument": {"uri": "${ROOT}/sig.iki", "version": 3}, "contentChanges": [{"range": {"start": {"line": 4, "character": 18}, "end": {"line": 4, "character": 18}}, "text": "2.0);\n"}]}}
+
+# After the call: none.
+{"jsonrpc": "2.0", "id": 4, "method": "textDocument/signatureHelp", "params": {"textDocument": {"uri": "${ROOT}/sig.iki"}, "position": {"line": 5, "character": 0}}}
+
+# The overloads of io::println, the one of a string chosen.
+{"jsonrpc": "2.0", "method": "textDocument/didOpen", "params": {"textDocument": {"uri": "${ROOT}/print.iki", "languageId": "ikizama", "version": 1, "text": "import io;\nio::println(\"text\");\n"}}}
+{"jsonrpc": "2.0", "id": 5, "method": "textDocument/signatureHelp", "params": {"textDocument": {"uri": "${ROOT}/print.iki"}, "position": {"line": 1, "character": 13}}}
+{"jsonrpc": "2.0", "id": 6, "method": "shutdown", "params": null}
+{"jsonrpc": "2.0", "method": "exit", "params": null}

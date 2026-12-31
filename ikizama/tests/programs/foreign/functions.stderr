@@ -1,0 +1,210 @@
+error[E0132]: a function is declared with `fun`, not with `fn`
+ --> foreign/functions.iki:2:1
+  |
+2 | fn a(x: int) -> int { return x; }
+  | ^^ a keyword of another language
+  |
+  = fix: change to `fun`
+  |
+2 - fn a(x: int) -> int { return x; }
+2 + fun a(x: int) -> int { return x; }
+
+error[E0132]: the type of the result is written after a `:`, not after `->`
+ --> foreign/functions.iki:2:14
+  |
+2 | fn a(x: int) -> int { return x; }
+  |              ^^ write `:`
+  |
+  = fix: change to `:`
+  |
+2 - fn a(x: int) -> int { return x; }
+2 + fn a(x: int) : int { return x; }
+
+error[E0132]: a function is declared with `fun`, not with `function`
+ --> foreign/functions.iki:3:1
+  |
+3 | function b(x : int, y : string) : int { return x + y.length(); }
+  | ^^^^^^^^ a keyword of another language
+  |
+  = fix: change to `fun`
+  |
+3 - function b(x : int, y : string) : int { return x + y.length(); }
+3 + fun b(x : int, y : string) : int { return x + y.length(); }
+
+error[E0132]: a function is declared with `fun`, not with `def`
+ --> foreign/functions.iki:4:1
+  |
+4 | def c(x: int): int { return x; }
+  | ^^^ a keyword of another language
+  |
+  = fix: change to `fun`
+  |
+4 - def c(x: int): int { return x; }
+4 + fun c(x: int): int { return x; }
+
+error[E0132]: a function is declared with `fun`, not with `func`
+ --> foreign/functions.iki:5:1
+  |
+5 | func d(x int, y string) int { return x + y.length(); }
+  | ^^^^ a keyword of another language
+  |
+  = fix: change to `fun`
+  |
+5 - func d(x int, y string) int { return x + y.length(); }
+5 + fun d(x int, y string) int { return x + y.length(); }
+
+error[E0132]: the type of a parameter is written after a `:`: `x : int`
+ --> foreign/functions.iki:5:8
+  |
+5 | func d(x int, y string) int { return x + y.length(); }
+  |        ^^^^^ without the `:`
+  |
+  = fix: add the `:`
+  |
+5 - func d(x int, y string) int { return x + y.length(); }
+5 + func d(x : int, y string) int { return x + y.length(); }
+
+error[E0132]: the type of a parameter is written after a `:`: `y : string`
+ --> foreign/functions.iki:5:15
+  |
+5 | func d(x int, y string) int { return x + y.length(); }
+  |               ^^^^^^^^ without the `:`
+  |
+  = fix: add the `:`
+  |
+5 - func d(x int, y string) int { return x + y.length(); }
+5 + func d(x int, y : string) int { return x + y.length(); }
+
+error[E0132]: the type of the result is written after a `:`: `) : int`
+ --> foreign/functions.iki:5:25
+  |
+5 | func d(x int, y string) int { return x + y.length(); }
+  |                         ^^^ without the `:`
+  |
+  = fix: add the `:`
+  |
+5 - func d(x int, y string) int { return x + y.length(); }
+5 + func d(x int, y string) : int { return x + y.length(); }
+
+error[E0132]: a function is declared with `fun`, the type of its result after the parameters: `fun e(...) : int`
+ --> foreign/functions.iki:6:1
+  |
+6 | int e(int x, List<String> y) { return x + y.length(); }
+  | ^^^ the type comes after the parameters
+  |
+  = fix: write `fun e(...) : int`
+  |
+6 - int e(int x, List<String> y) { return x + y.length(); }
+6 + fun e(int x, List<String> y) : int { return x + y.length(); }
+
+error[E0132]: a parameter is its name, then its type: `x : int`
+ --> foreign/functions.iki:6:7
+  |
+6 | int e(int x, List<String> y) { return x + y.length(); }
+  |       ^^^^^ the type comes after the name
+  |
+  = fix: write `x : int`
+  |
+6 - int e(int x, List<String> y) { return x + y.length(); }
+6 + int e(x : int, List<String> y) { return x + y.length(); }
+
+error[E0132]: a parameter is its name, then its type: `y : list<string>`
+ --> foreign/functions.iki:6:14
+  |
+6 | int e(int x, List<String> y) { return x + y.length(); }
+  |              ^^^^^^^^^^^^^^ the type comes after the name
+  |
+  = fix: write `y : list<string>`
+  |
+6 - int e(int x, List<String> y) { return x + y.length(); }
+6 + int e(int x, y : list<string>) { return x + y.length(); }
+
+error[E0132]: a function is declared with `fun`, the type of its result after the parameters: `fun f(...)`
+ --> foreign/functions.iki:7:1
+  |
+7 | void f(int x) { a(x); }
+  | ^^^^ the type comes after the parameters
+  |
+  = fix: write `fun f(...)`
+  |
+7 - void f(int x) { a(x); }
+7 + fun f(int x) { a(x); }
+
+error[E0132]: a parameter is its name, then its type: `x : int`
+ --> foreign/functions.iki:7:8
+  |
+7 | void f(int x) { a(x); }
+  |        ^^^^^ the type comes after the name
+  |
+  = fix: write `x : int`
+  |
+7 - void f(int x) { a(x); }
+7 + void f(x : int) { a(x); }
+
+error[E0132]: the type of the result is written after a `:`, not after `->`
+ --> foreign/functions.iki:8:16
+  |
+8 | fun g(x : int) -> int { return x; }
+  |                ^^ write `:`
+  |
+  = fix: change to `:`
+  |
+8 - fun g(x : int) -> int { return x; }
+8 + fun g(x : int) : int { return x; }
+
+error[E0132]: the body of a function is a block: `{ return ...; }`
+ --> foreign/functions.iki:9:22
+  |
+9 | fun h(x : int) : int = x + 1;
+  |                      ^ a body without braces
+  |
+  = fix: write `{ return ...; }` (to review)
+  |
+9 - fun h(x : int) : int = x + 1;
+9 + fun h(x : int) : int { return x + 1; }
+
+error[E0132]: a declaration is given to the other files with `export`, not with `pub`
+  --> foreign/functions.iki:10:1
+   |
+10 | pub fn i<T>(x: T) -> T { return x; }
+   | ^^^ a keyword of another language
+   |
+   = fix: change to `export`
+   |
+10 - pub fn i<T>(x: T) -> T { return x; }
+10 + export fn i<T>(x: T) -> T { return x; }
+
+error[E0132]: a function is declared with `fun`, not with `fn`
+  --> foreign/functions.iki:10:5
+   |
+10 | pub fn i<T>(x: T) -> T { return x; }
+   |     ^^ a keyword of another language
+   |
+   = fix: change to `fun`
+   |
+10 - pub fn i<T>(x: T) -> T { return x; }
+10 + pub fun i<T>(x: T) -> T { return x; }
+
+error[E0132]: the type of the result is written after a `:`, not after `->`
+  --> foreign/functions.iki:10:19
+   |
+10 | pub fn i<T>(x: T) -> T { return x; }
+   |                   ^^ write `:`
+   |
+   = fix: change to `:`
+   |
+10 - pub fn i<T>(x: T) -> T { return x; }
+10 + pub fn i<T>(x: T) : T { return x; }
+
+error[E0132]: a function is declared with `fun`, not with `function`
+  --> foreign/functions.iki:11:8
+   |
+11 | export function j() { }
+   |        ^^^^^^^^ a keyword of another language
+   |
+   = fix: change to `fun`
+   |
+11 - export function j() { }
+11 + export fun j() { }
+
+error: could not compile `foreign/functions.iki` due to 19 previous errors

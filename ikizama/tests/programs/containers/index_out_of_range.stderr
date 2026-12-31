@@ -1,0 +1,9 @@
+error[E0509]: index 3 out of range for a list of length 2
+ --> containers/index_out_of_range.iki:4:12
+  |
+4 |     return items[2 + 1];
+  |            ^^^^^^^^^^^^
+  |
+  = note: stack trace (innermost call first):
+            at third (containers/index_out_of_range.iki:4)
+            at <script> (containers/index_out_of_range.iki:6)

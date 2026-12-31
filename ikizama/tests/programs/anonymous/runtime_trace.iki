@@ -1,0 +1,10 @@
+// expect-error: runtime 6:24 E0500 integer division by 0
+// expect-trace: <lambda>:6 divide:8 <script>:10
+
+// T56: an anonymous function is `<lambda>` in the stack traces.
+
+const f = (x : int) => 10 / x;
+fun divide() : int {
+    return f(0);
+}
+divide();

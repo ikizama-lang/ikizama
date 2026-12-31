@@ -1,0 +1,465 @@
+error[E0302]: cannot compare `() -> none` with `() -> none` using `==`
+ --> functions/call_errors.iki:6:27
+  |
+6 | { fun a() {} fun b() {} a == b; } // cannot compare `() -> none` with `() -> none` using `==`
+  |                         - ^^ - () -> none
+  |                         |
+  |                         () -> none
+  |
+  = note: functions cannot be compared
+
+error[E0302]: cannot compare `() -> none` with `() -> none` using `!=`
+ --> functions/call_errors.iki:7:27
+  |
+7 | { fun a() {} fun b() {} a != b; } // cannot compare `() -> none` with `() -> none` using `!=`
+  |                         - ^^ - () -> none
+  |                         |
+  |                         () -> none
+  |
+  = note: functions cannot be compared
+
+error[E0302]: cannot compare `() -> none` with `() -> none` using `<`
+ --> functions/call_errors.iki:8:27
+  |
+8 | { fun a() {} fun b() {} a < b; } // cannot compare `() -> none` with `() -> none` using `<`
+  |                         - ^ - () -> none
+  |                         |
+  |                         () -> none
+  |
+  = note: functions cannot be compared
+
+error[E0302]: cannot compare `() -> none` with `() -> none` using `<=`
+ --> functions/call_errors.iki:9:27
+  |
+9 | { fun a() {} fun b() {} a <= b; } // cannot compare `() -> none` with `() -> none` using `<=`
+  |                         - ^^ - () -> none
+  |                         |
+  |                         () -> none
+  |
+  = note: functions cannot be compared
+
+error[E0302]: cannot compare `() -> none` with `() -> none` using `>`
+  --> functions/call_errors.iki:10:27
+   |
+10 | { fun a() {} fun b() {} a > b; } // cannot compare `() -> none` with `() -> none` using `>`
+   |                         - ^ - () -> none
+   |                         |
+   |                         () -> none
+   |
+   = note: functions cannot be compared
+
+error[E0302]: cannot compare `() -> none` with `() -> none` using `>=`
+  --> functions/call_errors.iki:11:27
+   |
+11 | { fun a() {} fun b() {} a >= b; } // cannot compare `() -> none` with `() -> none` using `>=`
+   |                         - ^^ - () -> none
+   |                         |
+   |                         () -> none
+   |
+   = note: functions cannot be compared
+
+error[E0302]: cannot add `() -> int` to `() -> int`
+  --> functions/call_errors.iki:12:63
+   |
+12 | { fun a() : int { return 42; } fun b() : int { return 43; } a + b; } // cannot add `() -> int` to `() -> int`
+   |                                                             - ^ - () -> int
+   |                                                             |
+   |                                                             () -> int
+   |
+   = note: functions cannot be compared
+
+error[E0302]: cannot subtract `() -> int` from `() -> int`
+  --> functions/call_errors.iki:13:63
+   |
+13 | { fun a() : int { return 42; } fun b() : int { return 43; } a - b; } // cannot subtract `() -> int` from `() -> int`
+   |                                                             - ^ - () -> int
+   |                                                             |
+   |                                                             () -> int
+   |
+   = note: functions cannot be compared
+
+error[E0302]: cannot multiply `() -> int` by `() -> int`
+  --> functions/call_errors.iki:14:63
+   |
+14 | { fun a() : int { return 42; } fun b() : int { return 43; } a * b; } // cannot multiply `() -> int` by `() -> int`
+   |                                                             - ^ - () -> int
+   |                                                             |
+   |                                                             () -> int
+   |
+   = note: functions cannot be compared
+
+error[E0302]: cannot divide `() -> int` by `() -> int`
+  --> functions/call_errors.iki:15:63
+   |
+15 | { fun a() : int { return 42; } fun b() : int { return 43; } a / b; } // cannot divide `() -> int` by `() -> int`
+   |                                                             - ^ - () -> int
+   |                                                             |
+   |                                                             () -> int
+   |
+   = note: functions cannot be compared
+
+error[E0302]: cannot apply unary operator `!` to type `() -> bool`
+  --> functions/call_errors.iki:16:35
+   |
+16 | { fun a() : bool { return true; } !a; } // cannot apply unary operator `!` to type `() -> bool`
+   |                                   ^- () -> bool
+
+error[E0302]: cannot apply unary operator `-` to type `() -> bool`
+  --> functions/call_errors.iki:17:35
+   |
+17 | { fun a() : bool { return true; } -a; } // cannot apply unary operator `-` to type `() -> bool`
+   |                                   ^- () -> bool
+
+warning[W0002]: unused parameter `a`
+  --> functions/call_errors.iki:18:9
+   |
+18 | { fun x(a : int) { } x(42.0); } // mismatched types
+   |         ^
+   |
+   = help: if this is intentional, prefix it with an underscore: `_a`
+   = fix: prefix it with an underscore (intentionally unused) (to review)
+   |
+18 - { fun x(a : int) { } x(42.0); } // mismatched types
+18 + { fun x(_a : int) { } x(42.0); } // mismatched types
+
+error[E0300]: mismatched types
+  --> functions/call_errors.iki:18:24
+   |
+18 | { fun x(a : int) { } x(42.0); } // mismatched types
+   |         -              ^^^^ expected `int`, found `real`
+   |         |
+   |         parameter `a` declared here
+   |
+   = note: argument 1 of the call
+   = help: there are no implicit conversions between `int` and `real`: convert the real, `x.round()` or `x.trunc()`
+   = fix: write `42`
+   |
+18 - { fun x(a : int) { } x(42.0); } // mismatched types
+18 + { fun x(a : int) { } x(42); } // mismatched types
+
+warning[W0002]: unused parameter `a`
+  --> functions/call_errors.iki:19:9
+   |
+19 | { fun x(a : int) { } x(true); } // mismatched types
+   |         ^
+   |
+   = help: if this is intentional, prefix it with an underscore: `_a`
+   = fix: prefix it with an underscore (intentionally unused) (to review)
+   |
+19 - { fun x(a : int) { } x(true); } // mismatched types
+19 + { fun x(_a : int) { } x(true); } // mismatched types
+
+error[E0300]: mismatched types
+  --> functions/call_errors.iki:19:24
+   |
+19 | { fun x(a : int) { } x(true); } // mismatched types
+   |         -              ^^^^ expected `int`, found `bool`
+   |         |
+   |         parameter `a` declared here
+   |
+   = note: argument 1 of the call
+
+warning[W0002]: unused parameter `a`
+  --> functions/call_errors.iki:20:9
+   |
+20 | { fun x(a : int) { } x('test'); } // mismatched types
+   |         ^
+   |
+   = help: if this is intentional, prefix it with an underscore: `_a`
+   = fix: prefix it with an underscore (intentionally unused) (to review)
+   |
+20 - { fun x(a : int) { } x('test'); } // mismatched types
+20 + { fun x(_a : int) { } x('test'); } // mismatched types
+
+error[E0300]: mismatched types
+  --> functions/call_errors.iki:20:24
+   |
+20 | { fun x(a : int) { } x('test'); } // mismatched types
+   |         -              ^^^^^^ expected `int`, found `string`
+   |         |
+   |         parameter `a` declared here
+   |
+   = note: argument 1 of the call
+
+warning[W0002]: unused parameter `a`
+  --> functions/call_errors.iki:21:9
+   |
+21 | { fun x(a : int) { } x(none); } // mismatched types
+   |         ^
+   |
+   = help: if this is intentional, prefix it with an underscore: `_a`
+   = fix: prefix it with an underscore (intentionally unused) (to review)
+   |
+21 - { fun x(a : int) { } x(none); } // mismatched types
+21 + { fun x(_a : int) { } x(none); } // mismatched types
+
+error[E0300]: mismatched types
+  --> functions/call_errors.iki:21:24
+   |
+21 | { fun x(a : int) { } x(none); } // mismatched types
+   |         -              ^^^^ expected `int`, found `none`
+   |         |
+   |         parameter `a` declared here
+   |
+   = note: argument 1 of the call
+
+warning[W0002]: unused parameter `a`
+  --> functions/call_errors.iki:22:9
+   |
+22 | { fun x(a : int) { } x(); } // function `x` takes 1 argument but 0 arguments were supplied
+   |         ^
+   |
+   = help: if this is intentional, prefix it with an underscore: `_a`
+   = fix: prefix it with an underscore (intentionally unused) (to review)
+   |
+22 - { fun x(a : int) { } x(); } // function `x` takes 1 argument but 0 arguments were supplied
+22 + { fun x(_a : int) { } x(); } // function `x` takes 1 argument but 0 arguments were supplied
+
+error[E0304]: function `x` takes 1 argument but 0 arguments were supplied
+  --> functions/call_errors.iki:22:22
+   |
+22 | { fun x(a : int) { } x(); } // function `x` takes 1 argument but 0 arguments were supplied
+   |       ----------     ^^^ expected 1 argument
+   |       |
+   |       `x` is declared here
+   |
+   = note: the type of the function is `(int) -> none`
+
+warning[W0002]: unused parameter `a`
+  --> functions/call_errors.iki:23:9
+   |
+23 | { fun x(a : int, b : int) { } x(42); } // function `x` takes 2 arguments but 1 argument was supplied
+   |         ^
+   |
+   = help: if this is intentional, prefix it with an underscore: `_a`
+   = fix: prefix it with an underscore (intentionally unused) (to review)
+   |
+23 - { fun x(a : int, b : int) { } x(42); } // function `x` takes 2 arguments but 1 argument was supplied
+23 + { fun x(_a : int, b : int) { } x(42); } // function `x` takes 2 arguments but 1 argument was supplied
+
+warning[W0002]: unused parameter `b`
+  --> functions/call_errors.iki:23:18
+   |
+23 | { fun x(a : int, b : int) { } x(42); } // function `x` takes 2 arguments but 1 argument was supplied
+   |                  ^
+   |
+   = help: if this is intentional, prefix it with an underscore: `_b`
+   = fix: prefix it with an underscore (intentionally unused) (to review)
+   |
+23 - { fun x(a : int, b : int) { } x(42); } // function `x` takes 2 arguments but 1 argument was supplied
+23 + { fun x(a : int, _b : int) { } x(42); } // function `x` takes 2 arguments but 1 argument was supplied
+
+error[E0304]: function `x` takes 2 arguments but 1 argument was supplied
+  --> functions/call_errors.iki:23:31
+   |
+23 | { fun x(a : int, b : int) { } x(42); } // function `x` takes 2 arguments but 1 argument was supplied
+   |       -------------------     ^^^^^ expected 2 arguments
+   |       |
+   |       `x` is declared here
+   |
+   = note: the type of the function is `(int, int) -> none`
+
+warning[W0002]: unused parameter `a`
+  --> functions/call_errors.iki:24:9
+   |
+24 | { fun x(a : int, b : int) { } x(42, 43, 44); } // function `x` takes 2 arguments but 3 arguments were supplied
+   |         ^
+   |
+   = help: if this is intentional, prefix it with an underscore: `_a`
+   = fix: prefix it with an underscore (intentionally unused) (to review)
+   |
+24 - { fun x(a : int, b : int) { } x(42, 43, 44); } // function `x` takes 2 arguments but 3 arguments were supplied
+24 + { fun x(_a : int, b : int) { } x(42, 43, 44); } // function `x` takes 2 arguments but 3 arguments were supplied
+
+warning[W0002]: unused parameter `b`
+  --> functions/call_errors.iki:24:18
+   |
+24 | { fun x(a : int, b : int) { } x(42, 43, 44); } // function `x` takes 2 arguments but 3 arguments were supplied
+   |                  ^
+   |
+   = help: if this is intentional, prefix it with an underscore: `_b`
+   = fix: prefix it with an underscore (intentionally unused) (to review)
+   |
+24 - { fun x(a : int, b : int) { } x(42, 43, 44); } // function `x` takes 2 arguments but 3 arguments were supplied
+24 + { fun x(a : int, _b : int) { } x(42, 43, 44); } // function `x` takes 2 arguments but 3 arguments were supplied
+
+error[E0304]: function `x` takes 2 arguments but 3 arguments were supplied
+  --> functions/call_errors.iki:24:31
+   |
+24 | { fun x(a : int, b : int) { } x(42, 43, 44); } // function `x` takes 2 arguments but 3 arguments were supplied
+   |       -------------------     ^^^^^^^^^^^^^ expected 2 arguments
+   |       |
+   |       `x` is declared here
+   |
+   = note: the type of the function is `(int, int) -> none`
+
+warning[W0002]: unused parameter `a`
+  --> functions/call_errors.iki:25:9
+   |
+25 | { fun x(a : int, b : int) { } x(42.0, 43); } // mismatched types
+   |         ^
+   |
+   = help: if this is intentional, prefix it with an underscore: `_a`
+   = fix: prefix it with an underscore (intentionally unused) (to review)
+   |
+25 - { fun x(a : int, b : int) { } x(42.0, 43); } // mismatched types
+25 + { fun x(_a : int, b : int) { } x(42.0, 43); } // mismatched types
+
+warning[W0002]: unused parameter `b`
+  --> functions/call_errors.iki:25:18
+   |
+25 | { fun x(a : int, b : int) { } x(42.0, 43); } // mismatched types
+   |                  ^
+   |
+   = help: if this is intentional, prefix it with an underscore: `_b`
+   = fix: prefix it with an underscore (intentionally unused) (to review)
+   |
+25 - { fun x(a : int, b : int) { } x(42.0, 43); } // mismatched types
+25 + { fun x(a : int, _b : int) { } x(42.0, 43); } // mismatched types
+
+error[E0300]: mismatched types
+  --> functions/call_errors.iki:25:33
+   |
+25 | { fun x(a : int, b : int) { } x(42.0, 43); } // mismatched types
+   |         -                       ^^^^ expected `int`, found `real`
+   |         |
+   |         parameter `a` declared here
+   |
+   = note: argument 1 of the call
+   = help: there are no implicit conversions between `int` and `real`: convert the real, `x.round()` or `x.trunc()`
+   = fix: write `42`
+   |
+25 - { fun x(a : int, b : int) { } x(42.0, 43); } // mismatched types
+25 + { fun x(a : int, b : int) { } x(42, 43); } // mismatched types
+
+warning[W0002]: unused parameter `a`
+  --> functions/call_errors.iki:26:9
+   |
+26 | { fun x(a : int, b : int) { } x(42, 43.0); } // mismatched types
+   |         ^
+   |
+   = help: if this is intentional, prefix it with an underscore: `_a`
+   = fix: prefix it with an underscore (intentionally unused) (to review)
+   |
+26 - { fun x(a : int, b : int) { } x(42, 43.0); } // mismatched types
+26 + { fun x(_a : int, b : int) { } x(42, 43.0); } // mismatched types
+
+warning[W0002]: unused parameter `b`
+  --> functions/call_errors.iki:26:18
+   |
+26 | { fun x(a : int, b : int) { } x(42, 43.0); } // mismatched types
+   |                  ^
+   |
+   = help: if this is intentional, prefix it with an underscore: `_b`
+   = fix: prefix it with an underscore (intentionally unused) (to review)
+   |
+26 - { fun x(a : int, b : int) { } x(42, 43.0); } // mismatched types
+26 + { fun x(a : int, _b : int) { } x(42, 43.0); } // mismatched types
+
+error[E0300]: mismatched types
+  --> functions/call_errors.iki:26:37
+   |
+26 | { fun x(a : int, b : int) { } x(42, 43.0); } // mismatched types
+   |                  -                  ^^^^ expected `int`, found `real`
+   |                  |
+   |                  parameter `b` declared here
+   |
+   = note: argument 2 of the call
+   = help: there are no implicit conversions between `int` and `real`: convert the real, `x.round()` or `x.trunc()`
+   = fix: write `43`
+   |
+26 - { fun x(a : int, b : int) { } x(42, 43.0); } // mismatched types
+26 + { fun x(a : int, b : int) { } x(42, 43); } // mismatched types
+
+warning[W0002]: unused parameter `a`
+  --> functions/call_errors.iki:27:9
+   |
+27 | { fun x(a : int) { } fun y() {} x(y); } // mismatched types
+   |         ^
+   |
+   = help: if this is intentional, prefix it with an underscore: `_a`
+   = fix: prefix it with an underscore (intentionally unused) (to review)
+   |
+27 - { fun x(a : int) { } fun y() {} x(y); } // mismatched types
+27 + { fun x(_a : int) { } fun y() {} x(y); } // mismatched types
+
+error[E0300]: mismatched types
+  --> functions/call_errors.iki:27:35
+   |
+27 | { fun x(a : int) { } fun y() {} x(y); } // mismatched types
+   |         -                         ^ expected `int`, found `() -> none`
+   |         |
+   |         parameter `a` declared here
+   |
+   = note: argument 1 of the call
+
+error[E0304]: function `foo` takes 0 arguments but 1 argument was supplied
+  --> functions/call_errors.iki:30:34
+   |
+30 | { fun foo() : int { return 42; } foo(1); } // function `foo` takes 0 arguments but 1 argument was supplied
+   |       -----------                ^^^^^^ expected 0 arguments
+   |       |
+   |       `foo` is declared here
+   |
+   = note: the type of the function is `() -> int`
+
+error[E0304]: function `foo` takes 1 argument but 0 arguments were supplied
+  --> functions/call_errors.iki:31:40
+   |
+31 | { fun foo(a : int) : int { return a; } foo(); } // function `foo` takes 1 argument but 0 arguments were supplied
+   |       ------------------               ^^^^^ expected 1 argument
+   |       |
+   |       `foo` is declared here
+   |
+   = note: the type of the function is `(int) -> int`
+
+error[E0300]: mismatched types
+  --> functions/call_errors.iki:32:46
+   |
+32 | { fun foo(a : real) : real { return a; } foo(6 * 7); } // mismatched types
+   |           -                                  ^^^^^ expected `real`, found `int`
+   |           |
+   |           parameter `a` declared here
+   |
+   = note: argument 1 of the call
+   = help: there are no implicit conversions between `int` and `real`: convert the int, `x.toReal()`
+   = fix: convert it with `.toReal()`
+   |
+32 - { fun foo(a : real) : real { return a; } foo(6 * 7); } // mismatched types
+32 + { fun foo(a : real) : real { return a; } foo((6 * 7).toReal()); } // mismatched types
+
+error[E0200]: undefined function `bar`
+  --> functions/call_errors.iki:33:3
+   |
+33 | { bar(); } // undefined function `bar`
+   |   ^^^ not found in this scope
+
+error[E0303]: expected function, found `int`
+  --> functions/call_errors.iki:36:31
+   |
+36 | { fun f() : int { return 1; } f()(2); } // expected function, found `int`
+   |                               ^^^ call expression requires a function
+
+error[E0303]: expected function, found `int`
+  --> functions/call_errors.iki:37:3
+   |
+37 | { (1 + 2)(); } // expected function, found `int`
+   |   ^^^^^^^ call expression requires a function
+
+error[E0304]: this function takes 1 argument but 2 arguments were supplied
+  --> functions/call_errors.iki:38:76
+   |
+38 | { fun mk() : (int) -> int { fun g(x : int) : int { return x; } return g; } mk()(1, 2); } // this function takes 1 argument but 2 arguments were supplied
+   |                                                                            ^^^^^^^^^^ expected 1 argument
+   |
+   = note: the type of the function is `(int) -> int`
+
+error[E0300]: mismatched types
+  --> functions/call_errors.iki:39:81
+   |
+39 | { fun mk() : (int) -> int { fun g(x : int) : int { return x; } return g; } mk()('a'); } // mismatched types
+   |                                                                                 ^^^ expected `int`, found `string`
+   |
+   = note: argument 1 of the call
+
+error: could not compile `functions/call_errors.iki` due to 30 previous errors; 14 warnings emitted

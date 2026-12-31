@@ -1,0 +1,47 @@
+// expect-output: 0,0 0,1 1,0 2,0 2,1 \n[0, 1, 2]\nfound 2 at 7\n
+// Labeled `continue` and `break` from a loop inside a loop, with closures made in the iterations they leave.
+// compile-flags: -A W0007
+import io;
+
+var pairs = "";
+@rows: for (var row = 0; row < 3; row += 1) {
+    for (var column = 0; column < 3; column += 1) {
+        if (row == 1 and column == 1) {
+            continue @rows;
+        }
+        if (column == 2) {
+            continue @rows;
+        }
+        pairs += $"{row},{column} ";
+    }
+}
+io::println(pairs);
+
+const rows : list<() -> int> = [];
+@outer: for (var row = 0; row < 10; row += 1) {
+    var column = 0;
+    while (true) {
+        if (row == 3) {
+            break @outer;
+        }
+        rows.push(() => row + column);
+        break;
+    }
+}
+var values = "";
+for (index, f in rows) {
+    values += (if (index > 0) ", " else "") + f();
+}
+io::println("[" + values + "]");
+
+const items = [5, 3, 2, 8];
+var position = 0;
+@search: while (position < 100) {
+    for (item in items) {
+        position += 1;
+        if (item == 2 and position > 4) {
+            io::println($"found {item} at {position}");
+            break @search;
+        }
+    }
+}

@@ -1,0 +1,12 @@
+// expect-value: 9999
+
+// 10 000 nested calls: the default limit of the VM.
+fun depth(n : int) : int
+{
+    if (n == 0) {
+        return 0;
+    }
+    return 1 + depth(n - 1);
+}
+
+depth(9999);

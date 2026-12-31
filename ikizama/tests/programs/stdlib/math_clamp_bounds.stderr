@@ -1,0 +1,9 @@
+error[E0505]: math::clamp: the lower bound 5 is greater than the upper bound 1
+ --> stdlib/math_clamp_bounds.iki:4:1
+  |
+4 | math::clamp(3, 5, 1);
+  | ^^^^^^^^^^^^^^^^^^^^
+  |
+  = note: stack trace (innermost call first):
+            at math::clamp (native)
+            at <script> (stdlib/math_clamp_bounds.iki:4)

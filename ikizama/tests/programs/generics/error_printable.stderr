@@ -1,0 +1,19 @@
+error[E0324]: `list<() -> int>` is not printable: it cannot be the type parameter `T` of `show`
+  --> generics/error_printable.iki:17:6
+   |
+17 | show([() => 1]);
+   |      ^^^^^^^^^ `T` is `list<() -> int>` here
+   |
+   = note: `show` declares `T : printable`
+   = note: `printable` types are printed and interpolated: `none`, `bool`, `int`, `real`, `string`, their lists, maps, sets, deques and unions
+
+error[E0324]: `Point` is not printable: it cannot be the type parameter `T` of `show`
+  --> generics/error_printable.iki:18:6
+   |
+18 | show(Point());
+   |      ^^^^^^^ `T` is `Point` here
+   |
+   = note: `show` declares `T : printable`
+   = note: `printable` types are printed and interpolated: `none`, `bool`, `int`, `real`, `string`, their lists, maps, sets, deques and unions
+
+error: could not compile `generics/error_printable.iki` due to 2 previous errors

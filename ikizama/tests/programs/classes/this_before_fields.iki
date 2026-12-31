@@ -1,0 +1,18 @@
+// expect-error: compile 9:9 E0220 `this` is used before the field `owner` is assigned
+class Account {
+    public var owner : Person;
+    public var balance : int;
+
+    fun init(owner : Person) {
+        // `this.describe()` could read `this.owner` before it has a value.
+        this.balance = 10;
+        this.describe();
+        this.owner = owner;
+    }
+
+    fun describe() {
+    }
+}
+
+class Person {
+}

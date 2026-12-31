@@ -1,0 +1,24 @@
+warning[W0001]: unused variable `a`
+ --> stdlib/no_matching_overload.iki:4:5
+  |
+4 | var a = math::abs("minus three");
+  |     ^
+  |
+  = help: if this is intentional, prefix it with an underscore: `_a`
+  = fix: prefix it with an underscore (intentionally unused) (to review)
+  |
+4 - var a = math::abs("minus three");
+4 + var _a = math::abs("minus three");
+
+error[E0307]: no overload of function `math::abs` takes the arguments `(string)`
+ --> stdlib/no_matching_overload.iki:4:9
+  |
+4 | var a = math::abs("minus three");
+  |         ^^^^^^^^^^^^^^^^^^^^^^^^ no matching overload
+  |
+  = note: the overloads of `math::abs` are:
+            `(int) -> int`
+            `(real) -> real`
+            `<T : numeric>(T) -> T`
+
+error: could not compile `stdlib/no_matching_overload.iki` due to 1 previous error; 1 warning emitted

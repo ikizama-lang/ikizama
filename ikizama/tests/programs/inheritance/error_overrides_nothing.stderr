@@ -1,0 +1,30 @@
+error[E0233]: the method `speek` of `Derived` overrides nothing
+ --> inheritance/error_overrides_nothing.iki:7:5
+  |
+7 |     override fun speek() : string { return "derived"; }
+  |     ^^^^^^^^ no method `speek` in `Base`
+  |
+  = help: did you mean `speak`?
+  = help: remove `override` to declare a new method
+  = fix: change to `speak`
+  |
+7 -     override fun speek() : string { return "derived"; }
+7 +     override fun speak() : string { return "derived"; }
+  = fix: remove `override` (to review)
+  |
+7 -     override fun speek() : string { return "derived"; }
+7 +     fun speek() : string { return "derived"; }
+
+error[E0233]: the method `f` of `Alone` overrides nothing
+  --> inheritance/error_overrides_nothing.iki:10:5
+   |
+10 |     override fun f() { }
+   |     ^^^^^^^^ `Alone` has no base class
+   |
+   = help: remove `override` to declare a new method
+   = fix: remove `override` (to review)
+   |
+10 -     override fun f() { }
+10 +     fun f() { }
+
+error: could not compile `inheritance/error_overrides_nothing.iki` due to 2 previous errors

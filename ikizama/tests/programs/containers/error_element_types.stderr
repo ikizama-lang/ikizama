@@ -1,0 +1,82 @@
+error[E0311]: the elements of a set cannot be of type `list<int>`
+ --> containers/error_element_types.iki:4:14
+  |
+4 | var _lists : set<list<int>>;
+  |              ^^^^^^^^^^^^^^ in `set<list<int>>`
+  |
+  = note: the elements of a set are `int`, `string`, `bool`, an enum, a tuple of them or a class declared `key`
+
+error[E0349]: the elements of a heap cannot be of type `bool`
+ --> containers/error_element_types.iki:5:14
+  |
+5 | var _bools : heap<bool>;
+  |              ^^^^^^^^^^ in `heap<bool>`
+  |
+  = note: a heap gives its smallest element first: its elements are `ordered` (`int`, `real`, `string`, an enum or a class declared `ordered`)
+
+error[E0311]: the elements of a set cannot be of type `list<int>`
+ --> containers/error_element_types.iki:6:20
+  |
+6 | const _inferred = {[1]};
+  |                    ^^^ of type `list<int>`
+  |
+  = note: the elements of a set are `int`, `string`, `bool`, an enum, a tuple of them or a class declared `key`
+
+error[E0349]: the elements of a heap cannot be of type `(int) -> int`
+ --> containers/error_element_types.iki:7:20
+  |
+7 | const _unordered : heap<(int) -> int> = [];
+  |                    ^^^^^^^^^^^^^^^^^^ in `heap<(int) -> int>`
+  |
+  = note: a heap gives its smallest element first: its elements are `ordered` (`int`, `real`, `string`, an enum or a class declared `ordered`)
+
+error[E0314]: cannot iterate over a value of type `heap<int>`
+ --> containers/error_element_types.iki:9:12
+  |
+9 | for (_x in numbers) {}
+  |            ^^^^^^^ of type `heap<int>`
+  |
+  = note: `for (... in ...)` goes over the elements of a list, a set or a deque, the keys of a map, the values of a generator, or bytes
+  = help: a heap gives its elements in order with `pop()`, or sorted with `toList()`
+
+error[E0312]: the type `set<string>` cannot be indexed
+  --> containers/error_element_types.iki:11:1
+   |
+11 | letters[0];
+   | ^^^^^^^ of type `set<string>`
+   |
+   = note: `[...]` reads the elements of a list or a deque, or the values of a map
+   = help: a set has no positions: test an element with `contains`
+
+error[E0312]: the type `heap<int>` cannot be indexed
+  --> containers/error_element_types.iki:12:1
+   |
+12 | numbers[0];
+   | ^^^^^^^ of type `heap<int>`
+   |
+   = note: `[...]` reads the elements of a list or a deque, or the values of a map
+   = help: a heap gives only its smallest element: `peek()`
+
+error[E0302]: cannot compare `heap<int>` with `heap<int>` using `==`
+  --> containers/error_element_types.iki:13:23
+   |
+13 | const _same = numbers == numbers;
+   |               ------- ^^ ------- heap<int>
+   |               |
+   |               heap<int>
+   |
+   = note: the heaps are not compared by their content (their order is not their content)
+   = help: `===` tells whether they are the same object
+
+error[E0302]: cannot compare `list<(int) -> int>` with `list<(int) -> int>` using `==`
+  --> containers/error_element_types.iki:15:29
+   |
+15 | const _compared = functions == functions;
+   |                   --------- ^^ --------- list<(int) -> int>
+   |                   |
+   |                   list<(int) -> int>
+   |
+   = note: the containers are compared element by element: their elements must be comparable (not functions)
+   = help: `===` tells whether they are the same object
+
+error: could not compile `containers/error_element_types.iki` due to 9 previous errors

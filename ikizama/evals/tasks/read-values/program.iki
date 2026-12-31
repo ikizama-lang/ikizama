@@ -1,0 +1,23 @@
+import io;
+
+fun half(n : int) : int {
+    return n / 2;
+}
+
+const xs = [3, 1, 2];
+const ys = xs;
+ys.push(half(-7));
+io::println($"{xs} {xs.length()}");
+io::println($"{7 / 2} {-7 % 3} {7.0 / 2.0}");
+io::println("substring".substring(3, 4));
+
+var total = 0;
+
+for (index, value in xs.sorted()) {
+    total += index * value;
+}
+
+io::println(total);
+io::println($"{{{total:03}}} {"a" + 1 + 2}");
+const word : string? = none;
+io::println($"{word?.length() ?? -1}");

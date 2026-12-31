@@ -1,0 +1,28 @@
+import "solution.iki";
+
+fun sample() : solution::Counter {
+    const counter = solution::Counter();
+
+    for (word in ["tea", "rice", "tea", "fish", "rice"]) {
+        counter.add(word);
+    }
+
+    return counter;
+}
+
+#[test]
+fun counts() {
+    assert(sample().count("tea") == 2);
+    assert(sample().count("soup") == 0);
+}
+
+#[test]
+fun most() {
+    assert(sample().most() == "tea");
+    assert(solution::Counter().most() == none);
+}
+
+#[test]
+fun lines() {
+    assert(sample().lines() == ["fish: 1", "rice: 2", "tea: 2"]);
+}

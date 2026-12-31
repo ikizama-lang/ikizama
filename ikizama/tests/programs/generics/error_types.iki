@@ -1,0 +1,22 @@
+// expect-error: compile 4:33 E0311 the keys of a map cannot be of type `T`
+// T33: a type parameter is a type of the function: the keys of a map need `T : key`; a variable of type `T` needs a
+// value; `T` is not a value; outside of the function it does not exist.
+fun index<T>(items : list<T>) : map<T, int> {
+    return {};
+}
+
+fun start<T>(x : T) : T {
+    var copy : T;
+    copy = x;
+    return copy;
+}
+
+fun value<T>(x : T) : T {
+    const _t = T;
+    return x;
+}
+
+const _outside : T = 1;
+const _a = index([1]);
+const _b = start(1);
+const _c = value(1);

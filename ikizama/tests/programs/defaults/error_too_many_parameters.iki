@@ -1,0 +1,8 @@
+// expect-error: compile 5:381 E0339 a parameter with a default value must be one of the first 32 parameters
+
+// T63: the call tells the function which arguments it left out in 32 bits.
+
+fun f(_p0 : int, _p1 : int, _p2 : int, _p3 : int, _p4 : int, _p5 : int, _p6 : int, _p7 : int, _p8 : int, _p9 : int, _p10 : int, _p11 : int, _p12 : int, _p13 : int, _p14 : int, _p15 : int, _p16 : int, _p17 : int, _p18 : int, _p19 : int, _p20 : int, _p21 : int, _p22 : int, _p23 : int, _p24 : int, _p25 : int, _p26 : int, _p27 : int, _p28 : int, _p29 : int, _p30 : int, _p31 : int, last : int = 0) : int {
+    return last;
+}
+const _x = f(0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31);

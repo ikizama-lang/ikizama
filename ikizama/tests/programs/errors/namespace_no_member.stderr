@@ -1,0 +1,25 @@
+warning[W0003]: function `geo::area` is never used
+ --> errors/namespace_no_member.iki:5:9
+  |
+5 |     fun area(r : int) : int {
+  |         ^^^^
+  |
+  = help: if this is intentional, prefix it with an underscore: `geo::_area`
+  = fix: prefix it with an underscore (intentionally unused) (to review)
+  |
+5 -     fun area(r : int) : int {
+5 +     fun _area(r : int) : int {
+
+error[E0207]: namespace `geo` has no member `are`
+  --> errors/namespace_no_member.iki:10:7
+   |
+10 | print(geo::are(2));
+   |       ^^^^^^^^ not found in `geo`
+   |
+   = help: did you mean `geo::area`?
+   = fix: change to `geo::area` (to review)
+   |
+10 - print(geo::are(2));
+10 + print(geo::area(2));
+
+error: could not compile `errors/namespace_no_member.iki` due to 1 previous error; 1 warning emitted

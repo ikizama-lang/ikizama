@@ -1,0 +1,4 @@
+import "../shared/b.iki";
+export fun message() : string {
+    return b::text + " via lib";
+}

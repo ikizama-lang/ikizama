@@ -1,0 +1,5 @@
+// expect-error: compile 4:10 E0317 the types `list<T>` and `list<int>` of a union cannot be told apart at run time
+// T32b: the values carry their type (enums, lists, maps, functions), but a type parameter can be any type.
+enum Color { Red }
+fun f<T>(x : list<T> | list<int>, y : ((T) -> int) | ((int) -> int)) {}
+fun fine(x : int | Color, y : list<int> | list<string>, z : ((int) -> int) | ((string) -> int)) {}

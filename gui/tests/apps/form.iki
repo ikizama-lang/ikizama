@@ -1,0 +1,196 @@
+// An application that uses everything `ui::test` has (U12): keys, text, drag, wheel, waits, windows, snapshots.
+import ui;
+import test;
+
+use ui::test::advance;
+use ui::test::click;
+use ui::test::find;
+use ui::test::has;
+use ui::test::text;
+
+const window = ui::Window(title: "Form", width: 400.0, height: 300.0);
+const events : list<string> = [];
+
+// A button that says what happens to it.
+class Button : ui::Rectangle {
+    fun init(caption : string, onClick : (ui::PointerEvent) -> none) {
+        super.init(name: caption.toLower(), width: 80.0, height: 30.0, radius: 6.0, color: ui::color("#4f46e5"));
+        const label = ui::Text(caption, color: ui::color("white"));
+        label.anchors.centerInParent();
+        const area = ui::MouseArea(hoverEnabled: true, acceptedButtons: [ui::MouseButton::Left, ui::MouseButton::Right]);
+        area.anchors.fillParent();
+        area.onClicked(onClick);
+        area.onDoubleClicked(fun (_event) { events.push($"double {caption}"); });
+        this.add(label);
+        this.add(area);
+    }
+}
+
+const status = ui::Text("idle", name: "status");
+const save = Button("Save", fun (event) {
+    events.push(if (event.shift) "shift click" else "click");
+    status.text = "saving";
+    ui::after(400, fun () { status.text = "saved"; });
+});
+const disabled = Button("Disabled", fun (_event) { events.push("never"); });
+disabled.enabled = false;
+const close = Button("Close", fun (_event) { window.close(); });
+const buttons = ui::Row(spacing: 8.0, children: [save, disabled, close]);
+
+// The keys typed.
+const field = ui::Rectangle(name: "field", width: 200.0, height: 24.0, focusPolicy: ui::FocusPolicy::Strong,
+                            color: ui::color("#e5e7eb"));
+const typed = ui::Text("", name: "typed");
+field.add(typed);
+field.onKeyPressed(fun (event) {
+    if (event.key == ui::Key::Backspace) {
+        typed.text = typed.text.substring(0, typed.text.length() - 1);
+    }
+    else if (event.key == ui::Key::Return) {
+        events.push($"submit {typed.text}");
+    }
+    else {
+        for (letter in "d e h l o r w".split(" ")) {
+            if (event.key == ui::Key::of(letter)) {
+                typed.text = typed.text + if (event.shift) letter.toUpper() else letter;
+            }
+        }
+    }
+});
+
+// A box to drag, and where to leave it.
+const board = ui::Rectangle(name: "board", width: 380.0, height: 100.0, color: ui::color("#f1f5f9"));
+const box = ui::Rectangle(name: "box", width: 30.0, height: 30.0, color: ui::color("#f59e0b"));
+const grip = ui::MouseArea();
+grip.anchors.fillParent();
+grip.drag.target = box;
+box.add(grip);
+board.add(ui::Rectangle(name: "place", x: 300.0, y: 50.0, width: 40.0, height: 40.0, color: ui::color("#bbf7d0")));
+board.add(box);
+
+const list_ = ui::Flickable(name: "list", width: 200.0, height: 60.0, clip: true);
+const lines = ui::Column();
+for (index in range(1, 21)) {
+    lines.add(ui::Text($"Line {index}"));
+}
+list_.add(lines);
+
+window.content.add(ui::Column(spacing: 10.0, children: [buttons, status, field, board, list_]));
+
+#[test]
+fun clickAndWait() {
+    click("button \"Save\"");
+    assert(text("#status") == "saving");
+    ui::test::waitFor("#status \"saved\"");
+    assert(events.join(", ") == "click");
+}
+
+#[test]
+fun settleWaitsForTheTimers() {
+    click(save);
+    ui::test::settle();
+    assert(status.text == "saved");
+}
+
+#[test]
+fun buttonsAndModifiers() {
+    click("#save", button: ui::MouseButton::Right, modifiers: "Shift", at: ui::Point(5.0, 5.0));
+    ui::test::doubleClick("#save");
+    assert(events.join(", ") == "shift click, click, click, double Save");
+}
+
+#[test]
+fun hoverAndPress() {
+    ui::test::hover("#save");
+    assert(has("#save > MouseArea", "hovered"));
+    ui::test::press("#save");
+    assert(has("#save > MouseArea", "pressed"));
+    ui::test::release();
+    assert(!has("#save > MouseArea", "pressed"));
+    assert(has("#disabled", "disabled"));
+}
+
+#[test]
+fun typing() {
+    ui::test::focus("#field");
+    assert(has("#field", "focused"));
+    ui::test::typeText("Hello, world!");
+    ui::test::pressKey("Backspace");
+    ui::test::pressKey("Shift+d");
+    ui::test::pressKey("Return");
+    assert(typed.text == "HelloworlD");
+    assert(events[0] == "submit HelloworlD");
+}
+
+#[test]
+fun dragging() {
+    // The box starts to follow the mouse 9 units away from the press.
+    ui::test::drag("#box", 49.0, 0.0);
+    assert(box.x == 40.0 && box.y == 0.0);
+    ui::test::dragTo("#box", "#place");
+    assert(box.x > 290.0 && box.y > 50.0);
+}
+
+#[test]
+fun scrolling() {
+    assert(has("\"Line 20\"", "offscreen"));
+    ui::test::scroll("#list", 0.0, 1000.0);
+    assert(has("\"Line 20\"", "visible"));
+    assert(list_.contentY > 100.0);
+}
+
+#[test]
+fun waitsForAState() {
+    ui::after(1000, fun () { save.visible = false; });
+    ui::test::waitFor("#save", "gone");
+    ui::after(1000, fun () { events.push("done"); });
+    ui::test::waitUntil(() => events.length() > 0);
+    advance(5000);
+    assert(events.length() == 1);
+}
+
+#[test]
+fun windows() {
+    const second = ui::Window(title: "Second", width: 100.0, height: 60.0);
+    second.content.add(ui::Text("idle"));
+    advance(50);
+    // The same text in two windows.
+    assert(ui::test::findAll("\"idle\"").length() == 2);
+    assert(text("window \"Second\" >> \"idle\"") == "idle");
+    second.close();
+    ui::test::resize(500.0, 320.0);
+    assert(window.width == 500.0 && window.content.height == 320.0);
+    assert(ui::test::quitCode() == none);
+    click("#close");
+    assert(ui::test::quitCode() == 0);
+}
+
+#[test]
+fun itemsFound() {
+    const item = find("#typed");
+    if (item is ui::Text) {
+        item.text = "from the test";
+    }
+    assert(text(item) == "from the test");
+    assert(find("Button:nth(3)").name == "close");
+    assert(ui::test::states("#disabled").join(" ") == "visible disabled");
+}
+
+#[test]
+fun snapshots() {
+    ui::test::snapshotTree("form");
+    ui::test::snapshotTree("button", "#save");
+    ui::test::snapshot("save-button", "#save");
+    // The snapshots of values of the module test are in the same folder.
+    test::snapshot("status", status.text);
+}
+
+// `ui::run()` does not wait in a test and `ui::quit()` is only remembered.
+#[test]
+fun quitting() {
+    ui::run();
+    ui::quit(3);
+    assert(ui::test::quitCode() == 3);
+    click("#save");
+    assert(status.text == "saving");
+}

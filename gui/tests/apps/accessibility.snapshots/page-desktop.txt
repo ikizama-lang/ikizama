@@ -1,0 +1,44 @@
+window "Gallery" [0,0 940x720]
+  tablist #pages [20,8 680x36] value=Desktop
+    tab "Buttons" [-335.99,8 79.38x36] offscreen
+    tab "Choices" [-256.61,8 82.52x36] offscreen
+    tab "Values" [-174.1,8 72.84x36] offscreen
+    tab "Fields" [-101.26,8 67.72x36] offscreen
+    tab "Containers" [-33.54,8 101.06x36]
+    tab "Lists" [67.52,8 59.17x36]
+    tab "Texts" [126.68,8 64.2x36]
+    tab "Images" [190.88,8 76.64x36]
+    tab "Motion" [267.52,8 74.4x36]
+    tab "Dialogs" [341.92,8 77.78x36]
+    tab "Menus" [419.7,8 73.38x36]
+    tab "Drag and drop" [493.08,8 123.48x36]
+    tab "Desktop" [616.57,8 83.43x36] focused selected
+    button #previous "Previous tabs" [20,8 26x35]
+  group "Tray" [20,64 680x91.36]
+    switch #traySwitch "An icon in the tray" [36,107.36 160.19x32]
+  group "Notification" [20,171.36 680x91.36]
+    button #notifyButton "Notify" [36,214.72 92.3x32]
+    label #answerTold "No notification yet" [136.3,222.25 121x16.94]
+  group "Badge and progress" [20,278.72 680x131.36]
+    label "Badge" [36,329.61 42.34x16.94]
+    spinbutton #badgeBox "Badge" [110.94,322.08 96x32] value=0 range=0..99
+    label "Progress" [36,369.61 58.94x16.94]
+    slider #progressSlider "Progress" [110.94,362.08 200x32] value=0 range=0..1
+  heading "Appearance" [736,16 118.75x24.2]
+  label "Scheme" [736,56.2 46.15x14.52]
+  radio #light "Light" [736,78.72 58.75x32] checked
+  radio #dark "Dark" [736,110.72 57.14x32]
+  label "Density" [736,158.72 42.89x14.52]
+  radio "Compact" [736,181.24 86.03x32]
+  radio "Normal" [736,213.24 73.95x32] checked
+  radio "Touch" [736,245.24 66.89x32]
+  label "Accent" [736,293.24 40x14.52]
+  button #accent0 "Indigo" [736,315.76 26x26] checked
+  button #accent1 "Blue" [766,315.76 26x26]
+  button #accent2 "Teal" [796,315.76 26x26]
+  button #accent3 "Green" [826,315.76 26x26]
+  button #accent4 "Amber" [856,315.76 26x26]
+  button #accent5 "Rose" [886,315.76 26x26]
+  switch #paper "Paper theme" [736,357.76 124.59x32]
+  switch #contrast "High contrast" [736,397.76 129.34x32]
+  switch #mirror "Right to left" [736,437.76 115.79x32]

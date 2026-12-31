@@ -1,0 +1,25 @@
+error[E0216]: the type `list<string>` has no method `enumerate`
+ --> foreign/indexed_loops.iki:3:19
+  |
+3 | for ((i, x) in xs.enumerate()) { x + i; }
+  |                   ^^^^^^^^^ not a method of `list<string>`
+  |
+  = help: a loop gives the index too: `for (i, x in values) { ... }`
+
+error[E0216]: the type `list<string>` has no method `withIndex`
+ --> foreign/indexed_loops.iki:4:19
+  |
+4 | for ((i, x) in xs.withIndex()) { x + i; }
+  |                   ^^^^^^^^^ not a method of `list<string>`
+  |
+  = help: a loop gives the index too: `for (i, x in values) { ... }`
+
+error[E0216]: the type `list<string>` has no method `entries`
+ --> foreign/indexed_loops.iki:5:19
+  |
+5 | for ((i, x) in xs.entries()) { x + i; }
+  |                   ^^^^^^^ not a method of `list<string>`
+  |
+  = help: a loop gives the index too: `for (i, x in values) { ... }`
+
+error: could not compile `foreign/indexed_loops.iki` due to 3 previous errors

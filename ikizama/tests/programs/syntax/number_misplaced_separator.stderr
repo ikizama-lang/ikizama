@@ -1,0 +1,9 @@
+error[E0013]: misplaced `_` in the number `1__000`
+ --> syntax/number_misplaced_separator.iki:3:15
+  |
+3 | const count = 1__000;
+  |               ^^^^^^
+  |
+  = help: a `_` separates two digits: `1_000_000`, `0xff_ff`
+
+error: could not compile `syntax/number_misplaced_separator.iki` due to 1 previous error

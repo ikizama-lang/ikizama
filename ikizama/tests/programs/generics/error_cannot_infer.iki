@@ -1,0 +1,13 @@
+// expect-error: compile 12:16 E0322 cannot infer the type parameter `T` of `empty`
+// T33: a type parameter that no argument gives (nor the expected type of the call), and a generic function used as a
+// value where no function type is expected: their type arguments must be written.
+fun empty<T>() : list<T> {
+    return [];
+}
+
+fun id<T>(x : T) : T {
+    return x;
+}
+
+const _items = empty();
+const _function = id;

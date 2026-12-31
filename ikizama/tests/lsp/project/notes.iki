@@ -1,0 +1,4 @@
+import colors;
+import shapes;
+
+const color = shapes::Shape().color() + colors::RED;

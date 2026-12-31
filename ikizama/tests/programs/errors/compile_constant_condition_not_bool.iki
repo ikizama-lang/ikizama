@@ -1,0 +1,11 @@
+// expect-error: compile 5:12 E0301 the condition must be of type `bool`, found `int`
+// A constant condition of another type than `bool` is an error, not an infinite loop (it was an assertion failure of
+// the compiler, found by the fuzzing of the semantic model, T50). Nothing more is reported for the functions.
+fun _f() : int {
+    while (1) {
+    }
+}
+fun _g() : int {
+    for (; 2;) {
+    }
+}

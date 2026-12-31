@@ -1,0 +1,4 @@
+// expect-error: runtime 4:1 E0505 strings::toUpper: "not a tag!" is not a language tag
+// T44a: the languages are BCP 47 tags ("tr", "ja-JP").
+import strings;
+strings::toUpper("x", "not a tag!");

@@ -1,0 +1,17 @@
+// expect-output: [a, b]\n9\n2\n1\n
+// T35: the parameters of the methods of the containers have names; `getOrInsert` gives the value of a key, adding
+// the default one first when the key is not there (the defaultdict of Python).
+import io;
+import strings;
+use io::println;
+
+const items = ["b"];
+items.insert(value: "a", index: 0);
+println("[" + strings::join(items, ", ") + "]");
+const scores = {"a": 1};
+println(scores.get(default: 9, key: "z"));
+const groups : map<string, list<int>> = {};
+groups.getOrInsert("odd", []).push(1);
+groups.getOrInsert("odd", []).push(3);
+println(groups["odd"].length());
+println(groups.length());

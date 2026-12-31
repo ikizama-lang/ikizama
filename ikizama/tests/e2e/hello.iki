@@ -1,0 +1,8 @@
+// End-to-end test (T20): compiled by ikizamac, run by ikizama.
+import io; use io::print; use io::println; fun greet(name : string) : string {
+    return "hello, " + name;
+}
+println(greet("world"));
+println(greet("日本 😀"));
+print(6 * 7);
+println("");

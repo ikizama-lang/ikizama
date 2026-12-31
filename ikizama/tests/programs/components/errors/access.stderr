@@ -1,0 +1,120 @@
+error[E0206]: cannot assign to the constant field `title`
+ --> components/errors/access.ikui:9:20
+  |
+8 |     ui::Text { id: title; }
+  |                    ----- it gets its value here
+9 |     fun change() { title = title; hidden(); secret += 1; }
+  |                    ^^^^^ cannot assign to a constant field
+  |
+  = note: a `const` field gets its value once: in its declaration, or by an assignment at the top level of the `init` of `Base`
+  = help: to change its value, declare it with `var`
+
+error[E0239]: the property `secret` of `Base` is private
+  --> components/errors/access.ikui:14:9
+   |
+ 5 |     private property secret : int = 1;
+   |                      ------ declared here
+...
+14 |         secret: 3;
+   |         ^^^^^^ only the methods of `Base` can use it
+   |
+   = note: the properties and the signals of a component are public unless they are declared `private` or `protected`, its objects (`id`) are private
+   = help: remove `private` to use it from everywhere
+
+error[E0239]: the property `shared` of `Base` is protected
+  --> components/errors/access.ikui:15:9
+   |
+ 6 |     protected property shared : int = 2;
+   |                        ------ declared here
+...
+15 |         shared: 4;
+   |         ^^^^^^ only the methods of `Base` and of its subclasses can use it
+   |
+   = note: the properties and the signals of a component are public unless they are declared `private` or `protected`, its objects (`id`) are private
+   = help: remove `protected` to use it from everywhere
+
+error[E0239]: the signal `hidden` of `Base` is private
+  --> components/errors/access.ikui:16:9
+   |
+ 7 |     private signal hidden();
+   |                    ------ declared here
+...
+16 |         onHidden { }
+   |         ^^^^^^^^ only the methods of `Base` can use it
+   |
+   = note: the properties and the signals of a component are public unless they are declared `private` or `protected`, its objects (`id`) are private
+   = help: remove `private` to use it from everywhere
+
+error[E0239]: the property `secret` of `Base` is private
+  --> components/errors/access.ikui:17:9
+   |
+ 5 |     private property secret : int = 1;
+   |                      ------ declared here
+...
+17 |         onSecretChanged { }
+   |         ^^^^^^^^^^^^^^^ only the methods of `Base` can use it
+   |
+   = note: the properties and the signals of a component are public unless they are declared `private` or `protected`, its objects (`id`) are private
+   = help: remove `private` to use it from everywhere
+
+error[E0239]: the object `title` of `Base` is private
+  --> components/errors/access.ikui:19:24
+   |
+ 8 |     ui::Text { id: title; }
+   |                    ----- declared here
+...
+19 |     fun check() { base.title.text = "a"; base.hidden(); base.secret = 1; }
+   |                        ^^^^^ only the methods of `Base` can use it
+   |
+   = note: the properties and the signals of a component are public unless they are declared `private` or `protected`, its objects (`id`) are private
+   = help: give the component a property or a function for what the others need
+
+error[E0239]: the signal `hidden` of `Base` is private
+  --> components/errors/access.ikui:19:47
+   |
+ 7 |     private signal hidden();
+   |                    ------ declared here
+...
+19 |     fun check() { base.title.text = "a"; base.hidden(); base.secret = 1; }
+   |                                               ^^^^^^ only the methods of `Base` can use it
+   |
+   = note: the properties and the signals of a component are public unless they are declared `private` or `protected`, its objects (`id`) are private
+   = help: remove `private` to use it from everywhere
+
+error[E0239]: the property `secret` of `Base` is private
+  --> components/errors/access.ikui:19:62
+   |
+ 5 |     private property secret : int = 1;
+   |                      ------ declared here
+...
+19 |     fun check() { base.title.text = "a"; base.hidden(); base.secret = 1; }
+   |                                                              ^^^^^^ only the methods of `Base` can use it
+   |
+   = note: the properties and the signals of a component are public unless they are declared `private` or `protected`, its objects (`id`) are private
+   = help: remove `private` to use it from everywhere
+
+error[E0200]: undefined variable `title`
+  --> components/errors/access.ikui:21:49
+   |
+21 | component Derived : Base { fun check2() : int { title.text = "a"; return shared + this.shared; } }
+   |                                                 ^^^^^ not found in this scope
+   |
+   = help: the members of the class are reached through `this`: `this.title`
+   = fix: change to `this.title`
+   |
+21 - component Derived : Base { fun check2() : int { title.text = "a"; return shared + this.shared; } }
+21 + component Derived : Base { fun check2() : int { this.title.text = "a"; return shared + this.shared; } }
+
+error[E0200]: undefined variable `shared`
+  --> components/errors/access.ikui:21:74
+   |
+21 | component Derived : Base { fun check2() : int { title.text = "a"; return shared + this.shared; } }
+   |                                                                          ^^^^^^ not found in this scope
+   |
+   = help: the members of the class are reached through `this`: `this.shared`
+   = fix: change to `this.shared`
+   |
+21 - component Derived : Base { fun check2() : int { title.text = "a"; return shared + this.shared; } }
+21 + component Derived : Base { fun check2() : int { title.text = "a"; return this.shared + this.shared; } }
+
+error: could not compile `components/errors/access.ikui` due to 10 previous errors

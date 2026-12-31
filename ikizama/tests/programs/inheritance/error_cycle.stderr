@@ -1,0 +1,17 @@
+error[E0231]: the class `A` extends itself
+ --> inheritance/error_cycle.iki:3:11
+  |
+3 | class A : C { }
+  |           ^ through `A` : `C` : `B` : `A`
+  |
+  = note: a class cannot be a base class of its own base classes
+
+error[E0231]: the class `D` extends itself
+ --> inheritance/error_cycle.iki:6:11
+  |
+6 | class D : D { }
+  |           ^ through `D` : `D`
+  |
+  = note: a class cannot be a base class of its own base classes
+
+error: could not compile `inheritance/error_cycle.iki` due to 2 previous errors

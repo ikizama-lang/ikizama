@@ -1,0 +1,352 @@
+import math;
+import ui;
+
+// A line between two parts of a page. In a layout it goes from side to side by itself.
+#[ui::palette("Containers", icon = "separator")]
+export component Separator : ui::Rectangle {
+    // The direction of the line: horizontal between what is above and what is below, vertical in a toolbar.
+    #[ui::metadata("Appearance")]
+    property orientation : ui::Orientation = ui::Orientation::Horizontal;
+
+    implicitWidth: theme.borderWidth;
+    implicitHeight: theme.borderWidth;
+    layout.fillWidth: orientation == ui::Orientation::Horizontal;
+    layout.fillHeight: orientation == ui::Orientation::Vertical;
+    color: theme.border;
+    accessibleRole: ui::Role::Separator;
+}
+
+// A surface that holds other items one under the other, with the space of the theme between them and around them:
+// `Pane { Label { text: "Name"; } CheckBox { } }`. For another arrangement, one layout inside it.
+#[ui::palette("Containers", icon = "pane")]
+#[container(content)]
+export component Pane : ui::Rectangle {
+    // The space around its content.
+    #[ui::metadata("Sizes", minimum = 0.0)]
+    property padding : real = theme.spacingLarge;
+    // The space between two items of its content.
+    #[ui::metadata("Sizes", minimum = 0.0)]
+    property spacing : real = theme.spacing;
+
+    implicitWidth: content.implicitWidth + 2.0 * padding;
+    implicitHeight: content.implicitHeight + 2.0 * padding;
+    color: theme.surface;
+
+    ui::ColumnLayout {
+        id: content;
+        anchors.fill: parent;
+        anchors.margins: padding;
+        spacing: spacing;
+    }
+}
+
+// A pane with an edge: what belongs together.
+#[ui::palette("Containers", icon = "frame")]
+export component Frame : Pane {
+    radius: theme.radiusLarge;
+    borderWidth: theme.borderWidth;
+    borderColor: theme.border;
+}
+
+// A frame with a title: `GroupBox { title: "Position"; RadioButton { text: "Left"; } RadioButton { text: "Right"; } }`.
+#[ui::palette("Containers", icon = "group-box")]
+export component GroupBox : Frame {
+    #[ui::metadata("Text")]
+    property title : string = "Group";
+
+    accessibleRole: ui::Role::Group;
+    accessibleName: title;
+
+    // U28: the title is the name of the group, not a heading of its own.
+    Label { text: title; style: TextStyle::Subtitle; visible: title != ""; accessibleRole: ui::Role::None; }
+}
+
+// The actions of a window in a row, along its top edge: buttons, separators and other controls.
+#[ui::palette("Containers", icon = "tool-bar")]
+#[container(content)]
+export component ToolBar : ui::Rectangle {
+    #[ui::metadata("Sizes", minimum = 0.0)]
+    property spacing : real = theme.spacingSmall;
+
+    implicitWidth: content.implicitWidth + 2.0 * theme.spacing;
+    implicitHeight: theme.controlHeight + 2.0 * theme.spacingSmall + theme.borderWidth;
+    // A layout without room never makes it lower than it is.
+    layout.minimumHeight: this.implicitHeight;
+    layout.fillWidth: true;
+    color: theme.surface;
+    accessibleRole: ui::Role::ToolBar;
+
+    ui::RowLayout {
+        id: content;
+        anchors.fill: parent;
+        anchors.leftMargin: theme.spacing;
+        anchors.rightMargin: theme.spacing;
+        anchors.topMargin: theme.spacingSmall;
+        anchors.bottomMargin: theme.spacingSmall + theme.borderWidth;
+        spacing: spacing;
+    }
+    ui::Rectangle {
+        anchors.left: parent.left;
+        anchors.right: parent.right;
+        anchors.bottom: parent.bottom;
+        height: theme.borderWidth;
+        color: theme.border;
+    }
+}
+
+// A view on items that need more room than there is, one under the other, with its scroll bars: the wheel, a drag, the
+// bars, the arrows, PageUp, PageDown, Home and End move it, and the focus of the keyboard brings what it reaches into
+// view.
+#[ui::palette("Containers", icon = "scroll-view")]
+#[container(content)]
+export component ScrollView : ui::Item {
+    // The space around its content, which scrolls with it.
+    #[ui::metadata("Sizes", minimum = 0.0)]
+    property padding : real = 0.0;
+    #[ui::metadata("Sizes", minimum = 0.0)]
+    property spacing : real = theme.spacing;
+    // It scrolls sideways too; otherwise its content is as wide as it is.
+    #[ui::metadata("Layout")]
+    property horizontal : bool = false;
+
+    // The room of the bar, next to the content.
+    private property gutter : real = if (scrolls) bar.width + 4.0 else 0.0;
+    private property scrolls : bool = content.implicitHeight + 2.0 * padding > this.height;
+
+    implicitWidth: content.implicitWidth + 2.0 * padding;
+    implicitHeight: content.implicitHeight + 2.0 * padding;
+    layout.fillWidth: true;
+    layout.fillHeight: true;
+    layout.minimumHeight: 2.0 * theme.controlHeight;
+    focusPolicy: if (scrolls) ui::FocusPolicy::Tab else ui::FocusPolicy::None;
+
+    onKeyPressed(event) {
+        const page = 0.9 * view.height;
+        const line = theme.controlHeight;
+        if (!scrolls) {
+            event.ignore();
+        }
+        else if (event.key == ui::Key::Down) {
+            scrollBy(line);
+        }
+        else if (event.key == ui::Key::Up) {
+            scrollBy(0.0 - line);
+        }
+        else if (event.key == ui::Key::PageDown || event.key == ui::Key::Space) {
+            scrollBy(page);
+        }
+        else if (event.key == ui::Key::PageUp) {
+            scrollBy(0.0 - page);
+        }
+        else if (event.key == ui::Key::Home) {
+            view.scrollTo(view.contentX, 0.0);
+        }
+        else if (event.key == ui::Key::End) {
+            view.scrollTo(view.contentX, view.contentHeight);
+        }
+        else {
+            event.ignore();
+        }
+    }
+
+    private fun scrollBy(distance : real) {
+        view.scrollTo(view.contentX, view.contentY + distance);
+    }
+
+    ui::Flickable {
+        id: view;
+        anchors.fill: parent;
+        direction: if (horizontal) ui::FlickDirection::Auto else ui::FlickDirection::Vertical;
+        boundsBehavior: ui::BoundsBehavior::StopAtBounds;
+        contentWidth:
+            if (horizontal) math::max(view.width, content.implicitWidth + 2.0 * padding + gutter) else view.width;
+        contentHeight: math::max(view.height, content.implicitHeight + 2.0 * padding);
+
+        ui::ColumnLayout {
+            id: content;
+            x: (if (this.mirrored) gutter else 0.0) + padding;
+            y: padding;
+            width: view.contentWidth - gutter - 2.0 * padding;
+            height: view.contentHeight - 2.0 * padding;
+            spacing: spacing;
+        }
+    }
+    ui::ScrollBar {
+        id: bar;
+        anchors.right: parent.right;
+        anchors.top: parent.top;
+        anchors.bottom: parent.bottom;
+        anchors.margins: 2.0;
+        flickable: view;
+        color: theme.text;
+    }
+    ui::ScrollBar {
+        anchors.left: parent.left;
+        anchors.right: parent.right;
+        anchors.bottom: parent.bottom;
+        anchors.margins: 2.0;
+        anchors.rightMargin: gutter;
+        orientation: ui::Orientation::Horizontal;
+        flickable: view;
+        color: theme.text;
+    }
+    FocusRing { visible: this.visibleFocus; corner: theme.radiusSmall; }
+}
+
+// What is dragged between two panes of a split view.
+component SplitHandle : ui::MouseArea {
+    property vertical : bool = false;
+    // Dragged, or moved with the arrows: by how much.
+    signal moved(distance : real);
+    signal grabbed();
+
+    private var from : real = 0.0;
+
+    hoverEnabled: true;
+    preventStealing: true;
+    focusPolicy: ui::FocusPolicy::Tab;
+    cursor: if (vertical) ui::Cursor::ResizeVertical else ui::Cursor::ResizeHorizontal;
+    accessibleRole: ui::Role::Splitter;
+
+    onPressed(event) {
+        from = if (vertical) event.sceneY else event.sceneX;
+        grabbed();
+    }
+    onPositionChanged(event) {
+        if (this.pressed) {
+            moved((if (vertical) event.sceneY else event.sceneX) - from);
+        }
+    }
+    onKeyPressed(event) {
+        const back = if (vertical) ui::Key::Up else ui::Key::Left;
+        const ahead = if (vertical) ui::Key::Down else ui::Key::Right;
+        if (event.key == back || event.key == ahead) {
+            grabbed();
+            moved(if (event.key == back) 0.0 - 16.0 else 16.0);
+        }
+        else {
+            event.ignore();
+        }
+    }
+
+    // The line, and what shows that it can be dragged.
+    ui::Rectangle {
+        anchors.centerIn: parent;
+        width: if (vertical) parent.width else theme.borderWidth;
+        height: if (vertical) theme.borderWidth else parent.height;
+        color: theme.border;
+    }
+    ui::Rectangle {
+        anchors.centerIn: parent;
+        width: if (vertical) 28.0 else 4.0;
+        height: if (vertical) 4.0 else 28.0;
+        radius: 2.0;
+        color: if (this.pressed) theme.accent else if (this.containsMouse) theme.borderStrong else theme.controlPressed;
+    }
+    FocusRing { visible: this.visibleFocus; corner: 0.0; anchors.margins: 0.0; }
+}
+
+// Panes side by side (or one under the other) whose borders the user moves: `SplitView { Pane { } Pane { } }`. A pane
+// starts with its `layout.preferredWidth` (or its natural one) and never gets smaller than its `layout.minimumWidth`; the
+// last one takes the room left.
+#[ui::palette("Containers", icon = "split-view")]
+#[container(content)]
+export component SplitView : ui::Item {
+    // Horizontal: the panes are side by side.
+    #[ui::metadata("Layout")]
+    property orientation : ui::Orientation = ui::Orientation::Horizontal;
+    // The smallest size of a pane that does not say its own.
+    #[ui::metadata("Sizes", minimum = 0.0)]
+    property minimumPane : real = 48.0;
+
+    private property vertical : bool = orientation == ui::Orientation::Vertical;
+    // The sizes of the pane before the handle and of the one after it when the drag started.
+    private var before : real = 0.0;
+    private var after : real = 0.0;
+
+    implicitWidth: content.implicitWidth;
+    implicitHeight: content.implicitHeight;
+    layout.fillWidth: true;
+    layout.fillHeight: true;
+
+    onCompleted { prepare(); }
+
+    private fun prepare() {
+        const panes = content.children;
+        for (i, pane in panes) {
+            const last = i == panes.length() - 1;
+            if (vertical) {
+                pane.layout.fillHeight = last;
+                pane.layout.fillWidth = true;
+            }
+            else {
+                pane.layout.fillWidth = last;
+                pane.layout.fillHeight = true;
+            }
+        }
+    }
+
+    private fun sizeOf(index : int) : real {
+        const pane = content.children[index];
+        return if (vertical) pane.height else pane.width;
+    }
+
+    private fun smallest(index : int) : real {
+        const pane = content.children[index];
+        return (if (vertical) pane.layout.minimumHeight else pane.layout.minimumWidth) ?? minimumPane;
+    }
+
+    private fun resize(index : int, size : real) {
+        const pane = content.children[index];
+        if (vertical) {
+            pane.layout.preferredHeight = size;
+        }
+        else {
+            pane.layout.preferredWidth = size;
+        }
+    }
+
+    private fun grab(index : int) {
+        before = sizeOf(index);
+        after = sizeOf(index + 1);
+    }
+
+    // The handle moved by the distance since it was grabbed: one pane gives to the other.
+    private fun drag(index : int, distance : real) {
+        const total = before + after;
+        const towardEnd = if (this.mirrored && !vertical) 0.0 - distance else distance;
+        const largest = math::max(smallest(index), total - smallest(index + 1));
+        const size = math::clamp(before + towardEnd, smallest(index), largest);
+        resize(index, size);
+        if (index + 1 < content.children.length() - 1) {
+            resize(index + 1, total - size);
+        }
+    }
+
+    ui::GridLayout {
+        id: content;
+        anchors.fill: parent;
+        columns: if (vertical) 1 else 0;
+        rowSpacing: 9.0;
+        columnSpacing: 9.0;
+    }
+    for (i in range(0, math::max(0, content.children.length() - 1))) SplitHandle {
+        vertical: vertical;
+        x: if (vertical) 0.0 else edge(i, false);
+        y: if (vertical) edge(i, true) else 0.0;
+        width: if (vertical) this.width else 9.0;
+        height: if (vertical) 9.0 else this.height;
+        onGrabbed { grab(i); }
+        onMoved(distance) { drag(i, distance); }
+    }
+
+    // Where the space after the pane is.
+    private fun edge(index : int, down : bool) : real {
+        const panes = content.children;
+        if (index >= panes.length()) {
+            return 0.0;
+        }
+        const pane = panes[index];
+        return if (down) pane.y + pane.height else if (this.mirrored) pane.x - 9.0 else pane.x + pane.width;
+    }
+}

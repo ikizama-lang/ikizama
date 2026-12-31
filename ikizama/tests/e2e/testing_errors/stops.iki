@@ -1,0 +1,14 @@
+// T44f: the top-level code stops before the tests run.
+import io;
+
+fun zero() : int {
+    return 0;
+}
+
+io::println("starting");
+const ratio = 1 / zero();
+
+#[test]
+fun never() {
+    assert(ratio > 0);
+}

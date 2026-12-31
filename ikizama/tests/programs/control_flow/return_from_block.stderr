@@ -1,0 +1,10 @@
+warning[W0004]: unreachable statement
+ --> control_flow/return_from_block.iki:7:1
+  |
+3 | {
+  | - any code following this statement is unreachable
+...
+7 | return false;
+  | ^^^^^^^^^^^^^ unreachable statement
+
+warning: `control_flow/return_from_block.iki` generated 1 warning

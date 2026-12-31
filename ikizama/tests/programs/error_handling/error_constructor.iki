@@ -1,0 +1,6 @@
+// expect-error: compile 4:20 E0300 mismatched types
+// T42: `error(message)` and `error(message, code)` take strings; a variable of type `error` needs a value.
+
+const _bad = error(42);
+const _many = error("a", "b", "c");
+var _empty : error;

@@ -1,0 +1,53 @@
+// expect-output: <42>\nx\n2\n3\n7\nplain\n1\nh1\n
+// T35: a method can have type parameters of its own (`fun map<U>(...)`), also in a generic class, where it sees the
+// ones of the class too: inferred from the arguments of a call, or written (`box.map<string>(f)`); abstract and
+// overridden (with as many type parameters, with the same constraints); used as a value where a function type is
+// expected.
+import io;
+use io::println;
+
+class Box<T> {
+    public var value : T;
+    fun init(value : T) {
+        this.value = value;
+    }
+    fun map<U>(f : (T) -> U) : Box<U> {
+        return Box(f(this.value));
+    }
+    fun pair<U>(other : U) : (T, U) {
+        return (this.value, other);
+    }
+    fun least<U : ordered>(a : U, b : U) : U {
+        return if (a < b) a else b;
+    }
+    fun either<U>(other : U, first : bool = true) : T | U {
+        return if (first) this.value else other;
+    }
+}
+
+const b = Box(21);
+println(b.map((x) => $"<{x * 2}>").value);
+println(b.pair("x").1);
+println(b.least(3, 2));
+const lengths : Box<int> = Box("abc").map((t) => t.length());
+println(lengths.value);
+
+abstract class Shape {
+    abstract fun accept<R>(visitor : (Shape) -> R) : R;
+}
+class Circle : Shape {
+    override fun accept<R>(visitor : (Shape) -> R) : R {
+        return visitor(this);
+    }
+}
+println(Circle().accept((_shape) => 7));
+
+class Plain {
+    fun id<T>(x : T) : T {
+        return x;
+    }
+}
+println(Plain().id("plain"));
+println(Box(1).either("x"));
+const toText : ((int) -> string) -> Box<string> = Box(1).map;
+println(toText((x) => $"h{x}").value);

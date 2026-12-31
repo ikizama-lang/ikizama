@@ -1,0 +1,130 @@
+// expect-output: skipped\n
+// expect-output: [\"step 1\", \"finally 1\", \"finally 0\", \"step 2\", \"finally 2\"]\n
+// expect-output: skipped\n
+// expect-output: [\"step 1\", \"finally 1\", \"finally -1\"]\n
+// expect-output: failed E0500\n
+// expect-output: [\"finally 0\", \"finally 101\", \"loud\"]\n
+// expect-output: done 100\n
+// expect-output: [\"finally 201\", \"loud\"]\n
+// expect-output: 7\n
+// expect-output: nothing\n
+// expect-output: [\"first\", \"first\"]\n
+// expect-output: 1a;0none;-1E0500;\n
+// T91: pairs of features. `try`, `finally` and the ways out of them inside methods, inherited and generic, static, in a
+// namespace, with enums with data, destructuring and `match`.
+import io;
+
+enum Outcome {
+    Done { value : int },
+    Failed { reason : string },
+    Skipped
+}
+
+typename Log = list<string>;
+
+const log : Log = [];
+
+namespace work {
+    class Task<T> {
+        protected var item : T;
+
+        fun init(item : T) {
+            this.item = item;
+        }
+
+        fun run(steps : list<int>) : Outcome {
+            for (step in steps) {
+                try {
+                    if (step == 0) {
+                        continue;
+                    }
+
+                    if (step < 0) {
+                        break;
+                    }
+
+                    if (step > 100) {
+                        return Outcome::Done(10000 / (step - 101));
+                    }
+
+                    log.push($"step {step}");
+                } catch (e) {
+                    return Outcome::Failed(e.code);
+                } finally {
+                    log.push($"finally {step}");
+                }
+            }
+
+            return Outcome::Skipped;
+        }
+
+        static fun first<U>(items : list<U>) : U? {
+            try {
+                return items[0];
+            } catch (_e) {
+                return none;
+            } finally {
+                log.push("first");
+            }
+        }
+    }
+
+    class Loud : Task<string> {
+        fun init(item : string) {
+            super.init(item);
+        }
+
+        override fun run(steps : list<int>) : Outcome {
+            try {
+                return super.run(steps);
+            } finally {
+                log.push(this.item);
+            }
+        }
+    }
+}
+
+fun show(outcome : Outcome) : string {
+    return match (outcome) {
+        Outcome::Done { value } => $"done {value}",
+        Outcome::Failed { reason } => $"failed {reason}",
+        Outcome::Skipped => "skipped",
+    };
+}
+
+io::println(show(work::Task<int>(1).run([1, 0, 2])));
+io::println(log);
+log.clear();
+io::println(show(work::Task<bool>(true).run([1, -1, 2])));
+io::println(log);
+log.clear();
+io::println(show(work::Loud("loud").run([0, 101, 5])));
+io::println(log);
+log.clear();
+io::println(show(work::Loud("loud").run([201])));
+io::println(log);
+log.clear();
+io::println(work::Task::first([7, 8]));
+io::println(work::Task::first<string>([]) ?? "nothing");
+io::println(log);
+
+fun unpack(pairs : list<(int, string)>) : string {
+    var text = "";
+
+    for ((n, name) in pairs) {
+        const (half, label) = try_half(n, name) ?? (0, "none");
+        text += $"{half}{label};";
+    }
+
+    return text;
+}
+
+fun try_half(n : int, name : string) : (int, string)? {
+    try {
+        return if (n % 2 == 0) none else (n / (n - 1), name);
+    } catch (e) {
+        return (-1, e.code);
+    }
+}
+
+io::println(unpack([(3, "a"), (4, "b"), (1, "c")]));

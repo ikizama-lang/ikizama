@@ -1,0 +1,10 @@
+error[E0513]: division by a zero fraction
+  --> operators/runtime_errors.iki:20:13
+   |
+20 |             panic "division by a zero fraction";
+   |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: stack trace (innermost call first):
+             at divide (operators/runtime_errors.iki:20)
+             at halve (operators/runtime_errors.iki:27)
+             at <script> (operators/runtime_errors.iki:42)

@@ -1,0 +1,40 @@
+// expect-output: b\"GIF89a\"\nb\"single \\\"quotes\\\"\"\nb\"\\x00\\x7f\\x80\\xff\\n\\r\\t\\\\\\\"'\"\nb\"AJJ\"\nb\"\"\nb\"first\\nsecond\"\n6\n71\n255\ntrue\ntrue\ntrue\ntrue\ntrue\ntrue\ntrue\nb\"abcd\"\n4\n2\ntrue\nbytes\nfalse\n[b\"GIF89a\"] [ b\"GIF89a\"]\n(b\"t\", 1)\ntrue\n0\n
+// T65: bytes literals (`b"..."`, `b'...'`, multi-line), their text, comparisons, `+`, keys of maps and sets.
+import io;
+use io::println;
+
+const magic = b"GIF89a";
+println(magic);
+println(b'single "quotes"');
+println(b"\x00\x7f\x80\xff\n\r\t\\\"\'");
+println(b"\x41\x4A\x4a");
+println(b"");
+const lines = b"""
+    first
+    second
+    """;
+println(lines);
+println(magic.length());
+println(magic[0]);
+println(b"\xff"[0]);
+println(magic == b"GIF89a");
+println(magic != b"GIF87a");
+println(b"" < b"\x00");
+println(b"a" < b"b");
+println(b"\x7f" < b"\x80");
+println(b"ab" <= b"ab");
+println(b"b" > b"abc");
+println(b"ab" + b"cd" + b"");
+const sizes = {b"GIF": 3, b"PNG": 4};
+println(sizes[b"PNG"]);
+const seen : set<bytes> = {b"x", b"y", b"x"};
+println(seen.length());
+const anything : bytes | string = b"text";
+println(anything is bytes);
+println(typeof(anything));
+println(anything == "text");
+println($"[{magic}] [{magic:>10}]");
+println((b"t", 1));
+println([b"a", b"b"].sorted() == [b"a", b"b"]);
+var empty : bytes;
+println(empty.length());

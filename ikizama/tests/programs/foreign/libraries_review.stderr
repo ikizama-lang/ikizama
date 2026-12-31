@@ -1,0 +1,39 @@
+error[E0200]: undefined function `sqrt`
+ --> foreign/libraries_review.iki:3:11
+  |
+3 | const a = sqrt(4.0);
+  |           ^^^^ not found in this scope
+  |
+  = help: it is a function of the library `math`: `math::sqrt(...)`
+  = fix: call `math::sqrt` (to review)
+  |
+3 - const a = sqrt(4.0);
+3 + const a = math::sqrt(4.0);
+
+error[E0209]: expected a value, found namespace `math`
+ --> foreign/libraries_review.iki:4:11
+  |
+4 | const b = math.pow(2.0, 3.0);
+  |           ^^^^ a namespace, not a value
+  |
+  = help: its members are reached with `::`: `math::pow`
+  = fix: change `.` to `::`
+  |
+4 - const b = math.pow(2.0, 3.0);
+4 + const b = math::pow(2.0, 3.0);
+
+error[E0200]: undefined function `print`
+ --> foreign/libraries_review.iki:5:1
+  |
+5 | print(a + b);
+  | ^^^^^ not found in this scope
+  |
+  = help: it is a function of the library `io`: `io::println(...)`, after `import io;` at the start of the file
+  = fix: call `io::println` (to review)
+  |
+1 + import io;
+  |
+5 - print(a + b);
+5 + io::println(a + b);
+
+error: could not compile `foreign/libraries_review.iki` due to 3 previous errors

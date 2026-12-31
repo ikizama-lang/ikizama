@@ -1,0 +1,9 @@
+error[E0100]: expected `{` before the function body, found keyword `return`
+ --> syntax/function_body_without_brace.iki:4:9
+  |
+4 | fun f() return 1;
+  |         ^^^^^^ expected `{`
+  |
+  = help: the body of a function is a block: `fun f() { ... }`
+
+error: could not compile `syntax/function_body_without_brace.iki` due to 1 previous error

@@ -1,0 +1,27 @@
+// T35b: a module whose generic classes and enum are told apart in unions.
+export class Box<T> {
+    public var value : T;
+    fun init(value : T) {
+        this.value = value;
+    }
+}
+
+export class Named<T> : Box<T> {
+    public var name : string;
+    fun init(name : string, value : T) {
+        this.name = name;
+        super.init(value);
+    }
+}
+
+export enum Option<T> {
+    None,
+    Some(T),
+}
+
+export fun describe(b : Box<int> | Box<string>) : string {
+    return match (b) {
+        x : Box<int> => $"int {x.value}",
+        x : Box<string> => $"string {x.value}",
+    };
+}

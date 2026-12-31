@@ -1,0 +1,3 @@
+wordcount: the option `-t` takes an int: `many` is not one
+Usage: wordcount [options] [files...]
+Run `wordcount --help` for the options.

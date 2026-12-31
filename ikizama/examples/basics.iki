@@ -1,0 +1,58 @@
+// Values, operators, scopes and control flow.
+
+import io;
+use io::println;
+
+println("--- Values");
+const answer : int = 42;
+const one = 1; // the type is inferred
+const pi : real = 3.14159;
+const yes : bool = true;
+const no = false;
+const text : string = "a test string";
+const japanese = "テスト文字列";
+
+println("answer: " + answer);
+println("pi: " + pi);
+println("yes and no: " + (yes and no));
+println("yes or no: " + (yes or no));
+println("'" + text + "' in Japanese is " + japanese);
+
+println("--- Operators");
+println("answer + one: " + (answer + one));
+println("answer - one == 41: " + (answer - one == 41));
+println("answer / 5 (integer division): " + answer / 5);
+println("pi * 2.0: " + pi * 2.0);
+println("-answer: " + -answer);
+println("!yes: " + !yes);
+
+println("--- Scopes");
+var v = 1;
+{
+    const v = 2; // another variable, visible only in this block
+    println("inner v: " + v);
+}
+println("outer v: " + v);
+v = v + 1;
+println("outer v after the assignment: " + v);
+
+println("--- Control flow");
+var i = 0;
+while (i < 4) {
+    if (i == 0) {
+        println("i is 0");
+    }
+    elif (i == 1) {
+        println("i is 1");
+    }
+    else {
+        println("i is " + i);
+    }
+    i = i + 1;
+}
+
+var sum = 0;
+for (var k = 1; k <= 10; k = k + 1) {
+    sum = sum + k;
+}
+println("1 + 2 + ... + 10 = " + sum);

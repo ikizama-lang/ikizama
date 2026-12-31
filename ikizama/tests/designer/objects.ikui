@@ -1,0 +1,31 @@
+// U35: the operations of the designer on objects (designer.ops, each one on this file).
+import ui;
+
+// The card of the tests.
+component Card : ui::Item {
+    property title : string = "Card";
+    property count : int = 0;
+
+    width: 160.0;
+    label: title;
+
+    // The caption.
+    ui::Text { id: caption; text: $"{title} ({count})"; } // shown first
+    ui::Item {
+        width: 20.0;
+
+        ui::Text { text: "a"; }
+        ui::Text { text: "b"; }
+    }
+    ui::Item { ui::Text { text: "c"; } ui::Text { text: "d"; } }
+    for (word in ["x", "y"]) ui::Text { text: word; }
+    if (count > 0) ui::Text { text: "some"; } else ui::Text { text: "none"; }
+    ui::Area {
+        onClicked { count += 1; }
+    }
+}
+
+export component Main : ui::Window {
+    Card { title: "Main"; }
+    ui::Item { }
+}

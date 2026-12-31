@@ -1,0 +1,21 @@
+# U29: the pages of drag and drop and of the desktop of the gallery: a row dragged to the other list, a parcel dragged
+# onto its box, a text and a file of another application dropped; a tray icon with its menu, a notification answered,
+# the badge.
+click tab "Drag and drop"
+check
+drag ListRow "Buy coffee" to ListRow "Water the plants"
+drag #parcel to #box
+drop #outside --text "hello"
+drop #outside --file notes.txt
+advance 500
+check
+click tab "Desktop"
+click #traySwitch
+tray
+tray-choose "Hello"
+click #notifyButton
+notifications
+notification-click "From the gallery" --action "Open"
+click #badgeBox >> #more
+windows
+check

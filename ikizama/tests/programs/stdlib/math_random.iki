@@ -1,0 +1,43 @@
+// expect-output: 1 1 6 6 5 1 5 4 5 6 2 2\n0.08386297105988216 0.3789802506626686 0.6800434110281394\n8 3 9 0 7 2 1 6 5 4\n1104825383502392584 4933306470170198061 134599743100700318\ntrue true false false true true false true\ntrue\n
+// T44a: math::Random, xoshiro256** seeded by splitmix64: the same sequence for a seed on every platform. The
+// expected values come from an independent implementation of the algorithms (Python).
+import io;
+import math;
+import strings;
+
+fun dice(seed : int, count : int) : string {
+    const rng = math::Random(seed);
+    const out : list<string> = [];
+    for (var i = 0; i < count; i += 1) {
+        out.push($"{rng.nextInt(1, 6)}");
+    }
+    return strings::join(out, " ");
+}
+
+io::println(dice(42, 12));
+const reals = math::Random(42);
+io::println($"{reals.nextReal()} {reals.nextReal()} {reals.nextReal()}");
+const words : list<string> = [];
+for (n in math::Random(7).permutation(10)) {
+    words.push($"{n}");
+}
+io::println(strings::join(words, " "));
+// The full range of int: the raw 64 bits.
+const raw = math::Random(-1);
+io::println($"{raw.nextInt(math::MIN_INT, math::MAX_INT)} {raw.nextInt(math::MIN_INT, math::MAX_INT)} {raw.nextInt(math::MIN_INT, math::MAX_INT)}");
+const coins = math::Random(0);
+const flips : list<string> = [];
+for (var i = 0; i < 8; i += 1) {
+    flips.push($"{coins.nextBool()}");
+}
+io::println(strings::join(flips, " "));
+// Two generators with the same seed are independent and equal.
+const a = math::Random(2024);
+const b = math::Random(2024);
+var same = true;
+for (var i = 0; i < 1000; i += 1) {
+    if (a.nextInt(-5, 5) != b.nextInt(-5, 5) or a.chance(0.3) != b.chance(0.3)) {
+        same = false;
+    }
+}
+io::println($"{same}");

@@ -1,0 +1,132 @@
+# U24: a popup that goes out of a small window, a dialog, a modal window and a dialog of the system, driven from outside.
+ok: 1 window
+window "Gallery" 940x720
+
+> resize 640 320
+ok
+~ size 640x320 (was 940x720)
+
+> click Tab "Dialogs"
+ok
+- @49 group "Button" (and 6 inside)
+- @74 group "ToolBar and ToolButton" (and 9 inside)
+~ @4 tablist #pages +value=Dialogs -value=Buttons
+~ @1291 tab "Buttons" -selected
+~ @1336 tab "Dialogs" +focused +selected
++ @19 button #previous "Previous tabs" [20,8 26x35]
++ @1006 group "ComboBox" [20,64 366x193.88] (and 4 inside)
++ @1032 group "Tooltips and popups" [20,273.88 366x91.36] (and 3 inside)
++ @1049 group "Dialogs" [20,381.24 366x156.3] offscreen (and 6 inside)
+
+> click #cities
+ok
+~ @1336 tab "Dialogs" -focused
+~ @1010 combobox #cities "City" +focused +expanded -collapsed
++ popup of window "Gallery" at 18,125 218x300
+
+> windows
+ok
+window "Gallery" 640x320
+popup of window "Gallery" at 18,125 218x300
+
+> tree Popup >> ListRow:nth(3)
+ok
+@1587 listitem "Copenhagen" [22,86 160x32] 3/12
+
+> key Down Down Return
+ok
+- popup of window "Gallery" at 18,125
+~ @1010 combobox #cities "City" +collapsed +value=Dublin -expanded -value=Bologna
+~ @1031 label #cityTold "To Dublin" (was "To Bologna")
+
+> click #more
+ok
+~ @1010 combobox #cities "City" -focused
++ @1651 group #panel [122,185 202x89] (and 2 inside)
+
+> key Space Escape
+ok
+- @1651 group #panel (and 2 inside)
+~ @1044 button #more "More" +focused
+
+> click #renamer
+ok
+~ @1044 button #more "More" -focused
++ @1660 dialog #rename "Rename the file" [0,0 640x320] modal (and 4 inside)
+
+> settle
+ok
+
+> click #more
+error[U0006]: at 152.9,186.64 the item is covered by another one:
+  @1044 Button #more [121.6,170.64 62.6x32]
+is under
+  @1660 Dialog #rename [0,0 640x320] hovered
+
+> key Escape
+ok
+~ @1053 button #renamer "Rename..." +focused
+~ @1073 label #answer "The name stays" (was "Nothing asked yet")
+~ @1667 textbox #edit "A name" -focused
+
+> settle
+ok
+- @1660 dialog #rename "Rename the file" (and 4 inside)
+
+> click #aboutButton
+ok
+~ window "Gallery" @1053 button #renamer "Rename..." -focused
+~ window "Gallery" @1069 button #aboutButton "About" +focused
++ window "About the gallery" 340x150
+
+> windows
+ok
+window "Gallery" 640x320
+window "About the gallery" 340x150 modal
+
+> click #more
+error[U0006]: the window "About the gallery" is modal: close it before using the item: @1044 Button #more [121.6,130.64 62.6x32]
+
+> close-window "About the gallery"
+ok
+- window "About the gallery"
+
+> click #opener
+ok
+~ @1065 button #opener "Open a file..." +focused
+~ @1069 button #aboutButton "About" -focused
+
+> dialogs
+ok
+open file "Open a file" (Texts: txt md; All files: *)
+
+> settle
+error[U0006]: a dialog of the system waits for an answer: open file "Open a file" (Texts: txt md; All files: *). Give one with `ui::test::answerDialog()` (`answer-dialog`)
+
+> answer-dialog "/home/ada/a note.md"
+ok: open file "Open a file" (Texts: txt md; All files: *)
+~ @1073 label #answer "/home/ada/a note.md" (was "The name stays")
+
+> get #answer text
+ok
+/home/ada/a note.md
+
+> answer-dialog cancel
+ok: for the next dialog
+
+> click #opener
+ok
+~ @1073 label #answer "No file chosen" (was "/home/ada/a note.md")
+
+> settle
+ok
+
+> get #answer text
+ok
+No file chosen
+
+> close-window
+ok
+- window "Gallery"
+the application ended with the exit code 0
+

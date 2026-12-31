@@ -1,0 +1,7 @@
+import ui;
+
+component Hello:ui::Item{
+  property name:string="you";
+  ui::Text{text:$"Hello, {name}";}
+  ui::Area { onClicked { name="me"; } }
+}

@@ -1,0 +1,8 @@
+// expect-error: parse 4:19 E0100 expected expression, found `;`
+// Three syntax errors in different statements, one inside a function: all are reported.
+
+var a : int = 1 + ;
+fun f(x : int) : int {
+    return x * ;
+}
+var b : bool = (true;

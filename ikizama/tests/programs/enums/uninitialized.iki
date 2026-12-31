@@ -1,0 +1,5 @@
+// expect-error: compile 4:5 E0205 variable `c` of type `Color` must be initialized
+// T31: a variable of an enum type has no default value (no value is more natural than the others).
+enum Color { Red }
+var c : Color;
+c = Color::Red;

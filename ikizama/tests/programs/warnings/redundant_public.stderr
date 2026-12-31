@@ -1,0 +1,49 @@
+warning[W0011]: `public` is redundant on a constructor
+ --> warnings/redundant_public.iki:9:5
+  |
+9 |     public fun init() { }
+  |     ^^^^^^ the constructors are public by default
+  |
+  = help: remove `public`
+  = fix: remove `public`
+  |
+9 -     public fun init() { }
+9 +     fun init() { }
+
+warning[W0011]: `public` is redundant on a method
+  --> warnings/redundant_public.iki:10:5
+   |
+10 |     public abstract fun area() : int;
+   |     ^^^^^^ the methods are public by default
+   |
+   = help: remove `public`
+   = fix: remove `public`
+   |
+10 -     public abstract fun area() : int;
+10 +     abstract fun area() : int;
+
+warning[W0011]: `public` is redundant on a static function
+  --> warnings/redundant_public.iki:11:5
+   |
+11 |     public static fun make() : Square { return Square(); }
+   |     ^^^^^^ the static functions are public by default
+   |
+   = help: remove `public`
+   = fix: remove `public`
+   |
+11 -     public static fun make() : Square { return Square(); }
+11 +     static fun make() : Square { return Square(); }
+
+warning[W0011]: `public` is redundant on a method
+  --> warnings/redundant_public.iki:14:5
+   |
+14 |     public override fun area() : int { return 3; }
+   |     ^^^^^^ the methods are public by default
+   |
+   = help: remove `public`
+   = fix: remove `public`
+   |
+14 -     public override fun area() : int { return 3; }
+14 +     override fun area() : int { return 3; }
+
+warning: `warnings/redundant_public.iki` generated 4 warnings

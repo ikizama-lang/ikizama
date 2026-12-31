@@ -1,0 +1,44 @@
+// expect-output: E0500 [1, 2, 3]\nE0511 [9, 1, 2, 3]\ntake: E0505 take: the count -1 is negative\ndrop: E0505 drop: the count -1 is negative\nchunked: E0505 chunked: the size 0 is not positive\nwindowed: E0505 windowed: the step 0 is not positive\nswap: E0509 index 4 out of range for a list of length 4\nminBy: E0509 minBy of an empty list\nmaxBy: E0509 maxBy of an empty deque\naverage: E0509 average of an empty list\npeek: E0509 peek at an empty deque\npeekFront: E0509 peek at an empty deque\nsumBy: E0501 integer overflow: 9223372036854775807 + 1 does not fit in `int`\ngenerator: E0505 drop: the count -1 is negative\n
+// T82: an error in the function of `removeIf` leaves the list as it was; a list changed meanwhile is E0511.
+import io;
+const xs = [1, 2, 3];
+try {
+    xs.removeIf((x) => 10 / (x - 2) > 0);
+} catch (e) {
+    io::println($"{e.code} {xs}");
+}
+fun changing(x : int) : bool {
+    if (x == 3) {
+        xs.insert(0, 9);
+    }
+    return true;
+}
+try {
+    xs.removeIf(changing);
+} catch (e) {
+    io::println($"{e.code} {xs}");
+}
+fun attempt(name : string, f : () -> none) {
+    try {
+        f();
+    } catch (e) {
+        io::println($"{name}: {e.code} {e.message}");
+    }
+}
+const empty : list<int> = [];
+const queue : deque<int> = [];
+attempt("take", fun () : none { xs.take(-1); });
+attempt("drop", fun () : none { xs.drop(-1); });
+attempt("chunked", fun () : none { xs.chunked(0); });
+attempt("windowed", fun () : none { xs.windowed(2, step: 0); });
+attempt("swap", fun () : none { xs.swap(0, 4); });
+attempt("minBy", fun () : none { empty.minBy((x) => x); });
+attempt("maxBy", fun () : none { queue.maxBy((x) => x); });
+attempt("average", fun () : none { empty.average(); });
+attempt("peek", fun () : none { queue.peek(); });
+attempt("peekFront", fun () : none { queue.peekFront(); });
+attempt("sumBy", fun () : none { [9223372036854775807, 1].sumBy((x) => x); });
+fun one() : generator<int> {
+    yield 1;
+}
+attempt("generator", fun () : none { one().drop(-1); });

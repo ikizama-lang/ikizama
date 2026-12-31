@@ -1,0 +1,55 @@
+// expect-output: 1\n2\n42\n3\n
+// T34: private members are used by the methods of their class (on any instance of it), protected ones also by the
+// methods of the subclasses; `init` is public unless written otherwise.
+import io;
+use io::println;
+
+class Counter {
+    var count : int;
+    protected var step : int = 1;
+
+    fun next() : int {
+        this.count += this.step;
+        return this.count;
+    }
+
+    fun copyFrom(other : Counter) {
+        this.count = other.count;
+    }
+}
+
+class Double : Counter {
+    fun init() {
+        this.step = 2;
+    }
+}
+
+// Created only through its subclasses.
+class Token {
+    var value : int;
+
+    protected fun init(value : int) {
+        this.value = value;
+    }
+
+    fun get() : int {
+        return this.value;
+    }
+}
+
+class Admin : Token {
+    fun init() {
+        super.init(42);
+    }
+}
+
+const counter = Counter();
+println(counter.next());
+println(Double().next());
+println(Admin().get());
+const other = Counter();
+other.next();
+other.next();
+other.next();
+counter.copyFrom(other);
+println(counter.next() - 1);

@@ -1,0 +1,8 @@
+// expect-error: compile 5:20 E0315 invalid format specification
+// T33a: the specification of a `T : printable` must apply to every printable type (a precision does not apply to an
+// int).
+fun text<T : printable>(value : T) : string {
+    return $"{value:.2}";
+}
+
+text(1.5);

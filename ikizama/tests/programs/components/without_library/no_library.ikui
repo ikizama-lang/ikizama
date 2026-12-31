@@ -1,0 +1,2 @@
+// expect-error: compile 2:11 E0259 no library of items for the component `Settings`
+component Settings { property dark : bool; }

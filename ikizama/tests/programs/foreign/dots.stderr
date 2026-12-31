@@ -1,0 +1,85 @@
+warning[W0003]: function `geo::f` is never used
+ --> foreign/dots.iki:5:9
+  |
+5 |     fun f() : int { return 1; }
+  |         ^
+  |
+  = help: if this is intentional, prefix it with an underscore: `geo::_f`
+  = fix: prefix it with an underscore (intentionally unused) (to review)
+  |
+5 -     fun f() : int { return 1; }
+5 +     fun _f() : int { return 1; }
+
+error[E0209]: expected a value, found namespace `io`
+  --> foreign/dots.iki:14:1
+   |
+14 | io.println(geo.f());
+   | ^^ a namespace, not a value
+   |
+   = help: its members are reached with `::`: `io::println`
+   = fix: change `.` to `::`
+   |
+14 - io.println(geo.f());
+14 + io::println(geo.f());
+
+error[E0209]: expected a value, found namespace `geo`
+  --> foreign/dots.iki:14:12
+   |
+14 | io.println(geo.f());
+   |            ^^^ a namespace, not a value
+   |
+   = help: its members are reached with `::`: `geo::f`
+   = fix: change `.` to `::`
+   |
+14 - io.println(geo.f());
+14 + io.println(geo::f());
+
+warning[W0001]: unused constant `a`
+  --> foreign/dots.iki:15:7
+   |
+15 | const a = Color.Red;
+   |       ^
+   |
+   = help: if this is intentional, prefix it with an underscore: `_a`
+   = fix: prefix it with an underscore (intentionally unused) (to review)
+   |
+15 - const a = Color.Red;
+15 + const _a = Color.Red;
+
+error[E0225]: expected a value, found the type `Color`
+  --> foreign/dots.iki:15:11
+   |
+15 | const a = Color.Red;
+   |           ^^^^^ an enum, not a value
+   |
+   = help: its members are reached with `::`: `Color::Red`
+   = fix: change `.` to `::`
+   |
+15 - const a = Color.Red;
+15 + const a = Color::Red;
+
+warning[W0001]: unused constant `b`
+  --> foreign/dots.iki:16:7
+   |
+16 | const b = Point.ORIGIN;
+   |       ^
+   |
+   = help: if this is intentional, prefix it with an underscore: `_b`
+   = fix: prefix it with an underscore (intentionally unused) (to review)
+   |
+16 - const b = Point.ORIGIN;
+16 + const _b = Point.ORIGIN;
+
+error[E0215]: the class `Point` is not a value
+  --> foreign/dots.iki:16:11
+   |
+16 | const b = Point.ORIGIN;
+   |           ^^^^^ a class
+   |
+   = help: its members are reached with `::`: `Point::ORIGIN`
+   = fix: change `.` to `::`
+   |
+16 - const b = Point.ORIGIN;
+16 + const b = Point::ORIGIN;
+
+error: could not compile `foreign/dots.iki` due to 4 previous errors; 3 warnings emitted

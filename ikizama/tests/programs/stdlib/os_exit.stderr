@@ -1,0 +1,10 @@
+error[E0519]: the program exited with code 3
+  --> stdlib/os_exit.iki:13:13
+   |
+13 |             os::exit(3);
+   |             ^^^^^^^^^^^
+   |
+   = note: stack trace (innermost call first):
+             at os::exit (native)
+             at stop (stdlib/os_exit.iki:13)
+             at <script> (stdlib/os_exit.iki:21)

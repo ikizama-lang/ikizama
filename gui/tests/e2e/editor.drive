@@ -1,0 +1,25 @@
+# The editor of text: a text written and saved where the dialog of the system says (notes.txt, in the folder of the
+# test), a new one, the file opened again, a search that marks and replaces, the history, the menus; a text not saved
+# asked for before the window closes.
+check
+click #area
+type "one two one"
+key Ctrl+S
+dialogs
+answer-dialog "notes.txt"
+key Ctrl+N
+answer-dialog "notes.txt"
+key Ctrl+O
+key Ctrl+F
+type "one"
+key Return
+click #replacement
+type "1"
+click #replaceAllButton
+key Ctrl+Z
+check
+close-window
+click "Cancel"
+click MenuBarItem "File"
+click MenuItem "Save"
+close-window

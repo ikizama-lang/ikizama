@@ -1,0 +1,202 @@
+// expect-output: map: 3000 operations\nset: 3000 operations\ndeque: 3000 operations\nheap: 3000 operations\n
+// T91: random operations on a map, a set, a deque and a heap, compared at each step with the same ones on plain lists.
+import io;
+import math;
+
+const random = math::Random(91);
+
+fun same(what : string, step : int, a : string, b : string) {
+    if (a != b) {
+        panic($"{what}, step {step}: {a} instead of {b}");
+    }
+}
+
+// A map as two lists.
+fun checkMap() {
+    const m : map<string, int> = {};
+    const keys : list<string> = [];
+    const values : list<int> = [];
+    var steps = 0;
+
+    for (step in range(0, 3000)) {
+        steps += 1;
+        // The number of the keys changes: many entries removed, then the map fills again.
+        const key = $"k{random.nextInt(0, if (step / 500 % 2 == 0) 60 else 8)}";
+        const position = keys.indexOf(key);
+
+        match (random.nextInt(0, 9)) {
+            0 | 1 | 2 | 3 => {
+                m[key] = step;
+
+                if (position < 0) {
+                    keys.push(key);
+                    values.push(step);
+                } else {
+                    values[position] = step;
+                }
+            }
+            4 | 5 | 6 => {
+                same("remove", step, $"{m.remove(key)}", $"{position >= 0}");
+
+                if (position >= 0) {
+                    keys.removeAt(position);
+                    values.removeAt(position);
+                }
+            }
+            7 => {
+                const limit = step - 40;
+                m.removeIf((_k, v) => v < limit);
+
+                for (i in range(keys.length() - 1, -1, -1)) {
+                    if (values[i] < limit) {
+                        keys.removeAt(i);
+                        values.removeAt(i);
+                    }
+                }
+            }
+            8 => {
+                same("getOrNone", step, $"{m.getOrNone(key)}", if (position < 0) "none" else $"{values[position]}");
+            }
+            _ => {
+                const copy = m.copy();
+                copy[key] = -1;
+                same("copy", step, $"{m.get(key, -2)}", $"{if (position < 0) -2 else values[position]}");
+            }
+        }
+
+        same("length", step, $"{m.length()}", $"{keys.length()}");
+        same("contains", step, $"{m.contains(key)}", $"{keys.contains(key)}");
+
+        if (step % 7 == 0) {
+            same("keys", step, $"{m.keys()}", $"{keys}");
+            same("values", step, $"{m.values()}", $"{values}");
+            const seen : list<string> = [];
+
+            for (k, v in m) {
+                seen.push($"{k}{v}");
+            }
+
+            same("loop", step, $"{seen}", $"{keys.zip(values).map((p) => $"{p.0}{p.1}")}");
+        }
+    }
+
+    io::println($"map: {steps} operations");
+}
+
+fun joined(a : list<int>, b : list<int>) : list<int> {
+    const all = a.copy();
+
+    for (x in b) {
+        if (!all.contains(x)) {
+            all.push(x);
+        }
+    }
+
+    return all;
+}
+
+fun checkSet() {
+    const a : set<int> = {};
+    const plain : list<int> = [];
+    var steps = 0;
+
+    for (step in range(0, 3000)) {
+        steps += 1;
+        const x = random.nextInt(-20, 20);
+
+        match (random.nextInt(0, 7)) {
+            0 | 1 | 2 => {
+                same("add", step, $"{a.add(x)}", $"{!plain.contains(x)}");
+
+                if (!plain.contains(x)) {
+                    plain.push(x);
+                }
+            }
+            3 | 4 => { same("remove", step, $"{a.remove(x)}", $"{plain.remove(x)}"); }
+            5 => {
+                const b : set<int> = {x, x + 1, x + 2};
+                const others = [x, x + 1, x + 2];
+                same("union", step, $"{a.union(b).toList()}", $"{joined(plain, others)}");
+                same("intersection", step, $"{a.intersection(b).toList()}", $"{plain.filter((y) => others.contains(y))}");
+                same("difference", step, $"{a.difference(b).toList()}", $"{plain.filter((y) => !others.contains(y))}");
+            }
+            _ => { same("toList", step, $"{a.toList()}", $"{plain}"); }
+        }
+    }
+
+    io::println($"set: {steps} operations");
+}
+
+fun checkDeque() {
+    const d : deque<int> = [];
+    const plain : list<int> = [];
+    var steps = 0;
+
+    for (step in range(0, 3000)) {
+        steps += 1;
+
+        match (random.nextInt(0, 7)) {
+            0 | 1 => {
+                d.push(step);
+                plain.push(step);
+            }
+            2 | 3 => {
+                d.pushFront(step);
+                plain.insert(0, step);
+            }
+            4 => {
+                if (!plain.isEmpty()) {
+                    same("pop", step, $"{d.pop()}", $"{plain.pop()}");
+                }
+            }
+            5 => {
+                if (!plain.isEmpty()) {
+                    same("popFront", step, $"{d.popFront()}", $"{plain.removeAt(0)}");
+                }
+            }
+            6 => {
+                if (!plain.isEmpty()) {
+                    const i = random.nextInt(0, plain.length() - 1);
+                    d[i] = -step;
+                    plain[i] = -step;
+                }
+            }
+            _ => { same("toList", step, $"{d.toList()}", $"{plain}"); }
+        }
+
+        same("length", step, $"{d.length()} {d.first()} {d.last()}", $"{plain.length()} {plain.first()} {plain.last()}");
+    }
+
+    io::println($"deque: {steps} operations");
+}
+
+fun checkHeap() {
+    const h : heap<(int, string)> = [];
+    const plain : list<(int, string)> = [];
+    var steps = 0;
+
+    for (step in range(0, 3000)) {
+        steps += 1;
+
+        if (plain.isEmpty() or random.nextInt(0, 9) < 5) {
+            const item = (random.nextInt(0, 30), $"{random.nextInt(0, 3)}");
+            h.push(item);
+            plain.push(item);
+        } else {
+            plain.sort();
+            same("peek", step, $"{h.peek()}", $"{plain[0]}");
+            same("pop", step, $"{h.pop()}", $"{plain.removeAt(0)}");
+        }
+
+        if (step % 50 == 0) {
+            same("toList", step, $"{h.toList()}", $"{plain.sorted()}");
+        }
+    }
+
+    io::println($"heap: {steps} operations");
+}
+
+checkMap();
+checkSet();
+checkDeque();
+checkHeap();

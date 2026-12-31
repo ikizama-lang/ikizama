@@ -1,0 +1,122 @@
+error[E0216]: the type `list<int>` has no method `forEach`
+ --> foreign/methods_help.iki:3:4
+  |
+3 | xs.forEach((x) => x);
+  |    ^^^^^^^ not a method of `list<int>`
+  |
+  = help: a loop goes over the elements: `for (x in values) { ... }`
+
+error[E0327]: cannot infer the type of the parameter `x`
+ --> foreign/methods_help.iki:3:13
+  |
+3 | xs.forEach((x) => x);
+  |             ^ no type written, and none expected here
+  |
+  = note: the types of the parameters can be left out only where a function type is expected (an argument, a variable with its type)
+  = help: write its type: `x : int`
+
+warning[W0001]: unused constant `a`
+ --> foreign/methods_help.iki:4:7
+  |
+4 | const a = xs.get(0);
+  |       ^
+  |
+  = help: if this is intentional, prefix it with an underscore: `_a`
+  = fix: prefix it with an underscore (intentionally unused) (to review)
+  |
+4 - const a = xs.get(0);
+4 + const _a = xs.get(0);
+
+error[E0216]: the type `list<int>` has no method `get`
+ --> foreign/methods_help.iki:4:14
+  |
+4 | const a = xs.get(0);
+  |              ^^^ not a method of `list<int>`
+  |
+  = help: an element is read with `values[index]`
+
+warning[W0001]: unused constant `b`
+ --> foreign/methods_help.iki:5:7
+  |
+5 | const b = "abc".slice(0, 2);
+  |       ^
+  |
+  = help: if this is intentional, prefix it with an underscore: `_b`
+  = fix: prefix it with an underscore (intentionally unused) (to review)
+  |
+5 - const b = "abc".slice(0, 2);
+5 + const _b = "abc".slice(0, 2);
+
+error[E0216]: the type `string` has no method `slice`
+ --> foreign/methods_help.iki:5:17
+  |
+5 | const b = "abc".slice(0, 2);
+  |                 ^^^^^ not a method of `string`
+  |
+  = help: `substring(start, count)` takes how many characters, not where they end
+  = fix: change to `substring` (to review)
+  |
+5 - const b = "abc".slice(0, 2);
+5 + const b = "abc".substring(0, 2);
+
+warning[W0001]: unused constant `c`
+ --> foreign/methods_help.iki:6:7
+  |
+6 | const c = "a".concat("b");
+  |       ^
+  |
+  = help: if this is intentional, prefix it with an underscore: `_c`
+  = fix: prefix it with an underscore (intentionally unused) (to review)
+  |
+6 - const c = "a".concat("b");
+6 + const _c = "a".concat("b");
+
+error[E0216]: the type `string` has no method `concat`
+ --> foreign/methods_help.iki:6:15
+  |
+6 | const c = "a".concat("b");
+  |               ^^^^^^ not a method of `string`
+  |
+  = help: two values are joined with `+`
+
+warning[W0001]: unused constant `d`
+ --> foreign/methods_help.iki:7:7
+  |
+7 | const d = 1.5.floor();
+  |       ^
+  |
+  = help: if this is intentional, prefix it with an underscore: `_d`
+  = fix: prefix it with an underscore (intentionally unused) (to review)
+  |
+7 - const d = 1.5.floor();
+7 + const _d = 1.5.floor();
+
+error[E0216]: the type `real` has no method `floor`
+ --> foreign/methods_help.iki:7:15
+  |
+7 | const d = 1.5.floor();
+  |               ^^^^^ not a method of `real`
+  |
+  = help: it is a function of a library: `math::floor(x)`, after `import math;`
+
+warning[W0001]: unused constant `e`
+ --> foreign/methods_help.iki:8:7
+  |
+8 | const e = {"a": 1}.put("b", 2);
+  |       ^
+  |
+  = help: if this is intentional, prefix it with an underscore: `_e`
+  = fix: prefix it with an underscore (intentionally unused) (to review)
+  |
+8 - const e = {"a": 1}.put("b", 2);
+8 + const _e = {"a": 1}.put("b", 2);
+
+error[E0216]: the type `map<string, int>` has no method `put`
+ --> foreign/methods_help.iki:8:20
+  |
+8 | const e = {"a": 1}.put("b", 2);
+  |                    ^^^ not a method of `map<string, int>`
+  |
+  = help: an entry of a map is written `m[key] = value;`
+
+error: could not compile `foreign/methods_help.iki` due to 7 previous errors; 5 warnings emitted

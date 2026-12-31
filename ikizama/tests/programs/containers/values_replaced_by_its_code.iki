@@ -1,0 +1,204 @@
+// expect-output: ==: false\n
+// expect-output: == the other way: false\n
+// expect-output: == of maps: false false\n
+// expect-output: contains: false\n
+// expect-output: indexOf: -1\n
+// expect-output: min of the pairs: (K2, K1)\n
+// expect-output: max of the pairs: (K100, K200)\n
+// expect-output: sorted pairs: [(K1, K2), (K2, K1), (K3, K0)]\n
+// expect-output: counts: {(K3, K0): 1, (K100, K200): 2}\n
+// expect-output: distinct: [(K3, K0), (K100, K200)]\n
+// expect-output: toSet: {(K3, K0), (K100, K200)}\n
+// expect-output: toMap: {K3: K0, K100: K200}\n
+// expect-output: groupBy: 2\n
+// expect-output: binarySearch: -1\n
+// expect-output: print: [[K0, K1, K2], [], []] [(K100, K200), (K100, K200), (K100, K200)] {K0: [], K1: [], K2: []}\n
+// expect-output: join: (K3, K0); (K100, K200); (K100, K200)\n
+// expect-output: a map of pairs: 2 true\n
+// expect-output: heap: (K2, K1) (K3, K0) (K100, K200)\n
+// expect-output: json: {\"first\":\"first\",\"others\":[\"second\",\"third\",{\"name\":\"fourth\"}]}\n
+// T91: `equals`, `compare`, `hash` and `toJson` that put something else in the place of the values being compared: what the
+// operation still needs stays alive.
+import io;
+import json;
+
+const garbage : list<string> = [];
+const rows : list<list<K>> = [];
+const pairs : list<(K, K)> = [];
+const table : map<K, list<K>> = {};
+var on = false;
+
+// Every value inside the containers is replaced: what was there is garbage.
+fun replaceAll() {
+    if (!on) {
+        return;
+    }
+
+    on = false;
+
+    for (i in range(0, rows.length())) {
+        rows[i] = [];
+    }
+
+    for (i in range(0, pairs.length())) {
+        pairs[i] = (K(100), K(200));
+    }
+
+    for (key in table.keys()) {
+        table[key] = [];
+    }
+
+    for (i in range(0, 20)) {
+        garbage.push($"garbage {i}");
+    }
+
+    garbage.clear();
+    on = true;
+}
+
+#[implements(equatable, ordered, key, printable)]
+class K {
+    public const n : int;
+    public const name : string;
+
+    fun init(n : int) {
+        this.n = n;
+        this.name = $"K{n}";
+    }
+
+    fun equals(other : K) : bool {
+        replaceAll();
+        return this.name == other.name;
+    }
+
+    fun compare(other : K) : int {
+        replaceAll();
+        return this.n - other.n;
+    }
+
+    fun hash() : int {
+        replaceAll();
+        return this.n % 2;
+    }
+
+    fun toString() : string {
+        replaceAll();
+        return this.name;
+    }
+}
+
+#[derive(json)]
+class Part {
+    protected const name : string;
+
+    fun init(name : string) {
+        this.name = name;
+    }
+}
+
+#[derive(json)]
+class Entry {
+    public var first : Part = Part("first");
+    public var others : list<Part> = [];
+}
+
+// A part whose `toJson` empties the entry that holds it.
+class Emptying : Part {
+    private const entry : Entry;
+
+    fun init(entry : Entry, name : string) {
+        this.entry = entry;
+        super.init(name);
+    }
+
+    override fun toJson() : json::Value {
+        this.entry.first = Part("none");
+        this.entry.others = [];
+
+        for (i in range(0, 20)) {
+            garbage.push($"garbage {i}");
+        }
+
+        garbage.clear();
+        return json::of(this.name);
+    }
+}
+
+fun entry() : Entry {
+    const made = Entry();
+    made.first = Emptying(made, "first");
+    made.others = [Emptying(made, "second"), Emptying(made, "third"), Part("fourth")];
+    return made;
+}
+
+fun fill() {
+    on = false;
+    rows.clear();
+    pairs.clear();
+    table.clear();
+
+    for (i in range(0, 3)) {
+        rows.push([K(i), K(i + 1), K(i + 2)]);
+        pairs.push((K(3 - i), K(i)));
+        table[K(i)] = [K(i), K(i + 1)];
+    }
+
+    on = true;
+}
+
+fun attempt(name : string, f : () -> string) {
+    fill();
+    var text = "";
+
+    try {
+        text = f();
+    } catch (e) {
+        text = $"{e.code} {e.message}";
+    }
+
+    on = false;
+    io::println($"{name}: {text}");
+}
+
+fun copyOfRows() : list<list<K>> {
+    return [[K(0), K(1), K(2)], [K(1), K(2), K(3)], [K(2), K(3), K(4)]];
+}
+
+attempt("==", () => $"{rows == copyOfRows()}");
+attempt("== the other way", () => $"{copyOfRows() == rows}");
+attempt("== of maps", fun () : string {
+    const other : map<K, list<K>> = {K(0): [K(0), K(1)], K(1): [K(1), K(2)], K(2): [K(2), K(3)]};
+    return $"{table == other} {other == table}";
+});
+attempt("contains", () => $"{rows.contains([K(1), K(2), K(3)])}");
+attempt("indexOf", () => $"{pairs.indexOf((K(1), K(2)))}");
+attempt("min of the pairs", () => $"{pairs.min()}");
+attempt("max of the pairs", () => $"{pairs.max()}");
+attempt("sorted pairs", () => $"{pairs.sorted()}");
+attempt("counts", () => $"{pairs.counts()}");
+attempt("distinct", () => $"{pairs.distinct()}");
+attempt("toSet", () => $"{pairs.toSet()}");
+attempt("toMap", () => $"{pairs.toMap()}");
+attempt("groupBy", () => $"{pairs.groupBy((p) => p.0).length()}");
+attempt("binarySearch", () => $"{pairs.binarySearch((K(1), K(2)))}");
+attempt("print", () => $"{rows} {pairs} {table}");
+attempt("join", () => pairs.join("; "));
+attempt("a map of pairs", fun () : string {
+    const seen : map<(K, K), int> = {};
+
+    for (i in range(0, 3)) {
+        seen[pairs[i]] = i;
+    }
+
+    return $"{seen.length()} {seen.contains((K(100), K(200)))}";
+});
+attempt("heap", fun () : string {
+    const heap : heap<(K, K)> = [];
+
+    for (i in range(0, 3)) {
+        heap.push(pairs[i]);
+    }
+
+    return $"{heap.pop()} {heap.pop()} {heap.pop()}";
+});
+attempt("json", () => json::stringify(entry().toJson()));

@@ -1,0 +1,9 @@
+error[E0100]: expected `;` after the expression, found identifier `Panel`
+ --> components/syntax/in_a_function.ikui:5:15
+  |
+5 |     component Panel { }
+  |               ^^^^^ expected `;`
+  |
+  = help: the components are declared in files with the extension `.ikui`, which a program imports: `import "counter.ikui";`
+
+error: could not compile `components/syntax/in_a_function.ikui` due to 1 previous error

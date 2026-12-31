@@ -1,0 +1,9 @@
+// expect-error: parse 6:9 E0106 `break` outside of a loop
+// T23: a function body is not part of the loops around its declaration.
+
+while (true) {
+    fun f() {
+        break;
+    }
+    continue;
+}

@@ -1,0 +1,6 @@
+fun divide(a : int, b : int) : int {
+    return a / b;
+}
+export fun average(sum : int, count : int) : int {
+    return divide(sum, count);
+}

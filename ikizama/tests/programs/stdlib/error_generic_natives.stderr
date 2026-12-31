@@ -1,0 +1,46 @@
+error[E0307]: no overload of function `math::max` takes the arguments `(T, T)`
+ --> stdlib/error_generic_natives.iki:7:12
+  |
+7 |     return math::max(a, b);
+  |            ^^^^^^^^^^^^^^^ no matching overload
+  |
+  = note: the overloads of `math::max` are:
+            `(int, int) -> int`
+            `(real, real) -> real`
+            `<T : ordered>(T, T) -> T`
+  = help: a type parameter can be any type: give it the constraint `ordered` (`<T : ordered>`)
+
+error[E0307]: no overload of function `math::max` takes the arguments `(bool, bool)`
+  --> stdlib/error_generic_natives.iki:11:16
+   |
+11 | const _flags = math::max(true, false);
+   |                ^^^^^^^^^^^^^^^^^^^^^^ no matching overload
+   |
+   = note: the overloads of `math::max` are:
+             `(int, int) -> int`
+             `(real, real) -> real`
+             `<T : ordered>(T, T) -> T`
+
+error[E0307]: no overload of function `math::max` takes the arguments `(int, real)`
+  --> stdlib/error_generic_natives.iki:12:16
+   |
+12 | const _mixed = math::max([1].length(), 2.5);
+   |                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^ no matching overload
+   |
+   = note: the overloads of `math::max` are:
+             `(int, int) -> int`
+             `(real, real) -> real`
+             `<T : ordered>(T, T) -> T`
+   = help: there are no implicit conversions between `int` and `real`: convert the int, `x.toReal()`
+
+error[E0307]: no overload of function `strings::join` takes the arguments `(list<() -> int>, string)`
+  --> stdlib/error_generic_natives.iki:13:17
+   |
+13 | const _nested = strings::join([() => 1], ", ");
+   |                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ no matching overload
+   |
+   = note: the overloads of `strings::join` are:
+             `(list<string>, string) -> string`
+             `<T : printable>(list<T>, string) -> string`
+
+error: could not compile `stdlib/error_generic_natives.iki` due to 4 previous errors

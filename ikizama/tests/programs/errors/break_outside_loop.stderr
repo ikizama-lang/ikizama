@@ -1,0 +1,9 @@
+error[E0106]: `break` outside of a loop
+ --> errors/break_outside_loop.iki:6:9
+  |
+6 |         break;
+  |         ^^^^^ cannot `break` outside of a loop
+  |
+  = note: a function body is not part of the loops around its declaration
+
+error: could not compile `errors/break_outside_loop.iki` due to 1 previous error

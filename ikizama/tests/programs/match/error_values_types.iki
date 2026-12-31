@@ -1,0 +1,13 @@
+// expect-error: compile 6:19 E0328 the values of the `match` have different types: `int` and `string`
+// T32a: the values of a `match` have one type (or one contains the others), as for an `if`.
+fun f(x : int | string) : int {
+    const n = match (x) {
+        int => 1,
+        string => "one",
+    };
+    const m : int | string = match (x) {
+        int => 1,
+        string => "one",
+    };
+    return 0;
+}

@@ -1,0 +1,125 @@
+// The entries as CSV (RFC 4180: quotes around what has a comma, a quote or a new line): what the banks and the
+// spreadsheets give and take.
+import "dates.iki";
+import "ledger.iki";
+import "money.iki";
+
+use dates::Date;
+use ledger::Category;
+use ledger::Entry;
+use money::Money;
+use money::zero;
+
+const columns = ["date", "payee", "category", "amount", "note"];
+
+// The records of a text, one at a time, each with the line where it starts.
+export fun records(text : string) : generator<(int, list<string>)> {
+    var fields : list<string> = [];
+    var field = "";
+    var quoted = false;
+    var line = 1;
+    var start = 1;
+    const characters = text.replace("\r\n", "\n").characters();
+
+    for (index, c in characters) {
+        if (c == "\n") {
+            line += 1;
+        }
+
+        if (c == "\"") {
+            // Two quotes inside a quoted field are one.
+            if (!quoted && index > 0 && characters[index - 1] == "\"") {
+                field += "\"";
+            }
+
+            quoted = !quoted;
+        }
+        elif (quoted || (c != "," && c != "\n")) {
+            field += c;
+        }
+        else {
+            fields.push(field);
+            field = "";
+
+            if (c == "\n") {
+                if (fields.length() > 1 || fields[0] != "") {
+                    yield (start, fields);
+                }
+
+                fields = [];
+                start = line;
+            }
+        }
+    }
+
+    if (field != "" || fields.length() > 0) {
+        fields.push(field);
+        yield (start, fields);
+    }
+}
+
+fun quote(field : string) : string {
+    const special = field.contains(",") || field.contains("\"") || field.contains("\n");
+    return if (special) "\"" + field.replace("\"", "\"\"") + "\"" else field;
+}
+
+export fun write(entries : list<Entry>) : string {
+    const lines = [columns.join(",")];
+
+    for (entry in entries) {
+        lines.push(
+            [entry.date.toString(), entry.payee, entry.category.name(), entry.amount.plain(), entry.note].map(
+                quote
+            ).join(",")
+        );
+    }
+
+    return lines.join("\n") + "\n";
+}
+
+// The entries of a CSV with a header: `date`, `payee` and `amount` in any order, `category` and `note` when there are.
+// Their ids are 0: the ledger that takes them gives its own.
+export fun read(text : string) : list<Entry> | error {
+    const entries : list<Entry> = [];
+    var header : list<string> = [];
+
+    for ((line, fields) in records(text)) {
+        if (header.length() == 0) {
+            header = fields.map((name) => name.trim().toLower());
+
+            for (name in ["date", "payee", "amount"]) {
+                if (!header.contains(name)) {
+                    return error($"the first line has no column `{name}`");
+                }
+            }
+
+            continue;
+        }
+
+        const values : map<string, string> = {};
+
+        for (index, name in header) {
+            values[name] = if (index < fields.length()) fields[index].trim() else "";
+        }
+
+        const entry = entryOf(values);
+
+        if (entry is error) {
+            return error($"line {line}: {entry.message}");
+        }
+
+        entries.push(entry);
+    }
+
+    return entries;
+}
+
+fun entryOf(values : map<string, string>) : Entry | error {
+    const amount = Money::parse(values["amount"])?;
+    const written = values.get("category", "");
+    const category =
+        if (written != "") ledger::categoryOf(written)?
+        else if (amount > zero) Category::Income
+        else Category::Shopping;
+    return Entry(0, Date::parse(values["date"])?, values["payee"], category, amount, values.get("note", ""));
+}

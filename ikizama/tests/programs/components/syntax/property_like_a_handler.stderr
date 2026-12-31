@@ -1,0 +1,10 @@
+error[E0261]: `onAccent` is the name of a handler, not of a property
+ --> components/syntax/property_like_a_handler.ikui:5:14
+  |
+5 |     property onAccent : int = 0;
+  |              ^^^^^^^^ starts with `on` and a capital letter
+  |
+  = note: in the tree of a component such a name is the handler of a signal: the property could not be given a value there
+  = help: choose another name
+
+error: could not compile `components/syntax/property_like_a_handler.ikui` due to 1 previous error

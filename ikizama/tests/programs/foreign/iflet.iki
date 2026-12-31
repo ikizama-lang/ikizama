@@ -1,0 +1,5 @@
+// T84: the patterns in a condition.
+const x : int | none = 1;
+if let Some(y) = x { }
+
+// expect-error: parse 3:4 E0133 a value that can be `none` is tested with `is`

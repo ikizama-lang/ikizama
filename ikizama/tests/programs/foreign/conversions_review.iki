@@ -1,0 +1,9 @@
+// T84: a conversion to an int is one of several.
+class Animal { }
+const x = 1.5;
+const a = x as int;
+const b = int(x * 2.0);
+const c = Animal() as Animal;
+const d = bool(1);
+
+// expect-error: parse 4:13 E0134 a conversion is a method of the value

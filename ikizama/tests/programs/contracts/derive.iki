@@ -1,0 +1,60 @@
+// expect-output: true\nfalse\nfalse\ntrue\nPoint(x: 1, y: 2)\nat Point(x: 3, y: 4)!\nfirst\n2\ntrue\nfalse\n1\ntrue\n2\n-1\n0\n1\ntrue\nfalse\nVersion(major: 1, minor: 10, label: "rc")\ntrue\ntrue\ntrue\n
+// T34c: `#[derive(...)]` generates the methods of the constraints from the fields: `==` calls `equals`, `<` calls
+// `compare` (the first different field decides), the maps use `hash` and `equals`, the text is `toString`.
+import io;
+use io::println;
+
+#[derive(equatable, key, printable)]
+class Point {
+    public const x : int;
+    public const y : int;
+    fun init(x : int, y : int) {
+        this.x = x;
+        this.y = y;
+    }
+}
+
+#[derive(ordered, printable)]
+class Version {
+    public var major : int;
+    public var minor : int;
+    public var label : string = "";
+    fun init(major : int, minor : int) {
+        this.major = major;
+        this.minor = minor;
+    }
+}
+
+const p = Point(1, 2);
+const q = Point(1, 2);
+println(p == q);
+println(p != q);
+println(p === q);
+println(p === p);
+println(p);
+println($"at {Point(3, 4)}!");
+
+// Keys of maps: found by their value.
+const names : map<Point, string> = {p: "first"};
+println(names[q]);
+names[Point(3, 4)] = "second";
+println(names.length());
+println(names.contains(Point(3, 4)));
+println(names.remove(Point(5, 6)));
+println(names.keys().indexOf(Point(3, 4)));
+println([Point(0, 0), Point(3, 4)].contains(Point(3, 4)));
+println(names.get(Point(9, 9), "none").length() - 2);
+
+// The order: field by field; `ordered` derives `equatable` too.
+println(Version(1, 2).compare(Version(1, 10)));
+println(Version(1, 2).compare(Version(1, 2)));
+println(Version(2, 0).compare(Version(1, 9)));
+println(Version(1, 2) < Version(1, 10));
+println(Version(1, 2) >= Version(1, 10));
+const rc = Version(1, 10);
+rc.label = "rc";
+println(rc);
+println(Version(1, 10) == Version(1, 10));
+// Tuples compare their elements: the instances through their methods.
+println((p, 1) == (q, 1));
+println((Version(1, 2), "a") < (Version(1, 2), "b"));

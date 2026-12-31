@@ -1,0 +1,16 @@
+// expect-error: compile 12:9 E0345 `limits::high` is not a type nor a constant
+// T32a: a qualified name in a pattern is a type or a constant; a value computed at run time is compared in a guard.
+namespace limits {
+    var high = 10;
+    const low = 1;
+}
+
+fun f(n : int) : string {
+    return match (n) {
+        limits::low => "low",
+        // A variable, not a constant.
+        limits::high => "high",
+        limits::nothing => "nothing",
+        _ => "other",
+    };
+}

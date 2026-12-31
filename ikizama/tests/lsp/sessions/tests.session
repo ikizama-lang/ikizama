@@ -1,0 +1,13 @@
+# The tests of a document (T54, the custom request `ikizama/tests` for the Test panel of VS Code): the `#[test]`
+# functions of the file and of its namespaces in source order, with the shown name, the function and the ranges; not a
+# function marked otherwise, nor one inside a function; the tests before a syntax error are still listed.
+{"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {"processId": null, "rootUri": "${ROOT}", "capabilities": {}}}
+{"jsonrpc": "2.0", "method": "initialized", "params": {}}
+{"jsonrpc": "2.0", "method": "textDocument/didOpen", "params": {"textDocument": {"uri": "${ROOT}/tests.iki", "languageId": "ikizama", "version": 1, "text": "fun double(x : int) : int {\n    return x * 2;\n}\n\n#[test]\nfun doubles() {\n    assert(double(2) == 4);\n}\n\n#[test(\"double of zero\")]\nfun zero() {\n    assert(double(0) == 0);\n}\n\n#[deprecated]\nfun old() {\n}\n\nnamespace more {\n    #[test(name = \"negative numbers\")]\n    fun negative() {\n        assert(double(-1) == -2);\n    }\n\n    #[test]\n    fun large() {\n        #[test]\n        fun inner() {\n        }\n    }\n}\n"}}}
+{"jsonrpc": "2.0", "id": 2, "method": "ikizama/tests", "params": {"textDocument": {"uri": "${ROOT}/tests.iki"}}}
+{"jsonrpc": "2.0", "method": "textDocument/didOpen", "params": {"textDocument": {"uri": "${ROOT}/broken.iki", "languageId": "ikizama", "version": 1, "text": "#[test]\nfun first() {\n}\n\nfun f( {\n"}}}
+{"jsonrpc": "2.0", "id": 3, "method": "ikizama/tests", "params": {"textDocument": {"uri": "${ROOT}/broken.iki"}}}
+{"jsonrpc": "2.0", "method": "textDocument/didOpen", "params": {"textDocument": {"uri": "${ROOT}/none.iki", "languageId": "ikizama", "version": 1, "text": "var x = 1;\n"}}}
+{"jsonrpc": "2.0", "id": 4, "method": "ikizama/tests", "params": {"textDocument": {"uri": "${ROOT}/none.iki"}}}
+{"jsonrpc": "2.0", "id": 5, "method": "shutdown", "params": null}
+{"jsonrpc": "2.0", "method": "exit", "params": null}

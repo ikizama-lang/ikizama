@@ -1,0 +1,41 @@
+# U20: the appearance changed from outside, without starting again (DU15).
+ok: 1 window
+window "Theme" 640x440
+
+> appearance
+ok: system (light) normal
+
+> get #save height
+ok
+32
+
+> appearance dark touch
+ok: dark touch
+~ @5 label #shown "Dark, touch" (was "Light, normal")
+
+> get #shown text
+ok
+Dark, touch
+
+> get #save height
+ok
+44
+
+> appearance #e11d48 high-contrast
+ok: dark touch #e11d48 high-contrast
+
+> get #save > Rectangle color
+ok
+#5750d9
+
+> appearance system normal default-accent normal-contrast
+ok: system (light) normal
+~ @5 label #shown "Light, normal" (was "Dark, touch")
+
+> get #shown text
+ok
+Light, normal
+
+> appearance darker
+error[U0007]: `darker` is not an appearance: `system`, `light` or `dark`, `compact`, `normal` or `touch`, a color or `default-accent`, `high-contrast`, `normal-contrast` or `system-contrast`, `reduced-motion`, `full-motion` or `system-motion`, `text-scale=1.5` or `system-text-scale`
+

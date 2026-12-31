@@ -1,0 +1,40 @@
+// T23: the `else` of a loop runs when the loop ends because its condition is false, not after a `break`
+// (as in Python). In a `for`, the loop variable is still visible in the `else`.
+// expect-output: not found\n
+// expect-output: found 7\n
+// expect-output: i after the loop: 3\n
+// expect-output: the body never ran\n
+// expect-value: true
+
+import io; use io::println; fun find(target : int) : bool {
+    var i = 0;
+    while (i < 10) {
+        if (i == target) {
+            println("found " + i);
+            break;
+        }
+        i = i + 1;
+    }
+    else {
+        println("not found");
+        return false;
+    }
+    return true;
+}
+
+find(42);
+const found = find(7);
+
+for (var i = 0; i < 3; i = i + 1) {
+}
+else {
+    println("i after the loop: " + i);
+}
+
+while (false) {
+}
+else {
+    println("the body never ran");
+}
+
+found;

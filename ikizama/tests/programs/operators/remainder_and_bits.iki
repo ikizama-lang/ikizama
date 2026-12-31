@@ -1,0 +1,18 @@
+// expect-output: -1\n1\n-1\n1\n1.5\n-1.5\n2\n7\n5\n-6\n4611686018427387904\n-4\n-1\n
+// T41: the remainder has the sign of the dividend (like `/`, which truncates); the bitwise operators and the shifts
+// work on ints, `>>` keeps the sign.
+import io;
+use io::println;
+println(-7 % 2);
+println(7 % -2);
+println(-7 % -2);
+println(7 % 2);
+println(7.5 % 2.0);
+println(-7.5 % 2.0);
+println(6 & 3);
+println(6 | 3);
+println(6 ^ 3);
+println(~5);
+println(1 << 62);
+println(-16 >> 2);
+println(-1 >> 63);

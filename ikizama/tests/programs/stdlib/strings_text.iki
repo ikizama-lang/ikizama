@@ -1,0 +1,17 @@
+// expect-output: 4 [a|b||c] [] 1\n1 -1 0 4 -1\ntrue true true false\nb-n-n- 日本\n[hi] [hi  ] [  hi] [x]\nAB İSTANBUL istanbul ıi\n-1 0 1 -1 1\nababab  3\n5 [日|本|😀]\n-1.5 2 0.03 1000 -0\n
+// T44a: the text functions of strings (indexes and lengths in characters).
+import io;
+import strings;
+
+const parts = strings::split("a,b,,c", ",");
+io::println($"{parts.length()} [{strings::join(parts, "|")}] [{strings::join(strings::split("", ","), "|")}] {strings::split("abc", "x").length()}");
+io::println($"{strings::find("日本語の本", "本")} {strings::find("abc", "z")} {strings::find("abc", "")} {strings::find("日本語の本", "本", 2)} {strings::find("abc", "c", 3)}");
+io::println($"{strings::contains("hello", "ell")} {strings::startsWith("hello", "he")} {strings::endsWith("hello", "lo")} {strings::contains("hello", "x")}");
+io::println($"{strings::replace("banana", "a", "-")} {strings::replace("日本語", "語", "")}");
+io::println($"[{strings::trim("\t hi 　 ")}] [{strings::trimStart("  hi  ")}] [{strings::trimEnd("  hi  ")}] [{strings::trim("x")}]");
+io::println($"{strings::toUpper("ab")} {strings::toUpper("istanbul", "tr")} {strings::toLower("ISTANBUL")} {strings::toLower("Iİ", "tr")}");
+io::println($"{strings::compare("a", "b")} {strings::compare("a", "a")} {strings::compare("b", "a")} {strings::compare("é", "f", "fr")} {strings::compare("é", "f")}");
+io::println($"{strings::repeat("ab", 3)} {strings::repeat("x", 0)} {strings::length(strings::repeat("日", 3))}");
+const characters = strings::characters("日本😀");
+io::println($"{strings::length("hello")} [{strings::join(characters, "|")}]");
+io::println($"{strings::parseReal("-1.5")} {strings::parseReal("2")} {strings::parseReal("3e-2")} {strings::parseReal("+1E3")} {strings::parseReal("-0.0")}");

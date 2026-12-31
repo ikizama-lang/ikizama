@@ -1,0 +1,23 @@
+[call] fib(n: 4) from debug/program.iki:36:21
+[call]   fib(n: 3) from debug/program.iki:21:12
+[return]   fib = 2
+[call]   fib(n: 2) from debug/program.iki:21:25
+[return]   fib = 1
+[return] fib = 3
+[call] Point::init(x: 3) from debug/program.iki:36:15
+[return] Point::init
+[call] Point::scaled(this: Point {x: 3}, by: 2, plus: 1) from debug/program.iki:36:15
+[call]   Point::init(x: 7) from debug/program.iki:12:16
+[return]   Point::init
+[return] Point::scaled = Point {x: 7}
+[call] item(xs: [1, 2, 3], i: 5) from debug/program.iki:38:16
+[call] 6 calls inside more than 2 others not written (--trace-depth)
+error[E0509]: index 10 out of range for a list of length 3
+  --> debug/program.iki:26:12
+   |
+26 |     return xs[wanted];
+   |            ^^^^^^^^^^
+   |
+   = note: stack trace (innermost call first):
+             at item (debug/program.iki:26)
+             at <script> (debug/program.iki:38)

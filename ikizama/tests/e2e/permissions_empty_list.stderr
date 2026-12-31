@@ -1,0 +1,48 @@
+error: the option --allow-env= needs a value: a list separated by commas, or no `=` for everything
+
+Usage: ikizama [options] <file.ikb> [arguments...]
+
+Runs an Ikizama program compiled by `ikizamac`. The arguments after the file are the program's (os::args()).
+
+Options:
+  --lib-path <dir>      look for the compiled libraries (.ikl) the program imports in <dir> (repeatable), before
+                        IKIZAMA_PATH and lib/ikizama of the installation (after the directory of the program)
+  --color <when>        colors of the diagnostics: auto (default), always, never
+  --errors-format <format>
+                        how an error that ends the program is written on stderr: text (default) or json, one line for
+                        the tools (see docs/tools.md)
+  -h, --help            print this help and exit
+  --version             print the version and exit
+
+Permissions (none by default; the console is always allowed; lists separated by commas):
+  --allow-read[=<paths>]   read the files, or only these files and folders (with everything below them)
+  --allow-write[=<paths>]  write, create and remove files, or only in these files and folders
+  --allow-env[=<names>]    read the environment variables, or only these
+  --allow-net[=<hosts>]    use the network, or only these hosts (`host` or `host:port`)
+  --allow-run[=<programs>] start other programs, or only these
+  --allow-all              all of them
+
+Deterministic runs (the same input gives the same output, every time):
+  --deterministic          the time starts from a fixed instant and moves with the steps of the program, the local zone is
+                           UTC, the random numbers come from a seed, the only environment variables are the ones named by
+                           --allow-env=<names>
+  --now <instant>          with --deterministic: when the program starts (default 2026-01-01T00:00:00Z)
+  --seed <n>               with --deterministic: the seed of the random numbers of the system (default 0)
+
+Limits (none by default; a program that goes above one stops with a runtime error and the exit code 5):
+  --max-steps <n>          the loop iterations and calls of the program
+  --max-memory <size>      the memory of its objects: bytes, or with K, M or G (64M)
+  --timeout <seconds>      how long it runs, in real time (also 0.5)
+
+Profile (where the program spends its time; also when it stops with an error or goes above a limit):
+  --profile <file>         write the profile, a .cpuprofile that VS Code opens, and a summary on stderr
+  --profile-calls          measure every call instead of taking samples: exact counts, but slower, and the small
+                           functions look slower than they are
+  --profile-interval <ms>  the time between two samples (default 1; also 0.1)
+  --profile-memory <file>  write who allocates the memory, how much is in use in the time and the garbage collector, a
+                           .heapprofile that VS Code opens, and a summary on stderr; also without --profile
+  --profile-live <file>    while the program runs, append the profile so far, a line of JSON (for the editors)
+
+Exit codes: 0 the program ended (or the code of os::exit), 2 runtime error, 3 not a valid .ikb file, 4 a library is
+missing or incompatible, 5 the program went above a limit, 64 wrong command line, 66 file not readable, 73 the profile
+cannot be written.

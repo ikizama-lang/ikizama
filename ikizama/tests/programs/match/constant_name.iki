@@ -1,0 +1,14 @@
+// expect-error: compile 9:17 E0342 the pattern `limit` never matches a value of type `string`
+// T91: the name of a constant is its value also where a new name was meant: the message says so.
+const limit = 10;
+
+fun describe(value : (int, string)) : string {
+    return match (value) {
+        (0, name) => name,
+        (limit, _) => "the limit",
+        (count, limit) => $"{count} {limit}",
+        _ => "other",
+    };
+}
+
+describe((1, "a"));

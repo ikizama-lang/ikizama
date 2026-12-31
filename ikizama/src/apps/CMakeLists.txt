@@ -1,0 +1,7 @@
+add_subdirectory(ikizamac)
+add_subdirectory(ikizama)
+add_subdirectory(ikizama-dev)
+add_subdirectory(ikizama-lsp)
+add_subdirectory(ikizama-dap)
+add_subdirectory(ikizama-build)
+add_subdirectory(ikizama-mcp)

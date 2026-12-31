@@ -1,0 +1,54 @@
+// expect-output: A(1)\nB\nA(2)\nC 2 x\nA(0)\nD 5\n
+// T34: the constructors of the base classes: `super.init(...)` written, the init inherited by a subclass without
+// one, the implicit call of an init without parameters, the fields of the subclass assigned before `super.init`.
+import io;
+use io::println;
+
+class A {
+    public var n : int;
+
+    fun init(n : int) {
+        this.n = n;
+        println($"A({n})");
+    }
+}
+
+class B : A {
+    fun init() {
+        super.init(1);
+        println("B");
+    }
+}
+
+// Inherits `init(n : int)`.
+class C : A {
+    public var label : string = "x";
+}
+
+class Base {
+    public var calls : int;
+
+    fun init() {
+        this.calls = this.calls + 1;
+        println("A(0)");
+    }
+}
+
+class Holder {
+    public var value : int = 5;
+}
+
+class D : Base {
+    // A field of class type, assigned before the constructor of the base class runs.
+    var holder : Holder;
+
+    fun init(holder : Holder) {
+        this.holder = holder;
+        println("D " + this.holder.value);
+    }
+}
+
+B();
+const c = C(2);
+println($"C {c.n} {c.label}");
+D(Holder());

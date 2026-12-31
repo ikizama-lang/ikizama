@@ -1,0 +1,6 @@
+// expect-error: compile 5:5 `return` without a value in function `f`, which returns `int`
+
+fun f() : int
+{
+    return;
+}

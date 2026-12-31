@@ -1,0 +1,22 @@
+import "solution.iki";
+
+const MAZE = """
+    #######
+    #S..#E#
+    ###.#.#
+    #.....#
+    #######
+    """;
+
+#[test]
+fun steps() {
+    assert(solution::solve(MAZE.trim()) == 10 - 2);
+    assert(solution::solve("SE") == 1);
+    assert(solution::solve("S#E") == none);
+}
+
+#[test]
+fun path() {
+    assert(solution::draw(MAZE.trim()) == "#######\n#S**#E#\n###*#*#\n#..***#\n#######");
+    assert(solution::draw("S#E") == none);
+}

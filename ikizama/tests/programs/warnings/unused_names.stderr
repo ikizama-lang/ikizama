@@ -1,0 +1,42 @@
+warning[W0003]: function `countdown` is never used
+ --> warnings/unused_names.iki:5:5
+  |
+5 | fun countdown(n : int) : int {
+  |     ^^^^^^^^^
+  |
+  = note: calls inside the function itself (recursion) do not count
+  = help: if this is intentional, prefix it with an underscore: `_countdown`
+
+warning[W0002]: unused parameter `unused`
+  --> warnings/unused_names.iki:13:27
+   |
+13 | fun add(a : int, b : int, unused : int, _ignored : int) : int { return a + b; }
+   |                           ^^^^^^
+   |
+   = help: if this is intentional, prefix it with an underscore: `_unused`
+   = fix: prefix it with an underscore (intentionally unused) (to review)
+   |
+13 - fun add(a : int, b : int, unused : int, _ignored : int) : int { return a + b; }
+13 + fun add(a : int, b : int, _unused : int, _ignored : int) : int { return a + b; }
+
+warning[W0001]: unused variable `never`
+  --> warnings/unused_names.iki:15:5
+   |
+15 | var never = 1;
+   |     ^^^^^
+   |
+   = help: if this is intentional, prefix it with an underscore: `_never`
+   = fix: prefix it with an underscore (intentionally unused) (to review)
+   |
+15 - var never = 1;
+15 + var _never = 1;
+
+warning[W0001]: variable `written` is assigned to, but never used
+  --> warnings/unused_names.iki:16:5
+   |
+16 | var written = 0;
+   |     ^^^^^^^
+   |
+   = help: if this is intentional, prefix it with an underscore: `_written`
+
+warning: `warnings/unused_names.iki` generated 4 warnings

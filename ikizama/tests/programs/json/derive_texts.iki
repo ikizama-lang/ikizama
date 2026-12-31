@@ -1,0 +1,80 @@
+// expect-output: time::Weekday::Friday\ntrue\n2026-12-25T00:30:00Z\n1.5\n{"id":"f81d4fae-7dec-11d0-a765-00a0c91e6bf6","day":"2026-12-25","back":"2027-01-01","stops":[{"at":"2026-12-25T09:30:00+09:00","pause":"1h 30m"},{"at":"2026-12-25T12:00:00+01:00","pause":"1h 5m"}],"delays":{"train":"-1m 30s"}}\ntrue\ntrue\n["2026-01-01"]\n{"took":"5s"}\nE0526 cannot read a `Stop` from JSON: $.at: "2026-12-25" is not a date and time: expected the form 2026-11-27T14:30:00+01:00 (the seconds can be left out)\nE0526 cannot read a `Stop` from JSON: $.at: "2026-12-25T10:00" is not a date and time: expected the form 2026-11-27T14:30:00+01:00 (the seconds can be left out)\nE0526 cannot read a `Stop` from JSON: $.at: "2026-02-30T10:00Z" is not a date and time: the month 2 of 2026 has no day 30\nE0526 cannot read a `Stop` from JSON: $.pause: "1 hour" is not a duration: expected the form 1d 2h 5m 30s 250ms\nE0526 cannot read a `Stop` from JSON: $.pause is an int, not a string\nE0526 cannot read a `Stop` from JSON: $ has no member "pause" (the field `pause` of `Stop`)\nread\ncannot read a `Trip` from JSON: $.id: "abc" is not a UUID: expected the form f81d4fae-7dec-11d0-a765-00a0c91e6bf6\n
+// T82: the dates, the durations and the UUIDs in the fields of a class with #[derive(json)], written as their texts; a
+// wrong text is the `error` E0526 with its path.
+import io;
+import json;
+import time;
+import uuid;
+use io::println;
+
+#[derive(json)]
+class Stop {
+    public var at : time::DateTime;
+    public var pause : time::Duration = time::Duration::minutes(65);
+
+    fun init(at : time::DateTime) {
+        this.at = at;
+    }
+}
+
+#[derive(json)]
+class Trip {
+    public var id : uuid::Uuid;
+    public var day : time::Date;
+    public var back : time::Date?;
+    public var stops : list<Stop> = [];
+    public var delays : map<string, time::Duration> = {};
+
+    fun init() {
+        this.id = uuid::Uuid::nil();
+        this.day = time::Date(2026, 1, 1);
+    }
+}
+
+const text = """
+    {"id": "F81D4FAE-7DEC-11D0-A765-00A0C91E6BF6", "day": "2026-12-25", "stops": [{"at": "2026-12-25T09:30:00+09:00", "pause": "90m"}],
+     "delays": {"train": "-1m 30s"}}
+    """;
+const trip = Trip::fromJson(json::parse(text)?)?;
+println(trip.day.weekday);
+println(trip.back is none);
+println(trip.stops[0].at.inZone("UTC"));
+println(trip.stops[0].pause.totalHours);
+trip.back = trip.day.plusWeeks(1);
+trip.stops.push(Stop(time::DateTime(2026, 12, 25, 12, 0, zone: "Europe/Rome")));
+println(trip.toJson());
+const again = Trip::fromJson(trip.toJson())?;
+println(again.toJson() == trip.toJson());
+println(again.stops[1].at == trip.stops[1].at);
+
+// json::of writes them too.
+println(json::of([time::Date(2026, 1, 1)]));
+println(json::of({"took": time::Duration::seconds(5)}));
+
+fun wrong(text : string) {
+    const value = json::parse(text);
+    if (value is error) {
+        println(value.message);
+        return;
+    }
+    const stop = Stop::fromJson(value);
+    if (stop is error) {
+        println($"{stop.code} {stop.message}");
+    }
+    else {
+        println("read");
+    }
+}
+
+wrong("{\"at\": \"2026-12-25\", \"pause\": \"1h\"}");
+wrong("{\"at\": \"2026-12-25T10:00\", \"pause\": \"1h\"}");
+wrong("{\"at\": \"2026-02-30T10:00Z\", \"pause\": \"1h\"}");
+wrong("{\"at\": \"2026-02-20T10:00Z\", \"pause\": \"1 hour\"}");
+wrong("{\"at\": \"2026-02-20T10:00Z\", \"pause\": 5}");
+wrong("{\"at\": \"2026-02-20T10:00Z\"}");
+wrong("{\"at\": \"2026-02-20 10:00Z\", \"pause\": \"1h\"}");
+
+const badId = Trip::fromJson(json::parse("{\"id\": \"abc\", \"day\": \"2026-12-25\"}")?);
+if (badId is error) {
+    println(badId.message);
+}

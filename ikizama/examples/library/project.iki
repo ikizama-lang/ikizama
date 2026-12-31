@@ -1,0 +1,11 @@
+// The project of this example (see README.md): a library and a program that uses it. Build it and run it from this
+// folder with
+//   ikizama-build run
+
+import build;
+
+const geometry = build::library(name: "geometry", version: "1.0.0", sources: build::files("geometry/**/*.iki"));
+
+const shapes = build::executable(name: "shapes", main: "main.iki", libraries: [geometry]);
+
+build::project(name: "shapes", version: "1.0.0", targets: [geometry, shapes]);

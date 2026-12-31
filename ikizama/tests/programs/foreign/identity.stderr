@@ -1,0 +1,55 @@
+warning[W0001]: unused constant `a`
+ --> foreign/identity.iki:4:7
+  |
+4 | const a = x === 1;
+  |       ^
+  |
+  = help: if this is intentional, prefix it with an underscore: `_a`
+  = fix: prefix it with an underscore (intentionally unused) (to review)
+  |
+4 - const a = x === 1;
+4 + const _a = x === 1;
+
+error[E0302]: cannot compare `int` with `int` using `===`
+ --> foreign/identity.iki:4:13
+  |
+4 | const a = x === 1;
+  |           - ^^^ - int
+  |           |
+  |           int
+  |
+  = note: `===` tells whether two values are the same object: instances of classes, lists and maps (or `none`)
+  = help: compare the values with `==`
+  = fix: change to `==`
+  |
+4 - const a = x === 1;
+4 + const a = x == 1;
+
+warning[W0001]: unused constant `b`
+ --> foreign/identity.iki:5:7
+  |
+5 | const b = s !== "b";
+  |       ^
+  |
+  = help: if this is intentional, prefix it with an underscore: `_b`
+  = fix: prefix it with an underscore (intentionally unused) (to review)
+  |
+5 - const b = s !== "b";
+5 + const _b = s !== "b";
+
+error[E0302]: cannot compare `string` with `string` using `!==`
+ --> foreign/identity.iki:5:13
+  |
+5 | const b = s !== "b";
+  |           - ^^^ --- string
+  |           |
+  |           string
+  |
+  = note: `!==` tells whether two values are the same object: instances of classes, lists and maps (or `none`)
+  = help: compare the values with `!=`
+  = fix: change to `!=`
+  |
+5 - const b = s !== "b";
+5 + const b = s != "b";
+
+error: could not compile `foreign/identity.iki` due to 2 previous errors; 2 warnings emitted

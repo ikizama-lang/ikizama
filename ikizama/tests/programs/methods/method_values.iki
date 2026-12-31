@@ -1,0 +1,28 @@
+// expect-output: hello\n5\nb\n3\nHELLO\nabc\n
+// T58: a method of a basic type as a value is bound to its value, like the methods of the classes.
+import io;
+use io::println;
+
+fun apply(f : () -> string) : string {
+    return f();
+}
+
+const word = " hello ";
+println(apply(word.trim));
+const length = word.trim().length;
+println(length());
+const split : (string, int?) -> list<string> = "a b".split;
+println(split(" ", none)[1]);
+const lengths = ["a", "bb", "ccc"];
+var total = 0;
+for (item in lengths) {
+    const count = item.length;
+    total = total + count() - item.length() + 1;
+}
+println(total);
+// With its default value left out, through an anonymous function.
+const upper : (string) -> string = (text) => text.toUpper();
+println(upper("hello"));
+// As a value, a parameter with a default value is a parameter of its type.
+const lower : (string?) -> string = "ABC".toLower;
+println(lower(none));

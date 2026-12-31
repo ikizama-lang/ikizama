@@ -1,0 +1,25 @@
+error[E0015]: a comment starts with `//`, not with `#`
+ --> foreign/comments.iki:1:1
+  |
+1 | # T84: the comments of Python and of the shell.
+  | ^ the comment starts here
+  |
+  = fix: write `//`
+  |
+1 - # T84: the comments of Python and of the shell.
+1 + // T84: the comments of Python and of the shell.
+2 - # expect nothing else of them
+2 + // expect nothing else of them
+
+error[E0015]: a comment starts with `//`, not with `#`
+ --> foreign/comments.iki:4:12
+  |
+4 | var x = 1; # after a statement
+  |            ^ the comment starts here
+  |
+  = fix: write `//`
+  |
+4 - var x = 1; # after a statement
+4 + var x = 1; // after a statement
+
+error: could not compile `foreign/comments.iki` due to 2 previous errors

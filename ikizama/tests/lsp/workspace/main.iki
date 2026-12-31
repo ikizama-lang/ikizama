@@ -1,0 +1,28 @@
+import io;
+import "geo.iki";
+use io::println;
+
+/// A point of the plane.
+class Point {
+    public var x : real = 0.0;
+    public var y : real = 0.0; // the vertical position
+    fun length() : real {
+        return this.x * this.x + this.y * this.y;
+    }
+}
+
+namespace util {
+    fun twice(n : int) : int {
+        return n * 2;
+    }
+}
+
+var p : Point = Point();
+const total = geo::area(p.x, 2.0);
+@outer: for (var i = 0; i < 3; i = i + 1) {
+    if (i == 1) {
+        break @outer;
+    }
+}
+println(util::twice(3));
+println(total + p.length());

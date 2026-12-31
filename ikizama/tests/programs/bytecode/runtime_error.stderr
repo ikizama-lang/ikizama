@@ -1,0 +1,10 @@
+error[E0500]: integer division by 0
+ --> bytecode/runtime_error.iki:7:12
+  |
+7 |     return a / b;
+  |            ^^^^^
+  |
+  = note: stack trace (innermost call first):
+            at divide (bytecode/runtime_error.iki:7)
+            at average (bytecode/runtime_error.iki:11)
+            at <script> (bytecode/runtime_error.iki:14)

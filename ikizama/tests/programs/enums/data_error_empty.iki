@@ -1,0 +1,3 @@
+// expect-error: parse 3:27 E0126 a variant with data needs at least one field
+// T64: a variant with data has at least one field.
+enum Shape { Empty, Circle() }

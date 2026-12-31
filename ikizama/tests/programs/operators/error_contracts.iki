@@ -1,0 +1,48 @@
+// expect-error: compile 6:14 E0247 the class `Missing` implements `add` but has no method `add` or `addRight`
+// T34d: the methods of an operator take one operand (`negate` none), return a value, are public and not generic
+// (E0247); only the methods of an operator that the class implements have overloads, each with its own operand (E0201).
+import io;
+
+#[implements(add)]
+class Missing {
+}
+
+#[implements(subtract, multiply, divide, negate)]
+class Wrong {
+    fun subtract(a : int, b : int) : int {
+        return a - b;
+    }
+    fun multiply(k : int) {
+        io::println(k);
+    }
+    private fun divide(k : int) : int {
+        return k;
+    }
+    fun negate(k : int) : int {
+        return -k;
+    }
+}
+
+class NotImplemented {
+    fun add(k : int) : int {
+        return k;
+    }
+    fun add(k : real) : real {
+        return k;
+    }
+}
+
+#[implements(add)]
+class Twice {
+    fun add(k : int) : int {
+        return k;
+    }
+    fun add(j : int) : int {
+        return j;
+    }
+}
+
+io::println(Missing() === Missing());
+io::println(Wrong() === Wrong());
+io::println(NotImplemented().add(1));
+io::println(Twice() + 1);

@@ -1,0 +1,6 @@
+import math;
+use math::max;
+
+export fun area(width : real, height : real) : real {
+    return max(width, 0.0) * max(height, 0.0);
+}

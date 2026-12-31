@@ -1,0 +1,21 @@
+error[E0300]: mismatched types
+  --> generics/error_mismatch.iki:11:22
+   |
+ 4 | fun append<T>(items : list<T>, item : T) : list<T> {
+   |               ----- parameter `items` declared here
+...
+11 | const _more = append(numbers, maybe);
+   |                      ^^^^^^^ expected `list<int?>`, found `list<int>`
+   |
+   = note: argument 1 of the call
+   = note: the type of `append` is `<T>(list<T>, T) -> list<T>`, with `T = int?`
+
+error[E0300]: mismatched types
+  --> generics/error_mismatch.iki:12:24
+   |
+12 | const _text : string = append([1], 2)[0];
+   |               ------   ^^^^^^^^^^^^^^^^^ expected `string`, found `int`
+   |               |
+   |               expected due to this
+
+error: could not compile `generics/error_mismatch.iki` due to 2 previous errors

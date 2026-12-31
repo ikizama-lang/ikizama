@@ -1,0 +1,8 @@
+error[E0505]: take: the count -1 is negative
+ --> generators/take_negative.iki:8:12
+  |
+8 | const _g = values().take(-1);
+  |            ^^^^^^^^^^^^^^^^^
+  |
+  = note: stack trace (innermost call first):
+            at <script> (generators/take_negative.iki:8)

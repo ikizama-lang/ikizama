@@ -1,0 +1,41 @@
+warning[W0001]: unused constant `c`
+ --> aliases/mismatch_shows_alias.iki:5:7
+  |
+5 | const c : Callback = 3;
+  |       ^
+  |
+  = help: if this is intentional, prefix it with an underscore: `_c`
+  = fix: prefix it with an underscore (intentionally unused) (to review)
+  |
+5 - const c : Callback = 3;
+5 + const _c : Callback = 3;
+
+error[E0300]: mismatched types
+ --> aliases/mismatch_shows_alias.iki:5:22
+  |
+5 | const c : Callback = 3;
+  |           --------   ^ expected `Callback`, found `int`
+  |           |
+  |           expected due to this
+
+warning[W0001]: unused constant `ids`
+ --> aliases/mismatch_shows_alias.iki:6:7
+  |
+6 | const ids : Ids = ["a"];
+  |       ^^^
+  |
+  = help: if this is intentional, prefix it with an underscore: `_ids`
+  = fix: prefix it with an underscore (intentionally unused) (to review)
+  |
+6 - const ids : Ids = ["a"];
+6 + const _ids : Ids = ["a"];
+
+error[E0300]: mismatched types
+ --> aliases/mismatch_shows_alias.iki:6:20
+  |
+6 | const ids : Ids = ["a"];
+  |                    ^^^ expected `int`, found `string`
+  |
+  = note: the elements of a list have one type
+
+error: could not compile `aliases/mismatch_shows_alias.iki` due to 2 previous errors; 2 warnings emitted

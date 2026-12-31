@@ -1,0 +1,88 @@
+# The converter of units: a value written in each field, a unit chosen, the two swapped, a text that is not a number
+# told when the field is left, another quantity; no problem in the layout.
+ok: 1 window
+window "Converter" 460x340
+
+> check
+ok: no problem
+
+> click #fromField
+ok
+~ @46 textbox #edit "Value" +focused
+
+> key Ctrl+A
+ok
+
+> type "26.2"
+ok
+~ @46 textbox #edit "Value" +value=26.2 -value=1
+~ @63 textbox #edit "Converted value" +value=42.1648 -value=1.6093
+
+> click #toUnit
+ok
+~ @46 textbox #edit "Value" -focused
+~ @65 combobox #toUnit "Converted unit" +focused +expanded -collapsed
++ popup of window "Converter" at 240,190 218x300
+
+> click Popup >> ListRow "metre"
+ok
+- popup of window "Converter" at 240,190
+~ @63 textbox #edit "Converted value" +value=42164.8128 -value=42.1648
+~ @65 combobox #toUnit "Converted unit" +collapsed +value=metre -expanded -value=kilometre
+~ @73 label #rule "1 mi = 1609.344 m" (was "1 mi = 1.609344 km")
+
+> click #swapButton
+ok
+~ @46 textbox #edit "Value" +value=42164.8128 -value=26.2
+~ @48 combobox #fromUnit "Unit" +value=metre -value=mile
+~ @57 button #swapButton "Swap the units" +focused
+~ @63 textbox #edit "Converted value" +value=26.2 -value=42164.8128
+~ @65 combobox #toUnit "Converted unit" +value=mile -focused -value=metre
+~ @73 label #rule "1 m = 0.000621 mi" (was "1 mi = 1609.344 m")
+
+> click #toField
+ok
+~ @57 button #swapButton "Swap the units" -focused
+~ @63 textbox #edit "Converted value" +focused
+
+> key Ctrl+A
+ok
+
+> type "abc"
+ok
+~ @63 textbox #edit "Converted value" +value=abc -value=26.2
+
+> key Tab
+ok
+~ @63 textbox #edit "Converted value" +invalid -focused
+~ @65 combobox #toUnit "Converted unit" +focused
++ @72 label #toError "Not a number" [20,208.2 77.21x14.52]
+
+> click tab "Temperature"
+ok
+- @72 label #toError "Not a number"
+~ @4 tablist #kinds +value=Temperature -value=Length
+~ @92 tab "Length" -selected
+~ @102 tab "Temperature" +focused +selected
+~ @46 textbox #edit "Value" +value=1 -value=42164.8128
+~ @48 combobox #fromUnit "Unit" +value=degree Celsius -value=metre
+~ @63 textbox #edit "Converted value" +value=33.8 -invalid -value=abc
+~ @65 combobox #toUnit "Converted unit" +value=degree Fahrenheit -focused -value=mile
+~ @73 label #rule "1 °C = 33.8 °F" (was "1 m = 0.000621 mi")
+
+> click #fromField
+ok
+~ @102 tab "Temperature" -focused
+~ @46 textbox #edit "Value" +focused
+
+> key Ctrl+A
+ok
+
+> type "100"
+ok
+~ @46 textbox #edit "Value" +value=100 -value=1
+~ @63 textbox #edit "Converted value" +value=212 -value=33.8
+
+> check
+ok: no problem
+

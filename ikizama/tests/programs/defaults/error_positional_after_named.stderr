@@ -1,0 +1,11 @@
+error[E0121]: a positional argument cannot follow a named argument
+ --> defaults/error_positional_after_named.iki:7:20
+  |
+7 | const _x = f(b: 1, 2);
+  |              -     ^ a positional argument
+  |              |
+  |              the first named argument
+  |
+  = help: give its name too (`name: value`), or move it before the named arguments
+
+error: could not compile `defaults/error_positional_after_named.iki` due to 1 previous error

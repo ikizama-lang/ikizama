@@ -1,0 +1,3 @@
+// expect-error: compile 3:5 E0306 variable `x` of type `none` must be initialized
+
+var x : none;

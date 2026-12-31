@@ -1,0 +1,11 @@
+// expect-error: runtime 11:12 E0514 the generator has no more values
+// expect-trace: <script>:11
+// T43: next() of a generator that has ended.
+fun one() : generator<int> {
+    yield 1;
+}
+
+const g = one();
+g.next();
+const _done = !g.hasNext();
+const _x = g.next();

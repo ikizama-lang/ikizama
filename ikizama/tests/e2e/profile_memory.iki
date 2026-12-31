@@ -1,0 +1,17 @@
+import os;
+
+class Point {
+    public var x : int = 0;
+}
+
+fun keep(all : list<Point>) {
+    all.push(Point());
+}
+
+const points : list<Point> = [];
+for (_i in range(0, 30000)) {
+    keep(points);
+}
+if (os::args().length() > 0) {
+    panic("stopped");
+}

@@ -1,0 +1,22 @@
+testing_errors/broken.iki
+  error[E0253]: the test `withParameter` has parameters
+   --> testing_errors/broken.iki:4:5
+    |
+  4 | fun withParameter(x : int) {
+    |     ^^^^^^^^^^^^^^^^^^^^^^ called without arguments by the test runner
+
+  error: could not compile `testing_errors/broken.iki` due to 1 previous error
+testing_errors/stops.iki
+  the program stopped before its tests:
+  error[E0500]: integer division by 0
+   --> testing_errors/stops.iki:9:15
+    |
+  9 | const ratio = 1 / zero();
+    |               ^^^^^^^^^^
+    |
+    = note: stack trace (innermost call first):
+              at <script> (testing_errors/stops.iki:9)
+  output:
+    starting
+
+FAILED: 0 tests in 2 files: 0 passed, 0 failed, 0 errors; 2 files did not run

@@ -1,0 +1,20 @@
+error[E0100]: expected expression, found `;`
+ --> errors/parse_multiple_errors.iki:4:15
+  |
+4 | var x : int = ;
+  |               ^ expected expression
+
+error[E0100]: expected `;` after the variable declaration, found keyword `var`
+ --> errors/parse_multiple_errors.iki:5:16
+  |
+5 | var y : int = 1
+  |                ^ expected `;`
+6 | var z : int = 2;
+  | --- unexpected keyword `var`
+  |
+  = fix: add `;`
+  |
+5 - var y : int = 1
+5 + var y : int = 1;
+
+error: could not compile `errors/parse_multiple_errors.iki` due to 2 previous errors

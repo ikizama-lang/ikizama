@@ -1,0 +1,12 @@
+// T66: an error propagated to the top of the program.
+import strings;
+
+fun parsed(text : string) : int | error {
+    return error("not a number: " + text, "parse");
+}
+
+fun twice(text : string) : int | error {
+    return parsed(text)? * 2;
+}
+
+twice("four")?;

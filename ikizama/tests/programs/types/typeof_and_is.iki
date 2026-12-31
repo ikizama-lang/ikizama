@@ -1,0 +1,29 @@
+// expect-output: int\nreal\nstring\nbool\nnone\nlist<int>\nmap<string, real>\n(int) -> string\n(int, string)\nint\nstring\nnone\ntrue false\n
+// `typeof` gives the static type of an expression, or the type of the value for a union; `is` tests the value.
+import io;
+use io::println;
+
+fun describe(n : int) : string {
+    return "n" + n;
+}
+
+println(typeof(1));
+println(typeof(1.5));
+println(typeof("a"));
+println(typeof(true));
+println(typeof(none));
+println(typeof([1, 2]));
+const weights : map<string, real> = {"a": 1.0};
+println(typeof(weights));
+println(typeof(describe));
+println(typeof((1, "a")));
+
+fun kinds(values : list<int | string | none>) {
+    for (value in values) {
+        println(typeof(value));
+    }
+}
+kinds([3, "x", none]);
+
+const mixed : int | string = "text";
+println($"{mixed is string} {mixed is int}");

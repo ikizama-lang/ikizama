@@ -1,0 +1,10 @@
+// expect-error: parse 8:1 E0130 a file of components has only declarations
+import io;
+
+const LIMIT = 10;
+var count = 0;
+
+fun f() { count += 1; }
+f();
+if (count > 0) { f(); }
+component Panel : io::Item { }

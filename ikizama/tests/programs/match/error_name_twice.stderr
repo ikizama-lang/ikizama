@@ -1,0 +1,23 @@
+warning[W0003]: function `f` is never used
+ --> match/error_name_twice.iki:3:5
+  |
+3 | fun f(t : (int, int)) : int {
+  |     ^
+  |
+  = help: if this is intentional, prefix it with an underscore: `_f`
+  = fix: prefix it with an underscore (intentionally unused) (to review)
+  |
+3 - fun f(t : (int, int)) : int {
+3 + fun _f(t : (int, int)) : int {
+
+error[E0201]: the name `a` is given twice
+ --> match/error_name_twice.iki:5:13
+  |
+5 |         (a, a) => a,
+  |          -  ^ given again here
+  |          |
+  |          first given here
+  |
+  = help: give each part its own name, or `_` for the parts not used
+
+error: could not compile `match/error_name_twice.iki` due to 1 previous error; 1 warning emitted

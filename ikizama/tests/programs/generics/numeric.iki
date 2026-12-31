@@ -1,0 +1,51 @@
+// expect-output: 6\n0.75\n-9\n-2.25\n1\n1.5\n2\n2.5\ntrue\n[    4]\n7 7.5\n8 0.25\n
+// T33b: a `T : numeric` (int or real) takes the arithmetic operators and the unary minus; it is also ordered and
+// printable. The generic overloads of `math::abs` and `math::pow` take it.
+import io;
+import math;
+use io::println;
+
+fun sum<T : numeric>(items : list<T>, zero : T) : T {
+    var total = zero;
+    for (x in items) {
+        total = total + x;
+    }
+    return total;
+}
+
+fun negativeSquare<T : numeric>(x : T) : T {
+    return -x * x;
+}
+
+fun rest<T : numeric>(a : T, b : T) : T {
+    return a % b;
+}
+
+fun half<T : numeric>(a : T, b : T) : T {
+    return (a - b) / b;
+}
+
+fun smaller<T : numeric>(a : T, b : T) : bool {
+    return a < b;
+}
+
+fun boxed<T : numeric>(x : T) : string {
+    return $"[{x:>5}]";
+}
+
+fun distance<T : numeric>(a : T, b : T) : T {
+    return math::abs(a - b) + math::pow(b, b) - math::pow(b, b);
+}
+
+println(sum([1, 2, 3], 0));
+println(sum([0.5, 0.25], 0.0));
+println(negativeSquare(3));
+println(negativeSquare(1.5));
+println(rest(7, 2));
+println(rest(7.5, 2.0));
+println(half(6, 2));
+println(half(7.0, 2.0));
+println(smaller(1, 2));
+println(boxed(4));
+println($"{distance(0, 7)} {distance(2.5, -5.0)}");
+println($"{math::abs(-8)} {math::pow(0.5, 2.0)}");

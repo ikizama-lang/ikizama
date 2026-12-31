@@ -1,0 +1,32 @@
+# The two ages of the protocol. Before 2026-07-28: the handshake.
+{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18","capabilities":{},"clientInfo":{"name":"c","version":"1"}}}
+{"jsonrpc":"2.0","method":"notifications/initialized"}
+{"jsonrpc":"2.0","id":2,"method":"initialize","params":{"protocolVersion":"1999-01-01"}}
+{"jsonrpc":"2.0","id":3,"method":"ping"}
+{"jsonrpc":"2.0","id":4,"method":"tools/list"}
+{"jsonrpc":"2.0","id":5,"method":"resources/list"}
+{"jsonrpc":"2.0","id":6,"method":"resources/templates/list"}
+{"jsonrpc":"2.0","id":7,"method":"prompts/list"}
+# From then on: every request says its version.
+{"jsonrpc":"2.0","id":"d","method":"server/discover","params":{"_meta":{"io.modelcontextprotocol/protocolVersion":"2026-07-28","io.modelcontextprotocol/clientCapabilities":{}}}}
+{"jsonrpc":"2.0","id":"r","method":"resources/list","params":{"_meta":{"io.modelcontextprotocol/protocolVersion":"2026-07-28","io.modelcontextprotocol/clientCapabilities":{}}}}
+{"jsonrpc":"2.0","id":"e","method":"tools/call","params":{"name":"explain","arguments":{"code":"W0001"},"_meta":{"io.modelcontextprotocol/protocolVersion":"2026-07-28","io.modelcontextprotocol/clientCapabilities":{}}}}
+{"jsonrpc":"2.0","id":"p","method":"ping","params":{"_meta":{"io.modelcontextprotocol/protocolVersion":"2026-07-28","io.modelcontextprotocol/clientCapabilities":{}}}}
+{"jsonrpc":"2.0","id":"v","method":"tools/list","params":{"_meta":{"io.modelcontextprotocol/protocolVersion":"2030-01-01","io.modelcontextprotocol/clientCapabilities":{}}}}
+{"jsonrpc":"2.0","id":"c","method":"tools/list","params":{"_meta":{"io.modelcontextprotocol/protocolVersion":"2026-07-28"}}}
+{"jsonrpc":"2.0","id":"m","method":"server/discover"}
+# What is wrong.
+{"jsonrpc":"2.0","id":10,"method":"nothing/here"}
+{"jsonrpc":"2.0","id":11}
+{"jsonrpc":"2.0","id":12,"result":{}}
+{"jsonrpc":"2.0","id":13,"method":"tools/call","params":{"arguments":{}}}
+{"jsonrpc":"2.0","id":14,"method":"tools/call","params":{"name":"compile"}}
+{"jsonrpc":"2.0","id":15,"method":"tools/call","params":{"name":"check","arguments":["main.iki"]}}
+{"jsonrpc":"2.0","id":16,"method":"resources/read","params":{"uri":"ikizama://nothing"}}
+{"jsonrpc":"2.0","id":17,"method":"prompts/get","params":{"name":"nothing"}}
+{"jsonrpc":"2.0","id":18,"method":"prompts/get","params":{"name":"write-program"}}
+"text"
+[]
+# A batch (2025-03-26), with a request that is cancelled before its turn.
+[{"jsonrpc":"2.0","id":20,"method":"ping"},{"jsonrpc":"2.0","method":"notifications/cancelled","params":{"requestId":21}},{"jsonrpc":"2.0","id":21,"method":"ping"}]
+[{"jsonrpc":"2.0","method":"notifications/initialized"}]

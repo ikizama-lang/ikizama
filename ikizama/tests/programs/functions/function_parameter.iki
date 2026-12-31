@@ -1,0 +1,18 @@
+// expect-value: true
+
+fun callFun(f : (int) -> bool, a : int) : bool
+{
+    return f(a);
+}
+
+fun is42(a : int) : bool
+{
+    return a == 42;
+}
+
+fun isNot42(a : int) : bool
+{
+    return a != 42;
+}
+
+return callFun(is42, 42) && !callFun(isNot42, 42);

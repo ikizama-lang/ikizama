@@ -1,0 +1,6 @@
+// expect-error: runtime 6 key (3, "b") not found in the map
+// T62: a missing tuple key is named in the message (reading it as a string crashed the VM, found by
+// bytecodefuzzer).
+
+const m : map<(int, string), int> = {(1, "a"): 3};
+m[(3, "b")];

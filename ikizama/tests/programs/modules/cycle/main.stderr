@@ -1,0 +1,9 @@
+error[E0211]: import cycle: a.iki -> b.iki -> a.iki
+ --> b.iki:1:8
+  |
+1 | import "a.iki";
+  |        ^^^^^^^ imports a module that imports this one
+  |
+  = note: a module runs after the modules it imports, so they cannot import each other
+
+error: could not compile `modules/cycle/main.iki` due to 1 previous error

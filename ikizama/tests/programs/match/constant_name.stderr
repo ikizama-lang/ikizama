@@ -1,0 +1,12 @@
+error[E0342]: the pattern `limit` never matches a value of type `string`
+ --> match/constant_name.iki:9:17
+  |
+3 | const limit = 10;
+  |       ----- `limit` is declared here
+...
+9 |         (count, limit) => $"{count} {limit}",
+  |                 ^^^^^ a value of type `int`
+  |
+  = note: the name of a constant is a pattern equal to its value: another name takes any value
+
+error: could not compile `match/constant_name.iki` due to 1 previous error

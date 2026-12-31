@@ -1,0 +1,35 @@
+// expect-output: 9\npear\nColor::Blue\nb\n1.5\nk\n1, 2, 3\na|none\n3.14 and 2\n    7|8\na b\n1-two\n9\n
+// T33b: the generic overloads of the library: `math::min`, `math::max`, `math::clamp` for a `T : ordered` (also strings
+// and enums), `strings::join` and `strings::format` for the values of a `T : printable` (a real keeps its
+// specification, `{0:.2}`). A function value chooses a concrete overload.
+import io;
+import math;
+import strings;
+use io::println;
+
+enum Color {
+    Red,
+    Green,
+    Blue
+}
+
+fun largest<T : ordered>(a : T, b : T) : T {
+    return math::max(a, b);
+}
+
+println(largest(4, 9));
+println(largest("pear", "apple"));
+println(largest(Color::Red, Color::Blue));
+println(math::max("a", "b"));
+println(math::min(2.5, 1.5));
+println(math::clamp("m", "a", "k"));
+println(strings::join([1, 2, 3], ", "));
+const words : list<string?> = ["a", none];
+println(strings::join(words, "|"));
+println(strings::format("{0:.2} and {1}", [3.14159, 2.0]));
+println(strings::format("{x:>5}|{y}", {"x": 7, "y": 8}));
+println(strings::format("{0} {1}", ["a", "b"]));
+const mixed : list<int | string> = [1, "two"];
+println(strings::format("{0}-{1}", mixed));
+const pick : (int, int) -> int = math::max;
+println(pick(4, 9));

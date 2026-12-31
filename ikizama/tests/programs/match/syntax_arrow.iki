@@ -1,0 +1,9 @@
+// expect-error: parse 5:11 E0133 the value of an arm is written after `=>`, not after `->`
+// T32a: an arm is `pattern => value`; the arms with an error are dropped, the next ones are read.
+fun f(n : int) : int {
+    return match (n) {
+        0 -> 1 : 2,
+        1 = 2,
+        _ => 3,
+    };
+}

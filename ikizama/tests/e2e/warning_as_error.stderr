@@ -1,0 +1,14 @@
+error[W0001]: unused variable `unused`
+ --> warning.iki:3:9
+  |
+3 |     var unused = 1;
+  |         ^^^^^^
+  |
+  = note: warnings are treated as errors (`-W error`)
+  = help: if this is intentional, prefix it with an underscore: `_unused`
+  = fix: prefix it with an underscore (intentionally unused) (to review)
+  |
+3 -     var unused = 1;
+3 +     var _unused = 1;
+
+error: could not compile `warning.iki` due to 1 previous error

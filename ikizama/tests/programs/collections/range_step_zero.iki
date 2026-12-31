@@ -1,0 +1,9 @@
+// expect-error: runtime 7:11 E0505 the step of a range cannot be 0
+// T44e: a step of 0 never reaches the end of a range: a runtime error, in a list or in a loop.
+import io;
+
+var step = 1;
+step -= 1;
+for (i in range(0, 3, step)) {
+    io::println(i);
+}

@@ -1,0 +1,21 @@
+warning[W0001]: unused constant `items`
+ --> containers/empty_literal_without_type.iki:2:7
+  |
+2 | const items = [];
+  |       ^^^^^
+  |
+  = help: if this is intentional, prefix it with an underscore: `_items`
+  = fix: prefix it with an underscore (intentionally unused) (to review)
+  |
+2 - const items = [];
+2 + const _items = [];
+
+error[E0310]: the type of an empty list is not known
+ --> containers/empty_literal_without_type.iki:2:15
+  |
+2 | const items = [];
+  |               ^^ the type of the elements is not known
+  |
+  = help: declare it where the list goes: `var items : list<int> = [];`
+
+error: could not compile `containers/empty_literal_without_type.iki` due to 1 previous error; 1 warning emitted

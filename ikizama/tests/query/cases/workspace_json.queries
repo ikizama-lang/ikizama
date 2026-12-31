@@ -1,0 +1,13 @@
+type main.iki:21:25 --json
+type main.iki geo::area --json
+definition main.iki geo::area --json
+definition main.iki:27:4 --json
+references main.iki Point.x --json
+symbols main.iki --json
+members main.iki Point --json
+signature main.iki:27:21 --json
+signature main.iki geo::area --json
+visible main.iki:16:9 --json
+outline geo.iki --json
+type main.iki:100:1 --json
+type missing.iki:1:1 --json

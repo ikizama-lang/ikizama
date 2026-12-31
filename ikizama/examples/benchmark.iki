@@ -1,0 +1,14 @@
+// A loop that builds ten million strings: a rough measure of the speed of the virtual machine (compare with
+// `ikizama-dev run --time examples/benchmark.iki`). The measures of the VM are the programs of benchmarks/.
+import io;
+use io::println;
+
+var text = "テスト文字列";
+var i = 0;
+
+while (i < 10000000) {
+    text = "テスト文字列 " + i;
+    i = i + 1;
+}
+
+println(text);

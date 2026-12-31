@@ -1,0 +1,16 @@
+import "solution.iki";
+
+#[test]
+fun sentences() {
+    assert(solution::isPalindrome("A man, a plan, a canal: Panama"));
+    assert(solution::isPalindrome("1 2 3 - 2 1"));
+    assert(solution::isPalindrome(""));
+    assert(solution::isPalindrome("..."));
+}
+
+#[test]
+fun others() {
+    assert(!solution::isPalindrome("Hello"));
+    assert(!solution::isPalindrome("1231"));
+    assert(!solution::isPalindrome("ab"));
+}

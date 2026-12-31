@@ -1,0 +1,6 @@
+// expect-error: compile 4:5 E0301 the condition must be of type `bool`, found `int`
+
+import io; use io::print; var a : int = 1;
+if (a = 2) {
+    print(a);
+}

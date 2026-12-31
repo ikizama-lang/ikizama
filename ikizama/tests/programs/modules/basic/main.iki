@@ -1,0 +1,18 @@
+// T26: an imported module is used through its name (the file name, or the alias of `as`); only its exported
+// declarations are visible; it runs once, before the module that imports it.
+// expect-output: geo is ready\n
+// expect-output: 12\n
+// expect-output: 3\n
+// expect-output: 2 calls\n
+// expect-output: 7\n
+// expect-value: 4
+
+import "geo.iki";
+import "geo.iki" as g; import io; use io::println;
+
+println(geo::area(2.0));
+println(g::pi);
+geo::area(1.0);
+println(geo::calls + " calls");
+println(g::shapes::sides(3) + g::shapes::sides(4));
+g::shapes::sides(4);

@@ -1,0 +1,11 @@
+testing_examples/geometry.iki
+  ok      tested
+  ok      example of `area`
+  ok      example 2 of `area`
+  ok      example of `Point`
+  ok      example of `Point::squared`
+  ok      example of `fail`
+  ok      example of `metres`
+  ok      example of `KILO`
+
+ok: 8 tests: 8 passed, 0 failed, 0 errors

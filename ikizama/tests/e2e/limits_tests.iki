@@ -1,0 +1,14 @@
+// T85: the limits of `ikizama-dev test` are of each test: the ones after a test that never ends run.
+#[test("never ends")]
+fun endless() {
+    var n = 0;
+
+    while (n >= 0) {
+        n = (n + 1) % 10;
+    }
+}
+
+#[test("ends")]
+fun ends() {
+    assert(1 + 1 == 2);
+}

@@ -1,0 +1,28 @@
+// Example of a program that imports a compiled library (see README.md):
+//   ikizamac --lib geometry --lib-version 1.0.0 -o examples/library/geometry.ikl examples/library/geometry/geometry.iki
+//   ikizamac examples/library/main.iki
+//   ikizama examples/library/main.ikb
+// geometry.ikl is found next to this file, without --lib-path.
+
+import io;
+import geometry;
+use io::println;
+use geometry::Point;
+use geometry::circle::area;
+
+println($"rectangle 3 x 4: {geometry::rectangle(3.0, 4.0)}");
+// The parameter with a default value is left out.
+println($"square 5: {geometry::rectangle(5.0)}");
+println($"circle of radius 2: {area(2.0):.3}, perimeter {geometry::circle::perimeter(2.0):.3}");
+
+// A class of the library: instances, fields and methods.
+const a = Point(0.0, 0.0);
+const b = Point(3.0, 0.0);
+const c = Point(3.0, 4.0);
+println($"from {a.toString()} to {c.toString()}: {a.distanceTo(c)}");
+println($"perimeter of the triangle: {geometry::perimeter([a, b, c])}");
+
+// The variable of the library itself, not a copy.
+println($"shapes measured by the library: {geometry::measured}");
+geometry::measured = 0;
+println($"after the reset: {geometry::measured}");

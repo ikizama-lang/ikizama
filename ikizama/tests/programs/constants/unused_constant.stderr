@@ -1,0 +1,13 @@
+warning[W0001]: unused constant `unused`
+ --> constants/unused_constant.iki:4:7
+  |
+4 | const unused = 2;
+  |       ^^^^^^
+  |
+  = help: if this is intentional, prefix it with an underscore: `_unused`
+  = fix: prefix it with an underscore (intentionally unused) (to review)
+  |
+4 - const unused = 2;
+4 + const _unused = 2;
+
+warning: `constants/unused_constant.iki` generated 1 warning

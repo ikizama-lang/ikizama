@@ -1,0 +1,3 @@
+// expect-error: compile 3:10 E0512 shift by -1 bits: the count must be between 0 and 63
+// T41: with constants the error is found by the compiler.
+var _x = 8 >> -1;

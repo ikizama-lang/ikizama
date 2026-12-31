@@ -1,0 +1,19 @@
+// expect-value: 3
+// T17: unused variables (W0001), parameters (W0002) and functions (W0003); a leading underscore silences them.
+// A function used only by itself (recursion) is unused; two functions that use each other are not.
+
+fun countdown(n : int) : int {
+    if (n == 0) { return 0; }
+    return countdown(n - 1);
+}
+
+fun isEven(n : int) : bool { if (n == 0) { return true; } return isOdd(n - 1); }
+fun isOdd(n : int) : bool { if (n == 0) { return false; } return isEven(n - 1); }
+
+fun add(a : int, b : int, unused : int, _ignored : int) : int { return a + b; }
+
+var never = 1;
+var written = 0;
+written = 2;
+var _silenced = 3;
+add(1, 2, 0, 0);

@@ -1,0 +1,21 @@
+warning[W0001]: unused constant `ratio`
+ --> constants/folded_division_by_zero.iki:6:7
+  |
+6 | const ratio = 1 / zero;
+  |       ^^^^^
+  |
+  = help: if this is intentional, prefix it with an underscore: `_ratio`
+  = fix: prefix it with an underscore (intentionally unused) (to review)
+  |
+6 - const ratio = 1 / zero;
+6 + const _ratio = 1 / zero;
+
+error[E0500]: integer division by 0
+ --> constants/folded_division_by_zero.iki:6:15
+  |
+6 | const ratio = 1 / zero;
+  |               ^^^^^^^^ this constant expression always fails
+  |
+  = note: an expression of constants is evaluated by the compiler
+
+error: could not compile `constants/folded_division_by_zero.iki` due to 1 previous error; 1 warning emitted

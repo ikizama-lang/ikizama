@@ -1,0 +1,36 @@
+// expect-error: compile 9:28 E0341 the `match` does not cover every value of type `Shape`
+// T32a: a `match` must cover every value of the type of the matched value: the values left out are listed (an enum,
+// the variants of an enum with data, the members of a union, an `int` without `_`, the parts of a tuple).
+enum Color { Red, Green, Blue }
+enum Shape { Empty, Circle(real), Rect { width : real, height : real } }
+
+fun f(s : Shape, c : Color, x : int | string | none, n : int, t : (bool, Color)) : int {
+    var total = 0;
+    total = total + match (s) {
+        Shape::Circle(r) => 1,
+    };
+    total = total + match (c) {
+        Color::Red => 1,
+    };
+    match (x) {
+        int => {}
+    }
+    match (n) {
+        0 | 1 => {}
+    }
+    total = total + match (t) {
+        (true, _) => 1,
+        (false, Color::Red) => 2,
+    };
+    // An arm with a guard does not count.
+    match (x) {
+        int => {}
+        string if x == "a" => {}
+        none => {}
+    }
+    match (s) {
+        Shape::Rect { width: 1.0 } => {}
+        Shape::Circle(_) | Shape::Empty => {}
+    }
+    return total;
+}

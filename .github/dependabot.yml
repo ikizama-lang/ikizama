@@ -1,0 +1,10 @@
+# The actions of the workflows, once a month in one pull request. The C++ libraries are updated by hand (vcpkg.json).
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      actions:
+        patterns: ['*']

@@ -1,0 +1,25 @@
+// A value changed, given (after the others, in a one-line object, before the children, in the component), removed.
+{"kind": "setProperty", "object": "Card/Item", "name": "width", "value": "40.0"}
+{"kind": "setProperty", "object": "Card/Item", "name": "label", "value": "\"box\""}
+{"kind": "setProperty", "object": "Card/Text", "name": "width", "value": "10.0"}
+{"kind": "setProperty", "object": "Card/Item#2", "name": "width", "value": "if (title == \"\") 0.0 else 80.0"}
+{"kind": "setProperty", "object": "Card", "name": "label", "value": "title"}
+{"kind": "setProperty", "object": "Card/Item/Text", "name": "text", "value": "title"}
+{"kind": "setProperty", "object": "Card/Item", "name": "width", "value": ""}
+{"kind": "removeProperty", "object": "Card/Item", "name": "width"}
+{"kind": "removeProperty", "object": "Card/Item", "name": "visible"}
+{"kind": "removeProperty", "object": "Card/Text", "name": "text"}
+{"kind": "removeProperty", "object": "Card/Item", "name": "label"}
+// A value that names another object: its id, made when it has none; the parent; itself.
+{"kind": "setProperty", "object": "Card/Item#2/Text", "name": "width", "target": "Card/Item", "value": "width"}
+{"kind": "setProperty", "object": "Card/Item#2", "name": "width", "target": "Card/Text", "value": "width"}
+{"kind": "setProperty", "object": "Card/Item#2/Text", "name": "width", "target": "Card/Item#2", "value": "width"}
+{"kind": "setProperty", "object": "Card/Text", "name": "label", "target": "Card/Text", "value": "text"}
+// The ids: given, made, renamed, refused.
+{"kind": "setId", "object": "Card/Text", "name": "caption"}
+{"kind": "setId", "object": "Card/Item#2"}
+{"kind": "setId", "object": "Card/Item", "name": "frame"}
+{"kind": "setId", "object": "Card/Text", "name": "panel"}
+{"kind": "setId", "object": "Card/Text", "name": "title"}
+{"kind": "setId", "object": "Card/Text", "name": "2x"}
+{"kind": "setId", "object": "Card"}

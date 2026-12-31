@@ -1,0 +1,7 @@
+// expect-error: runtime 5:12 E0505 regex::Regex: "(a" is not a regular expression: a parenthesis without the other one (at the index 0)
+// T44: a pattern made at run time.
+import regex;
+fun make(pattern : string) : regex::Regex {
+    return regex::Regex(pattern);
+}
+make("(a");

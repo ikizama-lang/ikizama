@@ -1,0 +1,53 @@
+window "Gallery" [0,0 940x720]
+  tablist #pages [20,8 680x36] value=Motion
+    tab "Buttons" [-21.91,8 79.38x36]
+    tab "Choices" [57.47,8 82.52x36]
+    tab "Values" [139.98,8 72.84x36]
+    tab "Fields" [212.82,8 67.72x36]
+    tab "Containers" [280.54,8 101.06x36]
+    tab "Lists" [381.6,8 59.17x36]
+    tab "Texts" [440.76,8 64.2x36]
+    tab "Images" [504.96,8 76.64x36]
+    tab "Motion" [581.6,8 74.4x36] focused selected
+    tab "Dialogs" [656,8 77.78x36]
+    tab "Menus" [733.78,8 73.38x36] offscreen
+    tab "Drag and drop" [807.16,8 123.48x36] offscreen
+    tab "Desktop" [930.65,8 83.43x36] offscreen
+    button #previous "Previous tabs" [20,8 26x35]
+    button #next "Next tabs" [674,8 26x35]
+  group "Curves" [20,64 666x283.36]
+    button #play "Play" [36,107.36 56.29x32]
+    switch #reduced "Reduced motion" [108.29,107.36 148.18x32]
+    label #curveName "linear" [36,147.36 96x14.52]
+    label #curveName "in-out-sine" [36,179.36 96x14.52]
+    label #curveName "out-cubic" [36,211.36 96x14.52]
+    label #curveName "out-back" [36,243.36 96x14.52]
+    label #curveName "out-elastic" [36,275.36 96x14.52]
+    label #curveName "out-bounce" [36,307.36 96x14.52]
+  group "Spring" [20,363.36 666x131.36]
+    button #move "Move" [36,406.72 64.97x32]
+    label "Bounce" [108.97,414.25 50.26x16.94]
+    slider #bounce "Bounce" [167.23,406.72 502.77x32] value=0.3 range=0..0.8
+  group "Animations" [20,510.72 666x217.88]
+    button #pulseButton "Pulse" [36,570.08 64.7x32]
+    label "Pulses: 0" [196.7,577.61 60.35x16.94]
+    switch #turning "Turn" [36,642.08 70.44x32] checked
+    label "The square turns on the render thread: nothing in the script…" [36,698.08 634x14.52]
+  heading "Appearance" [736,16 118.75x24.2]
+  label "Scheme" [736,56.2 46.15x14.52]
+  radio #light "Light" [736,78.72 58.75x32] checked
+  radio #dark "Dark" [736,110.72 57.14x32]
+  label "Density" [736,158.72 42.89x14.52]
+  radio "Compact" [736,181.24 86.03x32]
+  radio "Normal" [736,213.24 73.95x32] checked
+  radio "Touch" [736,245.24 66.89x32]
+  label "Accent" [736,293.24 40x14.52]
+  button #accent0 "Indigo" [736,315.76 26x26] checked
+  button #accent1 "Blue" [766,315.76 26x26]
+  button #accent2 "Teal" [796,315.76 26x26]
+  button #accent3 "Green" [826,315.76 26x26]
+  button #accent4 "Amber" [856,315.76 26x26]
+  button #accent5 "Rose" [886,315.76 26x26]
+  switch #paper "Paper theme" [736,357.76 124.59x32]
+  switch #contrast "High contrast" [736,397.76 129.34x32]
+  switch #mirror "Right to left" [736,437.76 115.79x32]

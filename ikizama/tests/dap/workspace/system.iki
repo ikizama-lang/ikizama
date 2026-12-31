@@ -1,0 +1,7 @@
+// T44b: the arguments of the launch (os::args()), the error stream and the exit code of a program run by the debugger.
+import io;
+import os;
+
+io::println(os::args().join("|"));
+io::eprintln("to stderr");
+os::exit(3);

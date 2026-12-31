@@ -1,0 +1,9 @@
+// expect-value: 12
+// expect-output: area 12\n
+// A class exported by a module: its type, its constructor and its methods from another module.
+import "shapes.iki";
+import io;
+
+const r : shapes::Rect = shapes::Rect(3, 4);
+io::println("area " + r.area());
+shapes::double(r).area() / 4;

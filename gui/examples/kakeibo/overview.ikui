@@ -1,0 +1,210 @@
+// The first page: the month at a glance.
+import ui;
+import controls;
+import "store.ikui";
+import "charts.ikui";
+import "core/dates.iki";
+import "core/ledger.iki";
+import "core/money.iki";
+import "core/reports.iki";
+
+use charts::Columns;
+use charts::Donut;
+use charts::Trend;
+use controls::Label;
+use controls::TextStyle;
+use controls::theme;
+use ledger::Category;
+use money::Money;
+use reports::Insight;
+use reports::Period;
+use reports::Span;
+use reports::Summary;
+
+export component Overview : controls::ScrollView {
+    property book : store::Book = store::Book();
+    property month : dates::Month = dates::Month(2000, 1);
+    // The time shown, its sums, those of its parts, and how it went.
+    property period : Period = Period(Span::Month, month, book.months);
+    property now : Summary = period.whole(book.months);
+    property parts : list<Summary> = [];
+    property history : list<Summary> = period.history(book.months);
+    signal partChosen(month : dates::Month);
+    signal categoryChosen(category : Category);
+
+    padding: theme.pagePadding;
+    spacing: theme.spacingLarge;
+
+    // As many cards in a line as there is room for.
+    ui::GridLayout {
+        layout.fillWidth: true;
+        layout.fillHeight: false;
+        columns: if (this.width < 640.0) 2 else 4;
+        columnSpacing: theme.spacing;
+        rowSpacing: theme.spacing;
+
+        Figure {
+            name: "income";
+            title: "Income";
+            amount: now.income;
+            history: this.history.map((summary) => summary.income);
+            tint: store::colorOf(Category::Income, theme.dark);
+        }
+        Figure {
+            name: "spent";
+            title: "Spent";
+            amount: now.spent;
+            history: this.history.map((summary) => summary.spent);
+        }
+        Figure {
+            name: "balance";
+            title: "Balance";
+            amount: now.balance();
+            history: this.history.map((summary) => summary.balance());
+            tint: if (now.balance() < money::zero) theme.error else theme.success;
+        }
+        Card {
+            title: "Saved";
+            layout.preferredWidth: 120.0;
+            ui::RowLayout {
+                layout.fillWidth: true;
+                Label { name: "saved"; text: $"{now.saved() * 100.0:.0}%"; style: TextStyle::Title; }
+                ui::Item { layout.fillWidth: true; }
+            }
+            controls::ProgressBar {
+                layout.fillWidth: true;
+                accessibleName: "Part of the income saved";
+                value: if (now.saved() > 0.0) now.saved() else 0.0;
+            }
+        }
+    }
+    ui::GridLayout {
+        layout.fillWidth: true;
+        layout.fillHeight: false;
+        columns: if (this.width < 640.0) 1 else 2;
+        columnSpacing: theme.spacing;
+        rowSpacing: theme.spacing;
+
+        Card {
+            title: "Where it went";
+            ui::Item {
+                layout.fillWidth: true;
+                layout.preferredHeight: 210.0;
+                Donut {
+                    name: "donut";
+                    anchors.centerIn: parent;
+                    width: 210.0;
+                    height: 210.0;
+                    summary: now;
+                    onChosen(category) { categoryChosen(category); }
+                }
+            }
+        }
+        Card {
+            title: "Worth knowing";
+            layout.horizontalStretch: 1.4;
+            for (insight in reports::insights(book.months, period, book.budgets).toList()) ui::RowLayout {
+                layout.fillWidth: true;
+                spacing: theme.spacing;
+                ui::Icon {
+                    layout.verticalAlignment: ui::Alignment::Start;
+                    width: theme.indicatorSize;
+                    height: theme.indicatorSize;
+                    source: iconOf(insight);
+                    color: if (insight is Insight::OverBudget) theme.warning else theme.accentText;
+                }
+                Label { layout.fillWidth: true; text: reports::tell(insight); wrap: ui::TextWrap::Word; }
+            }
+            ui::Item { layout.fillHeight: true; }
+        }
+    }
+    Card {
+        title: nameOf(period);
+        layout.fillHeight: false;
+        ui::RowLayout {
+            spacing: theme.spacingLarge;
+            Legend { text: "In"; tint: store::colorOf(Category::Income, theme.dark); }
+            Legend { text: "Out"; }
+        }
+        Columns {
+            name: "months";
+            layout.fillWidth: true;
+            layout.preferredHeight: 144.0;
+            months: parts;
+            current: month;
+            onChosen(chosen) { partChosen(chosen); }
+        }
+    }
+}
+
+// What the chart of a period shows.
+export fun nameOf(period : Period) : string {
+    return match (period.step) {
+        1 => "Month by month",
+        3 => "Quarter by quarter",
+        _ => "Year by year",
+    };
+}
+
+fun iconOf(insight : Insight) : string {
+    return match (insight) {
+        Insight::OverBudget => "triangle-alert",
+        Insight::Unusual { change } => if (change > 0.0) "arrow-up-right" else "arrow-down",
+        Insight::Repeated => "refresh-cw",
+        Insight::Spent => "credit-card",
+    };
+}
+
+// A surface with a title: what is written in it goes under the title.
+#[container(body)]
+export component Card : ui::Rectangle {
+    property title : string = "";
+
+    layout.fillWidth: true;
+    layout.fillHeight: true;
+    layout.horizontalStretch: 1.0;
+    implicitWidth: column.implicitWidth + 2.0 * theme.spacingLarge;
+    implicitHeight: column.implicitHeight + 2.0 * theme.spacingLarge;
+    radius: theme.radiusLarge;
+    color: theme.surface;
+    borderWidth: theme.borderWidth;
+    borderColor: theme.border;
+
+    ui::ColumnLayout {
+        id: column;
+        anchors.fill: parent;
+        anchors.margins: theme.spacingLarge;
+        spacing: theme.spacing;
+        Label { text: title; style: TextStyle::Caption; fontWeight: theme.labelWeight; }
+        ui::ColumnLayout { id: body; layout.fillWidth: true; layout.fillHeight: true; spacing: theme.spacing; }
+    }
+}
+
+export component Legend : ui::RowLayout {
+    property text : string = "";
+    property tint : ui::Color = theme.accentText;
+
+    spacing: theme.spacingSmall;
+    ui::Rectangle { width: 10.0; height: 10.0; radius: 3.0; color: tint; }
+    Label { text: text; style: TextStyle::Caption; }
+}
+
+// An amount that runs to its new value, with how it went in the last months.
+export component Figure : Card {
+    property amount : Money = money::zero;
+    property history : list<Money> = [];
+    property tint : ui::Color = theme.accentText;
+    // What a behavior can move: a number.
+    property counted : real = amount.cents.toReal();
+
+    layout.preferredWidth: 120.0;
+    behavior counted: ui::Ease(theme.durationLong, "out-cubic");
+
+    Label {
+        name: "amount";
+        text: Money(counted.round()).short();
+        style: TextStyle::Title;
+        accessibleName: amount.toString();
+    }
+    Trend { layout.fillWidth: true; values: history.map((m) => m.cents.toReal()); color: tint; }
+}

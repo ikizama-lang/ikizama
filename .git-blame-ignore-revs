@@ -1,0 +1,5 @@
+# Mechanical reformatting commits, ignored by `git blame`
+# (git config blame.ignoreRevsFile .git-blame-ignore-revs)
+
+# T22: reformat all sources with clang-format 19.1.5
+37fb2df3f60c81bc990644411d29cd285cf7c907

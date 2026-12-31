@@ -1,0 +1,8 @@
+// T84: the comments of Python and of the shell.
+// expect nothing else of them
+
+var x = 1; // after a statement
+x += 1;
+
+// expect-error: parse 1:1 E0015 a comment starts with `//`
+// expect-fixed: safe

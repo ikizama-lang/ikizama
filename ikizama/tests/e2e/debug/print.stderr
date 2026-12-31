@@ -1,0 +1,13 @@
+[print] debug/program.iki:33: total * 10 = 0
+[print] debug/program.iki:33: total * 10 = 10
+[print] debug/program.iki:33: total * 10 = 30
+[print] debug/program.iki:33 was reached 5 times: only the first 3 are written (--debug-limit)
+error[E0509]: index 10 out of range for a list of length 3
+  --> debug/program.iki:26:12
+   |
+26 |     return xs[wanted];
+   |            ^^^^^^^^^^
+   |
+   = note: stack trace (innermost call first):
+             at item (debug/program.iki:26)
+             at <script> (debug/program.iki:38)

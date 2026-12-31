@@ -1,0 +1,13 @@
+error[E0216]: the type `map<string, int>` has no method `size`
+ --> containers/unknown_method.iki:3:3
+  |
+3 | m.size();
+  |   ^^^^ not a method of `map<string, int>`
+  |
+  = help: in Ikizama it is `length`
+  = fix: change to `length`
+  |
+3 - m.size();
+3 + m.length();
+
+error: could not compile `containers/unknown_method.iki` due to 1 previous error

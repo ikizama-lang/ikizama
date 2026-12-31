@@ -1,0 +1,39 @@
+// expect-output: 3 1\n1 a\n2 1\nHana is 20\nRen is 31\n0: Hana\n1: Ren\nk=1\n20 31\n(5, 6)\n6\n
+// T62: destructuring: declarations, `_`, nested patterns, loops, assignments.
+import io;
+use io::println;
+
+fun divmod(a : int, b : int) : (int, int) {
+    return (a / b, a % b);
+}
+
+const (q, r) = divmod(7, 2);
+println($"{q} {r}");
+const (a, (b, _)) = (1, ("a", true));
+println($"{a} {b}");
+var x = 1;
+var y = 2;
+(x, y) = (y, x);
+println($"{x} {y}");
+const people : list<(string, int)> = [("Hana", 20), ("Ren", 31)];
+for ((name, age) in people) {
+    println($"{name} is {age}");
+}
+for (i, (name, _) in people) {
+    println($"{i}: {name}");
+}
+const scores : map<string, (int, bool)> = {"k": (1, true)};
+for (key, (score, _) in scores) {
+    println($"{key}={score}");
+}
+// Closures keep the values of their iteration.
+const ages : list<() -> int> = [];
+for ((_, age) in people) {
+    ages.push(() => age);
+}
+println($"{ages[0]()} {ages[1]()}");
+var point = (1, 2);
+var last = 0;
+(point, last) = ((5, 6), 6);
+println(point);
+println(last);

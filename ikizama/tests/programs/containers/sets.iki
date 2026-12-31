@@ -1,0 +1,29 @@
+// expect-output: 2\ntrue\nfalse\ntrue\nb\na\nc\n4\na\n2\ntrue\n0\ntrue\n4\n
+// T35: `set<T>` (`T : key`): the elements once, in the order of insertion; `{a, b}` (or `{}` where a set is expected).
+import io;
+use io::println;
+
+const letters : set<string> = {"b", "a", "b"};
+println(letters.length());
+println(letters.add("c"));
+println(letters.add("a"));
+println(letters.contains("c"));
+for (x in letters) {
+    println(x);
+}
+const other : set<string> = {"a", "z"};
+println(letters.union(other).length());
+println(letters.intersection(other).toList()[0]);
+println(letters.difference(other).length());
+println(letters.remove("b"));
+const empty : set<int> = {};
+println(empty.length());
+// By content, whatever the order.
+println({1, 2} == {2, 1});
+// Inferred from the elements; tuples and enums are keys too.
+const pairs = {(1, "a"), (2, "b"), (1, "a")};
+var count = 0;
+for (i, pair in pairs) {
+    count += i + pair.0;
+}
+println(count);

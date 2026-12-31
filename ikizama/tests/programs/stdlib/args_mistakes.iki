@@ -1,0 +1,59 @@
+// expect-output: empty name: E0505 args::Parser.flag: the name \"\" is not made of letters, digits, `-` and `_` (without `-` first)\n
+// expect-output: dash first: E0505 args::Parser.flag: the name \"-x\" is not made of letters, digits, `-` and `_` (without `-` first)\n
+// expect-output: space: E0505 args::Parser.flag: the name \"a b\" is not made of letters, digits, `-` and `_` (without `-` first)\n
+// expect-output: long short: E0505 args::Parser.flag: the short name \"ab\" is not one letter or digit\n
+// expect-output: dash short: E0505 args::Parser.flag: the short name \"-\" is not one letter or digit\n
+// expect-output: help: E0505 args::Parser.flag: `--help` and `-h` print the help\n
+// expect-output: h: E0505 args::Parser.flag: `--help` and `-h` print the help\n
+// expect-output: twice: E0505 args::Parser.stringOption: `verbose` is declared twice\n
+// expect-output: short twice: E0505 args::Parser.flag: the short name `-v` is declared twice\n
+// expect-output: required after optional: E0505 args::Parser.positional: the required argument `second` comes after the optional argument `first`\n
+// expect-output: rest: ok\n
+// expect-output: after rest: E0505 args::Parser.positional: `third` comes after `others`, which takes the rest of the arguments\n
+// expect-output: not declared: E0505 args::Arguments.getFlag: `quiet` is not declared\n
+// expect-output: not a flag: E0505 args::Arguments.getFlag: `count` is an int option\n
+// expect-output: not an int: E0505 args::Arguments.getInt: `verbose` is a flag\n
+// expect-output: not a real: E0505 args::Arguments.getReal: `count` is an int option\n
+// expect-output: not a string: E0505 args::Arguments.getString: `others` is the rest of the arguments\n
+// expect-output: not a list: E0505 args::Arguments.getList: `first` is a positional argument\n
+// expect-output: has: E0505 args::Arguments.has: `quiet` is not declared\n
+// The mistakes of a program that uses `args` (T44b) are runtime errors (E0505): a wrong declaration, a name that was not
+// declared or of another kind.
+import args;
+import io;
+
+const parser = args::Parser("tool");
+parser.flag("verbose", short: "v");
+parser.intOption("count");
+parser.positional("first", required: false);
+
+fun attempt(what : string, action : () -> none) {
+    try {
+        action();
+        io::println($"{what}: ok");
+    } catch (e) {
+        io::println($"{what}: {e.code} {e.message}");
+    }
+}
+
+attempt("empty name", () => parser.flag(""));
+attempt("dash first", () => parser.flag("-x"));
+attempt("space", () => parser.flag("a b"));
+attempt("long short", () => parser.flag("all", short: "ab"));
+attempt("dash short", () => parser.flag("all", short: "-"));
+attempt("help", () => parser.flag("help"));
+attempt("h", () => parser.flag("hidden", short: "h"));
+attempt("twice", () => parser.stringOption("verbose"));
+attempt("short twice", () => parser.flag("very", short: "v"));
+attempt("required after optional", () => parser.positional("second"));
+attempt("rest", () => parser.rest("others"));
+attempt("after rest", () => parser.positional("third", required: false));
+
+const result = parser.parseOrExit(["-v", "--count", "3"]);
+attempt("not declared", fun () { result.getFlag("quiet"); });
+attempt("not a flag", fun () { result.getFlag("count"); });
+attempt("not an int", fun () { result.getInt("verbose"); });
+attempt("not a real", fun () { result.getReal("count"); });
+attempt("not a string", fun () { result.getString("others"); });
+attempt("not a list", fun () { result.getList("first"); });
+attempt("has", fun () { result.has("quiet"); });

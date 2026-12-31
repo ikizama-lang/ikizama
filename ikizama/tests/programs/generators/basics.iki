@@ -1,0 +1,131 @@
+// expect-output: 0 1 4 9 16 \n0 1 1 2 3 5 8 13 \n[a] [b] [c] \nfirst: 1\nhas next: true\nsecond: 2\nhas next: false\n0:x 1:y 2:z \n1 3 5 \nno more\nempty\n11 12 21 22 \nnot started\n
+// T43: generator functions: a `yield` in the body and the return type `generator<T>`. Calling one makes the generator
+// without running the body; `for (x in g)` and `hasNext()`/`next()` run it up to its next `yield`.
+import io;
+use io::print;
+use io::println;
+
+fun squares(n : int) : generator<int> {
+    for (i in range(0, n)) {
+        yield i * i;
+    }
+}
+
+for (x in squares(5)) {
+    print($"{x} ");
+}
+println("");
+
+// An infinite generator: its loop ends with a `break` of the caller.
+fun fibonacci() : generator<int> {
+    var a = 0;
+    var b = 1;
+    while (true) {
+        yield a;
+        const next = a + b;
+        a = b;
+        b = next;
+    }
+}
+for (f in fibonacci()) {
+    if (f > 20) {
+        break;
+    }
+    print($"{f} ");
+}
+println("");
+
+// The values of a list, transformed.
+fun bracketed(items : list<string>) : generator<string> {
+    for (item in items) {
+        yield $"[{item}]";
+    }
+}
+for (s in bracketed(["a", "b", "c"])) {
+    print($"{s} ");
+}
+println("");
+
+// By hand: hasNext() runs up to the next `yield` and keeps the value, next() gives it.
+fun two() : generator<int> {
+    yield 1;
+    yield 2;
+}
+const g = two();
+println($"first: {g.next()}");
+println($"has next: {g.hasNext()}");
+println($"second: {g.next()}");
+println($"has next: {g.hasNext()}");
+
+// The position with the value, as for a list.
+fun letters() : generator<string> {
+    yield "x";
+    yield "y";
+    yield "z";
+}
+for (i, letter in letters()) {
+    print($"{i}:{letter} ");
+}
+println("");
+
+// continue, labels and else as in the other loops.
+@values: for (n in squares(10)) {
+    if (n % 2 == 0) {
+        continue @values;
+    }
+    if (n > 30) {
+        break;
+    }
+    print($"{squareRoot(n)} ");
+}
+println("");
+fun squareRoot(n : int) : int {
+    var r = 0;
+    while ((r + 1) * (r + 1) <= n) {
+        r += 1;
+    }
+    return r;
+}
+for (_n in squares(0)) {
+    println("never");
+}
+else {
+    println("no more");
+}
+
+// `return;` ends a generator.
+fun upTo(limit : int) : generator<int> {
+    if (limit <= 0) {
+        println("empty");
+        return;
+    }
+    yield limit;
+}
+for (_x in upTo(0)) {
+}
+
+// Generators of generators.
+fun pairs() : generator<generator<int>> {
+    yield squares(0);
+    for (i in range(1, 3)) {
+        fun row(first : int) : generator<int> {
+            yield first * 10 + 1;
+            yield first * 10 + 2;
+        }
+        yield row(i);
+    }
+}
+for (row in pairs()) {
+    for (x in row) {
+        print($"{x} ");
+    }
+}
+println("");
+
+// The body does not run until the first value is asked for.
+fun noisy() : generator<int> {
+    println("started");
+    yield 1;
+}
+const _unused = noisy();
+println("not started");

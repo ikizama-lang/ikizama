@@ -1,0 +1,6 @@
+// expect-error: compile 6:1 E0206 cannot assign to constant `limit`
+// T36: a constant cannot be assigned; the help suggests `var`.
+
+import io; use io::print; const limit : int = 10;
+print(limit);
+limit = 20;

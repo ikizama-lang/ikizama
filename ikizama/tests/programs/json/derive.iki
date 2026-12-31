@@ -1,0 +1,104 @@
+// T44d: #[derive(json)]: toJson() writes the fields by their names, fromJson(value) reads them back without running
+// `init`; nested and recursive classes, enums by name, `T?` (null or missing), lists, maps, json::Value, inheritance.
+import io;
+import json;
+use io::println;
+
+enum Rank { Novice, Expert }
+
+#[derive(json, printable)]
+class Point {
+    public var x : int;
+    public var y : real;
+
+    fun init(x : int, y : real) {
+        println("init of Point");
+        this.x = x;
+        this.y = y;
+    }
+}
+
+#[derive(json)]
+class Node {
+    public var label : string;
+    public var children : list<Node> = [];
+    public var parent : string?;
+}
+
+#[derive(json)]
+class Profile {
+    public var name : string;
+    public var rank : Rank = Rank::Novice;
+    public var home : Point = Point(0, 0.0);
+    public var scores : map<string, list<int>> = {};
+    public var nickname : string? = none;
+    public var extra : json::Value = json::null();
+    public var active : bool = true;
+}
+
+class Animal {
+    public var name : string = "";
+}
+
+#[derive(json)]
+class Dog : Animal {
+    public var tricks : int = 0;
+}
+
+const p = Point(1, 2.5);
+println(p.toJson());
+const q = Point::fromJson(json::parse("{\"y\": 4, \"x\": -3, \"z\": \"ignored\"}")?)?;
+println(q);
+
+const tree = Node();
+tree.label = "root";
+const leaf = Node();
+leaf.label = "leaf";
+leaf.parent = "root";
+tree.children.push(leaf);
+const treeText = tree.toJson().toString();
+println(treeText);
+const treeBack = Node::fromJson(json::parse(treeText)?)?;
+println(treeBack.children[0].label + " " + (treeBack.children[0].parent ?? "-") + " " + (treeBack.parent ?? "-"));
+
+const profile = Profile();
+profile.name = "Hana";
+profile.rank = Rank::Expert;
+profile.scores = {"kana": [3, 5], "kanji": []};
+profile.extra = json::parse("{\"any\": [1, \"thing\"]}")?;
+const text = json::stringify(profile.toJson(), indent: 2);
+println(text);
+const back = Profile::fromJson(json::parse(text)?)?;
+println(back.toJson() == profile.toJson());
+println(back.rank);
+println(back.home);
+println(back.scores["kana"][1]);
+
+// A missing member of a `T?` field is none; null too.
+const minimal = Profile::fromJson(json::parse("""
+    {"name": "Ren", "rank": "Novice", "home": {"x": 0, "y": 0}, "scores": {}, "extra": null, "active": false}
+    """)?)?;
+println(minimal.nickname ?? "no nickname");
+println(minimal.extra.isNull());
+
+// The fields of the base class first.
+const dog = Dog();
+dog.name = "Shiro";
+dog.tricks = 3;
+println(dog.toJson());
+println(Dog::fromJson(dog.toJson())?.name);
+
+// json::of an instance uses its toJson().
+println(json::of([p, q]));
+println(json::of({"p": p}));
+
+// expect-output: init of Point\n{"x":1,"y":2.5}\nPoint(x: -3, y: 4)\n
+// expect-output: {"label":"root","children":[{"label":"leaf","children":[],"parent":"root"}],"parent":null}\n
+// expect-output: leaf root -\n
+// expect-output: init of Point\n
+// expect-output: {\n  "name": "Hana",\n  "rank": "Expert",\n  "home": {\n    "x": 0,\n    "y": 0.0\n  },\n
+// expect-output:   "scores": {\n    "kana": [\n      3,\n      5\n    ],\n    "kanji": []\n  },\n  "nickname": null,\n
+// expect-output:   "extra": {\n    "any": [\n      1,\n      "thing"\n    ]\n  },\n  "active": true\n}\n
+// expect-output: true\nRank::Expert\nPoint(x: 0, y: 0)\n5\nno nickname\ntrue\n
+// expect-output: {"name":"Shiro","tricks":3}\nShiro\n
+// expect-output: [{"x":1,"y":2.5},{"x":-3,"y":4.0}]\n{"p":{"x":1,"y":2.5}}\n

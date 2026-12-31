@@ -1,0 +1,41 @@
+// expect-output: 3\n1\n2\nx\n7\n
+// T30: `typename Name = type;` gives another name to a type, interchangeable with it: simple, function, container
+// and class types, aliases of aliases, as parameter, return type and field, used before their declaration.
+import io;
+
+fun apply(f : Callback, value : Count) : Count {
+    f(value);
+    return value;
+}
+
+typename Count = int;
+typename Callback = (Count) -> none;
+typename Row = list<Count>;
+typename Board = map<string, Row>;
+typename Origin = Point;
+
+class Point {
+    public var x : Count;
+    fun init(x : Count) {
+        this.x = x;
+    }
+}
+
+fun show(n : int) {
+    io::println(n);
+}
+
+const board : Board = {"a": [1, 2]};
+const n : int = apply(show, 3);
+for (cell in board["a"]) {
+    io::println(cell);
+}
+// An alias in a block, which shadows nothing outside it.
+fun local() : string {
+    typename Text = string;
+    const t : Text = "x";
+    return t;
+}
+io::println(local());
+const o : Origin = Point(n + 4);
+io::println(o.x);

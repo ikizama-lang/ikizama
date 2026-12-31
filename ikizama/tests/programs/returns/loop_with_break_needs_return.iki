@@ -1,0 +1,9 @@
+// expect-error: compile 8:1 E0400 function `f` must return a value of type `int` on all paths
+// T23: a loop with a `break` can end, even when its condition is always true.
+
+fun f(n : int) : int {
+    while (true) {
+        break;
+    }
+}
+f(1);

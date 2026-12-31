@@ -1,0 +1,37 @@
+// What a name is in a component: a local, then a member of the component, then a name of the file.
+// expect-output: 3 100 26 Item "3 3 component <3>" [Text "0 3 3 component <3>"]\n
+// expect-output: local\n
+// expect-output: derived 103 component file\n
+// expect-output: shown: Item [Item "3 3 component <3>" [Text "0 3 3 component <3>"]]\n
+import io;
+import ui;
+
+const count : int = 100;
+const other : int = 5;
+fun helper() : string { return "file"; }
+
+component Base : ui::Item {
+    property count : int = 1;
+    property format : (int) -> string = (n) => $"<{n}>";
+    var hits : int = 0;
+    fun helper() : string { return "component"; }
+    static fun zero() : int { return count; }
+    fun locals(count : int) : int {
+        const twice = () => count * 2;
+        hits += 1;
+        return twice() + hits + other;
+    }
+    label: $"{count} {this.count} {helper()} {format(count)}";
+    ui::Text { text: $"{self.width} {parent.label}"; }
+    onCompleted {
+        count = 3;
+        io::println($"{count} {Base::zero()} {locals(10)} {this.describe()}");
+        const count = "local";
+        io::println(count);
+    }
+}
+component Derived : Base {
+    property more : int = this.count + count;
+    onCompleted { io::println($"derived {more} {this.helper()} {helper()}"); }
+}
+export component Shown : ui::Item { Derived { } }

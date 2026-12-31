@@ -1,0 +1,6 @@
+import io;
+import shapes;
+
+const square = shapes::Square(2.0);
+io::println(square.area());
+io::println(shapes::squareArea(3.0));

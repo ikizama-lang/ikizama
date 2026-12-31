@@ -1,0 +1,6 @@
+// expect-error: compile 4:16 E0403 `init` cannot return a value
+class Point {
+    fun init() {
+        return 1;
+    }
+}

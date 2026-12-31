@@ -1,0 +1,9 @@
+error[E0505]: strings::format: `.2` (the precision) does not apply to a value of type `int`
+ --> stdlib/format_spec_runtime.iki:5:1
+  |
+5 | strings::format("{0:.2}", [3]);
+  | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |
+  = note: stack trace (innermost call first):
+            at strings::format (native)
+            at <script> (stdlib/format_spec_runtime.iki:5)

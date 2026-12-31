@@ -1,0 +1,83 @@
+error[E0220]: the property `count` cannot be used in the value of the field `next`
+  --> components/errors/values_of_fields.ikui:21:24
+   |
+21 |     const next : int = count + 1;
+   |                        ^^^^^ it has no value yet
+   |
+   = note: the fields get their values in the order they are written, before the properties, the signals and the objects of the component are made
+   = help: make it a property, which follows what its value reads: `property next : int = ...;`
+
+error[E0220]: the property `count` cannot be used in the value of the field `total`
+  --> components/errors/values_of_fields.ikui:22:23
+   |
+22 |     var total : int = count;
+   |                       ^^^^^ it has no value yet
+   |
+   = note: the fields get their values in the order they are written, before the properties, the signals and the objects of the component are made
+   = help: make it a property, which follows what its value reads: `property total : int = ...;`
+
+error[E0220]: the method `read` cannot be used in the value of the field `called`
+  --> components/errors/values_of_fields.ikui:23:26
+   |
+23 |     const called : int = read();
+   |                          ^^^^ the component is not ready yet
+   |
+   = note: the fields get their values in the order they are written, before the properties, the signals and the objects of the component are made
+   = help: make it a property, which follows what its value reads: `property called : int = ...;`
+
+error[E0220]: the object `caption` cannot be used in the value of the field `title`
+  --> components/errors/values_of_fields.ikui:24:28
+   |
+24 |     const title : string = caption.text;
+   |                            ^^^^^^^ it has no value yet
+   |
+   = note: the fields get their values in the order they are written, before the properties, the signals and the objects of the component are made
+   = help: make it a property, which follows what its value reads: `property title : string = ...;`
+
+error[E0220]: the property `count` cannot be used in the value of the field `large`
+  --> components/errors/values_of_fields.ikui:25:50
+   |
+25 |     const large : int = first([1, 2], (x) => x > count);
+   |                                                  ^^^^^ it has no value yet
+   |
+   = note: the fields get their values in the order they are written, before the properties, the signals and the objects of the component are made
+   = help: make it a property, which follows what its value reads: `property large : int = ...;`
+
+error[E0220]: the signal `moved` cannot be used in the value of the field `signals`
+  --> components/errors/values_of_fields.ikui:26:47
+   |
+26 |     const signals : list<ui::Signal<none>> = [moved];
+   |                                               ^^^^^ it has no value yet
+   |
+   = note: the fields get their values in the order they are written, before the properties, the signals and the objects of the component are made
+   = help: make it a property, which follows what its value reads: `property signals : list<ui::Signal<none>> = ...;`
+
+error[E0220]: the field `later` cannot be used in the value of the field `early`
+  --> components/errors/values_of_fields.ikui:27:25
+   |
+27 |     const early : int = later + 1;
+   |                         ^^^^^ it has no value yet
+28 |     const later : int = 3;
+   |           ----- declared here, after `early`
+   |
+   = note: the fields get their values in the order they are written, before the properties, the signals and the objects of the component are made
+   = help: declare `later` before `early`
+
+error[E0220]: `this` cannot be used in the value of a field
+  --> components/errors/values_of_fields.ikui:29:23
+   |
+29 |     const own : int = this.count;
+   |                       ^^^^ the instance is not ready yet
+   |
+   = help: make it a property, which follows what its value reads: `property own = ...;`
+
+error[E0220]: the property `count` cannot be used in the value of the field `once`
+  --> components/errors/values_of_fields.ikui:30:23
+   |
+30 |     var once : int = (count = 4);
+   |                       ^^^^^ it has no value yet
+   |
+   = note: the fields get their values in the order they are written, before the properties, the signals and the objects of the component are made
+   = help: make it a property, which follows what its value reads: `property once : int = ...;`
+
+error: could not compile `components/errors/values_of_fields.ikui` due to 9 previous errors

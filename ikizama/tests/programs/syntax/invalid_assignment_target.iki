@@ -1,0 +1,4 @@
+// expect-error: parse 4:7 E0103 invalid left-hand side of assignment
+
+var a : int = 1;
+a + 1 = 3;

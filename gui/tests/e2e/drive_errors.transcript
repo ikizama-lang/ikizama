@@ -1,0 +1,38 @@
+# Commands that fail, and the ones that are wrong: the script goes on, its exit code is 2.
+ok: 1 window
+window "Counter" 360x240
+
+> click "Nope"
+error[U0006]: no item matches the selector `"Nope"`: nothing like it is visible
+
+> get #nothing
+error[U0006]: no item matches the selector `#nothing`: nothing like it is visible
+
+> wait "7" --timeout 200
+error[U0006]: no item matches the selector `"7"`: the closest are:
+  @3 Text "0" [161.12,56.12 37.76x67.76]
+  @12 Text "+" [272.6,148.57 14.8x26.62] (waited 200 ms)
+
+> wait
+error[U0007]: wait needs a selector: wait <selector> [--state <state>|gone] [--timeout <ms>]
+
+> frobnicate
+error[U0007]: unknown command `frobnicate` (`help` lists them)
+
+> click "+" --button middle
+error[U0006]: nothing takes the press at 280,161.88: @12 Text "+" [272.6,148.57 14.8x26.62]
+
+> drag "+"
+error[U0007]: drag needs a distance or `to` an item: drag <selector> <dx> <dy> | drag <selector> to <selector>
+
+> key Ctrl+Nothing
+error[U0007]: `Ctrl+Nothing` is not a key: a character or a name of `ui::Key` (`Return`, `Tab`, `F5`), after `Ctrl+`, `Shift+`, `Alt+`, `Meta+`
+
+> click "+"
+ok
+~ @3 label "1" (was "0")
+
+> get Column > Text text
+ok
+1
+

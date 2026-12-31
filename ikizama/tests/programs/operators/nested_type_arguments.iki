@@ -1,0 +1,10 @@
+// expect-output: 3\n2\n
+// T41: `>>` (a shift) and `>=` close two type arguments, or one, where a type is expected.
+import io;
+use io::println;
+const grid : list<list<int>> = [[1, 2, 3]];
+const index : map<string, list<int>>= {"a": [1, 2]};
+println(grid[0].length());
+println(index["a"].length());
+grid[0][0] += 0;
+index["a"][0] += 0;

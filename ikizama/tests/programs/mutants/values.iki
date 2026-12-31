@@ -1,0 +1,51 @@
+// expect-output: [false, false, true, false]\n
+// expect-output: [\"woof\", \"...\"]\n
+// expect-output: (3652058, true, true)\n
+// expect-output: 1d 2h\n
+// T91: what no test noticed when a mistake was put in the code on purpose.
+import io;
+import time;
+
+#[derive(printable)]
+class Animal {
+    public var name : string;
+
+    fun init(name : string) {
+        this.name = name;
+    }
+
+    fun sound() : string {
+        return "...";
+    }
+}
+
+class Dog : Animal {
+    override fun sound() : string {
+        return "woof";
+    }
+
+    // The method of the base class as a value: never the one of the instance.
+    fun quiet() : () -> string {
+        return super.sound;
+    }
+}
+
+// Two values of different kinds are different, whatever the order.
+fun same(a : (int, int) | list<int> | string, b : (int, int) | list<int> | string) : bool {
+    return a == b;
+}
+
+io::println([same((1, 2), [1, 2]), same([1, 2], (1, 2)), same((1, 2), (1, 2)), same("a", (1, 2))]);
+
+// A method as a value is the one of the instance, not of its declared type.
+const animal : Animal = Dog("Rex");
+const sound = animal.sound;
+io::println([sound(), Dog("Rex").quiet()()]);
+
+// The whole calendar in one step.
+const first = time::Date(1, 1, 1);
+const last = time::Date(9999, 12, 31);
+const days = first.daysUntil(last);
+io::println((days, first.plusDays(days) == last, last.plusDays(-days) == first));
+const spaced = time::Duration::parse("1d  2h");
+io::println(if (spaced is error) "not read" else $"{spaced}");

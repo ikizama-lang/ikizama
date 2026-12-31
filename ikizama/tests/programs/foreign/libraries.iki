@@ -1,0 +1,7 @@
+// T84: the functions of the libraries, without the import or the name of the library.
+println("a");
+io::println("b");
+io.println("c");
+
+// expect-error: compile 2:1 E0200 undefined function `println`
+// expect-fixed: safe

@@ -1,0 +1,45 @@
+error[E0244]: `equatible` is not an argument of `#[derive]`
+ --> attributes/error_derive_arguments.iki:4:10
+  |
+4 | #[derive(equatible)]
+  |          ^^^^^^^^^ did you mean `equatable`?
+  |
+  = note: the arguments of `#[derive]` are one or more of `equatable`, `ordered`, `key`, `printable`, `json`
+  = fix: change to `equatable`
+  |
+4 - #[derive(equatible)]
+4 + #[derive(equatable)]
+
+error[E0244]: `printable` is written twice in `#[implements]`
+ --> attributes/error_derive_arguments.iki:8:25
+  |
+8 | #[implements(printable, printable)]
+  |                         ^^^^^^^^^ again
+  |
+  = note: the arguments of `#[implements]` are one or more of `equatable`, `ordered`, `key`, `printable`, `add`, `subtract`, `multiply`, `divide`, `remainder`, `negate`
+
+error[E0244]: `#[derive]` needs at least one argument
+  --> attributes/error_derive_arguments.iki:15:1
+   |
+15 | #[derive()]
+   | ^^^^^^^^^^^ write `#[derive(equatable)]`
+   |
+   = note: the arguments of `#[derive]` are one or more of `equatable`, `ordered`, `key`, `printable`, `json`
+
+error[E0244]: the arguments of `#[derive]` have no names
+  --> attributes/error_derive_arguments.iki:19:10
+   |
+19 | #[derive(key = true)]
+   |          ^^^ write only the name of a constraint
+   |
+   = note: the arguments of `#[derive]` are one or more of `equatable`, `ordered`, `key`, `printable`, `json`
+
+error[E0243]: the attribute `#[derive]` cannot be written before a function
+  --> attributes/error_derive_arguments.iki:23:1
+   |
+23 | #[derive(printable)]
+   | ^^^^^^^^^^^^^^^^^^^^ not allowed here
+   |
+   = note: `#[derive]` can be written before a class
+
+error: could not compile `attributes/error_derive_arguments.iki` due to 5 previous errors

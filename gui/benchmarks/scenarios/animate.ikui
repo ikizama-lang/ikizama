@@ -1,0 +1,31 @@
+// U06: 10,000 rectangles that all move every frame, each one by bindings that follow one property of the window (the
+// script's way until the animations of U15).
+import math;
+import ui;
+
+component Dot : ui::Rectangle {
+    property index : int;
+    property phase : real;
+
+    x: 20.0 + (index % 100).toReal() * 18.8 + 6.0 * math::sin(phase + index.toReal() * 0.1);
+    y: 20.0 + (index / 100).toReal() * 10.4 + 3.0 * math::cos(phase + index.toReal() * 0.07);
+    width: 10.0;
+    height: 6.0;
+    radius: 3.0;
+    color: ui::color("#6366f1");
+}
+
+export component Animate : ui::Window {
+    property phase : real = 0.0;
+
+    title: "animate";
+    width: 1920.0;
+    height: 1080.0;
+    color: ui::color("#ffffff");
+
+    for (i in range(0, 10000)) Dot { index: i; phase: phase; }
+
+    onCompleted {
+        ui::every(0, fun () { phase += 0.05; });
+    }
+}

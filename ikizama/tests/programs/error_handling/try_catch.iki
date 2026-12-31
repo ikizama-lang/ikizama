@@ -1,0 +1,109 @@
+// expect-output: E0500 integer division by 0\nE0501 integer overflow: 9223372036854775807 + 1 does not fit in `int`\nE0509 index 5 out of range for a list of length 2\nE0510 key "b" not found in the map\nE0505 strings::parseInt: "x" is not an integer\nE0502 stack overflow\nE0513 deep\nafter: 3\ncaught outside: inner failed\nE0513 from the catch\nno name\n
+// T42: `catch` handles the runtime errors of its block, also of the functions it calls (the frames are dropped), and
+// the program goes on after the statement.
+import io;
+import strings;
+use io::println;
+
+fun report(e : error) {
+    println(e.code + " " + e.message);
+}
+
+fun divide(a : int, b : int) : int {
+    return a / b;
+}
+
+const zero = 0;
+try {
+    divide(1, zero);
+    println("not printed");
+} catch (e) {
+    report(e);
+}
+
+var big = 9223372036854775807;
+try {
+    big = big + 1;
+} catch (e) {
+    report(e);
+}
+
+const items = [1, 2];
+try {
+    println($"{items[5]}");
+} catch (e) {
+    report(e);
+}
+
+const ages = {"a": 1};
+try {
+    println($"{ages["b"]}");
+} catch (e) {
+    report(e);
+}
+
+try {
+    println($"{strings::parseInt("x")}");
+} catch (e) {
+    report(e);
+}
+
+fun forever(n : int) : int {
+    return forever(n + 1) + 1;
+}
+try {
+    forever(0);
+} catch (e) {
+    // Without the details of the limit: the message names it.
+    println(e.code + " " + strings::substring(e.message, 0, 14));
+}
+
+// A panic several calls down.
+fun level(n : int) : int {
+    if (n == 0) {
+        panic("deep");
+    }
+    return level(n - 1) + 1;
+}
+try {
+    level(5);
+} catch (e) {
+    report(e);
+}
+
+// The locals of the block are dropped; the ones before it are kept.
+var after = 1;
+try {
+    const inside = 2;
+    after = after + inside;
+    level(0);
+} catch (_e) {
+    println($"after: {after}");
+}
+
+// Nested: the innermost catch first; an error in a catch goes to the enclosing one.
+try {
+    try {
+        panic("inner failed");
+    } catch (e) {
+        panic("caught outside: " + e.message);
+    }
+} catch (e) {
+    println(e.message);
+}
+try {
+    try {
+        panic("first");
+    } catch (_e) {
+        panic("from the catch");
+    }
+} catch (e) {
+    report(e);
+}
+
+// Without a name.
+try {
+    panic("ignored");
+} catch {
+    println("no name");
+}

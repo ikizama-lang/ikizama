@@ -1,0 +1,9 @@
+// expect-output: my error: 1\n
+// T42: `error` is not a keyword: a declaration named `error` hides the built-in constructor.
+import io;
+
+fun error(n : int) : string {
+    return $"my error: {n}";
+}
+
+io::println(error(1));

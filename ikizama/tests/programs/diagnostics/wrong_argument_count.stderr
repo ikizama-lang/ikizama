@@ -1,0 +1,20 @@
+error[E0304]: function `add` takes 2 arguments but 1 argument was supplied
+ --> diagnostics/wrong_argument_count.iki:7:1
+  |
+5 | fun add(a : int, b : int) : int { return a + b; }
+  |     --------------------------- `add` is declared here
+...
+7 | add(1);
+  | ^^^^^^ expected 2 arguments
+  |
+  = note: the type of the function is `(int, int) -> int`
+
+error[E0304]: function `op` takes 1 argument but 2 arguments were supplied
+ --> diagnostics/wrong_argument_count.iki:9:1
+  |
+9 | op(1, 2);
+  | ^^^^^^^^ expected 1 argument
+  |
+  = note: the type of the function is `(int) -> int`
+
+error: could not compile `diagnostics/wrong_argument_count.iki` due to 2 previous errors

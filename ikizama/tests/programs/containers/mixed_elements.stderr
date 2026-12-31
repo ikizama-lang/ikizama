@@ -1,0 +1,21 @@
+warning[W0001]: unused constant `items`
+ --> containers/mixed_elements.iki:2:7
+  |
+2 | const items = [1, "two", 3];
+  |       ^^^^^
+  |
+  = help: if this is intentional, prefix it with an underscore: `_items`
+  = fix: prefix it with an underscore (intentionally unused) (to review)
+  |
+2 - const items = [1, "two", 3];
+2 + const _items = [1, "two", 3];
+
+error[E0300]: mismatched types
+ --> containers/mixed_elements.iki:2:19
+  |
+2 | const items = [1, "two", 3];
+  |                   ^^^^^ expected `int`, found `string`
+  |
+  = note: the elements of a list have one type
+
+error: could not compile `containers/mixed_elements.iki` due to 1 previous error; 1 warning emitted

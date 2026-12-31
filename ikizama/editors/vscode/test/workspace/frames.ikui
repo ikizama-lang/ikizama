@@ -1,0 +1,26 @@
+// U37: an application whose binding is slow: Profile File shows its frames.
+import time;
+import ui;
+
+fun slow(step : int) : string {
+    time::sleep(time::Duration::milliseconds(20));
+    return $"step {step}";
+}
+
+export component Main : ui::Window {
+    property step : int = 0;
+
+    ui::Text {
+        text: slow(step);
+    }
+
+    onCompleted {
+        ui::every(0, fun () {
+            step = step + 1;
+
+            if (step == 150) {
+                ui::quit();
+            }
+        });
+    }
+}

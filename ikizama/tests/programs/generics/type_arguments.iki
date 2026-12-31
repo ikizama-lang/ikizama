@@ -1,0 +1,32 @@
+// expect-output: a\n2\n1\nfalse\ntrue\n
+// T33: type arguments after the name of a generic function: `first<string>(...)`, also nested (`list<list<int>>`,
+// whose `>>` closes two lists). After a name, `<` starts type arguments only when a list of types closed by `>` is
+// followed by `(`, `)`, `,`, `;`, `]` or `}`: a comparison is still a comparison.
+import io;
+use io::println;
+
+fun first<T>(a : T, _b : T) : T {
+    return a;
+}
+
+fun size<T>(xs : list<T>) : int {
+    return xs.length();
+}
+
+fun both(a : bool, b : bool) : bool {
+    return a and b;
+}
+
+println(first<string>("a", "b"));
+println($"{size<list<int>>([[1], [2, 3]])}");
+const maybe = first<int?>(1, none);
+if (maybe is int) {
+    println($"{maybe}");
+}
+
+const a = 1;
+const b = 2;
+const c = 3;
+const d = 4;
+println($"{both(a < b, c > d)}");
+println($"{a < b == c < d}");

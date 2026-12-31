@@ -1,0 +1,199 @@
+// U29: the editor of text: a file saved and opened again through the dialogs of the system (its permissions given by
+// them), one dropped from another application, the changes not saved asked for before they are lost, the search that
+// marks and replaces, the history, the menus and their shortcuts, the colors of the syntax of Ikizama.
+import fs;
+import os;
+import path;
+import ui;
+import controls;
+import "../../examples/editor/editor.ikui" as app;
+
+use ui::test::click;
+use ui::test::exists;
+use ui::test::has;
+use ui::test::pressKey;
+use ui::test::settle;
+use ui::test::text;
+use ui::test::typeText;
+
+const page = app::Main();
+
+// A file of the temporary folder of the system that no other test uses (the folder of the data of each test is new).
+fun scratch(name : string) : string {
+    const folder = os::tempDirectory();
+    return if (folder is string) path::join(folder, path::basename(ui::applicationFolder()) + "-" + name) else "";
+}
+
+fun write(value : string) {
+    click("#area");
+    typeText(value);
+}
+
+#[test]
+fun saveAndOpenAgain() {
+    const file = scratch("notes.txt");
+    write("Milk\nBread");
+    assert(page.modified && page.title == "Untitled • — Editor", page.title);
+    // Without a file, Save asks where.
+    pressKey("Ctrl+S");
+    assert(ui::test::dialogs()[0].startsWith("save file \"Save the file\""), ui::test::dialogs()[0]);
+    ui::test::answerDialog([file]);
+    settle();
+    assert(!page.modified && page.title == $"{path::basename(file)} — Editor", page.title);
+    assert(fs::readFile(file) == "Milk\nBread");
+    assert(text("#status") == $"Saved {path::basename(file)}");
+    // A new one, then the file again.
+    pressKey("Ctrl+N");
+    assert(page.text() == "" && page.file == "");
+    ui::test::answerDialog([file]);
+    pressKey("Ctrl+O");
+    settle();
+    assert(page.text() == "Milk\nBread" && page.file == file);
+    // Changed and saved in place: the dialog gave the permission to write it.
+    click("#area");
+    pressKey("Ctrl+End");
+    typeText("\nEggs");
+    pressKey("Ctrl+S");
+    assert(fs::readFile(file) == "Milk\nBread\nEggs" && ui::test::dialogs().length() == 0);
+    assert(text("#place") == "Line 3, column 5" && text("#size") == "15 characters");
+    ui::test::checkLayout();
+    assert(fs::remove(file) is none);
+}
+
+#[test]
+fun whatIsNotSaved() {
+    write("Draft");
+    ui::test::closeWindow();
+    settle();
+    assert(ui::test::quitCode() is none && exists("MessageBox"));
+    click("\"Cancel\"");
+    settle();
+    assert(page.text() == "Draft" && !exists("MessageBox"));
+    // A new file waits for the answer too.
+    pressKey("Ctrl+N");
+    settle();
+    click("\"Don't save\"");
+    settle();
+    assert(page.text() == "" && !page.modified);
+    write("Again");
+    ui::test::closeWindow();
+    settle();
+    click("\"Don't save\"");
+    assert(ui::test::quitCode() == 0);
+}
+
+#[test]
+fun saveBeforeLeaving() {
+    const file = scratch("kept.txt");
+    write("Keep me");
+    pressKey("Ctrl+N");
+    settle();
+    // Save: where, then the new file.
+    click("\"Save\"");
+    ui::test::answerDialog([file]);
+    settle();
+    assert(fs::readFile(file) == "Keep me" && page.text() == "" && page.file == "");
+    assert(fs::remove(file) is none);
+}
+
+#[test]
+fun aFileDropped() {
+    const file = scratch("dropped.txt");
+    write("Dropped text");
+    pressKey("Ctrl+S");
+    ui::test::answerDialog([file]);
+    settle();
+    pressKey("Ctrl+N");
+    // Another application gives it: it can be read.
+    ui::test::drop("#area", ui::MimeData(files: [file]));
+    settle();
+    assert(page.text() == "Dropped text" && page.file == file);
+    assert(fs::remove(file) is none);
+}
+
+#[test]
+fun findAndReplace() {
+    write("one two one\nthree one");
+    pressKey("Ctrl+F");
+    assert(has("#query", "focused"));
+    typeText("one");
+    settle();
+    assert(page.matches == [0, 8, 18] && text("#found") == "1 of 3", text("#found"));
+    pressKey("Return");
+    assert(text("#found") == "2 of 3");
+    pressKey("F3");
+    assert(text("#found") == "3 of 3");
+    pressKey("Shift+F3");
+    assert(text("#found") == "2 of 3");
+    ui::test::checkLayout();
+    ui::test::snapshot("found");
+    // One, then all the others; each one is a change of the history.
+    click("#replacement");
+    typeText("1");
+    click("#replaceButton");
+    assert(page.text() == "one two 1\nthree one" && text("#found") == "2 of 2", text("#found"));
+    click("#replaceAllButton");
+    assert(page.text() == "1 two 1\nthree 1" && text("#found") == "Not found");
+    assert(text("#status") == "2 replaced");
+    pressKey("Ctrl+Z");
+    // The last change undone: the first match (they are replaced from the end).
+    assert(page.text() == "one two 1\nthree 1", page.text());
+    // The case.
+    ui::test::focus("#query");
+    pressKey("Ctrl+A");
+    typeText("ONE");
+    assert(text("#found") == "1 found" || text("#found") == "1 of 1", text("#found"));
+    click("#matchCase");
+    assert(text("#found") == "Not found");
+    pressKey("Escape");
+    ui::test::focus("#query");
+    pressKey("Escape");
+    settle();
+    assert(!exists("#finder") && page.matches.length() == 0);
+}
+
+#[test]
+fun theMenusAndTheirKeys() {
+    write("Hello");
+    click("MenuBarItem \"Edit\"");
+    click("MenuItem \"Undo\"");
+    settle();
+    assert(page.text() == "");
+    click("MenuBarItem \"Edit\"");
+    click("MenuItem \"Redo\"");
+    settle();
+    assert(page.text() == "Hello");
+    click("MenuBarItem \"View\"");
+    click("MenuItem \"Wrap lines\"");
+    assert(!page.wrapping);
+    pressKey("Ctrl+=");
+    pressKey("Ctrl+=");
+    assert(page.zoom == 120 && text("#zoomed") == "120%");
+    click("MenuBarItem \"View\"");
+    click("MenuItem \"Actual size\"");
+    assert(page.zoom == 100);
+    ui::test::checkLayout();
+}
+
+#[test]
+fun theColorsOfIkizama() {
+    const file = scratch("hello.iki");
+    write("// A greeting.\nfun greet(name : string) : string {\n    return $\"Hello, {name}!\";\n}\n#[test]\nfun count() { return 42; }\n");
+    pressKey("Ctrl+S");
+    ui::test::answerDialog([file]);
+    settle();
+    assert(text("#kind") == "Ikizama");
+    ui::test::checkLayout();
+    // The text only: the status bar has the name of the file, which differs at each run.
+    ui::test::snapshot("ikizama", "#area");
+    click("MenuBarItem \"View\"");
+    click("MenuItem \"Colors of the syntax\"");
+    assert(text("#kind") == "Plain text");
+    const appearance = ui::appearance();
+    appearance.scheme = ui::ColorScheme::Dark;
+    click("MenuBarItem \"View\"");
+    click("MenuItem \"Colors of the syntax\"");
+    settle();
+    ui::test::snapshot("ikizama-dark", "#area");
+    assert(fs::remove(file) is none);
+}

@@ -1,0 +1,59 @@
+// expect-output: ciao Hana\nyo Hana\nyo Hana yo Hana\n1..11\n1..5\n[1] [1]\n0 3 4\nhi Ken\n20\n
+
+// T63: default values of the parameters: any expression, computed at each call that leaves the argument out, in the
+// scope of the parameters before it.
+import io;
+import strings;
+
+fun greet(name : string, greeting : string = "ciao", times : int = 1) : string {
+    var out = "";
+    for (var i = 0; i < times; i += 1) {
+        out += (if (i > 0) " " else "") + greeting + " " + name;
+    }
+    return out;
+}
+
+io::println(greet("Hana"));
+io::println(greet("Hana", "yo"));
+io::println(greet("Hana", "yo", 2));
+
+// A default can use the parameters before it.
+fun range(start : int, end : int = start + 10) : string {
+    return $"{start}..{end}";
+}
+io::println(range(1));
+io::println(range(1, 5));
+
+// A new list at every call.
+fun append(x : int, items : list<int> = []) : list<int> {
+    items.push(x);
+    return items;
+}
+io::println("[" + strings::join(append(1), ", ") + "] [" + strings::join(append(1), ", ") + "]");
+
+// Computed at each call, also from the variables around.
+var calls = 0;
+fun next() : int {
+    calls += 1;
+    return calls;
+}
+fun counted(value : int = next() * 3 + 1) : int {
+    return value;
+}
+io::println($"{counted(0)} {counted(3)} {counted()}");
+
+// A nested function, capturing a local.
+fun outer() : string {
+    const greeting = "hi";
+    fun inner(name : string, text : string = greeting) : string {
+        return text + " " + name;
+    }
+    return inner("Ken");
+}
+io::println(outer());
+
+// A generic function.
+fun scaled<T : numeric>(_x : T, times : int = 2) : int {
+    return times * 10;
+}
+io::println(scaled(1.5));

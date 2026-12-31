@@ -1,0 +1,53 @@
+// expect-output: two!\nbig 3\n3\n-1 4\nloop done 3\nok 5\nnone left\n
+// T32: the narrowing in `if`/`elif`/`else`, `and`, `or`, `!`, `while`, after an early return, and in conditions
+// with `== none` / `!= none`.
+import io;
+import strings;
+
+const values : list<int | string> = [1, "two", 3];
+for (item in values) {
+    if (item is int and item > 1) {
+        io::println($"big {item}");
+    }
+    elif (item is string) {
+        io::println(item + "!");
+    }
+}
+
+fun sizeOf(x : int | string) : int {
+    if (!(x is int)) {
+        return strings::length(x);
+    }
+    else {
+        return x;
+    }
+}
+io::println(sizeOf("abc"));
+
+fun lengthOf(s : string?) : int {
+    if (s == none) {
+        return -1;
+    }
+    return strings::length(s);
+}
+io::println($"{lengthOf(none)} {lengthOf("ikig")}");
+
+var w : int | string = 0;
+while (w is int) {
+    if (w >= 3) {
+        w = $"loop done {w}";
+    }
+    else {
+        w = w + 1;
+    }
+}
+io::println($"{w}");
+
+fun firstPositive(x : int?) : string {
+    if (x is none or x <= 0) {
+        return "none left";
+    }
+    return $"ok {x}";
+}
+io::println(firstPositive(5));
+io::println(firstPositive(none));

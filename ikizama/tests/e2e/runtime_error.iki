@@ -1,0 +1,6 @@
+// End-to-end test (T20): a runtime error, rendered by ikizama with the source next to the .ikb file.
+import io; use io::println; fun divide(a : int, b : int) : int {
+    return a / b;
+}
+println("before");
+println(divide(10, 0));

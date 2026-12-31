@@ -1,0 +1,80 @@
+warning[W0001]: unused variable `total`
+ --> diagnostics/undefined_name_suggestion.iki:6:5
+  |
+6 | var total = 1 + cout;
+  |     ^^^^^
+  |
+  = help: if this is intentional, prefix it with an underscore: `_total`
+  = fix: prefix it with an underscore (intentionally unused) (to review)
+  |
+6 - var total = 1 + cout;
+6 + var _total = 1 + cout;
+
+error[E0200]: undefined variable `cout`
+ --> diagnostics/undefined_name_suggestion.iki:6:17
+  |
+6 | var total = 1 + cout;
+  |                 ^^^^ not found in this scope
+  |
+  = help: did you mean `count`?
+  = help: printing is `io::println(value);`, after `import io;` at the start of the file
+  = fix: change to `count`
+  |
+6 - var total = 1 + cout;
+6 + var total = 1 + count;
+
+warning[W0003]: function `average` is never used
+ --> diagnostics/undefined_name_suggestion.iki:7:5
+  |
+7 | fun average(values : int) : int { return valeus / count; }
+  |     ^^^^^^^
+  |
+  = help: if this is intentional, prefix it with an underscore: `_average`
+  = fix: prefix it with an underscore (intentionally unused) (to review)
+  |
+7 - fun average(values : int) : int { return valeus / count; }
+7 + fun _average(values : int) : int { return valeus / count; }
+
+warning[W0002]: unused parameter `values`
+ --> diagnostics/undefined_name_suggestion.iki:7:13
+  |
+7 | fun average(values : int) : int { return valeus / count; }
+  |             ^^^^^^
+  |
+  = help: if this is intentional, prefix it with an underscore: `_values`
+  = fix: prefix it with an underscore (intentionally unused) (to review)
+  |
+7 - fun average(values : int) : int { return valeus / count; }
+7 + fun average(_values : int) : int { return valeus / count; }
+
+error[E0200]: undefined variable `valeus`
+ --> diagnostics/undefined_name_suggestion.iki:7:42
+  |
+7 | fun average(values : int) : int { return valeus / count; }
+  |                                          ^^^^^^ not found in this scope
+  |
+  = help: did you mean `values`?
+  = fix: change to `values`
+  |
+7 - fun average(values : int) : int { return valeus / count; }
+7 + fun average(values : int) : int { return values / count; }
+
+error[E0200]: undefined function `avrage`
+ --> diagnostics/undefined_name_suggestion.iki:8:7
+  |
+8 | print(avrage(2));
+  |       ^^^^^^ not found in this scope
+  |
+  = help: did you mean `average`?
+  = fix: change to `average`
+  |
+8 - print(avrage(2));
+8 + print(average(2));
+
+error[E0200]: undefined variable `nothing`
+ --> diagnostics/undefined_name_suggestion.iki:9:7
+  |
+9 | print(nothing);
+  |       ^^^^^^^ not found in this scope
+
+error: could not compile `diagnostics/undefined_name_suggestion.iki` due to 4 previous errors; 3 warnings emitted

@@ -1,0 +1,73 @@
+error[E0216]: the class `Shown` has no member `labl`
+ --> components/errors/unknown_properties.ikui:6:5
+  |
+6 |     labl: "a";
+  |     ^^^^ not a field or a method of `Shown`
+  |
+  = help: did you mean `label`?
+  = fix: change to `label`
+  |
+6 -     labl: "a";
+6 +     label: "a";
+
+error[E0216]: the class `ui::Box` has no member `margn`
+ --> components/errors/unknown_properties.ikui:7:9
+  |
+7 |     box.margn: 1.0;
+  |         ^^^^^ not a field or a method of `ui::Box`
+  |
+  = help: did you mean `margin`?
+  = fix: change to `margin`
+  |
+7 -     box.margn: 1.0;
+7 +     box.margin: 1.0;
+
+error[E0216]: the class `Shown` has no member `cuont`
+ --> components/errors/unknown_properties.ikui:8:5
+  |
+8 |     cuont: 3;
+  |     ^^^^^ not a field or a method of `Shown`
+  |
+  = help: did you mean `count`?
+  = fix: change to `count`
+  |
+8 -     cuont: 3;
+8 +     count: 3;
+
+error[E0200]: undefined variable `cuont`
+ --> components/errors/unknown_properties.ikui:9:22
+  |
+9 |     ui::Text { text: cuont.toString(); txt: $"{count}"; width: this.countt; }
+  |                      ^^^^^ not found in this scope
+  |
+  = help: did you mean `count`?
+  = fix: change to `count`
+  |
+9 -     ui::Text { text: cuont.toString(); txt: $"{count}"; width: this.countt; }
+9 +     ui::Text { text: count.toString(); txt: $"{count}"; width: this.countt; }
+
+error[E0216]: the class `ui::Text` has no member `txt`
+ --> components/errors/unknown_properties.ikui:9:40
+  |
+9 |     ui::Text { text: cuont.toString(); txt: $"{count}"; width: this.countt; }
+  |                                        ^^^ not a field or a method of `ui::Text`
+  |
+  = help: did you mean `text`?
+  = fix: change to `text` (to review)
+  |
+9 -     ui::Text { text: cuont.toString(); txt: $"{count}"; width: this.countt; }
+9 +     ui::Text { text: cuont.toString(); text: $"{count}"; width: this.countt; }
+
+error[E0216]: the class `Shown` has no member `countt`
+ --> components/errors/unknown_properties.ikui:9:69
+  |
+9 |     ui::Text { text: cuont.toString(); txt: $"{count}"; width: this.countt; }
+  |                                                                     ^^^^^^ not a field or a method of `Shown`
+  |
+  = help: did you mean `count`?
+  = fix: change to `count`
+  |
+9 -     ui::Text { text: cuont.toString(); txt: $"{count}"; width: this.countt; }
+9 +     ui::Text { text: cuont.toString(); txt: $"{count}"; width: this.count; }
+
+error: could not compile `components/errors/unknown_properties.ikui` due to 6 previous errors

@@ -1,0 +1,6 @@
+import text;
+
+#[test("a number is shown between brackets")]
+fun brackets() {
+    assert(text::show(50) == "<2>");
+}

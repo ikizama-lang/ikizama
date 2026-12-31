@@ -1,0 +1,10 @@
+// expect-value: 500
+// Lists and maps are collected; their elements stay alive while they are reachable.
+const keep : list<map<int, string>> = [];
+for (var i = 0; i < 500; i = i + 1) {
+    const garbage = [i, i, i];
+    const entry = {i: "v" + i};
+    keep.push(entry);
+    garbage.clear();
+}
+keep.length();

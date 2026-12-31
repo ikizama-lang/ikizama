@@ -1,0 +1,8 @@
+// expect-error: parse 6:15 E0107 undeclared label `@colums`
+// T37: a label must be the one of an enclosing loop of the same function.
+
+@columns: for (var i = 0; i < 3; i = i + 1) {
+    while (true) {
+        break @colums;
+    }
+}

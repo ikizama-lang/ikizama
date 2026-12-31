@@ -1,0 +1,24 @@
+// A point of the plane, with public fields and methods.
+class Point {
+    public var x : real;
+    public var y : real;
+    fun init(x : real, y : real);
+    fun distanceTo(other : geometry::Point) : real;
+    fun toString() : string;
+}
+
+const PI : real = ...;
+
+namespace circle {
+    fun area(radius : real) : real;
+    fun perimeter(radius : real) : real;
+}
+
+// How many shapes the library measured: one variable, shared by the library and every program that imports it.
+var measured : int;
+
+// The length of a closed path through the points.
+fun perimeter(points : list<geometry::Point>) : real;
+
+// The area of a rectangle; the height left out is the width (a square).
+fun rectangle(width : real, height : real = ...) : real;

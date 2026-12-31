@@ -1,0 +1,16 @@
+// T88: the type of a literal is the one of the field.
+// expect-error: parse 5:9 E0116 a field needs a type
+// expect-fixed: safe
+class Counter {
+    var count : int = 0;
+    public var limit : real = -1.5;
+    protected var name : string = "tea";
+    const isOpen : bool = true;
+    var data : bytes = b"x";
+
+    fun text() : string {
+        return $"{this.count} {this.name} {this.isOpen} {this.data.length()}";
+    }
+}
+
+Counter().text();

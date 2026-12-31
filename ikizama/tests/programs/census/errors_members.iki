@@ -1,0 +1,64 @@
+// T91, from the census of the coverage: errors about members that no other program makes.
+import io;
+
+class Dog {
+    public var name : string = "";
+
+    fun bark() : string {
+        return this.name + bark();
+    }
+
+    fun init() : int {
+        this.name = "Rex";
+    }
+}
+
+class Puppy : Dog {
+    fun play() {
+        super.jump();
+        super.name;
+    }
+}
+
+enum Color {
+    Red,
+    Green
+}
+
+enum Shape {
+    Circle(real),
+    Rect { width : real, height : real }
+}
+
+const dog = Dog();
+dog.bark = () => "x";
+dog.name = 3;
+dog.init();
+Dog::bark();
+const f = Dog::bark;
+Color::Red.shout();
+Color::Red.name = "red";
+const c = Shape::Circle(1.0);
+c.0 = 2.0;
+c.name();
+
+if (c is Shape::Circle) {
+    c.1;
+    c.0 = 2.0;
+}
+
+const xs = [1, 2];
+xs.length = 3;
+xs[0] = "a";
+const ages = {"a": 1};
+ages["b"] = "c";
+const _s : set<int> = {1, "b"};
+const _h : heap<bool> = [true];
+const _nothing = {};
+const e = error("x");
+e.message = "y";
+const _p : Dog<int> = Dog();
+io::println(f == dog.bark);
+dog === Color::Red;
+
+// expect-error: compile 8:28 E0200 undefined function `bark`

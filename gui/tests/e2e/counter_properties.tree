@@ -1,0 +1,13 @@
+@1 Item [0,0 360x240]
+  @2 Column [36,56.12 288x127.76] spacing=16 alignment=center anchors=centerIn:parent
+    @3 Text "0" [161.12,56.12 37.76x67.76] color=#111827 size=56 weight=700
+    @4 Row [36,139.88 288x44] spacing=12
+      @5 Rectangle [36,139.88 88x44] color=#4f46e5 radius=10
+        @6 Text "−" [72.6,148.57 14.8x26.62] color=#ffffff size=22 weight=600 anchors=centerIn:parent
+        @7 MouseArea [36,139.88 88x44] cursor=pointing-hand hoverEnabled=true anchors=fill:parent
+      @8 Rectangle [136,139.88 88x44] color=#4f46e5 radius=10
+        @9 Text "Reset" [150.03,148.57 59.94x26.62] color=#ffffff size=22 weight=600 anchors=centerIn:parent
+        @10 MouseArea [136,139.88 88x44] cursor=pointing-hand hoverEnabled=true anchors=fill:parent
+      @11 Rectangle [236,139.88 88x44] color=#4f46e5 radius=10
+        @12 Text "+" [272.6,148.57 14.8x26.62] color=#ffffff size=22 weight=600 anchors=centerIn:parent
+        @13 MouseArea [236,139.88 88x44] cursor=pointing-hand hoverEnabled=true anchors=fill:parent

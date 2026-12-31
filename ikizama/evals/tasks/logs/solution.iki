@@ -1,0 +1,70 @@
+export enum Level { Info, Warn, Error }
+
+export class Entry {
+    public const date : string;
+    public const level : Level;
+    public const component : string;
+    public const message : string;
+
+    fun init(date : string, level : Level, component : string, message : string) {
+        this.date = date;
+        this.level = level;
+        this.component = component;
+        this.message = message;
+    }
+}
+
+fun levelOf(text : string) : Level? {
+    return match (text) {
+        "INFO" => Level::Info,
+        "WARN" => Level::Warn,
+        "ERROR" => Level::Error,
+        _ => none,
+    };
+}
+
+fun parseLine(line : string) : Entry | error {
+    const words = line.split(" ", 3);
+
+    if (words.length() < 3) {
+        return error("a date, a level and a component are needed");
+    }
+
+    const level = levelOf(words[1]);
+
+    if (level == none) {
+        return error($"unknown level {words[1]}");
+    }
+
+    const parts = words[2].split(":", 2);
+
+    if (parts.length() < 2) {
+        return error("no component");
+    }
+
+    return Entry(words[0], level, parts[0], parts[1].trim());
+}
+
+export fun parseLog(text : string) : list<Entry> | error {
+    const entries : list<Entry> = [];
+
+    for (index, line in text.split("\n")) {
+        if (line.trim().isEmpty()) {
+            continue;
+        }
+
+        const entry = parseLine(line.trim());
+
+        if (entry is error) {
+            return error($"line {index + 1}: {entry.message}");
+        }
+
+        entries.push(entry);
+    }
+
+    return entries;
+}
+
+export fun componentsWith(entries : list<Entry>, level : Level) : list<string> {
+    return entries.filter((entry) => entry.level == level).map((entry) => entry.component).distinct().sorted();
+}

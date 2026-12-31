@@ -1,0 +1,25 @@
+// T84: the declarations of variables of other languages.
+let a = 1;
+let mut b = 2;
+val c = 3;
+final d : int = 4;
+auto e = 5;
+let f : int;
+int g = 6;
+String h = "h";
+List<List<int>> i = [[1]];
+double[] j = [1.5];
+k := 7;
+l : int = 8;
+var m int = 9;
+const int n = 10;
+var o = 11, p = 12;
+let q = 13, r = 14;
+const [s, t] = (15, 16);
+var u, v = 17, 18;
+(a, b) = (b, a);
+a, b = b, a;
+a, b = (b, a);
+
+// expect-error: parse 2:1 E0132 a variable is declared with `var`, not with `let`
+// expect-fixed: safe

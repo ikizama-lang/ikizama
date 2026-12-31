@@ -1,0 +1,8 @@
+// expect-error: compile 3:7 E0237 the class `A` does not implement the abstract method `f`
+// T34: an abstract method in a class that is not abstract, a private abstract method (E0236).
+class A {
+    abstract fun f() : int;
+}
+abstract class B {
+    private abstract fun g();
+}

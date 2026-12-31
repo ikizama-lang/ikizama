@@ -1,0 +1,35 @@
+export enum Unit { Meter, Kilometer, Mile }
+
+export class Length {
+    public const amount : real;
+    public const unit : Unit;
+
+    fun init(amount : real, unit : Unit) {
+        this.amount = amount;
+        this.unit = unit;
+    }
+
+    fun meters() : real {
+        return match (this.unit) {
+            Unit::Meter => this.amount,
+            Unit::Kilometer => this.amount * 1000.0,
+            Unit::Mile => this.amount * 1609.344,
+        };
+    }
+}
+
+export fun parseLength(text : string) : Length | error {
+    const words = text.split(" ");
+    const amount = words[0].toRealOrNone();
+
+    if (words.length() != 2 or amount == none) {
+        return error($"not a length: {text}", "length");
+    }
+
+    return match (words[1]) {
+        "m" => Length(amount, Unit::Meter),
+        "km" => Length(amount, Unit::Kilometer),
+        "mi" => Length(amount, Unit::Mile),
+        _ => error($"unknown unit: {words[1]}", "unit"),
+    };
+}

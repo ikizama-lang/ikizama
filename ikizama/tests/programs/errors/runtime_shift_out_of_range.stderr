@@ -1,0 +1,8 @@
+error[E0512]: shift by 64 bits: the count must be between 0 and 63
+ --> errors/runtime_shift_out_of_range.iki:6:13
+  |
+6 | io::println(1 << count);
+  |             ^^^^^^^^^^
+  |
+  = note: stack trace (innermost call first):
+            at <script> (errors/runtime_shift_out_of_range.iki:6)

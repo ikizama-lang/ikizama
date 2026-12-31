@@ -1,0 +1,13 @@
+error[E0207]: library `io` has no member `prinln`
+ --> use/use_unknown_member.iki:3:5
+  |
+3 | use io::prinln;
+  |     ^^^^^^^^^^ not found in `io`
+  |
+  = help: did you mean `io::println`?
+  = fix: change to `io::println`
+  |
+3 - use io::prinln;
+3 + use io::println;
+
+error: could not compile `use/use_unknown_member.iki` due to 1 previous error

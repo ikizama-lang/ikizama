@@ -1,0 +1,9 @@
+error[E0515]: the generator is already running: it cannot give its next value to itself
+ --> generators/running_itself.iki:8:11
+  |
+8 |     yield holder[0].next();
+  |           ^^^^^^^^^^^^^^^^
+  |
+  = note: stack trace (innermost call first):
+            at selfish (generators/running_itself.iki:8)
+            at <script> (generators/running_itself.iki:11)

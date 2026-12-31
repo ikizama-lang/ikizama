@@ -1,0 +1,16 @@
+// expect-value: "7 1 2 10 | 4 | 10 | 2 | 0 1 | -1 false"
+// T35a: list literals, indexing, the methods of the lists.
+const items = [3, 1, 2];
+items.push(10);
+items[0] = 7;
+var text = "";
+for (x in items) {
+    text = text + x + " ";
+}
+text = text + "| " + items.length();
+const last = items.pop();
+text = text + " | " + last + " | " + items.removeAt(2);
+items.insert(0, 0);
+text = text + " | " + items[0] + " " + items.indexOf(7);
+text = text + " | " + items.indexOf(42) + " " + items.contains(42);
+text;

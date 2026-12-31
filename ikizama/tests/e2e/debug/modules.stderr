@@ -1,0 +1,7 @@
+[print] shapes.iki:9: this.side + 1 = 2
+[print] shapes.iki:9: this.side + 1 = 3
+[print] shapes.iki:9: this.side + 1 = 4
+[break] shapes.iki:9 (hit 1): return this.side * this.side;
+  this: Square = Square {side: 3}
+  at shapes.iki:9:9 in Square::area
+  at debug/modules.iki:4:5 in <script>

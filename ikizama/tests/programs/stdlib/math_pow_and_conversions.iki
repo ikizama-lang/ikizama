@@ -1,0 +1,16 @@
+// expect-output: 1024\n1\n-27\n1024\n0.5\n2\n2\n-2\n3\n-3\n3\n
+// T41: math::pow (int and real), math::toReal, math::trunc (towards zero), math::round (half away from zero).
+import io;
+import math;
+use io::println;
+println(math::pow(2, 10));
+println(math::pow(7, 0));
+println(math::pow(-3, 3));
+println(math::pow(2.0, 10.0));
+println(math::pow(4.0, -0.5));
+println(math::toReal(2));
+println(math::trunc(2.9));
+println(math::trunc(-2.9));
+println(math::round(2.5));
+println(math::round(-2.5));
+println(math::round(3.4));

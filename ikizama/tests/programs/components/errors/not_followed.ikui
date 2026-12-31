@@ -1,0 +1,12 @@
+// expect-output: shown: Item [Text "1", Text "2", Text "3"]\n
+import ui;
+
+var outside : int = 1;
+component Shown : ui::Item {
+    var hits : int = 2;
+    property total : int = outside + hits;
+    ui::Text { text: outside.toString(); }
+    ui::Text { text: $"{hits}"; }
+    ui::Text { text: $"{total}"; }
+    fun change() { outside = 3; hits = 4; }
+}

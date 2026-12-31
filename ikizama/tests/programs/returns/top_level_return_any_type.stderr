@@ -1,0 +1,13 @@
+warning[W0001]: unused variable `x`
+ --> returns/top_level_return_any_type.iki:4:5
+  |
+4 | var x : int = 1;
+  |     ^
+  |
+  = help: if this is intentional, prefix it with an underscore: `_x`
+  = fix: prefix it with an underscore (intentionally unused) (to review)
+  |
+4 - var x : int = 1;
+4 + var _x : int = 1;
+
+warning: `returns/top_level_return_any_type.iki` generated 1 warning

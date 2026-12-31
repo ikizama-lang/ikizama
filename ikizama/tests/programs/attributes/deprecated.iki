@@ -1,0 +1,66 @@
+// expect-output: 3\n1\n2\nCrimson\n5\n0\n
+
+// T34b: every use of a deprecated declaration is a warning (W0009), also before the declaration; the uses inside the
+// declaration itself are not.
+
+import io;
+use io::println;
+
+println(countdown(3));
+
+#[deprecated("use `area`")]
+fun countdown(n : int) : int {
+    if (n == 0) {
+        return 0;
+    }
+    return countdown(n - 1) + 1;
+}
+
+class Shape {
+    public var sides : int = 0;
+    #[deprecated(note = "read `sides`", since = "1.2")]
+    public var corners : int = 0;
+    #[deprecated]
+    fun count() : int {
+        return this.corners + this.sides;
+    }
+    fun init(n : int) {
+        this.sides = n;
+    }
+}
+
+class Square : Shape {
+    fun init() {
+        super.init(1);
+    }
+}
+
+#[deprecated("use `Shape`")]
+class Polygon {
+    public var sides : int = 2;
+}
+
+enum Color { Red, #[deprecated("use `Red`")] Crimson }
+
+#[deprecated]
+enum Mood { Calm }
+
+#[deprecated]
+var level = 5;
+
+#[deprecated(since = "0.9")]
+const LIMIT = 1;
+
+#[deprecated("use `int`")]
+typename Count = int;
+
+const square = Square();
+println(square.count() + square.corners);
+const polygon : Polygon = Polygon();
+println(polygon.sides);
+const color = Color::Crimson;
+println(color.name());
+level = 6;
+println(Mood::Calm.toInt() + level - LIMIT);
+const n : Count = 0;
+println(n);

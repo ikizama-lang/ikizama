@@ -1,0 +1,30 @@
+// expect-error: compile 5:14 E0248 the constraint `printable` of `Twice` is both derived and implemented
+// T34c: a constraint derived and implemented, a method derived and written, a derived `compare` or `hash` with an
+// `equals` written by hand (E0248).
+#[derive(printable)]
+#[implements(printable)]
+class Twice {
+    fun toString() : string {
+        return "twice";
+    }
+}
+
+#[derive(equatable)]
+class Written {
+    fun equals(_other : Written) : bool {
+        return true;
+    }
+}
+
+#[derive(ordered, key)]
+#[implements(equatable)]
+class Mixed {
+    const n : int = 0;
+    fun equals(_other : Mixed) : bool {
+        return true;
+    }
+}
+
+const _a = Twice();
+const _b = Written();
+const _c = Mixed();

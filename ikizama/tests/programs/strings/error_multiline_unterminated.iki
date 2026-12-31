@@ -1,0 +1,4 @@
+// expect-error: scan 3:12 E0002 unterminated multi-line string
+// T57.
+const _a = """
+    never closed

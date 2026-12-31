@@ -1,0 +1,17 @@
+// expect-error: compile 15:21 E0322 cannot infer the type parameters of `map`
+// T35: a generic method used as a value needs its type arguments, or a place where a function type is expected.
+class Box<T> {
+    public var value : T;
+    fun init(value : T) {
+        this.value = value;
+    }
+    fun map<U>(f : (T) -> U) : Box<U> {
+        return Box(f(this.value));
+    }
+    fun get() : T {
+        return this.value;
+    }
+}
+const _map = Box(1).map;
+const _text = Box(1).map<string>;
+const _wrong = Box(1).get<int>;

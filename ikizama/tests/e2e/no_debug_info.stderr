@@ -1,0 +1,4 @@
+error[E0500]: integer division by 0
+  = note: stack trace (innermost call first):
+            at divide (no_debug_info.ikb)
+            at <script> (no_debug_info.ikb)

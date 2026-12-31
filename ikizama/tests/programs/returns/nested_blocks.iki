@@ -1,0 +1,12 @@
+// expect-value: 3
+
+fun f() : int
+{
+    {
+        {
+            return 3;
+        }
+    }
+}
+
+f();

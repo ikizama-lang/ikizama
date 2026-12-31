@@ -1,0 +1,83 @@
+// The values that hold themselves and the recursion through the functions called by the VM or by a native function end
+// with a stack overflow that can be caught, whatever the size of the stack of the process.
+import io;
+import json;
+import time;
+
+#[derive(equatable)]
+class Link {
+    public var next : Link? = none;
+}
+
+enum Tree { Leaf, Many(list<Tree>) }
+
+#[implements(ordered, key)]
+class Item {
+    fun equals(_other : Item) : bool {
+        return false;
+    }
+
+    fun compare(_other : Item) : int {
+        return if (Item() < Item()) -1 else 1;
+    }
+
+    fun hash() : int {
+        const seen : set<Item> = {Item()};
+        return seen.length();
+    }
+}
+
+#[implements(equatable)]
+class Same {
+    fun equals(_other : Same) : bool {
+        return Same() == Same();
+    }
+}
+
+#[derive(json)]
+class Folder {
+    public var folders : list<Folder> = [];
+}
+
+fun check(name : string, run : () -> none) {
+    try {
+        run();
+        io::println(name + ": no error");
+    }
+    catch (e) {
+        io::println(name + ": " + e.code);
+    }
+}
+
+fun sorting() : int {
+    const numbers = [2, 1];
+    numbers.sort((_a, _b) => sorting());
+    return 0;
+}
+
+fun measuring() {
+    time::measure(measuring);
+}
+
+const a = Link();
+a.next = a;
+const b = Link();
+b.next = b;
+check("==", fun () { const _r = a == b; });
+
+const trees : list<Tree> = [];
+trees.push(Tree::Many(trees));
+const others : list<Tree> = [];
+others.push(Tree::Many(others));
+check("enum ==", fun () { const _r = trees == others; });
+check("compare", fun () { const _r = Item() < Item(); });
+check("hash", fun () { Item().hash(); });
+
+const folder = Folder();
+folder.folders.push(folder);
+check("toJson", fun () { folder.toJson(); });
+check("sort", fun () { sorting(); });
+check("measure", measuring);
+check("equals", fun () { const _r = Same() == Same(); });
+// The program goes on.
+io::println(trees == trees);

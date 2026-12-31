@@ -1,0 +1,15 @@
+// expect-value: 120
+
+fun factorial(n : int) : int
+{
+    fun go(k : int, acc : int) : int
+    {
+        if (k <= 1) {
+            return acc;
+        }
+        return go(k - 1, acc * k);
+    }
+    return go(n, 1);
+}
+
+factorial(5);

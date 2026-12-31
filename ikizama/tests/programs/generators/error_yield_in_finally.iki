@@ -1,0 +1,11 @@
+// expect-error: compile 8:13 E0409 `yield` in a `finally` block
+// T43: closed while it waits at a `yield`, a generator runs its `finally` blocks: they cannot wait at one.
+fun _numbers() : generator<int> {
+    try {
+        yield 1;
+    } finally {
+        for (i in range(0, 2)) {
+            yield i;
+        }
+    }
+}

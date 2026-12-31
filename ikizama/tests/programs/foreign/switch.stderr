@@ -1,0 +1,18 @@
+error[E0133]: the choice among values is `match (x) { 1 => ..., 2 | 3 => { ... } _ => ..., }`
+ --> foreign/switch.iki:4:1
+  |
+4 | switch (x) {
+  | ^^^^^^ there is no `switch`
+
+error[E0132]: a variable is declared with `var`, not with `let`
+  --> foreign/switch.iki:10:9
+   |
+10 |         let y = 2;
+   |         ^^^ a keyword of another language
+   |
+   = fix: change to `var`
+   |
+10 -         let y = 2;
+10 +         var y = 2;
+
+error: could not compile `foreign/switch.iki` due to 2 previous errors

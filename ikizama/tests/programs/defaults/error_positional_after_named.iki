@@ -1,0 +1,7 @@
+// expect-error: parse 7:20 E0121 a positional argument cannot follow a named argument
+
+fun f(a : int, b : int = 2) : int {
+    return a + b;
+}
+
+const _x = f(b: 1, 2);

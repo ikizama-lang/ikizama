@@ -1,0 +1,55 @@
+// Classes: virtual methods through a base class, fields read and written by the methods.
+import io;
+
+abstract class Shape {
+    abstract fun area() : int;
+}
+
+class Rectangle : Shape {
+    var width : int;
+    var height : int;
+
+    fun init(width : int, height : int) {
+        this.width = width;
+        this.height = height;
+    }
+
+    override fun area() : int {
+        return this.width * this.height;
+    }
+}
+
+class Square : Shape {
+    var side : int;
+
+    fun init(side : int) {
+        this.side = side;
+    }
+
+    override fun area() : int {
+        return this.side * this.side;
+    }
+}
+
+class Accumulator {
+    var total : int = 0;
+
+    fun add(value : int) {
+        this.total = (this.total + value) % 1000003;
+    }
+
+    fun value() : int {
+        return this.total;
+    }
+}
+
+fun areas(n : int) : int {
+    const shapes : list<Shape> = [Rectangle(2, 3), Square(4), Rectangle(5, 1), Square(7)];
+    const sum = Accumulator();
+    for (var i = 0; i < n; i = i + 1) {
+        sum.add(shapes[i % 4].area());
+    }
+    return sum.value();
+}
+
+io::println(areas(2000000));

@@ -1,0 +1,6 @@
+// expect-error: compile 6:11 E0238 the class `Shape` is abstract
+// T34: an abstract class cannot be instantiated (E0238).
+abstract class Shape {
+    abstract fun area() : real;
+}
+const s = Shape();

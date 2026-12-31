@@ -1,0 +1,15 @@
+// expect-value: true
+
+fun getFun() : (real) -> bool
+{
+    fun check(a : real) : bool
+    {
+        return a > 42.0;
+    }
+
+    return check;
+}
+
+const checkFun : (real) -> bool = getFun();
+
+return checkFun(43.0) && !checkFun(41.0);

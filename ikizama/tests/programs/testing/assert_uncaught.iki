@@ -1,0 +1,11 @@
+// expect-error: runtime 8:5 E0527 assertion `ratio(1, 0) > 0.0` failed
+// expect-trace: check:8 <script>:11
+// T44f: a failed assertion that nothing catches stops the program, like a panic.
+
+fun ratio(a : int, b : int) : real { return if (b == 0) 0.0 else a.toReal() / b.toReal(); }
+
+fun check() {
+    assert(ratio(1, 0) > 0.0);
+}
+
+check();

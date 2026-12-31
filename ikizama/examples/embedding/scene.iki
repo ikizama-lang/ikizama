@@ -1,0 +1,38 @@
+// The script of the example: a scene that drives actors of the host.
+
+import io;
+import stage;
+use stage::Actor;
+
+export var lines = 0;
+
+fun say(actor : Actor, text : string) {
+    actor.say(text);
+    lines = lines + 1;
+}
+
+// A prop: an actor too.
+fun walk(prop : stage::Prop, steps : int) {
+    prop.position += steps;
+}
+
+export fun intro(hero : Actor) : int {
+    say(hero, "Where am I?");
+    const guide = Actor("Guide");
+    walk(guide, 3);
+    guide.mood = stage::Mood::Happy;
+    say(guide, "Welcome to Ikizama, " + hero.name + ".");
+    io::println($"{guide.name} is {guide.mood}");
+    return guide.position;
+}
+
+// An actor written in the script (T78c): the application calls its `greet`.
+class Narrator : Actor {
+    override fun greet() : string {
+        return "Once upon a time... " + super.greet();
+    }
+}
+
+export fun narrator() : Actor {
+    return Narrator("Narrator");
+}

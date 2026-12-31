@@ -1,0 +1,167 @@
+# U23b: the tree of the example: folders opened with their arrows and with the keyboard, in the list and in the table; a file
+# added in the folder chosen, which opens; files found while one types, everything back as it was.
+ok: 1 window
+window "Project" 560x440
+
+> click TreeRow "docs" >> RowArrow
+ok
+~ @64 tree #files +focused
+~ @116 treeitem "docs" +expanded -collapsed
++ @169 treeitem "guide.md" [16,164 514x32] level=3 1/3
++ @170 treeitem "reference.md" [16,196 514x32] level=3 2/3
++ @171 treeitem "tutorial.md" [16,228 514x32] level=3 3/3
+
+> settle
+ok
+
+> key Down
+ok
+~ @64 tree #files -focused
+~ @115 treeitem "project" +focused +selected
+
+> key Down
+ok
+~ @20 button #remove "Remove" -disabled
+~ @115 treeitem "project" -focused -selected
+~ @116 treeitem "docs" +focused +selected
+
+> key Down
+ok
+~ @116 treeitem "docs" -focused -selected
+~ @169 treeitem "guide.md" +focused +selected
+
+> key Down
+ok
+~ @169 treeitem "guide.md" -focused -selected
+~ @170 treeitem "reference.md" +focused +selected
+
+> key Down
+ok
+~ @170 treeitem "reference.md" -focused -selected
+~ @171 treeitem "tutorial.md" +focused +selected
+
+> key Right
+ok
+
+> settle
+ok
+
+> key Right
+ok
+
+> find TreeRow:current
+ok: 1 item
+@171 TreeRow [16,228 514x32] selected current
+
+> key Left
+ok
+~ @116 treeitem "docs" +focused +selected
+~ @171 treeitem "tutorial.md" -focused -selected
+
+> key Left
+ok
+- @169 treeitem "guide.md"
+- @170 treeitem "reference.md"
+- @171 treeitem "tutorial.md"
+~ @116 treeitem "docs" +collapsed -expanded
+
+> settle
+ok
+
+> find TreeRow:current
+ok: 1 item
+@116 TreeRow [16,132 514x32] hovered selected current collapsed
+
+> click #add
+ok
+~ @16 button #add "Add" +focused
+~ @116 treeitem "docs" +expanded -focused -selected -collapsed
++ @171 treeitem "guide.md" [16,164 514x32] level=3 1/4
++ @170 treeitem "new 1.iki" [16,196 514x32] selected level=3 2/4
++ @169 treeitem "reference.md" [16,228 514x32] level=3 3/4
++ @190 treeitem "tutorial.md" [16,260 514x32] level=3 4/4
+
+> settle
+ok
+
+> find TreeRow:current
+ok: 1 item
+@170 TreeRow [16,196 514x32] selected current
+
+> click "Details"
+ok
+- @64 tree #files (and 11 inside)
+~ @16 button #add "Add" -focused
+~ @20 button #remove "Remove" +disabled
+~ @24 tablist #views +value=Details -value=Files
+~ @81 tab "Files" -selected
+~ @86 tab "Details" +focused +selected
++ @69 table #table [16,100 528x324] rows=11 columns=3 (and 14 inside)
+
+> settle
+ok
+
+> click ColumnTitle "Size"
+ok
+~ @86 tab "Details" -focused
+~ @69 table #table +focused
+~ @91 columnheader "Name" -ascending
+~ @99 columnheader "Size" +ascending
+
+> settle
+ok
+
+> click #search
+ok
+~ @6 textbox #edit "Name" +focused
+~ @69 table #table -focused
+
+> type "machine"
+ok
+- @207 row "tmp 0 KB Folder"
+- @204 row "LICENSE 2 KB File"
+- @205 row "README.md 7 KB File"
+- @198 row "docs 57 KB Folder"
+- @200 row "new 1.iki 1 KB File"
+- @202 row "tutorial.md 6 KB File"
+- @201 row "reference.md 11 KB File"
+- @199 row "guide.md 39 KB File"
+- @203 row "examples 267 KB Folder"
+~ @6 textbox #edit "Name" +value=machine
++ @246 button #clear "Clear" [107.62,20 24x24]
+~ @206 row "src 395 KB Folder" +expanded -collapsed
++ @268 row "vm 226 KB Folder" [16,224.5 514x28.94] expanded level=3 1/1
++ @283 row "machine.cpp 86 KB File" [16,253.44 514x28.94] level=4 1/2
++ @284 row "tests 92 KB Folder" [16,282.38 514x28.94] expanded level=4 2/2
++ @285 row "machine.cpp 42 KB File" [16,311.32 514x28.94] level=5 1/1
+
+> settle
+ok
+
+> click #clear
+ok
+- @246 button #clear "Clear"
+~ @6 textbox #edit "Name" -value=machine
+~ @206 row "tmp 0 KB Folder" (was "src 395 KB Folder") +collapsed -expanded
+~ @268 row "LICENSE 2 KB File" (was "vm 226 KB Folder") -expanded
+~ @283 row "README.md 7 KB File" (was "machine.cpp 86 KB File")
+~ @284 row "docs 57 KB Folder" (was "tests 92 KB Folder")
+~ @285 row "new 1.iki 1 KB File" (was "machine.cpp 42 KB File")
++ @266 row "tutorial.md 6 KB File" [16,305.64 514x28.94] level=3 2/4
++ @267 row "reference.md 11 KB File" [16,334.58 514x28.94] level=3 3/4
++ @265 row "guide.md 39 KB File" [16,363.52 514x28.94] level=3 4/4
++ @203 row "examples 267 KB Folder" [16,392.46 514x28.94] expanded level=2 5/6
++ @199 row "hello.iki 1 KB File" [16,421.39 514x28.94] level=3 1/3
++ @201 row "tools 108 KB Folder" [16,450.33 514x28.94] collapsed offscreen level=3 2/3
++ @202 row "games 158 KB Folder" [16,479.27 514x28.94] collapsed offscreen level=3 3/3
+
+> settle
+ok
+
+> find TableRow:expanded:nth(2)
+ok: 1 item
+@284 TableRow [16,247.76 514x28.94] expanded
+
+> check
+ok: no problem
+

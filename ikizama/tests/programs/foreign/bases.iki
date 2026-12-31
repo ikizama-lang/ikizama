@@ -1,0 +1,11 @@
+// T84: a class has one base, and there are no interfaces.
+interface Shape { fun area() : real; }
+trait Named { fun name() : string; }
+class A { }
+class B { }
+class C : A, B { var x : int = 0; }
+class D extends A implements B { }
+class E implements A { }
+class F() { }
+
+// expect-error: parse 2:1 E0132 there are no interfaces

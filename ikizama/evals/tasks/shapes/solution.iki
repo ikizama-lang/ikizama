@@ -1,0 +1,38 @@
+import math;
+
+export enum Shape {
+    Circle(real),
+    Rectangle { width : real, height : real },
+    Triangle(real, real, real),
+}
+
+export fun area(shape : Shape) : real {
+    return match (shape) {
+        Shape::Circle(radius) => math::PI * radius * radius,
+        Shape::Rectangle { width, height } => width * height,
+        Shape::Triangle(a, b, c) => heron(a, b, c),
+    };
+}
+
+fun heron(a : real, b : real, c : real) : real {
+    const half = (a + b + c) / 2.0;
+    return math::sqrt(half * (half - a) * (half - b) * (half - c));
+}
+
+export fun perimeter(shape : Shape) : real {
+    return match (shape) {
+        Shape::Circle(radius) => 2.0 * math::PI * radius,
+        Shape::Rectangle { width, height } => 2.0 * (width + height),
+        Shape::Triangle(a, b, c) => a + b + c,
+    };
+}
+
+export fun describe(shape : Shape) : string {
+    return match (shape) {
+        Shape::Circle(_) => "circle",
+        Shape::Rectangle { width, height } if width == height => "square",
+        Shape::Rectangle {} => "rectangle",
+        Shape::Triangle(a, b, c) if a == b and b == c => "equilateral",
+        Shape::Triangle(_, _, _) => "triangle",
+    };
+}

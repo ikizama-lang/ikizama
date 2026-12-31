@@ -1,0 +1,18 @@
+// expect-error: compile 6:5 E0200 undefined function `Missing`
+import ui;
+
+class Plain { }
+component Shown : ui::Item {
+    Missing { width: 1.0; }
+    Plain { }
+    ui::Window { }
+    ui::Color { }
+    ui::Fixed { }
+    Settings { ui::Text { } }
+    Settings { Settings { } }
+}
+component Settings { property a : int = 1; }
+component Values { ui::Text { } }
+component Based : ui::Fixed { }
+component Other : Plain { }
+component Number : int { }

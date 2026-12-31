@@ -1,0 +1,11 @@
+# Runtime errors: one caught by a `try` (the filter `all`), one that is not; exceptionInfo (T53).
+{"command": "initialize", "arguments": {"clientID": "tests", "adapterID": "ikizama"}}
+{"command": "launch", "arguments": {"program": "${ROOT}/errors.iki"}}
+{"command": "setExceptionBreakpoints", "arguments": {"filters": ["uncaught", "all"]}}
+{"command": "configurationDone"}
+{"command": "exceptionInfo", "arguments": {"threadId": 1}}
+{"command": "stackTrace", "arguments": {"threadId": 1}}
+{"command": "continue", "arguments": {"threadId": 1}}
+{"command": "exceptionInfo", "arguments": {"threadId": 1}}
+{"command": "continue", "arguments": {"threadId": 1}}
+{"command": "disconnect", "arguments": {}}

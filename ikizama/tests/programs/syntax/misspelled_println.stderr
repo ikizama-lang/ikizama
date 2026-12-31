@@ -1,0 +1,9 @@
+error[E0100]: expected `;` after the expression, found string literal
+ --> syntax/misspelled_println.iki:3:8
+  |
+3 | prinln 'hello';
+  |        ^^^^^^^ expected `;`
+  |
+  = help: printing is done by functions of the library `io`: `println(value);` after `import io;` and `use io::println;`, or `io::println(value);`
+
+error: could not compile `syntax/misspelled_println.iki` due to 1 previous error

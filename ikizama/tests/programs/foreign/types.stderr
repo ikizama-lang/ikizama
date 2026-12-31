@@ -1,0 +1,243 @@
+error[E0136]: the type of a list is `list<int>`
+ --> foreign/types.iki:2:9
+  |
+2 | var a : int[] = [1];
+  |         ^^^^^ a type of another language
+  |
+  = fix: write `list<int>`
+  |
+2 - var a : int[] = [1];
+2 + var a : list<int> = [1];
+
+error[E0136]: the type of a list is `list<string>`
+ --> foreign/types.iki:3:9
+  |
+3 | var b : [string] = ["a"];
+  |         ^^^^^^^^ a type of another language
+  |
+  = fix: write `list<string>`
+  |
+3 - var b : [string] = ["a"];
+3 + var b : list<string> = ["a"];
+
+error[E0136]: the type of a map is `map<string, int>`
+ --> foreign/types.iki:4:9
+  |
+4 | var c : [string: int] = {"a": 1};
+  |         ^^^^^^^^^^^^^ a type of another language
+  |
+  = fix: write `map<string, int>`
+  |
+4 - var c : [string: int] = {"a": 1};
+4 + var c : map<string, int> = {"a": 1};
+
+error[E0136]: the type of a list is `list<string>`
+ --> foreign/types.iki:5:9
+  |
+5 | var d : string[][] = [["a"]];
+  |         ^^^^^^^^ a type of another language
+  |
+  = fix: write `list<string>`
+  |
+5 - var d : string[][] = [["a"]];
+5 + var d : list<string>[] = [["a"]];
+
+error[E0136]: the type of a list is `list<list<string>>`
+ --> foreign/types.iki:5:9
+  |
+5 | var d : string[][] = [["a"]];
+  |         ^^^^^^^^^^ a type of another language
+  |
+  = fix: write `list<list<string>>`
+  |
+5 - var d : string[][] = [["a"]];
+5 + var d : list<string[]> = [["a"]];
+
+error[E0136]: the type of a function is written with `->`: `(int) -> bool`
+ --> foreign/types.iki:6:15
+  |
+6 | var e : (int) => int = (x) => x;
+  |               ^^ write `->`
+  |
+  = fix: change to `->`
+  |
+6 - var e : (int) => int = (x) => x;
+6 + var e : (int) -> int = (x) => x;
+
+error[E0136]: the parameters of a function type have no names: `(int) -> bool`
+ --> foreign/types.iki:7:10
+  |
+7 | var f : (x: int, y: int) -> int = (x, y) => x + y;
+  |          ^^ a name
+  |
+  = fix: remove the name
+  |
+7 - var f : (x: int, y: int) -> int = (x, y) => x + y;
+7 + var f : (int, y: int) -> int = (x, y) => x + y;
+
+error[E0136]: the parameters of a function type have no names: `(int) -> bool`
+ --> foreign/types.iki:7:18
+  |
+7 | var f : (x: int, y: int) -> int = (x, y) => x + y;
+  |                  ^^ a name
+  |
+  = fix: remove the name
+  |
+7 - var f : (x: int, y: int) -> int = (x, y) => x + y;
+7 + var f : (x: int, int) -> int = (x, y) => x + y;
+
+error[E0136]: the type of a function has only its parameters and its result: `(int) -> bool`
+ --> foreign/types.iki:8:9
+  |
+8 | var g : fn(int) -> int = (x) => x;
+  |         ^^ not needed
+  |
+  = fix: remove it
+  |
+8 - var g : fn(int) -> int = (x) => x;
+8 + var g : (int) -> int = (x) => x;
+
+error[E0136]: the types inside a type are written between `<` and `>`: `list<int>`
+ --> foreign/types.iki:9:13
+  |
+9 | var i : list[int] = [1];
+  |             ^^^^^ a type of another language
+  |
+  = fix: change to `<` and `>`
+  |
+9 - var i : list[int] = [1];
+9 + var i : list<int> = [1];
+
+error[E0136]: the types inside a type are written between `<` and `>`: `list<int>`
+  --> foreign/types.iki:10:12
+   |
+10 | var j : map[string, list[int]] = {"a": [1]};
+   |            ^^^^^^^^^^^^^^^^^^^ a type of another language
+   |
+   = fix: change to `<` and `>`
+   |
+10 - var j : map[string, list[int]] = {"a": [1]};
+10 + var j : map<string, list[int]> = {"a": [1]};
+
+error[E0136]: the types inside a type are written between `<` and `>`: `list<int>`
+  --> foreign/types.iki:10:25
+   |
+10 | var j : map[string, list[int]] = {"a": [1]};
+   |                         ^^^^^ a type of another language
+   |
+   = fix: change to `<` and `>`
+   |
+10 - var j : map[string, list[int]] = {"a": [1]};
+10 + var j : map[string, list<int>] = {"a": [1]};
+
+error[E0136]: the type of a map is `map<string, int>`
+  --> foreign/types.iki:11:9
+   |
+11 | var k : map[string]int = {"a": 1};
+   |         ^^^^^^^^^^^^^^ a type of another language
+   |
+   = fix: write `map<string, int>`
+   |
+11 - var k : map[string]int = {"a": 1};
+11 + var k : map<string, int> = {"a": 1};
+
+error[E0136]: the type of a list is `list<int>`
+  --> foreign/types.iki:12:9
+   |
+12 | var l : []int = [1];
+   |         ^^^^^ a type of another language
+   |
+   = fix: write `list<int>`
+   |
+12 - var l : []int = [1];
+12 + var l : list<int> = [1];
+
+error[E0136]: the type of a list is `list<string>`
+  --> foreign/types.iki:13:11
+   |
+13 | var m : [][]string = [["a"]];
+   |           ^^^^^^^^ a type of another language
+   |
+   = fix: write `list<string>`
+   |
+13 - var m : [][]string = [["a"]];
+13 + var m : []list<string> = [["a"]];
+
+error[E0136]: the type of a list is `list<list<string>>`
+  --> foreign/types.iki:13:9
+   |
+13 | var m : [][]string = [["a"]];
+   |         ^^^^^^^^^^ a type of another language
+   |
+   = fix: write `list<list<string>>`
+   |
+13 - var m : [][]string = [["a"]];
+13 + var m : list<[]string> = [["a"]];
+
+error[E0136]: there are no types of references: lists, maps and instances are passed as they are
+  --> foreign/types.iki:14:11
+   |
+14 | fun n(s : &string, x : &mut Foo, y : *Foo) { }
+   |           ^ not needed
+   |
+   = fix: remove it
+   |
+14 - fun n(s : &string, x : &mut Foo, y : *Foo) { }
+14 + fun n(s : string, x : &mut Foo, y : *Foo) { }
+
+error[E0136]: there are no types of references: lists, maps and instances are passed as they are
+  --> foreign/types.iki:14:24
+   |
+14 | fun n(s : &string, x : &mut Foo, y : *Foo) { }
+   |                        ^ not needed
+   |
+   = fix: remove it
+   |
+14 - fun n(s : &string, x : &mut Foo, y : *Foo) { }
+14 + fun n(s : &string, x : Foo, y : *Foo) { }
+
+error[E0136]: there are no types of references: lists, maps and instances are passed as they are
+  --> foreign/types.iki:14:38
+   |
+14 | fun n(s : &string, x : &mut Foo, y : *Foo) { }
+   |                                      ^ not needed
+   |
+   = fix: remove it
+   |
+14 - fun n(s : &string, x : &mut Foo, y : *Foo) { }
+14 + fun n(s : &string, x : &mut Foo, y : Foo) { }
+
+error[E0136]: the type of a function is written with `->`: `(int) -> bool`
+  --> foreign/types.iki:16:17
+   |
+16 | fun h(f : (int) => bool, xs : int[]?) : int[] { return if (f(1)) xs ?? [] else []; }
+   |                 ^^ write `->`
+   |
+   = fix: change to `->`
+   |
+16 - fun h(f : (int) => bool, xs : int[]?) : int[] { return if (f(1)) xs ?? [] else []; }
+16 + fun h(f : (int) -> bool, xs : int[]?) : int[] { return if (f(1)) xs ?? [] else []; }
+
+error[E0136]: the type of a list is `list<int>`
+  --> foreign/types.iki:16:31
+   |
+16 | fun h(f : (int) => bool, xs : int[]?) : int[] { return if (f(1)) xs ?? [] else []; }
+   |                               ^^^^^ a type of another language
+   |
+   = fix: write `list<int>`
+   |
+16 - fun h(f : (int) => bool, xs : int[]?) : int[] { return if (f(1)) xs ?? [] else []; }
+16 + fun h(f : (int) => bool, xs : list<int>?) : int[] { return if (f(1)) xs ?? [] else []; }
+
+error[E0136]: the type of a list is `list<int>`
+  --> foreign/types.iki:16:41
+   |
+16 | fun h(f : (int) => bool, xs : int[]?) : int[] { return if (f(1)) xs ?? [] else []; }
+   |                                         ^^^^^ a type of another language
+   |
+   = fix: write `list<int>`
+   |
+16 - fun h(f : (int) => bool, xs : int[]?) : int[] { return if (f(1)) xs ?? [] else []; }
+16 + fun h(f : (int) => bool, xs : int[]?) : list<int> { return if (f(1)) xs ?? [] else []; }
+
+error: could not compile `foreign/types.iki` due to 22 previous errors

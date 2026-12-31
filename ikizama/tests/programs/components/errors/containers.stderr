@@ -1,0 +1,90 @@
+error[E0260]: the component `Panel` has no object `conten` to be its container
+ --> components/errors/containers.ikui:5:13
+  |
+5 | #[container(conten)]
+  |             ^^^^^^ not the `id` of an object of its tree
+  |
+  = note: the container is an object with an `id` that always exists: not one made by a `for` or an `if` of the tree
+  = help: did you mean `content`?
+  = fix: change to `content`
+  |
+5 - #[container(conten)]
+5 + #[container(content)]
+
+error[E0260]: the component `Repeated` has no object `one` to be its container
+ --> components/errors/containers.ikui:9:13
+  |
+9 | #[container(one)]
+  |             ^^^ not the `id` of an object of its tree
+  |
+  = note: the container is an object with an `id` that always exists: not one made by a `for` or an `if` of the tree
+
+error[E0256]: `Wrong` takes no objects
+  --> components/errors/containers.ikui:20:13
+   |
+20 |     Wrong { ui::Text { } }
+   |             ^^^^^^^^ an object inside it
+   |
+   = note: the items go inside the items and the windows
+
+error[E0239]: the object `content` of `Panel` is private
+  --> components/errors/containers.ikui:21:13
+   |
+ 7 |     ui::Item { id: content; }
+   |                    ------- declared here
+...
+21 |     Panel { content: 1; }
+   |             ^^^^^^^ only the methods of `Panel` can use it
+   |
+   = note: the properties and the signals of a component are public unless they are declared `private` or `protected`, its objects (`id`) are private
+   = help: give the component a property or a function for what the others need
+
+error[E0243]: the attribute `#[container]` cannot be written before a class
+  --> components/errors/containers.ikui:24:1
+   |
+24 | #[container(a)]
+   | ^^^^^^^^^^^^^^^ not allowed here
+   |
+   = note: `#[container]` is written before a component (of a `.ikui` file)
+
+error[E0243]: the attribute `#[input]` cannot be written before a field of a class
+  --> components/errors/containers.ikui:26:5
+   |
+26 |     #[input]
+   |     ^^^^^^^^ not allowed here
+   |
+   = note: `#[input]` is written before a property of a component
+
+error[E0243]: the attribute `#[input]` cannot be written before a signal
+  --> components/errors/containers.ikui:30:5
+   |
+30 |     #[input]
+   |     ^^^^^^^^ not allowed here
+   |
+   = note: `#[input]` is written before a property of a component
+
+error[E0243]: the attribute `#[input]` cannot be written before a field
+  --> components/errors/containers.ikui:32:5
+   |
+32 |     #[input]
+   |     ^^^^^^^^ not allowed here
+   |
+   = note: `#[input]` is written before a property of a component
+
+error[E0244]: too many arguments for `#[input]`
+  --> components/errors/containers.ikui:34:13
+   |
+34 |     #[input(1)]
+   |             ^ it has no arguments
+   |
+   = note: `#[input]` has no arguments
+
+error[E0244]: the argument `id` of `#[container]` is required
+  --> components/errors/containers.ikui:37:1
+   |
+37 | #[container]
+   | ^^^^^^^^^^^^ without `id`
+   |
+   = note: the arguments of `#[container]`: `id = name` (required: `id`)
+
+error: could not compile `components/errors/containers.ikui` due to 10 previous errors

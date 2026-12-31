@@ -1,0 +1,45 @@
+// expect-output: E0505 a range of 1099511627776 elements is too long for a list (in a `for` loop it is not a list)\n
+// expect-output: E0505 a range with too many elements\n
+// expect-output: [9223372036854775805, 9223372036854775806]\n
+// expect-output: [-9223372036854775807]\n
+// expect-output: [-9223372036854775808, -1, 9223372036854775806]\n
+// expect-output: -9223372036854775806\n
+// expect-output: 9223372036854775806\n
+// T91, from the census of the coverage: the ranges too long to be a list, and the ones at the edges of the ints.
+import io;
+import math;
+
+fun code(f : () -> int) : string {
+    try {
+        return f().toString();
+    }
+    catch (e) {
+        return $"{e.code} {e.message}";
+    }
+}
+
+io::println(code(() => range(0, 1 << 40).length()));
+io::println(code(() => range(math::MIN_INT, math::MAX_INT).length()));
+io::println(range(math::MAX_INT - 2, math::MAX_INT));
+io::println(range(math::MIN_INT + 1, math::MIN_INT, -1));
+io::println(range(math::MIN_INT, math::MAX_INT, math::MAX_INT));
+var steps = 0;
+
+for (i in range(math::MIN_INT, -1)) {
+    steps += 1;
+
+    if (steps == 3) {
+        io::println(i);
+        break;
+    }
+}
+
+for (i in range(math::MAX_INT - 1, math::MAX_INT)) {
+    io::println(i);
+}
+
+for (i in range(math::MIN_INT, math::MAX_INT)) {
+    io::println(i);
+}
+
+// expect-error: runtime 41:11 E0505 a range with too many elements

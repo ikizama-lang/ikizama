@@ -1,0 +1,56 @@
+class Item {
+    public var price : real;
+    public var quantity : int;
+
+    fun init(price : real, quantity : int) {
+        this.price = price;
+        this.quantity = quantity;
+    }
+
+    fun value() : real {
+        return this.price * this.quantity.toReal();
+    }
+}
+
+export class Inventory {
+    const items : map<string, Item> = {};
+
+    fun add(name : string, price : real, quantity : int) {
+        const item = this.items.getOrInsert(name, Item(price, 0));
+        item.price = price;
+        item.quantity += quantity;
+    }
+
+    fun remove(name : string, quantity : int) : error? {
+        const item = this.items.getOrNone(name);
+
+        if (item == none) {
+            return error($"no item called {name}", "missing");
+        }
+
+        if (item.quantity < quantity) {
+            return error($"only {item.quantity} of {name}", "short");
+        }
+
+        item.quantity -= quantity;
+
+        if (item.quantity == 0) {
+            this.items.remove(name);
+        }
+
+        return none;
+    }
+
+    fun quantity(name : string) : int {
+        const item = this.items.getOrNone(name);
+        return if (item == none) 0 else item.quantity;
+    }
+
+    fun total() : real {
+        return this.items.values().reduce(0.0, (total, item) => total + item.value());
+    }
+
+    fun names() : list<string> {
+        return this.items.keys().sortedBy((name) => -this.items[name].value());
+    }
+}

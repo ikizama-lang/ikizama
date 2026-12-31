@@ -1,0 +1,60 @@
+$ symbols main.iki
+main.iki:4:7: constant square : shapes::Square
+$ type main.iki square
+shapes::Square
+$ definition main.iki shapes::Square
+shapes/square.iki:2:14: class shapes::Square
+    // A square, given its side.
+$ definition main.iki shapes
+shapes/shape.iki:1:1: import shapes
+$ definition main.iki:5:20
+shapes/square.iki:9:18: fun shapes::Square::area() : real
+$ references main.iki square
+main.iki:4:7: declaration: const square = shapes::Square(2.0);
+main.iki:5:13: read: io::println(square.area());
+$ references shapes/shape.iki Shape
+shapes/shape.iki:4:14: declaration: export class Shape {
+shapes/square.iki:2:23: read: export class Square : Shape {
+$ members main.iki shapes
+class shapes::Shape
+class shapes::Square
+fun shapes::squareArea(side : real) : real
+$ outline shapes
+// A shape with an area.
+class Shape {
+    fun area() : real;
+    fun color() : string;
+}
+
+// A square, given its side.
+class Square : shapes::Shape {
+    fun init(side : real);
+    override fun area() : real;
+}
+
+// The area of a square.
+fun squareArea(side : real) : real;
+$ outline colors
+// The colors of the shapes.
+const RED : string = ...;
+$ outline shapes/square.iki
+// A square, given its side.
+export class Square : Shape {
+    fun init(side : real);
+    override fun area() : real;
+}
+
+// The area of a square.
+export fun squareArea(side : real) : real;
+$ outline project.iki --all
+const colors : build::Library = ...;
+const shapes : build::Library = ...;
+const app : build::Executable = ...;
+const tests : build::Test = ...;
+$ definition project.iki build::library
+library build: fun build::library(name : string, sources : list<string>, version : string = "0.0.0", libraries : list<build::Library>? = none) : build::Library
+    // A library compiled into `build/lib/<name>.ikl`, imported with `import <name>;` by the targets that list it in their `libraries`. Its sources are one module.
+$ definition project.iki:14:55
+library: import build
+$ outline nolibrary
+error: no library `nolibrary`: looked for `<name>.ikl` in `.`; the native ones are args, bytes, debug, encoding, fs, hash, io, json, math, os, path, regex, strings, test, time, utf8, uuid

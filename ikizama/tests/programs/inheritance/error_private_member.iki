@@ -1,0 +1,14 @@
+// expect-error: compile 8:7 E0239 the constructor of `Account` is private
+// T34: a private or protected member used where it is not visible (E0239), also an inherited one and a constructor.
+class Account {
+    var balance : int;
+    protected fun audit() { }
+    private fun init() { }
+}
+class Savings : Account {
+    fun peek() : int { return this.balance; }
+}
+fun check(s : Savings) {
+    s.audit();
+}
+const a = Account();

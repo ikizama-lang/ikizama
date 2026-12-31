@@ -1,0 +1,6 @@
+// expect-error: compile 5:5 W0001 unused variable `unused`
+// compile-flags: -W error
+// T17: with `-W error` every warning is an error and the compilation fails.
+
+var unused = 1;
+2;

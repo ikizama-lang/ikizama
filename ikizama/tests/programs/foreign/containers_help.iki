@@ -1,0 +1,6 @@
+// T68: with the elements, or without a type: only how they are written.
+var a = set([1, 2]);
+var b = list(1, 2);
+var c = heap<int>();
+
+// expect-error: compile 2:9 E0200 undefined function `set`

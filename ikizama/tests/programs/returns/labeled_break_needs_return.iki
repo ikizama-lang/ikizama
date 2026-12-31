@@ -1,0 +1,13 @@
+// expect-error: compile 12:1 E0400 function `f` must return a value of type `int` on all paths
+// T37: a `break @outer` from an inner loop ends the outer loop, even when its condition is always true.
+
+fun f(n : int) : int {
+    @outer: while (true) {
+        while (true) {
+            if (n > 0) {
+                break @outer;
+            }
+        }
+    }
+}
+f(1);

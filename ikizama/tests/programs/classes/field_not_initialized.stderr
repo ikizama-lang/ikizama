@@ -1,0 +1,10 @@
+error[E0219]: the field `action` of type `() -> none` is not initialized
+ --> classes/field_not_initialized.iki:4:16
+  |
+4 |     public var action : () -> none;
+  |                ^^^^^^ no value and no default value
+  |
+  = note: the fields of class and function types and of type parameters have no default value: `init` assigns them before any other use of `this`
+  = help: give it a value, or assign it in `init`: `fun init(...) { this.action = ...; }`
+
+error: could not compile `classes/field_not_initialized.iki` due to 1 previous error

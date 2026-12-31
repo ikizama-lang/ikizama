@@ -1,0 +1,13 @@
+// expect-error: compile 8:21 E0347 a static member cannot use the type parameter `T` of its class
+// T35: the static members belong to the class, not to its instances: they do not see its type parameters.
+class Box<T> {
+    public var value : T;
+    fun init(value : T) {
+        this.value = value;
+    }
+    static fun make(value : T) : Box<T> {
+        return Box(value);
+    }
+}
+
+const _box = Box::make(1);

@@ -1,0 +1,14 @@
+# A step at the `return` of a function stops at its end, before it returns: its value is the first of its locals, and
+# cannot be changed; the next step goes on in the caller (T53).
+{"command": "initialize", "arguments": {"clientID": "tests", "adapterID": "ikizama", "linesStartAt1": true, "columnsStartAt1": true}}
+{"command": "launch", "arguments": {"program": "${ROOT}/main.iki"}}
+{"command": "setBreakpoints", "arguments": {"source": {"path": "${ROOT}/main.iki"}, "breakpoints": [{"line": 19}]}}
+{"command": "configurationDone"}
+{"command": "next", "arguments": {"threadId": 1}}
+{"command": "stackTrace", "arguments": {"threadId": 1, "levels": 1}}
+{"command": "scopes", "arguments": {"frameId": 0}}
+{"command": "variables", "arguments": {"variablesReference": 1}}
+{"command": "setVariable", "arguments": {"variablesReference": 1, "name": "(return value)", "value": "1"}}
+{"command": "next", "arguments": {"threadId": 1}}
+{"command": "stackTrace", "arguments": {"threadId": 1, "levels": 1}}
+{"command": "disconnect", "arguments": {}}

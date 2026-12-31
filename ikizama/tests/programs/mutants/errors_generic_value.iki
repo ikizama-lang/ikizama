@@ -1,0 +1,8 @@
+// expect-error: compile 7:34 E0322 cannot infer the type parameters of `first`
+// T91: a generic function used as a value, whose parameters would need two types for one type parameter.
+fun first<T>(a : T, _b : T) : T {
+    return a;
+}
+
+const f : (int, string) -> int = first;
+f(1, "a");

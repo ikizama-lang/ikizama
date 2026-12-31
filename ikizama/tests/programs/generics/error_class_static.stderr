@@ -1,0 +1,25 @@
+error[E0347]: a static member cannot use the type parameter `T` of its class
+ --> generics/error_class_static.iki:8:21
+  |
+3 | class Box<T> {
+  |           - declared here
+...
+8 |     static fun make(value : T) : Box<T> {
+  |                     ^^^^^ a type parameter of `Box`
+  |
+  = note: the static members belong to the class, not to its instances: `Box<int>` and `Box<string>` share them
+  = help: give the static function type parameters of its own: `static fun f<T>(...)`
+
+error[E0347]: a static member cannot use the type parameter `T` of its class
+ --> generics/error_class_static.iki:8:34
+  |
+3 | class Box<T> {
+  |           - declared here
+...
+8 |     static fun make(value : T) : Box<T> {
+  |                                  ^^^^^^ a type parameter of `Box`
+  |
+  = note: the static members belong to the class, not to its instances: `Box<int>` and `Box<string>` share them
+  = help: give the static function type parameters of its own: `static fun f<T>(...)`
+
+error: could not compile `generics/error_class_static.iki` due to 2 previous errors

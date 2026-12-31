@@ -1,0 +1,58 @@
+// Lines that do not fit: calls, lists, maps, operators, chains, lambdas.
+const parser = args::Parser(
+    "wordcount",
+    description: "Counts the lines, words and characters of files or of the standard input."
+);
+const total =
+    inventory.total("apple") + inventory.total("pear") + inventory.total("kiwi") + inventory.total("plum") + 1;
+fun beats(a : Element, b : Element) : bool {
+    return
+        (a == Element::Fire and b == Element::Wind) or
+        (a == Element::Water and b == Element::Fire) or
+        (a == Element::Wind and b == Element::Water);
+}
+println(
+    this.items
+        .filter((item) => item.price > 100 and item.stock > 0 and item.visible)
+        .map((item) => item.name)
+        .sorted()
+        .join(" / ")
+);
+const short = xs.map((x) => x).filter((x) => x > 1).join(",");
+const matrix = [
+    [1, 2, 3],
+    [4, 5, 6],
+];
+const ages : map<string, int> = {
+    "Hana": 17,
+    "Ren": 19,
+    "Mio": 16,
+    "Ema": 18,
+    "Nanami": 17,
+    "Kaito": 20,
+    "Sora": 15,
+    "Yui": 16
+};
+println(twice(fun (x) {
+    const doubled = x * 2;
+    return doubled;
+}, 1));
+println(match (today) {
+    Weather::Sunny => "sunglasses",
+    Weather::Rainy | Weather::Snowy => "an umbrella",
+});
+println(match (n) { 3 => "three", _ => "other" });
+enum Weather { Sunny, Rainy }
+enum Drink {
+    Water,
+    Tea(string),
+    Coffee { shots : int, milk : bool },
+}
+const label =
+    if (count > 100000) "a really large number of items in the list" else "a small number of items in the list, fine";
+println($"nested {$"<{hp * 2}>"} and { {"a": 1}["a"]} and {x:>5}");
+const index : map<string, list<int>>= {"a": [1, 2]};
+if (aVeryLongConditionName and anotherVeryLongConditionName or
+    yetAnotherVeryLongConditionName and theLastConditionName) {
+    println("yes");
+}

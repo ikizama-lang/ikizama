@@ -1,0 +1,46 @@
+// The example of the reminder (U27): the tray icon and its menu, the notification of the system and its button, the
+// badge; none of them shown in a test, they are described and answered by `ui::test`.
+import ui;
+import "../../examples/reminder.ikui" as app;
+
+use ui::test::advance;
+use ui::test::badge;
+use ui::test::chooseInTray;
+use ui::test::click;
+use ui::test::notifications;
+use ui::test::text;
+use ui::test::tray;
+
+const window = app::Reminder();
+
+#[test]
+fun theTrayStartsIt() {
+    assert(tray() == ["tray \"Reminder\" (bell)", "  Start", "  [x] Sound", "  ---", "  Quit"]);
+    window.minutes = 1;
+    chooseInTray("Start");
+    advance(15000);
+    assert(text("#time") == "00:45");
+    // The menu and the tool tip follow the program.
+    assert(tray()[0] == "tray \"Reminder in 00:45\" (bell)" && tray()[1] == "  Stop");
+    assert(window.taskbarProgressState == ui::ProgressState::Normal && window.taskbarProgress == 0.25);
+    chooseInTray("Sound");
+    assert(!window.sound && tray()[2] == "  [ ] Sound");
+    chooseInTray("Stop");
+    assert(window.left == 0 && window.taskbarProgressState == ui::ProgressState::None);
+}
+
+#[test]
+fun theTimeUpIsANotification() {
+    window.minutes = 1;
+    click("#startButton");
+    advance(60000);
+    assert(notifications() == ["\"Time is up\" \"1 minutes have passed.\" [Again]"]);
+    assert(badge() == 1 && text("#status") == "1 missed");
+    // Its button starts another one.
+    ui::test::clickNotification("Time is up", action: "Again");
+    assert(notifications().length() == 0 && badge() == 0 && window.left == 60);
+    advance(60000);
+    // Dismissed: it stays missed.
+    ui::test::dismissNotification("Time is up");
+    assert(notifications().length() == 0 && badge() == 1);
+}

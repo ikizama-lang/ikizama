@@ -1,0 +1,2 @@
+query/main.iki:21:20: read: const total = geo::area(p.x, 2.0);
+query/geo.iki:4:12: declaration: export fun area(w : real, h : real) : real {

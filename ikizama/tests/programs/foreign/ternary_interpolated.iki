@@ -1,0 +1,5 @@
+// T84: in a placeholder the `:` starts a format.
+const a = 1;
+const b = $"{a > 0 ? "x" : "y"}";
+
+// expect-error: parse 3:20 E0134 a value chosen by a condition is `if (c) a else b`
