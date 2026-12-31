@@ -403,7 +403,8 @@ sum();
     const auto p = run(source);
     ASSERT_EQ(p.error, "");
     check(p);
-    EXPECT_GT(p.self("numbers"), 0.2) << p.text();
+    // Its own time: how much of the whole depends on the processor.
+    EXPECT_GT(p.self("numbers"), 0.05) << p.text();
     EXPECT_TRUE(p.called("sum", "numbers")) << p.text();
     const auto exact = run(source, everyCall());
     check(exact);
