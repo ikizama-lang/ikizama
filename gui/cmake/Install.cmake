@@ -29,12 +29,21 @@ install(FILES
     ${CMAKE_CURRENT_LIST_DIR}/natives-gui-main.cpp.in
     DESTINATION ${IKIZAMA_GUI_PACKAGE_DIR}
 )
+# The licenses of what is inside the library, also for the archives of the tools (the component tools). They are apart from the
+# ones of the VM (share/ikizama/licenses), which `ikizama-build package` puts beside every program: a program of the terminal has
+# nothing of the GUI. Those of the ports of vcpkg are added by ikizama/cmake/package-tools.cmake.
+set(_ASSETS ${CMAKE_CURRENT_LIST_DIR}/../assets)
+set(_LICENSES ${CMAKE_INSTALL_DATADIR}/ikizama/licenses-gui)
+install(FILES ${_ASSETS}/licenses/README.txt DESTINATION ${_LICENSES} COMPONENT tools)
+install(FILES ${_ASSETS}/fonts/OFL-Inter.txt DESTINATION ${_LICENSES} RENAME inter.txt COMPONENT tools)
+install(FILES ${_ASSETS}/icons/LICENSE DESTINATION ${_LICENSES} RENAME lucide.txt COMPONENT tools)
 # U28: the library of AccessKit is linked by the application with ikizama::gui (static): it is installed next to the
 # libraries of the GUI, and the package defines ikizama::accesskit again from there (ikizamaGuiAccessKit.cmake).
 if (IKIZAMA_GUI_ACCESSKIT_ENABLED)
     get_filename_component(_ACCESSKIT_FILE ${IKIZAMA_GUI_ACCESSKIT_LIBRARY} NAME)
     install(FILES ${IKIZAMA_GUI_ACCESSKIT_LIBRARY} DESTINATION ${CMAKE_INSTALL_LIBDIR}/ikizama/accesskit)
-    install(FILES ${IKIZAMA_GUI_ACCESSKIT_LICENSES} DESTINATION ${CMAKE_INSTALL_DATADIR}/ikizama/licenses/accesskit)
+    install(FILES ${IKIZAMA_GUI_ACCESSKIT_LICENSES} ${_ASSETS}/licenses/accesskit-crates.txt
+        DESTINATION ${_LICENSES}/accesskit COMPONENT tools)
     file(RELATIVE_PATH _ACCESSKIT_FROM_PACKAGE ${CMAKE_INSTALL_PREFIX}/${IKIZAMA_GUI_PACKAGE_DIR}
         ${CMAKE_INSTALL_PREFIX}/${CMAKE_INSTALL_LIBDIR}/ikizama/accesskit/${_ACCESSKIT_FILE})
     file(WRITE ${CMAKE_CURRENT_BINARY_DIR}/ikizamaGuiAccessKit.cmake

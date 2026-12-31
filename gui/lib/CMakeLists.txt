@@ -41,7 +41,7 @@ add_custom_command(
     DEPENDS gui-declarations
     COMMENT "Writing the declarations of the module ui"
     VERBATIM)
-install(FILES ${IKIZAMA_GUI_NATIVES} DESTINATION share/ikizama/natives)
+install(FILES ${IKIZAMA_GUI_NATIVES} DESTINATION share/ikizama/natives COMPONENT tools)
 
 # The version of Ikizama (ikizama/CMakeLists.txt) is the one of the library.
 get_directory_property(_IKIZAMA_VERSION DIRECTORY ${ikizama_SOURCE_DIR} DEFINITION PROJECT_VERSION)
@@ -54,7 +54,7 @@ add_custom_command(
     DEPENDS ikizamac ${IKIZAMA_GUI_NATIVES} ${IKIZAMA_GUI_CONTROLS}
     COMMENT "Compiling the controls of the GUI"
     VERBATIM)
-install(FILES ${IKIZAMA_GUI_CONTROLS_LIBRARY} DESTINATION lib/ikizama)
+install(FILES ${IKIZAMA_GUI_CONTROLS_LIBRARY} DESTINATION lib/ikizama COMPONENT tools)
 
 add_custom_command(
     OUTPUT ${CMAKE_CURRENT_BINARY_DIR}/generated/libraries.cpp

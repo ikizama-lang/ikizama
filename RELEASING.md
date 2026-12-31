@@ -47,7 +47,10 @@ There are no fixed dates: a patch comes out when it has a correction worth havin
 If the workflow fails, nothing was published: delete the tag (`git push origin :v0.9.0`, `git tag -d v0.9.0`), correct on `main` and
 start again. The tag of a **published** release never moves: what is wrong is corrected by the next patch.
 
-`ikizama-gui` is not in the archives yet: the GUI library is built from the sources (U33 and U34 of [its plan](docs/GUI-PLAN.md)).
+The archives have `ikizama-gui` too, with the documentation and the examples ([package-tools.cmake](ikizama/cmake/package-tools.cmake)). An
+application with windows cannot be packaged as a program of its own yet, and the executables are not signed (U33 of the
+[plan of the GUI](docs/GUI-PLAN.md)). When the version of AccessKit changes, `gui/tools/accesskit_licenses.py` writes the
+licenses of what is inside it again.
 The extension is not on the Marketplace nor on Open VSX yet: it is installed from the file `.vsix` of the release.
 
 ## Settings of the repository on GitHub

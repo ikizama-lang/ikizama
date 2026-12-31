@@ -31,6 +31,11 @@ the version:
 $ ikizama-dev --version
 ```
 
+On Windows, if it says that `VCRUNTIME140.dll` or `MSVCP140.dll` is missing, install the
+[Visual C++ Redistributable](https://aka.ms/vs/17/release/vc_redist.x64.exe) of Microsoft, which most computers already have.
+On macOS the executables are not signed by a developer known to Apple, and the system stops the ones downloaded with a
+browser: `xattr -dr com.apple.quarantine <folder>` lets those of the folder run.
+
 `ikizama-dev` is the tool for writing programs: it runs them, tests them, formats them. The others are in
 [tools.md](tools.md).
 
