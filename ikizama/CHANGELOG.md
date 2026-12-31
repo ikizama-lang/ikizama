@@ -133,6 +133,8 @@ language, ordered by topic. The programs of the 0.1 that must change are under "
 - `path::withExtension("..", "txt")` was `...txt`; a path that ends with `.` or `..` has no name to change (E0505).
 - An application of the GUI that ended with an animation paused could crash at its exit.
 - Rotated or scaled text in the GUI could have dark pixels at the edges of its glyphs.
+- An application of the GUI none of whose windows could be opened ran for ever with nothing on the screen; it ends with the
+  exit code 1.
 
 ## 0.1.0 — 2026-12-09
 

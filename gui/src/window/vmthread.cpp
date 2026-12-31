@@ -763,10 +763,15 @@ bool VmThread::handle(const Event& event)
                     return true;
                 }
 
-                // Closed by the system: forgotten (no command back).
+                // The system could not open it: forgotten (no command back).
                 closeChildren(value.window);
                 forgetWindow(value.window);
                 m_logic.event(*this, event);
+
+                // An application that stays without any would run for ever with nothing to see.
+                if (m_windows.empty() && m_trays.empty() && m_options.quitOnLastWindowClosed) {
+                    quit(1);
+                }
             }
             else if constexpr (std::is_same_v<Type, events::QuitRequested>) {
                 m_logic.event(*this, event);

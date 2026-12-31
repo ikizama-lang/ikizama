@@ -309,7 +309,7 @@ All of them in [testing.md](testing.md), from "Checking the layout".
 |---|---|
 | 0 | the application ended (its last window closed, `ui::quit()`, the frames of `--frames`) |
 | n | the code given to `ui::quit(n)` or `os::exit(n)` |
-| 1 | the program has compilation errors |
+| 1 | the program has compilation errors, or none of its windows could be opened (the reason is on stderr) |
 | 2 | a runtime error of the top level |
 | 3 | the `.ikb` file is not a valid program |
 | 4 | a compiled library the program imports is missing or incompatible |

@@ -182,18 +182,15 @@ float4 paint(Input input)
     t = saturate(t);
     const uint first = input.info.y;
     const uint count = input.info.z;
+    // The last segment that starts before t. Every pixel goes through all of them: with a loop left as soon as the segment
+    // is found, the software renderer of Direct3D gives a wrong color to the pixels whose neighbour leaves it before.
     float4 color = stops[first].color;
-    if (t > stops[first].offset.x) {
-        color = stops[first + count - 1].color;
-        for (uint i = 1; i < count; ++i) {
-            const Stop a = stops[first + i - 1];
-            const Stop b = stops[first + i];
-            if (t <= b.offset.x) {
-                const float span = b.offset.x - a.offset.x;
-                color = lerp(a.color, b.color, span > 0.0 ? (t - a.offset.x) / span : 1.0);
-                break;
-            }
-        }
+    for (uint i = 1; i < count; ++i) {
+        const Stop a = stops[first + i - 1];
+        const Stop b = stops[first + i];
+        const float span = b.offset.x - a.offset.x;
+        const float position = span > 0.0 ? saturate((t - a.offset.x) / span) : 1.0;
+        color = t > a.offset.x ? lerp(a.color, b.color, position) : color;
     }
     float4 result = srgbFromSpace(color, (input.info.x >> 8) & 15);
     result.rgb = saturate(result.rgb + dither(input.position.xy) / 255.0 * result.a);

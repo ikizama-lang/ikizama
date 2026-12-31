@@ -246,6 +246,31 @@ TEST(ApplicationTests, ClosingTheLastWindowQuits)
     EXPECT_EQ(application.exitCode(), 0);
 }
 
+// What the main thread tells of a window that the system cannot open: without any the application would never end.
+TEST(ApplicationTests, WithoutAWindowThatOpensItEnds)
+{
+    auto logic = std::make_unique<TestLogic>();
+    logic->onFrame = [&](VmThread& thread, const FrameTime& time) {
+        thread.requestFrame();
+
+        if (time.frame <= 2) {
+            thread.post(events::WindowClosed{WindowId(time.frame)});
+        }
+    };
+    Application application(headlessOptions(2), std::move(logic));
+    std::string error;
+    ASSERT_TRUE(application.start(error)) << error;
+    ASSERT_TRUE(application.iterate());
+    // One is left.
+    ASSERT_TRUE(application.iterate());
+
+    for (int turn = 0; turn < 10 && application.iterate(); ++turn) {
+    }
+
+    EXPECT_TRUE(application.done());
+    EXPECT_EQ(application.exitCode(), 1);
+}
+
 TEST(ApplicationTests, QuitWithAnExitCode)
 {
     auto logic = std::make_unique<TestLogic>();
