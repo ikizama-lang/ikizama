@@ -486,7 +486,7 @@ constexpr std::pair<int, int> containerOperationEffect(ContainerOperation operat
     return {0, 0};
 }
 
-constexpr ikibyte_t OP_CODE_ENUM_SIZE = magic_enum::enum_count<OpCode>();
+constexpr ikibyte_t OP_CODE_ENUM_SIZE = static_cast<ikibyte_t>(magic_enum::enum_count<OpCode>());
 
 enum class OpUnaryOperatorType : ikibyte_t {
     Bang,

@@ -701,7 +701,12 @@ bool VirtualMachine::equalKeys(const Constant& a, const Constant& b)
 
 std::ptrdiff_t VirtualMachine::mapFind(const MapObject& map, const Constant& key)
 {
-    const std::optional<Held> held = hasContracts(key) ? std::optional<Held>(std::in_place, *this, key) : std::nullopt;
+    std::optional<Held> held;
+
+    if (hasContracts(key)) {
+        held.emplace(*this, key);
+    }
+
     const auto hash = keyHash(key);
     const auto version = map.version();
     auto layout = map.layout();
@@ -732,8 +737,12 @@ std::ptrdiff_t VirtualMachine::mapFind(const MapObject& map, const Constant& key
 
 void VirtualMachine::mapSet(MapObject& map, const Constant& key, const Constant& value)
 {
-    const std::optional<Held> held =
-        hasContracts(key) ? std::optional<Held>(std::in_place, *this, key, value) : std::nullopt;
+    std::optional<Held> held;
+
+    if (hasContracts(key)) {
+        held.emplace(*this, key, value);
+    }
+
     const auto position = mapFind(map, key);
 
     if (position >= 0) {
