@@ -339,10 +339,19 @@ TEST(PerformanceTests, ApplicationAtRestDrawsNothing)
     }
 
     ASSERT_GT(application.statistics().framesDrawn, 0u);
-    run(std::chrono::milliseconds(300));
-    const auto before = application.statistics();
-    run(std::chrono::milliseconds(700));
-    const auto after = application.statistics();
+    // The frames of the start may take long (sanitizers, a GPU made in software): at rest is when a whole pause passes with
+    // nothing done, whenever it comes.
+    auto before = application.statistics();
+    auto after = before;
+
+    do {
+        before = application.statistics();
+        run(std::chrono::milliseconds(700));
+        after = application.statistics();
+    } while ((after.ticks != before.ticks || after.framesBuilt != before.framesBuilt ||
+              after.framesDrawn != before.framesDrawn) &&
+             std::chrono::steady_clock::now() < limit);
+
     application.shutdown();
     SDL_ResetHint(SDL_HINT_VIDEO_DRIVER);
     EXPECT_TRUE(errors.empty()) << errors.front();
