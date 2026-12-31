@@ -125,10 +125,11 @@ TEST_F(RendererTests, Gradients)
                   CornerRadii::all(28),
                   {},
                   list.addGradient(Gradient::radial({100, y + 28}, 28, 14), twoStops)});
+    // Not at 45 degrees: the centers of the pixels on the seam would be of either side, as the GPU rounds.
     list.drawBox({{136, y, 56, 56},
                   CornerRadii::all(28),
                   {},
-                  list.addGradient(Gradient::conic({164, y + 28}, float(std::numbers::pi / 4)), rainbow),
+                  list.addGradient(Gradient::conic({164, y + 28}, 0.7f), rainbow),
                   BorderWidths::all(2),
                   Ink});
     y += 64;
