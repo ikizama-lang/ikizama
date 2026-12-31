@@ -395,8 +395,8 @@ bool SemanticModel::isAnimated(const Type& type) const
 
 const std::string* SemanticModel::Attribute::argument(const std::string& parameter) const
 {
-    for (const auto& [name, value] : arguments) {
-        if (name == parameter) {
+    for (const auto& [given, value] : arguments) {
+        if (given == parameter) {
             return &value;
         }
     }

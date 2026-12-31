@@ -32,7 +32,7 @@
                 "ignoreFailures": true
             },
             {
-                "description": "Disabilita il download automatico dei simboli di sistema",
+                "description": "Do not download the symbols of the system libraries",
                 "text": "set debuginfod enabled off",
                 "ignoreFailures": true
             }

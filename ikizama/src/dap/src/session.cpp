@@ -950,8 +950,8 @@ Debugger::Resume Session::Impl::stopped(const Debugger::Stop& stop)
             }
 
             // Requests that came after the one that resumed the program.
-            for (const auto& request : late) {
-                respondError(request, "the program is not paused");
+            for (const auto& other : late) {
+                respondError(other, "the program is not paused");
             }
 
             return *resume;

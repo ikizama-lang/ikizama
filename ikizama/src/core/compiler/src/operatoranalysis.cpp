@@ -347,7 +347,6 @@ void ExpressionAnalyzer::checkBinary(const BinaryExpr& expr)
         else if (left->isTypeParameter() || right->isTypeParameter()) {
             // T33.
             const auto& parameter = left->isTypeParameter() ? *left : *right;
-            const bool equality = *op == OpBinaryOperatorType::EqualEqual || *op == OpBinaryOperatorType::BangEqual;
             const bool order = *op == OpBinaryOperatorType::Less || *op == OpBinaryOperatorType::LessEqual ||
                                *op == OpBinaryOperatorType::Greater || *op == OpBinaryOperatorType::GreaterEqual;
             if (left->isTypeParameter() && right->isTypeParameter() && *left != *right) {
@@ -393,8 +392,6 @@ void ExpressionAnalyzer::checkBinary(const BinaryExpr& expr)
         }
         else if (left->isSum() || right->isSum()) {
             // T64.
-            const bool equality = *op == OpBinaryOperatorType::EqualEqual || *op == OpBinaryOperatorType::BangEqual;
-
             if (left->isSum() && right->isSum() && left->classId() != right->classId()) {
                 diagnostic.notes.push_back("the values of different enums cannot be compared");
             }

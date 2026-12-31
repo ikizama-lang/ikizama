@@ -55,4 +55,6 @@ add_test(NAME ${TARGET_NAME} COMMAND ${TARGET_NAME} --gtest_filter=-*SemanticMod
 foreach (part RANGE 3)
     add_test(NAME ${TARGET_NAME}_semantic_fuzz_${part}
         COMMAND ${TARGET_NAME} --gtest_filter=*SemanticModelFuzzTests.*/${part})
+    # More than the limit of the presets on a slow computer, with the sanitizers or with MSVC in Debug.
+    set_tests_properties(${TARGET_NAME}_semantic_fuzz_${part} PROPERTIES TIMEOUT 1500)
 endforeach()

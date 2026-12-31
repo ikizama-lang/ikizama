@@ -224,8 +224,8 @@ Resolution ExpressionAnalyzer::resolveValue(const std::shared_ptr<Token>& name,
         diagnostic.primary = Label::at(name->span(), "not in a method");
 
         // T61.
-        for (auto context = m_context; context; context = context->enclosing) {
-            if (context->declaration && context->declaration->isStaticMember()) {
+        for (auto function = m_context; function; function = function->enclosing) {
+            if (function->declaration && function->declaration->isStaticMember()) {
                 diagnostic.notes.push_back("a static function has no instance: give it one as a parameter");
                 break;
             }
@@ -286,9 +286,9 @@ Resolution ExpressionAnalyzer::resolveValue(const std::shared_ptr<Token>& name,
         if (!resolution.symbol->staticOf.empty() && m_classes) {
             if (const auto owner = m_classes->find(resolution.symbol->staticOf); owner != m_classes->end()) {
                 const auto kind = resolution.symbol->kind;
-                const char* what = kind == Symbol::Kind::Function   ? "static function"
-                                   : kind == Symbol::Kind::Constant ? "static constant"
-                                                                    : "static variable";
+                const char* member = kind == Symbol::Kind::Function   ? "static function"
+                                     : kind == Symbol::Kind::Constant ? "static constant"
+                                                                      : "static variable";
                 // The name of the member (also through an alias of `use`).
                 const auto written = nameOf(name);
                 const auto separator = written.rfind("::");
@@ -308,7 +308,7 @@ Resolution ExpressionAnalyzer::resolveValue(const std::shared_ptr<Token>& name,
                                  resolution.symbol->declToken && owner->second.declaration
                                      ? std::optional(resolution.symbol->declToken->span())
                                      : std::nullopt,
-                                 what)) {
+                                 member)) {
                     return Resolution{};
                 }
             }

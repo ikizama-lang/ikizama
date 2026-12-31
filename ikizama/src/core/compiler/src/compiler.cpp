@@ -99,9 +99,9 @@ void Compiler::warnUnused(const Environment& env)
         // The members of an exported namespace are exported too (T28: a library is used by other programs).
         bool inExportedNamespace = false;
 
-        for (auto separator = name.find("::"); separator != RawString::npos && !inExportedNamespace;
-             separator = name.find("::", separator + 2)) {
-            const auto it = env.symbols().find(name.substr(0, separator));
+        for (auto end = name.find("::"); end != RawString::npos && !inExportedNamespace;
+             end = name.find("::", end + 2)) {
+            const auto it = env.symbols().find(name.substr(0, end));
             inExportedNamespace =
                 it != env.symbols().end() && it->second.kind == Symbol::Kind::Namespace && it->second.exported;
         }

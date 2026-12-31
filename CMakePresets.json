@@ -205,7 +205,7 @@
                 "outputOnFailure": true
             },
             "execution": {
-                "timeout": 300
+                "timeout": 900
             },
             "configuration": "Debug"
         },

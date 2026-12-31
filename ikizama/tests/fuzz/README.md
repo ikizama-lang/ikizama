@@ -30,4 +30,4 @@ the first directory (`found/`) and a failing input into `crash-<hash>` (`-artifa
 this way becomes a test: a program in `tests/programs`, a case of `tests/core/vm/bytecoderobustnesstests.cpp`, a
 session of the tools.
 
-CTest (`ctest --preset linux-clang-fuzz -R fuzz_`) only runs the seeds once; the CI runs each fuzzer for a few minutes.
+CTest (`ctest --preset linux-clang-fuzz -R '^fuzz_'`) only runs the seeds once; the CI runs each fuzzer for a few minutes.

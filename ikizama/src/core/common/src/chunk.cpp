@@ -81,7 +81,7 @@ void Chunk::writeCodeAt(ikisize_t value, ikisize_t pos)
 ikisize_t Chunk::writeConstant(const Constant& value)
 {
     m_constants.push_back(value);
-    return m_constants.size() - 1;
+    return static_cast<ikisize_t>(m_constants.size() - 1);
 }
 
 ikisize_t Chunk::currentLine() const
@@ -106,7 +106,7 @@ const ikibyte_t* Chunk::code() const
 
 ikisize_t Chunk::codeSize() const
 {
-    return m_code.size();
+    return static_cast<ikisize_t>(m_code.size());
 }
 
 const Constant* Chunk::constants() const
@@ -116,7 +116,7 @@ const Constant* Chunk::constants() const
 
 ikisize_t Chunk::constantsSize() const
 {
-    return m_constants.size();
+    return static_cast<ikisize_t>(m_constants.size());
 }
 
 const ikisize_t* Chunk::lines() const
@@ -126,7 +126,7 @@ const ikisize_t* Chunk::lines() const
 
 ikisize_t Chunk::linesSize() const
 {
-    return m_lines.size();
+    return static_cast<ikisize_t>(m_lines.size());
 }
 
 std::optional<ikisize_t> Chunk::line(ikisize_t offset) const

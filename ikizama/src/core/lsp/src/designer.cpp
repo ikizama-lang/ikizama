@@ -378,12 +378,12 @@ Value properties(const Document& document, const std::string& path)
 
         if (member.type) {
             // U36: the values of an enum, and the values of the same type that the libraries share (the theme).
-            if (auto list = choicesOf(*member.type); !list.asArray().empty()) {
-                property.set("choices", std::move(list));
+            if (auto choices = choicesOf(*member.type); !choices.asArray().empty()) {
+                property.set("choices", std::move(choices));
             }
 
-            if (auto list = suggestionsOf(*member.type); !list.asArray().empty()) {
-                property.set("suggestions", std::move(list));
+            if (auto shared = suggestionsOf(*member.type); !shared.asArray().empty()) {
+                property.set("suggestions", std::move(shared));
             }
         }
 

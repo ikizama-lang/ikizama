@@ -18,7 +18,7 @@ UnicodeString ikizama::core::common::stringFormat(const UnicodeString& str, cons
     }
 
     icu::FieldPosition pos = 0;
-    result = fmt.format(args.data(), args.size(), result, pos, err);
+    result = fmt.format(args.data(), static_cast<int32_t>(args.size()), result, pos, err);
 
     if (U_SUCCESS(err)) {
         return result;

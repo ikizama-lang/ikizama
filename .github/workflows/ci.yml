@@ -282,7 +282,7 @@ jobs:
         run: cmake --build --preset linux-clang-fuzz --parallel --target ikizama-fuzzers ikizamac
 
       - name: Seeds
-        run: ctest --preset linux-clang-fuzz -R fuzz_
+        run: ctest --preset linux-clang-fuzz -R '^fuzz_'
 
       - name: Fuzz
         working-directory: out/build/linux-clang-fuzz/ikizama/tests/fuzz

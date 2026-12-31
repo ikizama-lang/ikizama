@@ -449,14 +449,14 @@ TargetResult Builder::compile(std::size_t index)
 
     if (!compilation.diagnostics.diagnostics().empty() && !(remote && compilation.succeeded())) {
         // Every file with its path in the project.
-        std::vector<common::SourceFile> files;
-        files.reserve(compilation.sources.size());
+        std::vector<common::SourceFile> shownFiles;
+        shownFiles.reserve(compilation.sources.size());
         std::vector<const common::SourceFile*> sources;
 
         for (std::size_t i = 0; i < compilation.sources.size(); ++i) {
             const auto name = i < compilation.paths.size() ? shown(loader.identify(compilation.paths[i]))
                                                            : compilation.sources[i].name();
-            sources.push_back(&files.emplace_back(name, compilation.sources[i].text()));
+            sources.push_back(&shownFiles.emplace_back(name, compilation.sources[i].text()));
         }
 
         const auto render = [&](bool colors) {

@@ -101,13 +101,13 @@ std::optional<Operation> readOperation(const json::Value& value, std::string& er
     operation.target = text("target");
 
     if (const auto& values = value["values"]; values.isObject()) {
-        for (const auto& [name, written] : values.asObject()) {
+        for (const auto& [property, written] : values.asObject()) {
             if (!written.isString()) {
-                error = "the value of `" + name + "` in `values` is not a text";
+                error = "the value of `" + property + "` in `values` is not a text";
                 return std::nullopt;
             }
 
-            operation.values.emplace_back(name, written.asString());
+            operation.values.emplace_back(property, written.asString());
         }
     }
 

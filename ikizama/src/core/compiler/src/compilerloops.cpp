@@ -277,8 +277,8 @@ void Compiler::compileForLoop(const ForStmt& stmt)
 
     const auto loop = popLoop();
 
-    for (const auto pc : loop.continueJumps) {
-        OpGotoWriter(chunk(), 0, chunk().codeSize()).writeOnlyCodeAt(pc);
+    for (const auto jump : loop.continueJumps) {
+        OpGotoWriter(chunk(), 0, chunk().codeSize()).writeOnlyCodeAt(jump);
     }
 
     // Each iteration has its own copy of the loop variable: closures created in the body keep the value of
@@ -306,8 +306,8 @@ void Compiler::compileForLoop(const ForStmt& stmt)
         compile(stmt.elseBranch());
     }
 
-    for (const auto pc : loop.breakJumps) {
-        OpGotoWriter(chunk(), 0, chunk().codeSize()).writeOnlyCodeAt(pc);
+    for (const auto jump : loop.breakJumps) {
+        OpGotoWriter(chunk(), 0, chunk().codeSize()).writeOnlyCodeAt(jump);
     }
 }
 

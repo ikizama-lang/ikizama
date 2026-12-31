@@ -219,17 +219,17 @@ Result<std::pair<Constant, Type>> Debugger::Impl::evaluateValue(const std::strin
         }
 
         // Else a top-level variable of the script, through the enclosing functions.
-        const Function* owner = enclosing;
+        const Function* holder = enclosing;
         auto index = desc.index;
         std::optional<ikisize_t> slot;
 
-        while (owner) {
-            if (index < 0 || static_cast<std::size_t>(index) >= owner->upvalues().size()) {
+        while (holder) {
+            if (index < 0 || static_cast<std::size_t>(index) >= holder->upvalues().size()) {
                 break;
             }
 
-            const auto& outer = owner->upvalues()[static_cast<std::size_t>(index)];
-            const auto* parent = parentOf(owner);
+            const auto& outer = holder->upvalues()[static_cast<std::size_t>(index)];
+            const auto* parent = parentOf(holder);
 
             if (outer.isLocal) {
                 if (parent && parent->type() == Function::Type::Script) {
@@ -240,7 +240,7 @@ Result<std::pair<Constant, Type>> Debugger::Impl::evaluateValue(const std::strin
             }
 
             index = outer.index;
-            owner = parent;
+            holder = parent;
         }
 
         if (!slot) {

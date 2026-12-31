@@ -351,8 +351,8 @@ private:
                 expression(value);
             }
 
-            for (const auto& function : component->functions) {
-                expression(function);
+            for (const auto& handler : component->functions) {
+                expression(handler);
             }
         }
         else {

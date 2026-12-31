@@ -206,7 +206,7 @@ std::string Debugger::Impl::fileName(std::int32_t fileId) const
     return {};
 }
 
-Debugger::Location Debugger::Impl::locationOf(const DebugFrame& frame, bool innermost, bool atEnd) const
+Debugger::Location Debugger::Impl::locationOf(const DebugFrame& frame, bool innermost, bool endOfFunction) const
 {
     Location location;
     const auto& function = *frame.function;
@@ -245,7 +245,7 @@ Debugger::Location Debugger::Impl::locationOf(const DebugFrame& frame, bool inne
     ikisize_t line = -1;
     const auto* statement = statementAt(function, frame.offset);
 
-    if (atEnd) {
+    if (endOfFunction) {
         const auto last = std::max<ikisize_t>(0, function.chunk().codeSize() - 1);
         span = function.chunk().span(last);
         line = function.chunk().line(last).value_or(-1);

@@ -793,7 +793,7 @@ private:
                 case OpCode::Generator: {
                     const auto mapper = read<OpGeneratorMapper>(offset);
                     const auto [takes, leaves] = generatorOperationEffect(mapper.data.operation);
-                    require(offset, height, takes);
+                    require(offset, height, static_cast<ikisize_t>(takes));
 
                     if (mapper.data.operation == GeneratorOperation::Start) {
                         // The frame is saved with its arguments only, and no handler; it goes on at the next
@@ -814,7 +814,7 @@ private:
                 }
                 case OpCode::Derive: {
                     const auto operation = read<OpDeriveMapper>(offset).data.operation;
-                    const std::size_t takes =
+                    const ikisize_t takes =
                         operation == DeriveOperation::Equals || operation == DeriveOperation::Compare ? 2 : 1;
                     require(offset, height, takes);
                     flow(offset, next, height - takes + 1);
@@ -829,11 +829,13 @@ private:
                 }
                 case OpCode::Variant: {
                     const auto mapper = read<OpVariantMapper>(offset);
-                    const auto takes = mapper.data.operation == VariantOperation::New
-                                           ? variantDescriptor(offset, mapper.data.index)
-                                                 .variants[static_cast<std::size_t>(mapper.data.variant)]
-                                                 .fieldCount
-                                           : std::size_t{1};
+                    // At most 255 fields (parseVariant).
+                    const auto takes =
+                        mapper.data.operation == VariantOperation::New
+                            ? static_cast<ikisize_t>(variantDescriptor(offset, mapper.data.index)
+                                                         .variants[static_cast<std::size_t>(mapper.data.variant)]
+                                                         .fieldCount)
+                            : ikisize_t{1};
                     require(offset, height, takes);
                     flow(offset, next, height - takes + 1);
                     break;
