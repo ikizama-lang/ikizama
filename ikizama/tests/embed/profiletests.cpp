@@ -467,7 +467,7 @@ TEST(ProfileTests, aProgramThatStops)
     const std::string work = R"(import os;
 fun work() : int {
     var total = 0;
-    for (var i = 0; i < 500000; i += 1) {
+    for (var i = 0; i < 3000000; i += 1) {
         total += i % 7;
     }
     return total;
@@ -478,7 +478,7 @@ work();
     for (const auto& options : {samples(), everyCall()}) {
         for (const std::string end : {"panic(\"no\");", "os::exit(3);", "for (;;) { work(); }"}) {
             Options settings;
-            settings.stepLimit = 1500000;
+            settings.stepLimit = 9000000;
             const auto p = run(work + end, options, settings);
             // os::exit has no message.
             EXPECT_EQ(p.error.empty(), end == "os::exit(3);") << end;
@@ -505,7 +505,7 @@ TEST(ProfileTests, theCodeOfALibrary)
                                      "works.iki");
     ASSERT_TRUE(library.ok()) << library.error().text;
     libraries.add("works", library.value());
-    const auto program = vm.compile("import works;\nworks::work(500000);\n", "main.iki");
+    const auto program = vm.compile("import works;\nworks::work(5000000);\n", "main.iki");
     ASSERT_TRUE(program.ok()) << program.error().text;
     vm.startProfile(samples());
     ASSERT_TRUE(vm.run(program.value()).ok());
@@ -665,7 +665,7 @@ TEST(ProfileTests, stoppedWhileTheProgramRuns)
         const auto program = vm.compile(R"(import app;
 fun work() {
     var total = 0;
-    for (var i = 0; i < 500000; i += 1) {
+    for (var i = 0; i < 3000000; i += 1) {
         total += i % 7;
     }
 }

@@ -13,8 +13,8 @@ page "Images" of the gallery (`ikizama-gui gui/examples/gallery.ikui`) shows the
 ui::Image { source: "photos/cat.jpg"; width: 160.0; height: 120.0; fillMode: ui::FillMode::Fill; radius: 8.0; }
 ```
 
-- **Formats**: PNG, JPEG, WebP (and the other formats of SDL3_image), and **SVG**, which is drawn at the scale of the
-  screen: sharp at every density and under any scale.
+- **Formats**: PNG, JPEG, WebP, and **SVG**, which is drawn at the scale of the screen: sharp at every density and under any
+  scale.
 - **Size**: its implicit size is the size of the image (its pixels, or the units of an SVG); `fillMode` says how it fills
   the item:
 
