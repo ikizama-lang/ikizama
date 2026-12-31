@@ -134,6 +134,8 @@ language, ordered by topic. The programs of the 0.1 that must change are under "
 - An application of the GUI that ended with an animation paused could crash at its exit.
 - On Windows the editors kept showing the errors of a file after the module it imports had been corrected but not saved.
 - Rotated or scaled text in the GUI could have dark pixels at the edges of its glyphs.
+- Two `ikizama-build` on the same project at the same time (the editor's and one in a terminal) could compile again what was up
+  to date.
 - The GUI reads only the images of the formats it documents (PNG, JPEG, WebP, SVG): the decoders of the other formats of its
   library, less safe with a damaged file, are no longer reached.
 - An application of the GUI none of whose windows could be opened ran for ever with nothing on the screen; it ends with the
