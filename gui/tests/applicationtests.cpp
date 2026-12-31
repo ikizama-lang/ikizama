@@ -830,18 +830,23 @@ TEST_F(WindowedTests, TextFieldUsesTheClipboardAndTheInputMethod)
         return text + "|" + composition;
     };
     std::shared_ptr<TextEdit> field;
-    START_OR_SKIP([&](VmThread& thread, const FrameTime&) {
-        if (!field) {
-            field = std::make_shared<TextEdit>();
-            field->setWidth(60);
-            thread.scene(1)->root().appendChild(field);
-            field->forceActiveFocus();
-        }
+    // The first character that the embedded font has not reads all the fonts of the system, which may take seconds.
+    ApplicationOptions options;
+    options.fonts.systemFonts = false;
+    START_OR_SKIP(
+        [&](VmThread& thread, const FrameTime&) {
+            if (!field) {
+                field = std::make_shared<TextEdit>();
+                field->setWidth(60);
+                thread.scene(1)->root().appendChild(field);
+                field->forceActiveFocus();
+            }
 
-        const std::lock_guard lock(mutex);
-        text = field->text();
-        composition = field->composition();
-    })
+            const std::lock_guard lock(mutex);
+            text = field->text();
+            composition = field->composition();
+        },
+        std::move(options))
     ASSERT_TRUE(runUntilDrawn(1));
     // What the user composes is shown by the field, the candidates by the system.
     EXPECT_STREQ(SDL_GetHint(SDL_HINT_IME_IMPLEMENTED_UI), "composition");
@@ -866,7 +871,7 @@ TEST_F(WindowedTests, TextFieldUsesTheClipboardAndTheInputMethod)
         send(event);
     };
     const auto waitFor = [&](const std::string& expected) {
-        for (int turn = 0; turn < 200 && shown() != expected; ++turn) {
+        for (int turn = 0; turn < 1000 && shown() != expected; ++turn) {
             run(std::chrono::milliseconds(10));
         }
 

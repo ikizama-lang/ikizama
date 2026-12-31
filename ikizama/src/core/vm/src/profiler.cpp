@@ -141,6 +141,7 @@ Profiler::Profiler(const ProfileOptions& options, std::atomic<bool>& due, Heap& 
 
     if (samplesTime()) {
         m_thread = std::thread([this, interval] { watch(interval); });
+        common::platform::wakePromptly(m_thread);
     }
 }
 
@@ -199,7 +200,6 @@ Profile Profiler::take()
 
 void Profiler::watch(std::chrono::microseconds interval)
 {
-    common::platform::wakePromptly();
     std::unique_lock lock(m_mutex);
     auto next = Clock::now() + interval;
 

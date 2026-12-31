@@ -120,10 +120,10 @@ bool stackNearlyExhausted()
     return here >= bounds.low && here < bounds.high && here - bounds.low < STACK_RESERVE;
 }
 
-void wakePromptly() noexcept
+void wakePromptly([[maybe_unused]] std::thread& thread) noexcept
 {
 #ifdef _WIN32
-    SetThreadPriority(GetCurrentThread(), THREAD_PRIORITY_HIGHEST);
+    SetThreadPriority(thread.native_handle(), THREAD_PRIORITY_HIGHEST);
 #endif
 }
 

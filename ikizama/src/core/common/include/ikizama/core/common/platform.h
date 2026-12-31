@@ -15,6 +15,7 @@
 #include <optional>
 #include <string>
 #include <system_error>
+#include <thread>
 #include <utility>
 #include <vector>
 
@@ -53,8 +54,9 @@ inline void storeWords(void* target, std::uint64_t low, std::uint64_t high)
 [[nodiscard]] bool stackNearlyExhausted();
 
 // For a thread that only waits and then does something short at its time (the samples of the profiler): it runs as soon as
-// it wakes. On Windows, with every processor busy, it would wait for the end of a turn of another thread (15 ms).
-void wakePromptly() noexcept;
+// it wakes. On Windows, with every processor busy, it would wait for the end of a turn of another thread (15 ms, 180 on a
+// server). Called by who starts it: its first turn would wait too.
+void wakePromptly(std::thread& thread) noexcept;
 // wake.wait_until(), as precise as an interval of less than a millisecond needs: Windows wakes a thread that waits on a
 // condition variable at the next tick of its clock, up to 16 ms later. The result is the one of ended().
 bool waitUntil(std::unique_lock<std::mutex>& lock,
