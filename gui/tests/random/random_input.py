@@ -49,6 +49,9 @@ KEYS = ["Tab", "Shift+Tab", "Return", "Space", "Escape", "Up", "Down", "Left", "
         "Ctrl+F", "a", "1", "F2"]
 TEXTS = ["a", "12", "-3.5", "è😀", "", " ", "0", "99999999999999999999", "many words in a line", "שלום", "\\n", "e\u0301"]
 # Told by the runtime about the program or about the library: no example has any of them.
+# Kakeibo makes its sample a part at a time, each of so many milliseconds on the clock of the computer: how far it is after
+# a command is not the same every time.
+LOADING = "Making a sample ledger"
 PROBLEM = re.compile(r"error\[|warning\[|internal error|U0\d\d\d", re.I)
 
 
@@ -145,7 +148,12 @@ def run(runner, name, seed, count, given=None):
         if PROBLEM.search(told) or "internal" in str(answer.get("error")):
             problem = f"`{text}`: {json.dumps(answer, ensure_ascii=False)[:1500]}"
             break
-        items = references(session.ask("tree"))
+        tree = session.ask("tree")
+        if LOADING in json.dumps(tree):
+            # Until it has finished: from there on the state is the same again.
+            session.ask(f'wait progressbar "{LOADING}" --state gone --timeout 60000')
+            tree = session.ask("tree")
+        items = references(tree)
 
     code, errors = session.end()
     if problem is None and code != 0:
@@ -160,7 +168,7 @@ def check(runner, name, seed, count, keep):
     if problem is None and seed % 2 == 1:
         again = run(runner, name, seed, count, commands)[1]
         for i, (one, two) in enumerate(zip(answers, again)):
-            if one != two:
+            if one != two and LOADING not in json.dumps([one, two]):
                 problem = (f"`{commands[i - 1]}` gives another answer the second time:\n"
                            f"{json.dumps(one, ensure_ascii=False)[:800]}\n{json.dumps(two, ensure_ascii=False)[:800]}")
                 break

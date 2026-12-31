@@ -89,12 +89,19 @@ add_test(NAME gui_guitests COMMAND guitests)
 set_tests_properties(gui_guitests PROPERTIES LABELS gui)
 # U12: the tests of the applications of apps/, run by `ikizama-gui test` (docs/testing.md); their snapshots are next to them
 # (IKIZAMA_BLESS=1 writes them), also with a step of the GC after every allocation.
-add_test(NAME gui_app_tests COMMAND gui-runner test apps WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR})
-add_test(NAME gui_app_tests_gcstress COMMAND gui-runner test --no-gpu apps WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR})
+# The limit of each test, in seconds of real time, is for a loop that never ends: far from what a slow computer needs.
+set(_TEST_SECONDS 300)
+if (IKIZAMA_ENABLE_SANITIZERS)
+    set(_TEST_SECONDS 900)
+endif()
+add_test(NAME gui_app_tests COMMAND gui-runner test --timeout ${_TEST_SECONDS} apps
+         WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR})
+add_test(NAME gui_app_tests_gcstress COMMAND gui-runner test --timeout ${_TEST_SECONDS} --no-gpu apps
+         WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR})
 # One after the other: a failure writes its files in the same folder.
 set_tests_properties(gui_app_tests gui_app_tests_gcstress PROPERTIES LABELS gui RESOURCE_LOCK gui_app_tests
     # Minutes in a Debug build: more than the limit of the presets on a computer that does something else too.
-    TIMEOUT 900)
+    TIMEOUT 3600)
 set_tests_properties(gui_app_tests_gcstress PROPERTIES ENVIRONMENT "IKIZAMA_GC_STRESS=1")
 # T91: random input to the examples (random/random_input.py); skipped without Python.
 find_package(Python3 COMPONENTS Interpreter QUIET)

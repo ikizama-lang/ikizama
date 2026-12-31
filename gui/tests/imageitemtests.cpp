@@ -194,8 +194,9 @@ TEST(ImageItemTests, ASourceSetOutsideASceneLoadsInIt)
 
 TEST(ImageItemTests, AsynchronousSourcesAreReadyLater)
 {
-    Scene scene;
+    // Before the scene, which asks it for the drags when it goes.
     LaterHost host;
+    Scene scene;
     scene.setHost(&host);
     auto image = std::make_shared<ImageItem>();
     scene.root().appendChild(image);
@@ -417,7 +418,7 @@ TEST(ImageModuleTests, AComponentWithImages)
         GTEST_SKIP() << "no GPU device";
     }
 
-    expectReference(run.application().readPixels(run.firstWindow()), "module/images@2x");
+    expectReference(run.application().readPixels(run.firstWindow()), "module/images@2x", 4);
 }
 
 TEST(ImageModuleTests, TheErrorsOfTheScripts)

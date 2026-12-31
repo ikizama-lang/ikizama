@@ -51,6 +51,8 @@ extern "C" int LLVMFuzzerTestOneInput(const std::uint8_t* data, std::size_t size
     machine.setStepLimit(10000);
     machine.setMaxCallDepth(200);
     machine.setMemoryLimit(16 * 1024 * 1024);
+    // The time is virtual: a changed duration would make `time::sleep` wait for real.
+    machine.setDeterministic(common::DeterministicOptions{});
 
     try {
         std::ignore = machine.interpret(program.script);
