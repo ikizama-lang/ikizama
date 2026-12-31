@@ -197,7 +197,7 @@ fun light() : int {
 
 fun heavy() : int {
     var total = 0;
-    for (var i = 0; i < 400000; i += 1) {
+    for (var i = 0; i < 1500000; i += 1) {
         total += leaf(i);
     }
     return total;
@@ -238,7 +238,7 @@ TEST(ProfileTests, theTimeOfARecursionIsCountedOnce)
     }
     return fib(n - 1) + fib(n - 2);
 }
-fib(27);
+fib(30);
 )");
     check(p);
     EXPECT_GT(p.total("fib"), 0.8) << p.text();
@@ -250,21 +250,25 @@ fib(27);
 // The stack kept is not the whole one, and says it.
 TEST(ProfileTests, aVeryDeepRecursion)
 {
-    const std::string source = R"(fun down(n : int) : int {
+    const auto source = [](int times) {
+        return R"(fun down(n : int) : int {
     if (n == 0) {
         return 0;
     }
     return 1 + down(n - 1);
 }
 fun again() {
-    for (var i = 0; i < 100; i += 1) {
+    for (var i = 0; i < )" +
+               std::to_string(times) + R"(; i += 1) {
         down(5000);
     }
 }
 again();
 )";
+    };
     // A sample of so deep a stack takes more than the interval of the other tests in a build with the sanitizers.
-    const auto p = run(source, ProfileOptions{1ms, false});
+    // Long enough for the first sample, which a busy computer gives late, to be a small part of the run.
+    const auto p = run(source(800), ProfileOptions{1ms, false});
     check(p);
     EXPECT_GT(p.total("down"), 0.7) << p.text();
     EXPECT_NE(p.function("(...)"), nullptr) << p.text();
@@ -275,7 +279,7 @@ again();
         ASSERT_LE(depth.back(), 260u);
     }
 
-    const auto exact = run(source, everyCall());
+    const auto exact = run(source(100), everyCall());
     check(exact);
     EXPECT_EQ(exact.calls("down"), 100u * 5001u);
     EXPECT_LT(exact.profile.nodes.size(), 1000u);
@@ -389,7 +393,7 @@ TEST(ProfileTests, generators)
 }
 fun sum() : int {
     var total = 0;
-    for (x in numbers(200000)) {
+    for (x in numbers(600000)) {
         total += x;
     }
     return total;
@@ -404,8 +408,8 @@ sum();
     const auto exact = run(source, everyCall());
     check(exact);
     // Each time it goes on, up to its end.
-    EXPECT_GE(exact.calls("numbers"), 200000u);
-    EXPECT_LE(exact.calls("numbers"), 200002u);
+    EXPECT_GE(exact.calls("numbers"), 600000u);
+    EXPECT_LE(exact.calls("numbers"), 600002u);
 }
 
 TEST(ProfileTests, everyCallIsCounted)
