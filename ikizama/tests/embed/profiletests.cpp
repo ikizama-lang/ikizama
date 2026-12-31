@@ -327,8 +327,8 @@ TEST(ProfileTests, theGarbageCollector)
     const auto p = run(R"(class Node { var next : Node | none; fun init(next : Node | none) { this.next = next; } }
 fun make() {
     var last : Node | none = none;
-    for (var i = 0; i < 300000; i += 1) {
-        last = Node(if (i % 1000 == 0) none else last);
+    for (var i = 0; i < 3000000; i += 1) {
+        last = Node(if (i % 100000 == 0) none else last);
     }
 }
 make();
