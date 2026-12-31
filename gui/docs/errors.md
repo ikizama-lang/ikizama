@@ -119,7 +119,7 @@ reason goes to the log of the application (a warning, once per source).
 ### U0009 — an image that cannot be loaded
 
 The file of a `ui::Image` or of a `ui::Icon` does not exist, cannot be read, or is not an image that the library reads
-(PNG, JPEG, WebP, SVG, and the other formats of SDL3_image). A relative path is relative to the folder of the program
+(PNG, JPEG, WebP, SVG). A relative path is relative to the folder of the program
 ([images.md](images.md#where-the-files-are)).
 
 ```text
