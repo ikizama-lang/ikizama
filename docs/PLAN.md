@@ -142,6 +142,8 @@
 | T91 | Test campaign: edge cases and bugs (coverage, properties, comparison between runs, fuzz) | 13 | T82, T84, T86, T87, T88, T93, T94 | [x] |
 | T92 | Structure of the code: shorter files, separate responsibilities, limit checked by the CI | 13 | T91 | [x] |
 | T95 | The plans in English and the publication on the public repository | 5 | T59 | [x] |
+| T96 | The `.ikb` files of a platform run on all the others (CI)          | 13   | T59          | [ ] [#22](https://github.com/ikizama-lang/ikizama/issues/22) |
+| T97 | The complete tests also on Linux ARM64 and macOS x64 (CI)          | 13   | T59          | [ ] [#23](https://github.com/ikizama-lang/ikizama/issues/23) |
 | T93 | Profiler of the time: call tree, lines, natives (`--profile`, VS Code) | 12 | T85, T53, T54 | [x] |
 | T94 | Profiler of the memory: allocations per line, memory over time, garbage collector (VS Code) | 12 | T93, T47 | [x] |
 | T59 | Release 0.9 (it was to be the 1.0): documentation, compatibility, versions, CI            | 13   | see "Version 1.0" | [x] |
@@ -4378,6 +4380,54 @@ English. From this day on the new entries of the plans are written in English.
 
 ---
 
+### T96 — The `.ikb` files of a platform run on all the others
+
+**Goal.** Asked by the user on 01/01/2027: a program compiled on Linux gives the same results on Windows, macOS and Linux ARM64. The
+documentation promises it (`guide.md`, `bytecode-format.md`), but today only the four programs of `tests/programs/bytecode`
+prove it: their `.ikb` is written once, and the compiler of each platform must give the same bytes. Every other program is compiled
+and run on the same machine.
+
+**Steps.**
+1. A script in `tools/` (Python, no dependency) with two commands. `make`: compiles with `ikizamac` all the programs of `ikizama/tests/programs`
+   that compile, runs them with `ikizama` and keeps in a folder the `.ikb` (and the `.ikl` of the libraries), the output, the errors and
+   the exit code. `run`: runs the same files with the `ikizama` of another platform and compares. What depends on the system
+   (paths, time, environment) is written in a list of exceptions with the reason, or runs with `--deterministic`.
+2. The programs that need the natives of the tests (`components/`, `foreign/`) do not run with the plain `ikizama`: counted and
+   said, not skipped in silence. Those of the GUI are replaced by the examples of `gui/examples`, compiled on Linux and run with
+   `ikizama-gui --headless --dump-tree`: the same tree on every platform.
+3. CI: the job of the package linux-x64 makes the folder with the tools of its archive; a job per platform (win32-x64, darwin-arm64,
+   darwin-x64, linux-arm64) takes the archive of its platform and the folder, builds nothing and runs them. So what is tried is what
+   the users download.
+4. The opposite direction without running everything twice: each platform compiles the same programs, and its `.ikb` files must have
+   the same bytes as those of Linux; a difference is a bug, or is written in `bytecode-format.md`.
+
+**Tests.** The script fails when an output is changed by hand in the folder; the new jobs are among the required checks of `main`.
+
+**Commit.** `T96: the bytecode of a platform runs on the others`
+
+---
+
+### T97 — The complete tests also on Linux ARM64 and macOS x64
+
+**Goal.** Asked by the user on 01/01/2027: for these two platforms we publish packages, but the CI only tries them (the versions, an example,
+the gallery without a screen, a project). The complete tests run on Windows x64, Linux x64 and macOS ARM64 only.
+
+**Steps.**
+1. In the matrix `build` of `ci.yml`: Linux ARM64 (`ubuntu-24.04-arm`, GCC) and macOS x64 (`macos-15-intel`), with the caches of vcpkg
+   that the packages already have. One configuration each: Debug, which has the assertions, if the time allows it.
+2. In the matrix `gui` the same two. The reference images are drawn by lavapipe on x64: on ARM64 measure the differences before
+   deciding (the same images with their tolerance, or a tolerance of their own); on macOS the tests of the pixels are skipped, because
+   the machines of the CI have no GPU device.
+3. What fails is corrected, not skipped; what was found goes in the notes. The sanitizers on ARM64 only if step 1 finds errors of memory.
+4. The time of the whole CI measured before and after (today about an hour; the machines with macOS are few and can wait).
+
+**Tests.** The two platforms green, with the same number of tests as the others, or the difference explained; then among the required checks of
+`main`.
+
+**Commit.** `T97: the complete tests on Linux ARM64 and macOS x64`
+
+---
+
 ### T60 — Widget graphics library (after the 0.1)
 
 Request of the user of 28/11/2026, designed with the user on 30/11/2026 and 01/12/2026: a library to write
@@ -8092,3 +8142,6 @@ tasks **U01–U36**, is in [GUI-PLAN.md](GUI-PLAN.md). This task becomes `[x]` w
   checked before publishing it: checksums, attestations, the files of every archive, the one of Linux x64 run from an empty folder.
   The archive of Linux ARM64 has no AccessKit, so no screen readers there (now written in `gui/docs/accessibility.md`).
   - **The open tasks are issues** (request of the user): #6–#20, with the labels `language`, `gui` and `idea`; the numbers are in the tables.
+- 01/01/2027 (plan): added **T96** and **T97** (request of the user), the **next tasks**: what the CI does not prove today about the other platforms.
+  Left out of them: the GUI used by a person on a real Windows and a real Mac (windows, GPU, input methods, notifications, screen readers),
+  for which the machines are needed; on macOS the CI draws nothing, since its machines have no GPU device.
