@@ -261,7 +261,10 @@ jobs:
           "$bin/ikizama-dev" run "$doc/ikizama/examples/basics.iki"
           # The compiler finds the declarations of ui and the controls of the archive; the runner opens the window.
           "$bin/ikizama-dev" check "$doc/gui/examples/gallery.ikui"
-          "$bin/ikizama-gui" --headless --frames 10 "$doc/gui/examples/gallery.ikui"
+          # Without an error: an image that cannot be read does not end the program (T96).
+          "$bin/ikizama-gui" --headless --frames 10 "$doc/gui/examples/gallery.ikui" 2> errors.txt
+          cat errors.txt
+          test ! -s errors.txt
           "$bin/ikizama-build" init hello
           cd hello
           "$bin/ikizama-build" test
@@ -280,6 +283,15 @@ jobs:
           cd ../packaged
           cmake -E tar xf ../hello/build/package/hello-*
           hello-*/hello
+
+      # How the libraries were compiled, when they were not taken from the cache.
+      - name: Upload the logs of vcpkg
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: vcpkg-logs-${{ matrix.platform }}
+          path: out/build/*/_deps/vcpkg-src/buildtrees/*/*.log
+          if-no-files-found: ignore
 
       - name: Upload the archive of the tools
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
