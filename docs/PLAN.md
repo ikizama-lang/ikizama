@@ -142,7 +142,7 @@
 | T91 | Test campaign: edge cases and bugs (coverage, properties, comparison between runs, fuzz) | 13 | T82, T84, T86, T87, T88, T93, T94 | [x] |
 | T92 | Structure of the code: shorter files, separate responsibilities, limit checked by the CI | 13 | T91 | [x] |
 | T95 | The plans in English and the publication on the public repository | 5 | T59 | [x] |
-| T96 | The `.ikb` files of a platform run on all the others (CI)          | 13   | T59          | [ ] [#22](https://github.com/ikizama-lang/ikizama/issues/22) |
+| T96 | The `.ikb` files of a platform run on all the others (CI)          | 13   | T59          | [x] [#22](https://github.com/ikizama-lang/ikizama/issues/22) |
 | T97 | The complete tests also on Linux ARM64 and macOS x64 (CI)          | 13   | T59          | [ ] [#23](https://github.com/ikizama-lang/ikizama/issues/23) |
 | T93 | Profiler of the time: call tree, lines, natives (`--profile`, VS Code) | 12 | T85, T53, T54 | [x] |
 | T94 | Profiler of the memory: allocations per line, memory over time, garbage collector (VS Code) | 12 | T93, T47 | [x] |
@@ -8145,3 +8145,18 @@ tasks **U01–U36**, is in [GUI-PLAN.md](GUI-PLAN.md). This task becomes `[x]` w
 - 01/01/2027 (plan): added **T96** and **T97** (request of the user), the **next tasks**: what the CI does not prove today about the other platforms.
   Left out of them: the GUI used by a person on a real Windows and a real Mac (windows, GPU, input methods, notifications, screen readers),
   for which the machines are needed; on macOS the CI draws nothing, since its machines have no GPU device.
+- 01/01/2027 (T96, done): `tools/crossplatform.py` and the job `bytecode` of the CI. 812 programs of the tests, of the examples and of the GUI are
+  compiled on linux-x64; the 438 that compile (18 of the GUI) run on Windows, macOS (ARM64, x64) and Linux ARM64 with the same output, and every
+  platform compiles the same bytes and writes the same diagnostics. Everything runs with the tools of the archives, in a few minutes for each job.
+  - **Not as the steps said**: `foreign/` needs no natives (its programs have errors on purpose: their diagnostics are compared); 45 programs are left
+    out, those of `components/` and the example in C++ of the GUI. 63 programs print nothing: only their exit code is compared. The list of the
+    exceptions is empty. A third command, `self-test`, is the test of the script.
+  - **What it found**: (1) the sign of a computed NaN was in the constants of the `.ikb`, and depends on the processor: `Chunk::writeConstant()`
+    keeps one NaN; (2) `controls.ikl` had the absolute path of `theme.ikui`: the main file of a library is now its file name; (3) a message with a
+    `/` at the end of a folder on Linux and macOS, not on Windows: `programDirectory()`; (4) **on macOS x64 no JPEG was ever loaded, in the 0.9.0
+    too**: SDL_image was compiled with the `jpeglib.h` of Homebrew and linked to the libjpeg of vcpkg.
+  - **For who builds on a Mac with an Intel processor**: `cmake/triplets/x64-osx.cmake`. Ignoring `/usr/local` in CMake was not enough, `-I`
+    instead of `-isystem` was (`CMAKE_NO_SYSTEM_FROM_IMPORTED`).
+  - **The job of the packages** wrote that error six times and was green: now it fails if the gallery writes anything on stderr.
+  - Kakeibo reads its ledger in parts as long as the real clock says: its tree is compared after 600 frames, not 30.
+- 01/01/2027 (**0.9.1**, decided by the user): a release for the JPEG of macOS x64, with the other corrections of T96.

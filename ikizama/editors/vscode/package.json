@@ -2,7 +2,7 @@
   "name": "ikizama",
   "displayName": "Ikizama",
   "description": "Ikizama language support: completion, hover, go to definition, diagnostics while typing (language server), formatting, a debugger, the Test panel, syntax highlighting, snippets, run and compile commands, the preview of the components, a visual editor of the components",
-  "version": "0.9.0",
+  "version": "0.9.1",
   "publisher": "ikizama",
   "license": "Apache-2.0",
   "repository": {

@@ -4,7 +4,9 @@ The versions of Ikizama: the language, its standard library, the tools, the embe
 formats and the GUI library. The version is written once, in `project(VERSION)` of [CMakeLists.txt](CMakeLists.txt); the tools show it
 with `--version`, the CMake package `ikizama` and the VS Code extension carry the same number.
 
-## Unreleased
+## 0.9.1 — 2027-01-01
+
+Corrections. The files of the 0.9.0 (`.ikb`, `.ikl`) still run.
 
 ### GUI
 

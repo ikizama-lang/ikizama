@@ -166,7 +166,7 @@ the dependencies in the package) and install it:
 
 ```
 cmake -P ikizama/editors/vscode/make-vsix.cmake   # writes ikizama-<version>.vsix in the current directory
-code --install-extension ikizama-0.9.0.vsix
+code --install-extension ikizama-0.9.1.vsix
 ```
 
 A package for a platform takes the `ikizama-dev` of a Release build of it (stripped), the shared libraries it needs (the

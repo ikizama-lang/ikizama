@@ -11,7 +11,7 @@ endif()
 # The version of Ikizama (T81): the only place where it is written. It becomes IKIZAMA_VERSION (common/version.h, generated
 # from src/core/common/version.h.in), the version of the CMake package and of the tools; the VS Code extension
 # (editors/vscode/package.json) must have the same one, checked by the CTest editors_vscode.
-project(ikizama VERSION 0.9.0 LANGUAGES CXX)
+project(ikizama VERSION 0.9.1 LANGUAGES CXX)
 
 # Headers generated at configure time, installed with the others (cmake/Install.cmake).
 set(IKIZAMA_GENERATED_INCLUDE ${CMAKE_CURRENT_BINARY_DIR}/generated/include)
