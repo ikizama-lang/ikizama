@@ -54,7 +54,7 @@ This is the map. **How an area is made, and what a change of it must not forget,
 
 ## Rules for every task
 
-- **The version is 0.9.0**, one number for the language and the GUI (`project(VERSION)` of `ikizama/CMakeLists.txt`); an incompatible
+- **The version is 0.9.1**, one number for the language and the GUI (`project(VERSION)` of `ikizama/CMakeLists.txt`); an incompatible
   change is still possible, written under "Incompatible" in the changelog, and only for a good reason.
 - **From the 1.0 on nothing that `ikizama/docs/compatibility.md` promises changes** in a 1.x: a program, a signature, a command, an
   option or a JSON output is added, never changed nor removed (what has to go is `#[deprecated]` first). What the users see

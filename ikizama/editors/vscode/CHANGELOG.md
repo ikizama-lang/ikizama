@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.9.1
+
+- The tools of Ikizama 0.9.1. On macOS with an Intel processor the applications and the preview show the JPEG images.
+
 ## 0.9.0
 
 With the 0.9 of Ikizama, its first public version.
