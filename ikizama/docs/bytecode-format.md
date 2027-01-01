@@ -551,3 +551,6 @@ The error names the function and its offset is the position of the instruction i
 - Reference files: `tests/programs/bytecode/*.ikb`, checked in. On every platform the compiler must produce
   exactly these bytes and the VM must run them; regenerate them with `IKIZAMA_BLESS=1` when the compiler output or
   `IKIZAMA_VERSION` changes.
+- Between the platforms: the CI compiles the programs of `tests/programs`, the examples and those of the GUI on Linux x64,
+  runs these files on Windows, macOS and Linux ARM64, and checks that the compiler there writes the same bytes
+  (`tools/crossplatform.py`).

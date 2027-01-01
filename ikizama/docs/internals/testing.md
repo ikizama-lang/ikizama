@@ -20,6 +20,18 @@ forget. The tasks (`Txx`, `Uxx`) are those of the plans in `docs/`.
   `tests/programs/bytecode` holds reference `.ikb` files. Programs with modules (T26): one folder per case in
   `tests/programs/modules/`, `main.iki` with the expectations, the other files are its modules.
 
+## The bytecode of a platform on the others
+
+- `tools/crossplatform.py` (T96), in the CI with the tools of the packages: `make` on linux-x64 compiles and runs the programs of
+  `tests/programs`, the examples and those of `gui/examples`, and keeps the files and what they wrote; `run`, in the job `bytecode`
+  of the other platforms, runs the same files and compiles the same sources, which must give the same bytes and diagnostics;
+  `self-test` changes three results by hand and looks for them. A new program of `tests/programs` is in it without doing
+  anything; what it prints must not depend on the system, or it goes in `EXCEPTIONS` with the reason.
+- A program of the GUI is compared by its tree after 30 frames: one that measures the real clock (Kakeibo reads its ledger in
+  parts) needs enough frames to have finished, in `MORE_FRAMES`.
+- To try it here: `python3 tools/crossplatform.py make --tools <archive>/bin <folder>`, then `run`. It needs the layout of an archive
+  of the tools (`lib/ikizama`, `share/ikizama` beside `bin`), not that of a build.
+
 ## The documentation
 
 - `docs/ai-reference.md` — T68: the language for the AI assistants, in a few pages, embedded in the tools
