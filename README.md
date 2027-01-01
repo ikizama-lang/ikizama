@@ -14,7 +14,7 @@ open source alternative to Qt, Slint and the other toolkits, developed with AI a
 > module `ui`, the controls and the `.ikui` files can change more. All of it is young: there are bugs, and it is developed and tried mostly on Linux, while Windows and
 > macOS are built by the CI but little used so far. Try it, break it, tell us what is missing.
 
-![Kakeibo, a household ledger written entirely in Ikizama](gui/tests/apps/kakeibo.snapshots/overview_light.png)
+![Kakeibo, a household ledger written entirely in Ikizama: a month chosen in a chart, the trends, a search in all the years, the dark theme](docs/images/kakeibo.gif)
 
 *[Kakeibo](gui/examples/kakeibo/), the showcase: more than 100,000 entries, charts, search, undo, files. It is written
 entirely in Ikizama, with no C++.*
