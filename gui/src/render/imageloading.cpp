@@ -92,6 +92,27 @@ bool looksLikeSvg(std::string_view bytes, std::string_view name)
     return first != bytes.end() && *first == '<';
 }
 
+// Only the formats of the documentation, each with its decoder. IMG_Load_IO() would try all those of SDL3_image, many of
+// them old and rare (XCF, LBM, ANI, ...), where most of its memory errors with damaged files were found: an image can come
+// from anybody.
+SDL_Surface* loadRaster(SDL_IOStream* stream)
+{
+    if (IMG_isPNG(stream)) {
+        return IMG_LoadPNG_IO(stream);
+    }
+
+    if (IMG_isJPG(stream)) {
+        return IMG_LoadJPG_IO(stream);
+    }
+
+    if (IMG_isWEBP(stream)) {
+        return IMG_LoadWEBP_IO(stream);
+    }
+
+    SDL_SetError("the formats are PNG, JPEG, WebP and SVG");
+    return nullptr;
+}
+
 ImageResult decodeRaster(std::string_view bytes, std::string_view name)
 {
     SDL_IOStream* stream = SDL_IOFromConstMem(bytes.data(), bytes.size());
@@ -100,10 +121,12 @@ ImageResult decodeRaster(std::string_view bytes, std::string_view name)
         return {nullptr, std::string(name) + ": " + SDL_GetError()};
     }
 
-    SDL_Surface* decoded = IMG_Load_IO(stream, true);
+    SDL_Surface* decoded = loadRaster(stream);
+    std::string error = decoded == nullptr ? SDL_GetError() : "";
+    SDL_CloseIO(stream);
 
     if (decoded == nullptr) {
-        return {nullptr, std::string(name) + ": not an image that can be read (" + SDL_GetError() + ")"};
+        return {nullptr, std::string(name) + ": not an image that can be read (" + error + ")"};
     }
 
     SDL_Surface* rgba = SDL_ConvertSurface(decoded, SDL_PIXELFORMAT_RGBA32);

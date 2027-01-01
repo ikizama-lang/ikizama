@@ -15,6 +15,7 @@
 #include <exception>
 #include <fstream>
 #include <optional>
+#include <random>
 #include <set>
 #include <stdexcept>
 #include <system_error>
@@ -163,6 +164,9 @@ State readState(const fs::path& root)
     return state;
 }
 
+// Only when it changes, and never half written: another build of the same project (the editor's, one in a terminal) can
+// read it at any moment, and would compile everything again. A state that cannot be written has the same consequence and
+// no other.
 void writeState(const fs::path& root, const State& state)
 {
     auto targets = json::Value::makeObject();
@@ -187,10 +191,32 @@ void writeState(const fs::path& root, const State& state)
     const auto text =
         json::Value::makeObject(
             {{"version", STATE_VERSION}, {"targets", std::move(targets)}, {"packages", std::move(packages)}})
-            .dump();
-    std::ofstream out(statePath(root), std::ios::binary | std::ios::trunc);
-    out << text << "\n";
-    // A state that cannot be written only makes the next build compile everything.
+            .dump() +
+        "\n";
+    const auto path = statePath(root);
+
+    try {
+        if (driver::readTextFile(path) == text) {
+            return;
+        }
+    } catch (const std::runtime_error&) {
+        // There is none yet.
+    }
+
+    auto partial = path;
+    partial += ".partial-" + std::to_string(std::random_device{}());
+    std::ofstream out(partial, std::ios::binary | std::ios::trunc);
+    out << text;
+    out.close();
+    std::error_code error;
+
+    if (out) {
+        fs::rename(partial, path, error);
+    }
+
+    if (!out || error) {
+        fs::remove(partial, error);
+    }
 }
 
 // The modules read from the disk, with the fingerprint of the text that the compiler got.

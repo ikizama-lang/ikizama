@@ -15,6 +15,7 @@
 #include <filesystem>
 #include <fstream>
 #include <map>
+#include <set>
 #include <string>
 #include <vector>
 
@@ -285,6 +286,33 @@ TEST_F(ProjectTests, onlyWhatChangedIsCompiledAgain)
     write("build/ikizama-build.json", "{");
     EXPECT_EQ(build(), (Done{{"core", "built"}, {"text", "built"}, {"app", "built"}, {"alone", "built"}}));
     EXPECT_EQ(build(), nothing);
+}
+
+// Another build can read the state at any moment: it is not touched when nothing changes, and replaced whole when something does.
+TEST_F(ProjectTests, theStateIsNeverHalfWritten)
+{
+    writeChain();
+    build();
+    const auto state = root / "build/ikizama-build.json";
+    const auto before = fs::file_time_type::clock::now() - std::chrono::hours(1);
+    fs::last_write_time(state, before);
+    const auto written = fs::last_write_time(state);
+    build();
+    build({"app"});
+    EXPECT_EQ(fs::last_write_time(state), written);
+
+    write("alone.iki", "import io;\nio::println(2);\n");
+    EXPECT_EQ(build({"alone"}), (Done{{"alone", "built"}}));
+    EXPECT_NE(fs::last_write_time(state), written);
+    EXPECT_EQ(build(), (Done{{"core", "-"}, {"text", "-"}, {"app", "-"}, {"alone", "-"}}));
+
+    std::set<std::string> files;
+
+    for (const auto& entry : fs::directory_iterator(root / "build")) {
+        files.insert(entry.path().filename().string());
+    }
+
+    EXPECT_EQ(files, (std::set<std::string>{"bin", "ikizama-build.json", "lib"}));
 }
 
 TEST_F(ProjectTests, aFailureStopsOnlyTheTargetsThatNeedIt)

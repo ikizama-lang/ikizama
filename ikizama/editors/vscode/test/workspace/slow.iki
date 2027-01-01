@@ -9,5 +9,5 @@ fun busy(n : int) : int {
     return total;
 }
 
-io::println(busy(300000));
+io::println(busy(3000000));
 time::sleep(time::Duration::milliseconds(20));

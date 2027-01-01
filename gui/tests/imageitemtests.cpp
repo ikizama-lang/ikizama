@@ -161,6 +161,30 @@ TEST(ImageItemTests, FilesAreDecodedInEveryFormat)
     EXPECT_EQ(loadImageFile(imageFile("heart.png")).content.get(), loadImageFile(imageFile("heart.png")).content.get());
 }
 
+// The decoders of SDL3_image for the formats that are not in the documentation are never reached.
+TEST(ImageItemTests, OnlyTheDocumentedFormatsAreRead)
+{
+    using namespace std::string_view_literals;
+
+    // A correct bitmap of Windows, of a white pixel.
+    constexpr auto bitmap =
+        "BM\x3a\0\0\0\0\0\0\0\x36\0\0\0\x28\0\0\0\x01\0\0\0\x01\0\0\0\x01\0\x18\0\0\0\0\0"
+        "\x04\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\xff\xff\xff\0"sv;
+
+    for (const auto& [name, bytes] : {std::pair{"white.bmp", bitmap},
+                                      std::pair{"white.png", bitmap},
+                                      std::pair{"image.xcf", "gimp xcf file\0"sv},
+                                      std::pair{"cursor.ani", "RIFF\x04\0\0\0ACON"sv},
+                                      std::pair{"empty.png", ""sv}}) {
+        const auto result = decodeImage(bytes, name);
+        EXPECT_EQ(result.content, nullptr) << name;
+        EXPECT_NE(result.error.find("not an image that can be read"), std::string::npos) << result.error;
+    }
+
+    EXPECT_NE(decodeImage(bitmap, "white.bmp").error.find("the formats are PNG, JPEG, WebP and SVG"),
+              std::string::npos);
+}
+
 TEST(ImageItemTests, AFileThatCannotBeReadIsAnError)
 {
     Scene scene;
