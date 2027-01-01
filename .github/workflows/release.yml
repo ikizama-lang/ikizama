@@ -14,7 +14,7 @@ jobs:
     name: Version and changelog
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Check the tag, the version and the changelog
         run: python3 tools/releasenotes.py "$GITHUB_REF_NAME" > /dev/null
@@ -30,17 +30,17 @@ jobs:
     permissions:
       contents: write
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Download the archives of the tools
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           pattern: tools-*
           path: packages
           merge-multiple: true
 
       - name: Download the extensions of VS Code
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           pattern: vscode-*
           path: packages

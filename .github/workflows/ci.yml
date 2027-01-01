@@ -40,7 +40,7 @@ jobs:
           - { name: macOS Apple Clang Release, os: macos-15,     configure: macos-clang-release, preset: macos-clang-release,  cache: macos }
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Install build tools (Linux)
         if: runner.os == 'Linux'
@@ -58,7 +58,7 @@ jobs:
 
       - name: Restore vcpkg binary cache
         id: vcpkg
-        uses: actions/cache/restore@v4
+        uses: actions/cache/restore@v6
         with:
           path: .vcpkg-cache
           key: vcpkg-${{ matrix.cache }}-${{ hashFiles('vcpkg.json', 'vcpkg-configuration.json', 'ikizama/cmake/dependencies/vcpkg.cmake') }}
@@ -70,7 +70,7 @@ jobs:
       # Now, not at the end of the job: also a job that fails later, or is cancelled, has built the libraries.
       - name: Save vcpkg binary cache
         if: always() && steps.vcpkg.outputs.cache-hit != 'true'
-        uses: actions/cache/save@v4
+        uses: actions/cache/save@v6
         with:
           path: .vcpkg-cache
           key: ${{ steps.vcpkg.outputs.cache-primary-key }}
@@ -95,7 +95,7 @@ jobs:
       # (editors/vscode/test).
       - name: Set up Node.js (VS Code extension)
         if: matrix.preset == 'linux-gcc-release' || matrix.preset == 'windows-msvc-release' || matrix.preset == 'macos-clang-release'
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version: 22
           cache: npm
@@ -138,7 +138,7 @@ jobs:
 
       - name: Upload the coverage report
         if: matrix.preset == 'linux-clang-coverage'
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: coverage
           path: |
@@ -167,7 +167,7 @@ jobs:
           - { platform: darwin-x64,   os: macos-15-intel,   configure: macos-clang-release, preset: macos-clang-release,  triplet: x64-osx,     cache: macos-x64 }
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Install build tools (Linux)
         if: runner.os == 'Linux'
@@ -185,7 +185,7 @@ jobs:
 
       - name: Restore vcpkg binary cache
         id: vcpkg
-        uses: actions/cache/restore@v4
+        uses: actions/cache/restore@v6
         with:
           path: .vcpkg-cache
           key: vcpkg-${{ matrix.cache }}-${{ hashFiles('vcpkg.json', 'vcpkg-configuration.json', 'ikizama/cmake/dependencies/vcpkg.cmake') }}
@@ -197,7 +197,7 @@ jobs:
       # Now, not at the end of the job: also a job that fails later, or is cancelled, has built the libraries.
       - name: Save vcpkg binary cache
         if: always() && steps.vcpkg.outputs.cache-hit != 'true'
-        uses: actions/cache/save@v4
+        uses: actions/cache/save@v6
         with:
           path: .vcpkg-cache
           key: ${{ steps.vcpkg.outputs.cache-primary-key }}
@@ -206,7 +206,7 @@ jobs:
         run: cmake --build --preset ${{ matrix.preset }} --parallel
 
       - name: Set up Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version: 22
 
@@ -247,7 +247,7 @@ jobs:
           done
 
       - name: Upload the archive of the tools
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: tools-${{ matrix.platform }}
           path: out/packages/ikizama-*
@@ -273,7 +273,7 @@ jobs:
                 -DOUTPUT="$PWD/out/ikizama-${{ matrix.platform }}.vsix" -P ikizama/editors/vscode/make-vsix.cmake
 
       - name: Upload the extension of VS Code
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: vscode-${{ matrix.platform }}
           path: out/ikizama-${{ matrix.platform }}.vsix
@@ -283,7 +283,7 @@ jobs:
     name: Ubuntu Clang Fuzzers
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Install build tools
         run: |
@@ -295,7 +295,7 @@ jobs:
 
       - name: Restore vcpkg binary cache
         id: vcpkg
-        uses: actions/cache/restore@v4
+        uses: actions/cache/restore@v6
         with:
           path: .vcpkg-cache
           key: vcpkg-linux-${{ hashFiles('vcpkg.json', 'vcpkg-configuration.json', 'ikizama/cmake/dependencies/vcpkg.cmake') }}
@@ -307,7 +307,7 @@ jobs:
       # Now, not at the end of the job: also a job that fails later, or is cancelled, has built the libraries.
       - name: Save vcpkg binary cache
         if: always() && steps.vcpkg.outputs.cache-hit != 'true'
-        uses: actions/cache/save@v4
+        uses: actions/cache/save@v6
         with:
           path: .vcpkg-cache
           key: ${{ steps.vcpkg.outputs.cache-primary-key }}
@@ -335,7 +335,7 @@ jobs:
 
       - name: Upload the failing inputs
         if: failure()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: fuzz-crashes
           path: out/build/linux-clang-fuzz/ikizama/tests/fuzz/crashes
@@ -356,7 +356,7 @@ jobs:
           - { name: Ubuntu Clang ASan+UBSan, os: ubuntu-24.04, configure: linux-clang-asan,  preset: linux-clang-asan,   cache: linux }
           - { name: macOS Apple Clang Debug, os: macos-15,     configure: macos-clang-debug, preset: macos-clang-debug,  cache: macos }
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       # U04: the fonts (the embedded Inter, the fonts of the tests) are in Git LFS; its objects
       # are kept in the cache of the actions (the free bandwidth of LFS is small): downloaded only when they change.
@@ -365,7 +365,7 @@ jobs:
         run: git lfs ls-files --long | cut -d ' ' -f1 | sort > .lfs-objects
 
       - name: Restore the LFS objects
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: .git/lfs
           key: lfs-${{ hashFiles('.lfs-objects') }}
@@ -396,7 +396,7 @@ jobs:
 
       - name: Restore vcpkg binary cache
         id: vcpkg
-        uses: actions/cache/restore@v4
+        uses: actions/cache/restore@v6
         with:
           path: .vcpkg-cache
           key: vcpkg-gui-${{ matrix.shaders && 'shaders-' || '' }}${{ matrix.cache }}-${{ hashFiles('vcpkg.json', 'vcpkg-configuration.json', 'ikizama/cmake/dependencies/vcpkg.cmake') }}
@@ -411,7 +411,7 @@ jobs:
       # Now, not at the end of the job: also a job that fails later, or is cancelled, has built the libraries.
       - name: Save vcpkg binary cache
         if: always() && steps.vcpkg.outputs.cache-hit != 'true'
-        uses: actions/cache/save@v4
+        uses: actions/cache/save@v6
         with:
           path: .vcpkg-cache
           key: ${{ steps.vcpkg.outputs.cache-primary-key }}
@@ -425,7 +425,7 @@ jobs:
       # The images that differ from their references: what this system drew.
       - name: Upload the images that differ
         if: failure()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: gui-images-${{ matrix.preset }}
           path: out/build/*/gui/tests/output/*.actual.png
@@ -442,7 +442,7 @@ jobs:
     name: clang-format
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Install clang-format (pinned to the version used locally)
         run: pipx install clang-format==19.1.5
