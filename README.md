@@ -126,10 +126,12 @@ What the project is meant to offer at its 1.0. Much of it already works.
 | **Accessible**: screen readers through AccessKit, checks of names, contrast and keyboard order | works | |
 | **Open to C++**: [embed the language](ikizama/docs/embedding.md) or [write the interface of a C++ application](gui/docs/embedding.md) | works | a stable API |
 | **Simple to distribute** | [projects](ikizama/docs/projects.md) with dependencies, programs in one executable file; the applications with windows need the runner `ikizama-gui` | standalone applications for Windows, macOS and Linux |
+| **On devices too**: panels, kiosks and instruments with a screen that run Linux | not yet: no board has been tried | [embedded Linux](docs/GUI-PLAN.md#u38--embedded-linux-devices-with-a-screen), full screen without a desktop, tried and measured on a real board |
 | **Stable**: a program written for 1.0 keeps working in every 1.x | not yet; [what will be promised](ikizama/docs/compatibility.md) for the language is written | promised for the language and for the interface |
 
-What Ikizama does not try to be: it targets the desktop only, not phones, microcontrollers or the browser. And Qt has
-decades of maturity, of modules and of users that a young project does not have.
+What Ikizama does not try to be: it targets the desktop today and, for the 1.0, embedded Linux devices with a screen; not
+phones, microcontrollers or the browser. And Qt has decades of maturity, of modules and of users that a young project does
+not have.
 
 ## AI driven, not vibe coded
 

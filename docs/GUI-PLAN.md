@@ -63,6 +63,7 @@
 | U29   | Gallery of the controls and example applications                               | 3      | U22, U23, U25, U26, T44b, T44d | [x] |
 | U37   | Profiler of the applications: times of the frames, of the handlers and of the bindings, memory | 3 | U32, U06, T93, T94  | [x]    |
 | U33   | Standalone executable: `ikizama-gui bundle` (Windows, macOS `.app`, Linux)     | 3      | U29                      | [ ]    |
+| U38   | Embedded Linux: devices with a screen, full screen without a desktop           | 3      | U29, U33                 | [ ]    |
 | U34   | Release of the GUI 1.0: documentation, compatibility, verification, packages   | 3      | all the others, T59      | [ ]    |
 
 Update the column **Status** (`[x]`) in the same commit that closes the task. In [PLAN.md](PLAN.md) the task T60 is
@@ -79,9 +80,9 @@ of the numbers: the IDs stay those of the first draft because PLAN.md and the no
 - **Stage 2 — real apps** (U22, U19, U05, U06, U15, U21b, U16, U23, U23b, U24, U25): the text field, the complete tools for the
   `.ikui` files, images and icons, the benchmark (now on the whole stack), animations and states (also in the syntax of the `.ikui` files),
   lists, windows and popups, actions and menus.
-- **Stage 3 — desktop, completeness and distribution** (U31, U32, U35, U36, U30, U26–U29, U37, U33, U34): hot reload and
+- **Stage 3 — desktop, completeness and distribution** (U31, U32, U35, U36, U30, U26–U29, U37, U33, U38, U34): hot reload and
   preview, the visual editor of the `.ikui` files in VS Code (DU15), embedding from C++, drag & drop, tray, accessibility, gallery
-  and example apps, standalone executables, the release.
+  and example apps, standalone executables, embedded Linux, the release.
 
 The levels of "Architecture" (L0–L4) say where the code is, not the order: stage 1 does a part of every level.
 The visual editor (DU15) arrives in stage 3, but its foundations are in the tasks before (U08–U12b, U17–U21, U31, U32: the
@@ -184,8 +185,9 @@ default, nor in the sandboxes (T45, T69).
 3. **Standalone executable** (U33): `ikizama-gui bundle` packs bytecode, libraries and assets into a copy of the runner:
    an `.exe`, an `.app` or a Linux folder to distribute without Ikizama installed.
 
-**DU9 — Desktop only**: Windows, Linux (X11 and Wayland), macOS. Mobile and web outside of the plan (the touch of the trackpads and
-of the touch screens of the laptops yes, as input).
+**DU9 — Desktop, and embedded Linux before the 1.0**: Windows, Linux (X11 and Wayland), macOS; then the devices with a screen that
+run Linux (U38, decided with the user on 01/01/2027: until then it was "desktop only"). Microcontrollers, mobile and web outside of
+the plan (the touch of the trackpads and of the touch screens of the laptops yes, as input).
 
 **DU10 — Real accessibility**: an accessibility tree (roles, names, states, actions) on every item, exposed to the screen
 readers through **AccessKit** (UIA on Windows, NSAccessibility on macOS, AT-SPI on Linux); complete navigation from the
@@ -362,6 +364,8 @@ signals), so a `.ikui` works also with items registered by a C++ application (U3
 - ~~**U36 — the canvas of the editor**~~: decided on 22/12/2026 (the native window of the preview; structure, palette and
   properties in the side bar), see the notes of U36.
 - **U33 — signature and notarization** (macOS, Windows): outside of the plan unless requested (an account of the user is needed).
+- **U38 — embedded Linux**: the board of reference (it must have a Vulkan driver, see the task); whether the direct output on the
+  screen (KMS/DRM) is supported or only a kiosk compositor of Wayland; the goals of memory and of starting time.
 - **Windows without a frame, with corners of their own or transparent** (asked by the user during U24): possible with the same copy
   of the popups (offscreen drawing, then `SDL_Renderer` in a transparent window), at the cost of a copy for every frame drawn
   and of a frame of ours (dragging, resizing: `SDL_SetWindowHitTest`). To decide whether to make a task of it, optional.
@@ -1333,6 +1337,40 @@ Narrator, VoiceOver and Orca noted.
 **Tests.** E2e: pack `counter` and run it headless from the package on every platform of the CI.
 
 **Commit.** `U33: standalone application bundles`
+
+---
+
+#### U38 — Embedded Linux: devices with a screen
+
+**Goal.** An application written for the desktop runs full screen on a device with Linux and a screen (industrial panel, kiosk,
+instrument), without a desktop environment, with the touch screen as its only input. Microcontrollers stay outside: the
+virtual machine and the GUI need an operating system and a GPU.
+
+**What is there already.** The packages for Linux ARM64, the events of the fingers (`gui/src/window/sdlinput.cpp`), the density
+`Touch` of the theme, the tests without a screen. **What is not known**: nothing has been tried on a board. The renderer uses
+SDL_GPU, which on Linux has only Vulkan: a board with OpenGL ES alone is not supported, and the driver must have the optional
+features that SDL asks for (`SDL_gpu.h`, "System Requirements": `depthClamp`, `shaderClipDistance`, ...; some can be given up with a
+property of the device). The SDL that vcpkg builds has the driver `kmsdrm` already.
+
+**Steps.** (at the start: the open question on the board and on the output)
+1. **A trial before anything else**: the gallery and Kakeibo on the board of reference, from the ARM64 package, with the
+   desktop of its system; note what does not work, and decide with the user whether the goal holds.
+2. **Without a desktop**: a kiosk compositor of Wayland (`cage`, `weston` with the kiosk shell); then, if it is decided, the driver
+   `kmsdrm` of SDL (with Vulkan, the access to the screen and to the inputs, the keyboard and the cursor).
+3. **Full screen**: a property of the window for it (today there is none); rotation of the screen, a cursor that can be
+   hidden, what the dialogs, the popups and the tray do where there is only one window.
+4. **Touch only**: a keyboard on the screen for the text fields (that of the compositor or a control of the library), the
+   controls of the gallery used with the fingers, no function that can be reached only with the hover or the right button.
+5. **Measures on the board**: time from the start to the first frame, memory at rest, times of the frames of the gallery and of
+   `ikizama-gui-bench`; the goals and the results in `gui/docs/performance.md`, the gaps found become fixes or new tasks.
+6. **The package**: the bundle of U33 for Linux ARM64 started by a `systemd` unit; the libraries of the system it needs and the
+   oldest C library supported (today that of Ubuntu 24.04), without the parts of the desktop where possible.
+7. `gui/docs/embedded.md`: the boards tried, how to prepare the device, starting at boot, the limits; the README and DU9 updated.
+
+**Tests.** In the CI, on the ARM64 machine: a bundle that starts full screen in a headless Wayland compositor with the software
+Vulkan driver, and is driven with touches only. On the board: by hand, with the measures noted.
+
+**Commit.** `U38: embedded Linux`
 
 ---
 
@@ -3130,3 +3168,4 @@ Narrator, VoiceOver and Orca noted.
     in the causes but can be missing in the tree; no profile with `--dap` and `--preview`.
   - **Not verified**: Windows and macOS (CI after the push); the panel with a real window on the screen (tried headless, with the
     driver `offscreen` of SDL and in the tests of the extension).
+- 01/01/2027 (plan): added **U38** (decision of the user), embedded Linux before the GUI 1.0; DU9 is no longer "desktop only".

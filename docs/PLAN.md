@@ -145,7 +145,7 @@
 | T93 | Profiler of the time: call tree, lines, natives (`--profile`, VS Code) | 12 | T85, T53, T54 | [x] |
 | T94 | Profiler of the memory: allocations per line, memory over time, garbage collector (VS Code) | 12 | T93, T47 | [x] |
 | T59 | Release 0.9 (it was to be the 1.0): documentation, compatibility, versions, CI            | 13   | see "Version 1.0" | [ ] |
-| T60  | Widget graphics library: its own plan [GUI-PLAN.md](GUI-PLAN.md) (tasks U01–U37) | 14 | T81 (U34: T59) | [ ] |
+| T60  | Widget graphics library: its own plan [GUI-PLAN.md](GUI-PLAN.md) (tasks U01–U38) | 14 | T81 (U34: T59) | [ ] |
 
 Update the **Status** column (`[x]`) in the same commit that closes the task.
 
