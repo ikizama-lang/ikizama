@@ -19,8 +19,8 @@ The libraries that the tools carry (controls.ikl) must have the same bytes too.
 self-test, where the folder was made: changes by hand, in a copy, an output, a compiled file and a diagnostic, and checks
 that `run` finds exactly those.
 
-Every program runs with --deterministic, and may read and write files but not use the network or other programs. What
-still depends on the system is in EXCEPTIONS, with the reason. Exit code: 0 all the same, 1 something differs, 2 wrong use.
+The programs run with --deterministic and without permissions, as in their tests; those of the GUI, in virtual time, may
+read and write files. What still depends on the system is in EXCEPTIONS, with the reason. Exit code: 0 all the same, 1 something differs, 2 wrong use.
 """
 
 import argparse
@@ -107,9 +107,12 @@ def execute(command, folder, places):
         except subprocess.TimeoutExpired:
             return {"exit": "timeout", "stdout": "", "stderr": ""}
 
-    return {"exit": done.returncode,
-            "stdout": without_paths(done.stdout.decode("utf-8", "surrogateescape"), places),
-            "stderr": without_paths(done.stderr.decode("utf-8", "surrogateescape"), places)}
+    def text(written):
+        # On Windows the standard output ends its lines with `\r\n`, as every program there.
+        written = written.replace(b"\r\n", b"\n") if os.name == "nt" else written
+        return without_paths(written.decode("utf-8", "surrogateescape"), places)
+
+    return {"exit": done.returncode, "stdout": text(done.stdout), "stderr": text(done.stderr)}
 
 
 def places_of(tools, folder):
@@ -159,15 +162,15 @@ def compile_program(tools, folder, program):
 def run_program(tools, folder, program):
     compiled = Path(compiled_name(program["name"]))
     paths = [word for path in program["libraries"] for word in ("--lib-path", path)]
-    permissions = ["--allow-read", "--allow-write"]
 
     if program["name"].startswith("gui/"):
         frames = str(MORE_FRAMES.get(program["name"], FRAMES))
-        command = [tool(tools, "ikizama-gui"), "--headless", "--frames", frames, "--dump-tree", "--error-window", "never"]
+        command = [tool(tools, "ikizama-gui"), "--headless", "--frames", frames, "--dump-tree", "--error-window", "never",
+                   "--allow-read", "--allow-write"]
     else:
         command = [tool(tools, "ikizama"), "--color", "never", "--deterministic"]
 
-    return execute([*command, *permissions, *paths, compiled.name], folder / compiled.parent,
+    return execute([*command, *paths, compiled.name], folder / compiled.parent,
                    places_of(tools, folder))
 
 

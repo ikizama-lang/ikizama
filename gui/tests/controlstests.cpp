@@ -147,6 +147,17 @@ io::println($"{appearance.accent is none}");
     module.detach();
 }
 
+// T96: the same bytes wherever it is compiled: the places in its files are written without the folder of the build.
+TEST(ControlsLibraryTests, KeepsNoPathOfTheBuild)
+{
+    for (const auto& library : embeddedLibraries()) {
+        const std::string_view bytes(reinterpret_cast<const char*>(library.bytes.data()), library.bytes.size());
+        EXPECT_NE(bytes.find("theme.ikui:"), std::string_view::npos);
+        EXPECT_EQ(bytes.find("/theme.ikui:"), std::string_view::npos);
+        EXPECT_EQ(bytes.find("\\theme.ikui:"), std::string_view::npos);
+    }
+}
+
 TEST(ControlsLibraryTests, FilesComeBeforeTheEmbeddedOnes)
 {
     core::common::NativeRegistry registry;

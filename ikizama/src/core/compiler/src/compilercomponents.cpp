@@ -137,9 +137,10 @@ bool changesContainer(const MemberAccess& member)
 class Builder
 {
 public:
-    Builder(const ComponentStmt& component, const std::vector<SourceFile>* sources, bool origins)
+    Builder(const ComponentStmt& component, const std::vector<SourceFile>* sources, bool origins, bool library)
         : m_component(component)
         , m_sources(origins ? sources : nullptr)
+        , m_library(library)
         , m_paths(componentObjectPaths(component))
     {
     }
@@ -182,6 +183,7 @@ public:
 private:
     const ComponentStmt& m_component;
     const std::vector<SourceFile>* m_sources;
+    bool m_library;
     std::vector<const ObjectNode*> m_named;
     // Where each object is in the component, by its index: `Counter/Column/Text#2`.
     std::vector<std::string> m_paths;
@@ -230,8 +232,12 @@ private:
 
         const auto& source = (*m_sources)[static_cast<std::size_t>(file)];
         const auto position = source.position(at.span().start);
-        return source.name() + ":" + std::to_string(position.line + 1) + ":" + std::to_string(position.column + 1) +
-               " " + m_paths.at(static_cast<std::size_t>(node.index));
+        // The names of a library are relative to its main file, whose own name is the path given to the compiler: only its
+        // file name, or the library would keep a path of this machine (T96).
+        const auto name =
+            m_library && file == 0 ? source.name().substr(source.name().find_last_of("/\\") + 1) : source.name();
+        return name + ":" + std::to_string(position.line + 1) + ":" + std::to_string(position.column + 1) + " " +
+               m_paths.at(static_cast<std::size_t>(node.index));
     }
 
     // The objects of the members, with the ones inside them, but not those of the repeaters and of the conditions.
@@ -673,7 +679,7 @@ std::shared_ptr<ClassStmt> Compiler::lowerComponent(const ComponentStmt& compone
         fields.push_back(std::move(field));
     }
 
-    Builder builder(component, m_sources, m_options.componentSources);
+    Builder builder(component, m_sources, m_options.componentSources, !m_libraryName.empty());
     const auto statements = std::make_shared<std::vector<std::shared_ptr<Stmt>>>(builder.init());
     // U21: `#[container(content)]`: the object that holds those written in an instance.
     std::shared_ptr<Token> container;

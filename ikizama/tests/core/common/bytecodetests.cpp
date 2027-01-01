@@ -60,6 +60,15 @@ std::shared_ptr<Function> sampleScript()
     return script;
 }
 
+std::vector<std::byte> fileOfReal(double value)
+{
+    auto script = std::make_shared<Function>(Function::Type::Script, "main", Type(), 0);
+    auto& chunk = script->chunk();
+    OpConstantWriter(chunk, 0, createConstant(value, chunk.constantObjects())).write();
+    OpReturnWriter(chunk, 0).write();
+    return BytecodeWriter(BytecodeWriter::Options{true, "real.iki"}).write(*script);
+}
+
 std::vector<std::byte> sampleFile(bool debugInfo = true)
 {
     return BytecodeWriter(BytecodeWriter::Options{debugInfo, "sample.iki"}).write(*sampleScript());
@@ -235,6 +244,15 @@ TEST(BytecodeTests, roundTripWithoutDebugInfo)
     EXPECT_EQ(program.sourceName, "");
     expectSameFunction(*sampleScript(), *program.script, false);
     EXPECT_LT(sampleFile(false).size(), sampleFile(true).size());
+}
+
+// T96: the sign of a computed NaN depends on the processor, the file does not.
+TEST(BytecodeTests, everyNaNGivesTheSameBytes)
+{
+    const auto nan = std::numeric_limits<double>::quiet_NaN();
+    EXPECT_EQ(fileOfReal(nan), fileOfReal(std::copysign(nan, -1.0)));
+    EXPECT_EQ(fileOfReal(nan), fileOfReal(std::nan("1")));
+    EXPECT_NE(fileOfReal(0.0), fileOfReal(-0.0));
 }
 
 TEST(BytecodeTests, theSameProgramGivesTheSameBytes)
