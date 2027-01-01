@@ -151,7 +151,7 @@ packaged build/package/shapes-0.1.0-linux-x64.tar.gz (--allow-read=data)
 
 The archive has **one executable** to copy and run, without Ikizama installed: the VM with the program and the libraries it
 imports at its end. Beside it, the `files` of the project, its `README`, `LICENSE` and `NOTICE` files and the licenses of
-the VM; on Windows also the DLLs of the VM, which must stay beside the executable.
+the VM; on Windows also the DLLs that the VM uses, which must stay beside the executable.
 
 - Every argument of the command line is of the program (`os::args()`), also `--help`; the exit codes are the ones of
   [ikizama](tools.md#exit-codes).

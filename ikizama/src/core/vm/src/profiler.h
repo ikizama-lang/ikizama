@@ -274,6 +274,8 @@ private:
     std::atomic<std::atomic<const void* const*>*> m_table{nullptr};
     std::mutex m_mutex;
     std::condition_variable m_wake;
+    // The thread runs, the thread must end.
+    bool m_watching = false;
     bool m_ended = false;
     std::thread m_thread;
 };

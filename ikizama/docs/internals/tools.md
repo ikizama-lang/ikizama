@@ -108,6 +108,9 @@ share is in an internal header. These are the ones of the language server.
 
 - T59: `cmake/package-tools.cmake` makes the archive of the tools of a platform from a Release build, by the component
   `tools` of the installation (`install(TARGETS ... COMPONENT tools)` of every executable: a new one is added to its list too).
+  With `IKIZAMA_BUILD_GUI` it has `ikizama-gui`, the declarations of `ui` and the controls, whose licenses are apart
+  (`share/ikizama/licenses-gui`): `ikizama-build package` copies the whole of `share/ikizama/licenses` beside every program.
+  `tools/packagedocs.py` puts the documents for the users and the examples in `doc/`, and corrects their links.
   The CI job `packages` makes and tries the archives (`tools-<platform>`) and the extensions (`vscode-<platform>`) of the
   five platforms.
 

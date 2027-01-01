@@ -189,9 +189,14 @@ How to report, build, test and send a change is in [CONTRIBUTING.md](CONTRIBUTIN
 
 ## Install
 
-The [releases](https://github.com/ikizama-lang/ikizama/releases) have the tools of the language and the extension of VS Code for Windows (x64),
-Linux (x64, ARM64) and macOS (ARM64, x64): extract the archive, add its `bin` to the `PATH`, and follow
-[getting started](ikizama/docs/getting-started.md). The GUI library is not in them yet: it is built from the sources.
+The [releases](https://github.com/ikizama-lang/ikizama/releases) have, for Windows (x64), Linux (x64, ARM64) and macOS
+(ARM64, x64), an archive with the tools of the language, `ikizama-gui`, the documentation and the examples, and the
+extension of VS Code. Extract the archive, add its `bin` to the `PATH`, and follow
+[getting started](ikizama/docs/getting-started.md). The applications with windows run with `ikizama-gui`:
+
+```
+ikizama-gui doc/gui/examples/gallery.ikui   # all the controls
+```
 
 ## Build
 

@@ -14,7 +14,7 @@ target_sources(gui-runner PRIVATE
 )
 target_link_libraries(gui-runner PRIVATE ikizama::gui ikizama::lsp)
 
-install(TARGETS gui-runner RUNTIME DESTINATION bin)
+install(TARGETS gui-runner RUNTIME DESTINATION bin COMPONENT tools)
 
 if (IKIZAMA_BUILD_TESTS)
     # Headless works without a GPU device too (no pixels).

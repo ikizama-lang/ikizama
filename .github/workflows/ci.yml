@@ -149,10 +149,10 @@ jobs:
       # (written once, checked in): on every platform of the matrix the compiler must produce exactly those
       # bytes and the VM must run them (programstests, ReferenceBytecodeTests).
 
-  # The packages, one per platform, as artifacts. T59: the archive of the tools (ikizama/cmake/package-tools.cmake), tried
-  # after it is made. T54: the VS Code extension with its tools (a stripped Release ikizama-dev, which is also the language
-  # server, the debugger and the compiler; on Windows the ICU DLLs next to it). release.yml puts them in the draft
-  # of a release; the Marketplace and Open VSX only on request of the owner (T59).
+  # The packages, one per platform, as artifacts. T59: the archive of the tools, with ikizama-gui, the documentation and the
+  # examples (ikizama/cmake/package-tools.cmake), tried after it is made. T54: the VS Code extension with its tools (a stripped
+  # Release ikizama-dev, which is also the language server, the debugger and the compiler; on Windows the ICU DLLs next to
+  # it; ikizama-gui is taken from the archive of the tools). release.yml puts them in the draft of a release; the Marketplace and Open VSX only on request of the owner (T59).
   packages:
     name: Packages ${{ matrix.platform }}
     runs-on: ${{ matrix.os }}
@@ -169,11 +169,32 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
+      # U04: the fonts (the embedded Inter, the fonts of the tests) are in Git LFS; its objects
+      # are kept in the cache of the actions (the free bandwidth of LFS is small): downloaded only when they change.
+      - name: List the LFS objects
+        shell: bash
+        run: git lfs ls-files --long | cut -d ' ' -f1 | sort > .lfs-objects
+
+      - name: Restore the LFS objects
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .git/lfs
+          key: lfs-${{ hashFiles('.lfs-objects') }}
+          restore-keys: lfs-
+
+      - name: Check out the LFS files
+        shell: bash
+        run: git lfs pull
+
+      # SDL3 needs the headers of X11, Wayland and the IME on Linux (it loads the libraries at run time).
       - name: Install build tools (Linux)
         if: runner.os == 'Linux'
         run: |
           sudo apt-get update
-          sudo apt-get install -y ninja-build autoconf autoconf-archive automake libtool pkg-config
+          sudo apt-get install -y ninja-build autoconf autoconf-archive automake libtool pkg-config \
+            libx11-dev libxext-dev libxrandr-dev libxcursor-dev libxfixes-dev libxi-dev libxss-dev libxtst-dev \
+            libxkbcommon-dev libdrm-dev libgbm-dev libegl-dev libgles-dev libwayland-dev wayland-protocols \
+            libdecor-0-dev libibus-1.0-dev libdbus-1-dev libudev-dev
 
       - name: Install build tools (macOS)
         if: runner.os == 'macOS'
@@ -188,11 +209,13 @@ jobs:
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: .vcpkg-cache
-          key: vcpkg-${{ matrix.cache }}-${{ hashFiles('vcpkg.json', 'vcpkg-configuration.json', 'ikizama/cmake/dependencies/vcpkg.cmake') }}
-          restore-keys: vcpkg-${{ matrix.cache }}-
+          key: vcpkg-gui-${{ matrix.cache }}-${{ hashFiles('vcpkg.json', 'vcpkg-configuration.json', 'ikizama/cmake/dependencies/vcpkg.cmake') }}
+          restore-keys: |
+            vcpkg-gui-${{ matrix.cache }}-
+            vcpkg-${{ matrix.cache }}-
 
       - name: Configure
-        run: cmake --preset ${{ matrix.configure }} -DIKIZAMA_BUILD_TESTS=OFF
+        run: cmake --preset ${{ matrix.configure }} -DIKIZAMA_BUILD_TESTS=OFF -DIKIZAMA_BUILD_GUI=ON
 
       # Now, not at the end of the job: also a job that fails later, or is cancelled, has built the libraries.
       - name: Save vcpkg binary cache
@@ -214,13 +237,12 @@ jobs:
         shell: bash
         run: |
           build="out/build/${{ matrix.configure }}"
-          share="$build/vcpkg_installed/${{ matrix.triplet }}/share"
           libraries=""
           if [ "$RUNNER_OS" = "Windows" ]; then
-            libraries="$(ls "$build"/ikizama/src/apps/ikizama-dev/Release/*.dll | tr '\n' ';')"
+            libraries="$(ls "$build"/gui/apps/ikizama-gui/Release/*.dll | tr '\n' ';')"
           fi
           cmake -DBUILD="$build" -DPLATFORM=${{ matrix.platform }} -DLIBRARIES="$libraries" \
-                -DLICENSES="$share/icu/copyright;$share/magic-enum/copyright" \
+                -DPORTS="$build/vcpkg_installed/${{ matrix.triplet }}/share" \
                 -DOUTPUT="$PWD/out/packages" -P ikizama/cmake/package-tools.cmake
 
       - name: Try the tools of the archive
@@ -231,11 +253,15 @@ jobs:
           cmake -E tar xf ../packages/ikizama-*
           bin="$(ls -d "$PWD"/ikizama-*/bin)"
 
-          for tool in ikizama ikizamac ikizama-dev ikizama-build ikizama-lsp ikizama-dap ikizama-mcp; do
+          for tool in ikizama ikizamac ikizama-dev ikizama-build ikizama-lsp ikizama-dap ikizama-mcp ikizama-gui; do
             "$bin/$tool" --version
           done
 
-          "$bin/ikizama-dev" run ../../ikizama/examples/basics.iki
+          doc="$(ls -d "$PWD"/ikizama-*/doc)"
+          "$bin/ikizama-dev" run "$doc/ikizama/examples/basics.iki"
+          # The compiler finds the declarations of ui and the controls of the archive; the runner opens the window.
+          "$bin/ikizama-dev" check "$doc/gui/examples/gallery.ikui"
+          "$bin/ikizama-gui" --headless --frames 10 "$doc/gui/examples/gallery.ikui"
           "$bin/ikizama-build" init hello
           cd hello
           "$bin/ikizama-build" test
@@ -245,6 +271,15 @@ jobs:
           for license in ikizama/LICENSE ikizama/NOTICE icu.txt magic-enum.txt; do
             grep -q "licenses/$license" files.txt
           done
+          # Those of the GUI do not: there is nothing of it in a program of the terminal.
+          if grep -i "freetype" files.txt; then
+            exit 1
+          fi
+          # The program runs from another folder, with what is beside it.
+          mkdir ../packaged
+          cd ../packaged
+          cmake -E tar xf ../hello/build/package/hello-*
+          hello-*/hello
 
       - name: Upload the archive of the tools
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

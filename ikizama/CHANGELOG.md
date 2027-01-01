@@ -11,6 +11,9 @@ complete enough to write real applications, and it is there to be tried before t
 change. What the 1.0 will promise, and what it will not (the compiled files), is in
 [docs/compatibility.md](docs/compatibility.md).
 
+The archives of the release have the tools of the language, `ikizama-gui`, the documentation and the examples; the files `.vsix`
+are the extension of VS Code, to be installed with `code --install-extension`.
+
 New for who begins: [docs/getting-started.md](docs/getting-started.md). [docs/grammar.md](docs/grammar.md) is now the reference of the
 language, ordered by topic. The programs of the 0.1 that must change are under "Incompatible".
 

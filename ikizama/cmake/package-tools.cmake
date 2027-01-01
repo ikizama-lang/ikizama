@@ -1,19 +1,26 @@
-# T59: the archive of the tools of Ikizama for one platform (ikizamac, ikizama, ikizama-dev, ikizama-build, ikizama-lsp,
-# ikizama-dap, ikizama-mcp), from a Release build:
+# T59: the archive of Ikizama for one platform, from a Release build: the tools of the language (ikizamac, ikizama, ikizama-dev,
+# ikizama-build, ikizama-lsp, ikizama-dap, ikizama-mcp) and, when the build has the GUI (IKIZAMA_BUILD_GUI), ikizama-gui:
 #
-#   cmake -DBUILD=<build directory> -DPLATFORM=<platform> [-DCONFIG=Release] [-DLIBRARIES=<file>;...] [-DLICENSES=<file>;...]
-#         [-DOUTPUT=<directory>] -P ikizama/cmake/package-tools.cmake
+#   cmake -DBUILD=<build directory> -DPLATFORM=<platform> -DPORTS=<vcpkg_installed>/<triplet>/share [-DCONFIG=Release]
+#         [-DLIBRARIES=<file>;...] [-DOUTPUT=<directory>] -P ikizama/cmake/package-tools.cmake
 #
 # writes ikizama-<version>-<platform>.tar.gz (.zip for Windows) into OUTPUT (default: the current directory), with a folder of
-# the same name: bin/ (stripped), share/ikizama/licenses/, README.md, CHANGELOG.md. LIBRARIES: the shared libraries that the tools need next to
-# them (the ICU DLLs of Windows). LICENSES: the `copyright` files of the vcpkg ports linked into the tools, kept as
-# <port>.txt (the name of their directory). They are where `ikizama-build package` looks for them: they go with every
-# program that has the VM in it.
+# the same name:
+#   bin/                          the executables, stripped, and the shared libraries next to them (LIBRARIES: the DLLs of Windows)
+#   lib/ikizama/                  the controls of the GUI, for the compiler
+#   share/ikizama/natives/        the declarations of the module ui, for the compiler
+#   share/ikizama/licenses/       Ikizama and the libraries of the VM: where `ikizama-build package` looks for the licenses that
+#                                 go with every program that has the VM in it
+#   share/ikizama/licenses-gui/   what ikizama-gui has more
+#   doc/                          the documents and the examples (tools/packagedocs.py, which needs Python)
+#   README.md, CHANGELOG.md, LICENSE, NOTICE
+# The licenses of the ports of vcpkg are their files `copyright`, in PORTS; each is written as <port>.txt.
 
 cmake_minimum_required(VERSION 3.21)
 
-if (NOT BUILD OR NOT PLATFORM)
-    message(FATAL_ERROR "usage: cmake -DBUILD=<build directory> -DPLATFORM=<platform> -P package-tools.cmake")
+if (NOT BUILD OR NOT PLATFORM OR NOT PORTS)
+    message(FATAL_ERROR
+        "usage: cmake -DBUILD=<build directory> -DPLATFORM=<platform> -DPORTS=<directory> -P package-tools.cmake")
 endif()
 if (NOT CONFIG)
     set(CONFIG Release)
@@ -22,6 +29,7 @@ if (NOT OUTPUT)
     set(OUTPUT "${CMAKE_CURRENT_BINARY_DIR}")
 endif()
 get_filename_component(BUILD "${BUILD}" ABSOLUTE BASE_DIR "${CMAKE_CURRENT_BINARY_DIR}")
+get_filename_component(PORTS "${PORTS}" ABSOLUTE BASE_DIR "${CMAKE_CURRENT_BINARY_DIR}")
 get_filename_component(OUTPUT "${OUTPUT}" ABSOLUTE BASE_DIR "${CMAKE_CURRENT_BINARY_DIR}")
 get_filename_component(ikizama "${CMAKE_CURRENT_LIST_DIR}" DIRECTORY)
 get_filename_component(repository "${ikizama}" DIRECTORY)
@@ -55,29 +63,63 @@ foreach (library ${LIBRARIES})
     file(COPY "${library}" DESTINATION "${folder}/bin")
 endforeach()
 
-foreach (license ${LICENSES})
-    get_filename_component(port "${license}" DIRECTORY)
-    get_filename_component(port "${port}" NAME)
-    configure_file("${license}" "${licenses}/${port}.txt" COPYONLY)
-endforeach()
+set(gui FALSE)
+if (EXISTS "${folder}/bin/ikizama-gui" OR EXISTS "${folder}/bin/ikizama-gui.exe")
+    set(gui TRUE)
+endif()
+
+# licenses(<folder> <port>...)
+function(licenses destination)
+    foreach (port ${ARGN})
+        if (NOT EXISTS "${PORTS}/${port}/copyright")
+            message(FATAL_ERROR "no license of ${port} in ${PORTS}")
+        endif()
+        configure_file("${PORTS}/${port}/copyright" "${destination}/${port}.txt" COPYONLY)
+    endforeach()
+endfunction()
+
+licenses("${licenses}" icu magic-enum)
+if (gui)
+    licenses("${folder}/share/ikizama/licenses-gui"
+        sdl3 sdl3-image libpng zlib libjpeg-turbo libwebp freetype harfbuzz lunasvg plutovg)
+endif()
 
 file(COPY "${repository}/LICENSE" "${repository}/NOTICE" DESTINATION "${licenses}/ikizama")
-file(COPY "${ikizama}/CHANGELOG.md" DESTINATION "${folder}")
+file(COPY "${ikizama}/CHANGELOG.md" "${repository}/LICENSE" "${repository}/NOTICE" DESTINATION "${folder}")
+
+find_program(PYTHON NAMES python3 python REQUIRED)
+execute_process(COMMAND "${PYTHON}" "${repository}/tools/packagedocs.py" "${folder}/doc" COMMAND_ERROR_IS_FATAL ANY)
+
+set(gui_tool "")
+set(gui_documents "")
+if (gui)
+    set(gui_tool "- `ikizama-gui`: runs, tests and previews the applications with windows
+")
+    set(gui_documents "- [the GUI](doc/gui/docs/guide.md), and [its examples](doc/gui/examples):
+  `ikizama-gui doc/gui/examples/gallery.ikui` shows all the controls
+")
+endif()
 file(WRITE "${folder}/README.md" "# Ikizama ${version}
 
-The tools of the language Ikizama for ${PLATFORM}. Add the folder `bin` to the `PATH`, then:
+The language Ikizama for ${PLATFORM}. Add the folder `bin` to the `PATH`, then:
 
     ikizama-dev --version
-    ikizama-dev run hello.iki
+    ikizama-dev run doc/ikizama/examples/hello.iki
 
 - `ikizama-dev`: runs, tests, formats and asks about the programs
 - `ikizamac`, `ikizama`: the compiler and the virtual machine
 - `ikizama-build`: projects and packages
-- `ikizama-lsp`, `ikizama-dap`, `ikizama-mcp`: for the editors and the AI assistants
+${gui_tool}- `ikizama-lsp`, `ikizama-dap`, `ikizama-mcp`: for the editors and the AI assistants
 
-The documentation, from the first program on: https://github.com/ikizama-lang/ikizama/blob/main/ikizama/docs/getting-started.md
+To read, here in `doc` or on https://github.com/ikizama-lang/ikizama:
 
-The licenses, of Ikizama and of the libraries in it, are in `share/ikizama/licenses`.
+- [getting started](doc/ikizama/docs/getting-started.md), from the first program on
+- [the guide](doc/ikizama/docs/guide.md) and [the examples](doc/ikizama/examples) of the language
+${gui_documents}
+The extension of VS Code is in the same release: `code --install-extension` with the `.vsix` file of this platform.
+
+Ikizama has the Apache License 2.0 ([LICENSE](LICENSE)); the licenses of the libraries inside the executables are in
+`share/ikizama`.
 ")
 
 if (PLATFORM MATCHES "^win")
