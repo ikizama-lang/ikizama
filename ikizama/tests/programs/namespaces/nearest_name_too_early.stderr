@@ -1,0 +1,13 @@
+error[E0203]: function `near::f` cannot be used before the declaration of variable `v`
+  --> namespaces/nearest_name_too_early.iki:16:1
+   |
+16 | near::f();
+   | ^^^^^^^ `near::f` used here
+...
+19 |     var v = 7;
+   |         - `v` is declared here
+   |
+   = note: `near::f` uses `near::g`, which captures `v`: their closures can be created only after that declaration
+   = help: move the use after the declaration of `v`, or the declaration before the use
+
+error: could not compile `namespaces/nearest_name_too_early.iki` due to 1 previous error

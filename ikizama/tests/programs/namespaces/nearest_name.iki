@@ -1,0 +1,134 @@
+// expect-output: 1\n
+// expect-output: 2\n
+// expect-output: 3\n
+// expect-output: 4\n
+// expect-output: 5\n
+// expect-output: 6\n
+// expect-output: 7\n
+// expect-output: 8\n
+// A closure is created after the variables it captures, and what a name captures is decided by the nearest declaration of
+// that name: a function, a class or a `use` with the same name in a scope further out has no part in it.
+import io;
+
+// A variable of a namespace, a function and a class with its name outside.
+namespace near {
+    var value = 1;
+    var other = 2;
+
+    fun first() : int {
+        return value;
+    }
+
+    fun second() : int {
+        return other;
+    }
+}
+
+fun value() : int {
+    return -1;
+}
+
+class other {
+    fun init() {}
+}
+
+io::println(near::first());
+io::println(near::second());
+near::value = value();
+near::other = near::value;
+const _instance = other();
+
+// A class and a nested namespace, with a `use` of their name outside.
+namespace far {
+    class Money {
+        public static var total = -1;
+    }
+
+    namespace inner {
+        var x = -1;
+    }
+}
+
+namespace store {
+    class Money {
+        public static var total = 3;
+
+        static fun sum() : int {
+            return Money::total;
+        }
+    }
+
+    namespace inner {
+        var x = 4;
+    }
+
+    fun read() : int {
+        return inner::x;
+    }
+}
+
+use far::Money;
+use far::inner;
+
+io::println(store::Money::sum());
+io::println(store::read());
+Money::total = -2;
+inner::x = -2;
+store::Money::total = Money::total;
+store::inner::x = inner::x;
+
+// The members of a class are not seen by their name alone: `count` is the variable.
+var count = 5;
+
+class Counter {
+    fun count() : int {
+        return count;
+    }
+}
+
+io::println(Counter().count());
+count = -1;
+
+// A `use` of another `use`, and one that is a member of a namespace.
+namespace a {
+    namespace b {
+        var v = 6;
+        var w = 7;
+    }
+}
+
+use a::b as c;
+use c::v as d;
+
+namespace members {
+    use a::b::w;
+}
+
+fun throughTwo() : int {
+    return d;
+}
+
+fun throughMember() : int {
+    return members::w;
+}
+
+io::println(throughTwo());
+io::println(throughMember());
+d = -1;
+members::w = -1;
+
+// A variable declared later in the namespace hides nothing before its declaration.
+var late = 8;
+
+namespace order {
+    fun read() : int {
+        return late;
+    }
+
+    var late = -1;
+}
+
+order::late = -2;
+
+io::println(order::read());
+late = order::late;
