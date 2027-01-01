@@ -40,7 +40,8 @@ There are no fixed dates: a patch comes out when it has a correction worth havin
 
 3. The workflow [release.yml](.github/workflows/release.yml) checks the tag, runs the whole CI again on that commit and prepares a
    **draft** of the release: the section of the changelog, the archives of the tools and the extension of VS Code for the five
-   platforms, `SHA256SUMS`.
+   platforms, `SHA256SUMS`, and an attestation of where they were built. Who downloads a package checks it with
+   `gh attestation verify <file> -R ikizama-lang/ikizama`.
 4. Read the draft on GitHub, try an archive, publish it.
 
 If the workflow fails, nothing was published: delete the tag (`git push origin :v0.9.0`, `git tag -d v0.9.0`), correct on `main` and
@@ -58,4 +59,7 @@ They are not in the files, so they are written here:
 - **Pull requests**: only squash merging; the branch is deleted after the merge.
 - **Actions**: read-only token by default (the workflows ask for more where they need it); approval for the first contribution of a
   person.
-- **Security**: private vulnerability reporting on ([SECURITY.md](SECURITY.md) sends there), Dependabot alerts on.
+- **Security**: private vulnerability reporting ([SECURITY.md](SECURITY.md) sends there), secret scanning with the protection of the
+  pushes, Dependabot alerts and security updates: all on. They do not see the C++ libraries of [vcpkg.json](vcpkg.json): before a
+  release somebody looks at whether those that read the files of others (images, fonts, SVG, ICU) have a correction to take.
+- **Account and organization**: two-factor authentication required.
