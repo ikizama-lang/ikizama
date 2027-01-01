@@ -9,7 +9,8 @@ Each item says what it is to a person who does not see it: a **role** (button, c
 that are something make the **accessibility tree** of a window. It is one source for three readers:
 
 - the screen readers, through [AccessKit](https://github.com/AccessKit/accesskit) (UI Automation on Windows,
-  NSAccessibility on macOS, AT-SPI on Linux);
+  NSAccessibility on macOS, AT-SPI on Linux x64; on Linux ARM64 there is no AccessKit library yet, and a screen reader sees
+  nothing of the windows);
 - the textual tree of `ikizama-gui drive` and of the MCP server, the first view of whoever drives an application
   ([testing.md](testing.md#driving-an-application)), and `ui::test::accessibilityTree()` in the tests;
 - the selectors: `button "Save"` finds what a screen reader calls a button named Save.
