@@ -62,11 +62,11 @@
 | U28   | Accessibility: tree, screen readers (AccessKit), keyboard, contrast            | 3      | U21, U22, U23b, U25      | [x]    |
 | U29   | Gallery of the controls and example applications                               | 3      | U22, U23, U25, U26, T44b, T44d | [x] |
 | U37   | Profiler of the applications: times of the frames, of the handlers and of the bindings, memory | 3 | U32, U06, T93, T94  | [x]    |
-| U33   | Standalone executable: `ikizama-gui bundle` (Windows, macOS `.app`, Linux)     | 3      | U29                      | [ ]    |
-| U38   | Embedded Linux: devices with a screen, full screen without a desktop           | 3      | U29, U33                 | [ ]    |
-| U34   | Release of the GUI 1.0: documentation, compatibility, verification, packages   | 3      | all the others, T59      | [ ]    |
+| U33   | Standalone executable: `ikizama-gui bundle` (Windows, macOS `.app`, Linux)     | 3      | U29                      | [ ] [#18](https://github.com/ikizama-lang/ikizama/issues/18) |
+| U38   | Embedded Linux: devices with a screen, full screen without a desktop           | 3      | U29, U33                 | [ ] [#19](https://github.com/ikizama-lang/ikizama/issues/19) |
+| U34   | Release of the GUI 1.0: documentation, compatibility, verification, packages   | 3      | all the others, T59      | [ ] [#20](https://github.com/ikizama-lang/ikizama/issues/20) |
 
-Update the column **Status** (`[x]`) in the same commit that closes the task. In [PLAN.md](PLAN.md) the task T60 is
+Update the column **Status** (`[x]`) in the same commit that closes the task; the number is its issue on GitHub, as in PLAN.md. In [PLAN.md](PLAN.md) the task T60 is
 a single row that refers to this plan: it becomes `[x]` with U34.
 
 **The order: three stages** (decided with the user on 09/12/2026). The tasks are executed in the order of the table, not in that
@@ -1364,7 +1364,8 @@ property of the device). The SDL that vcpkg builds has the driver `kmsdrm` alrea
 5. **Measures on the board**: time from the start to the first frame, memory at rest, times of the frames of the gallery and of
    `ikizama-gui-bench`; the goals and the results in `gui/docs/performance.md`, the gaps found become fixes or new tasks.
 6. **The package**: the bundle of U33 for Linux ARM64 started by a `systemd` unit; the libraries of the system it needs and the
-   oldest C library supported (today that of Ubuntu 24.04), without the parts of the desktop where possible.
+   oldest C library supported (today that of Ubuntu 24.04), without the parts of the desktop where possible. The release of AccessKit
+   has no library for Linux ARM64 (`gui/cmake/AccessKit.cmake`): without one there are no screen readers on the device.
 7. `gui/docs/embedded.md`: the boards tried, how to prepare the device, starting at boot, the limits; the README and DU9 updated.
 
 **Tests.** In the CI, on the ARM64 machine: a bundle that starts full screen in a headless Wayland compositor with the software

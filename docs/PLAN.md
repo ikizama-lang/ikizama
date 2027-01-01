@@ -53,7 +53,7 @@
 | T27 | Native standard library; `print`/`println` become functions       | 8    | T26          | [x]   |
 | T28 | Compiled Ikizama libraries (`import geo;` from a search path)     | 8    | T27, T19     | [x]   |
 | T28b | Enums in the compiled libraries (with and without data, generic) | 8    | T28, T64, T35 | [x]   |
-| T29 | External native extensions (DLL/.so/.dylib, stable C API)         | 8    | T28          | [ ]   |
+| T29 | External native extensions (DLL/.so/.dylib, stable C API)         | 8    | T28          | [ ] [#6](https://github.com/ikizama-lang/ikizama/issues/6) |
 | T30 | `typename`: type aliases and `typeof` (type as a value)           | 9    | T16          | [x]   |
 | T31 | Enums (`enum Color { Red, Green }`, `Color::Red`)                 | 9    | T25, T30     | [x]   |
 | T32 | Union types (`int \| string`), `is` and narrowing of the type     | 9    | T30          | [x]   |
@@ -78,19 +78,19 @@
 | T44a | Basic stdlib: strings, formatting, utf8, math, random numbers    | 11   | T35a, T41    | [x]   |
 | T44b | System stdlib: files, stdin/stderr, os                           | 11   | T34a, T42, T44a, T58, T65, T69 | [x] |
 | T44 | Extended standard library (regular expressions, generic containers) | 11 | T35, T44b    | [x]   |
-| T44c | Network: TCP/UDP sockets, HTTP client (dependencies to decide)   | 11   | T44b, T43    | [ ]   |
+| T44c | Network: TCP/UDP sockets, HTTP client (dependencies to decide)   | 11   | T44b, T43    | [ ] [#7](https://github.com/ikizama-lang/ikizama/issues/7) |
 | T44d | `json`: reading and writing JSON                                  | 11   | T34a, T42    | [x]   |
 | T44e | Functions on collections (sort, map, filter, range, ...)          | 11   | T33, T56 (part after T35) | [x] |
 | T44f | `assert`, snapshots and module `test` to test the scripts         | 11   | T42          | [x]   |
 | T44g | Dates, times and durations (extended `time`, zones with ICU)      | 11   | T44a, T42    | [x]   |
 | T44h | Debug: `inspect`, current stack trace, time measures              | 11   | T33a         | [x]   |
-| T44i | External processes (`process`), only outside the sandboxes        | 11   | T44b         | [ ]   |
-| T44j | Concurrency: threads and channels (to evaluate)                    | 11   | T43, T45     | [ ]   |
+| T44i | External processes (`process`), only outside the sandboxes        | 11   | T44b         | [ ] [#8](https://github.com/ikizama-lang/ikizama/issues/8) |
+| T44j | Concurrency: threads and channels (to evaluate)                    | 11   | T43, T45     | [ ] [#9](https://github.com/ikizama-lang/ikizama/issues/9) |
 | T45 | Embedding API (C++ and C): hosting the VM in an application       | 11   | T27, T34a    | [x]   |
 | T45a | Embedding: name of a function value (`Value::functionName`)     | 11   | T45          | [x]   |
-| T46 | REPL (`ikizama-dev repl`) with incremental compilation             | 11   | T20, T45     | [ ]   |
+| T46 | REPL (`ikizama-dev repl`) with incremental compilation             | 11   | T20, T45     | [ ] [#10](https://github.com/ikizama-lang/ikizama/issues/10) |
 | T47 | Incremental GC (short pauses) and memory limit                    | 10   | T40, T79     | [x]   |
-| T48 | *(optional)* Tail calls (`return f(x)` without a new frame)       | 10   | T38          | [ ]   |
+| T48 | *(optional)* Tail calls (`return f(x)` without a new frame)       | 10   | T38          | [ ] [#11](https://github.com/ikizama-lang/ikizama/issues/11) |
 | T49 | VS Code extension: colored syntax, editing, run commands          | 12 | T21       | [x]   |
 | T50 | Semantic model: engine of the symbols, incomplete code, JSON      | 12   | T26          | [x]   |
 | T51 | Language server `ikizama-lsp` (completion, hover, definitions...)  | 12 | T50          | [x]   |
@@ -115,12 +115,12 @@
 | T69 | Permissions of the scripts (`--allow-read`, `--allow-env`, ...)    | 11   | T27, T45     | [x]   |
 | T70 | Runnable examples in the documentation comments (doctest)         | 12   | T44f, T50    | [x]   |
 | T71 | Deterministic mode (`--deterministic`: time, environment, seed)   | 11   | T44b, T44h, T69 | [x] |
-| T72 | JSON schema from the types and host functions as tools (after the 1.0) | 11 | T44d, T45  | [ ]   |
-| T73 | Verifier of the types on the stack of the bytecode (after the 1.0) | 10   | T39          | [ ]   |
-| T74 | Ahead-of-time compilation (AOT) to C (after the 1.0)               | 10   | T39, T59     | [ ]   |
-| T75 | JIT: evaluation and possibly a baseline JIT (after the 1.0)        | 10   | T39, T74     | [ ]   |
-| T76a | Register VM: measured prototype and decisions (after the 1.0)    | 10   | T39, T53     | [ ]   |
-| T76 | Register VM: complete conversion (after the 1.0)                   | 10   | T76a, T53b   | [ ]   |
+| T72 | JSON schema from the types and host functions as tools (after the 1.0) | 11 | T44d, T45  | [ ] [#12](https://github.com/ikizama-lang/ikizama/issues/12) |
+| T73 | Verifier of the types on the stack of the bytecode (after the 1.0) | 10   | T39          | [ ] [#13](https://github.com/ikizama-lang/ikizama/issues/13) |
+| T74 | Ahead-of-time compilation (AOT) to C (after the 1.0)               | 10   | T39, T59     | [ ] [#14](https://github.com/ikizama-lang/ikizama/issues/14) |
+| T75 | JIT: evaluation and possibly a baseline JIT (after the 1.0)        | 10   | T39, T74     | [ ] [#15](https://github.com/ikizama-lang/ikizama/issues/15) |
+| T76a | Register VM: measured prototype and decisions (after the 1.0)    | 10   | T39, T53     | [ ] [#16](https://github.com/ikizama-lang/ikizama/issues/16) |
+| T76 | Register VM: complete conversion (after the 1.0)                   | 10   | T76a, T53b   | [ ] [#17](https://github.com/ikizama-lang/ikizama/issues/17) |
 | T77 | Projects: project file in Ikizama, libraries and executables, `ikizama-build` | 12 | T28, T45, T63, T44f | [x] |
 | T77b | Projects: dependencies between projects, lock file, packages to distribute | 12 | T77, T44b | [x] |
 | T77c | Projects in the tools: language server, debugger, VS Code         | 12   | T77, T54a, T53 | [x]   |
@@ -144,10 +144,12 @@
 | T95 | The plans in English and the publication on the public repository | 5 | T59 | [x] |
 | T93 | Profiler of the time: call tree, lines, natives (`--profile`, VS Code) | 12 | T85, T53, T54 | [x] |
 | T94 | Profiler of the memory: allocations per line, memory over time, garbage collector (VS Code) | 12 | T93, T47 | [x] |
-| T59 | Release 0.9 (it was to be the 1.0): documentation, compatibility, versions, CI            | 13   | see "Version 1.0" | [ ] |
+| T59 | Release 0.9 (it was to be the 1.0): documentation, compatibility, versions, CI            | 13   | see "Version 1.0" | [x] |
 | T60  | Widget graphics library: its own plan [GUI-PLAN.md](GUI-PLAN.md) (tasks U01–U38) | 14 | T81 (U34: T59) | [ ] |
 
-Update the **Status** column (`[x]`) in the same commit that closes the task.
+Update the **Status** column (`[x]`) in the same commit that closes the task. The number beside an open task is its issue on
+GitHub, where it is discussed; the steps and the decisions stay here. A new task gets an issue, and the pull request that closes
+the task closes it (`Closes #n`).
 
 The order is meant to have first a safety net of tests (T01–T02), then to correct the basic semantics
 (T03–T05), complete the functions (T06–T12), then the diagnostics (T13–T17) and finally the binary and the
@@ -8085,3 +8087,8 @@ tasks **U01–U36**, is in [GUI-PLAN.md](GUI-PLAN.md). This task becomes `[x]` w
   - **For who arrives**: `SECURITY.md` (reports in private), the forms of the issues, the template of the pull requests, Dependabot for the actions.
   - `CLAUDE.md` no longer names a person nor an e-mail address: the rule on the git identity holds for whoever works on it.
   - **Left**: the tag `v0.9.0`, which closes T59, and the settings of the repository on GitHub listed in `RELEASING.md`.
+- 01/01/2027 (T59, done): the **0.9.0 is published** (https://github.com/ikizama-lang/ikizama/releases/tag/v0.9.0), from the tag on `9db46dc`:
+  the archives of the tools and the extensions of VS Code for the five platforms, with their checksums and attestations. The draft was
+  checked before publishing it: checksums, attestations, the files of every archive, the one of Linux x64 run from an empty folder.
+  The archive of Linux ARM64 has no AccessKit, so no screen readers there (now written in `gui/docs/accessibility.md`).
+  - **The open tasks are issues** (request of the user): #6–#20, with the labels `language`, `gui` and `idea`; the numbers are in the tables.
