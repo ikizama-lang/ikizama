@@ -486,8 +486,10 @@ std::filesystem::path programDirectory(const std::filesystem::path& program)
     }
 
     std::error_code error;
-    auto absolute = std::filesystem::absolute(directory, error);
-    return (error ? directory : absolute).lexically_normal();
+    const auto absolute = std::filesystem::absolute(directory, error);
+    const auto normal = (error ? directory : absolute).lexically_normal();
+    // `/folder/.` becomes `/folder/`, but not on Windows: the same text everywhere (T96). A root keeps its separator.
+    return normal.has_filename() || !normal.has_relative_path() ? normal : normal.parent_path();
 }
 
 std::vector<std::filesystem::path> librarySearchPath(const std::vector<std::string>& commandLine,

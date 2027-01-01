@@ -4,6 +4,18 @@ The versions of Ikizama: the language, its standard library, the tools, the embe
 formats and the GUI library. The version is written once, in `project(VERSION)` of [CMakeLists.txt](CMakeLists.txt); the tools show it
 with `--version`, the CMake package `ikizama` and the VS Code extension carry the same number.
 
+## Unreleased
+
+### GUI
+
+- macOS with an Intel processor: the JPEG images are loaded. In the 0.9.0 every one was refused (U0009, "JPEG loading error").
+
+### Tools
+
+- The compiler writes the same `.ikb` and `.ikl` bytes on every platform also for a program with a constant that is not a number
+  (`math::INFINITY - math::INFINITY`): its sign depended on the processor.
+- A library of components (`.ikui`) compiled from an absolute path no longer keeps that path, as `controls.ikl` of the 0.9.0 did.
+
 ## 0.9.0 — 2026-12-31
 
 The first public version, of the language and of the [GUI library](../gui/), which have the same number from here on. It is

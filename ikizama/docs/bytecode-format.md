@@ -15,8 +15,8 @@ an earlier 4.x version do not have; the format changes with the versions of Ikiz
 ## Conventions
 
 - Integers are little-endian: `u8`, `u16`, `u32` unsigned, `i32`, `i64` two's complement.
-- `f64`: an IEEE 754 binary64 value, stored bit by bit as a `u64` (every value round-trips, `-0.0`, infinities
-  and NaN included).
+- `f64`: an IEEE 754 binary64 value, stored bit by bit as a `u64` (every value round-trips, `-0.0` and infinities
+  included). A NaN is always written as `0x7FF8000000000000`: the bits of a computed one depend on the processor.
 - `string`: a `u32` length followed by that many bytes of UTF-8, without terminator.
 - Sizes and counts that cannot fit in the rest of the file are errors (so a corrupted count never causes a
   huge allocation).
@@ -551,3 +551,6 @@ The error names the function and its offset is the position of the instruction i
 - Reference files: `tests/programs/bytecode/*.ikb`, checked in. On every platform the compiler must produce
   exactly these bytes and the VM must run them; regenerate them with `IKIZAMA_BLESS=1` when the compiler output or
   `IKIZAMA_VERSION` changes.
+- Between the platforms: the CI compiles the programs of `tests/programs`, the examples and those of the GUI on Linux x64,
+  runs these files on Windows, macOS and Linux ARM64, and checks that the compiler there writes the same bytes
+  (`tools/crossplatform.py`).

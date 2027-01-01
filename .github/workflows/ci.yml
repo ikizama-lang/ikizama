@@ -61,7 +61,7 @@ jobs:
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: .vcpkg-cache
-          key: vcpkg-${{ matrix.cache }}-${{ hashFiles('vcpkg.json', 'vcpkg-configuration.json', 'ikizama/cmake/dependencies/vcpkg.cmake') }}
+          key: vcpkg-${{ matrix.cache }}-${{ hashFiles('vcpkg.json', 'vcpkg-configuration.json', 'cmake/triplets/*.cmake', 'ikizama/cmake/dependencies/vcpkg.cmake') }}
           restore-keys: vcpkg-${{ matrix.cache }}-
 
       - name: Configure
@@ -209,7 +209,7 @@ jobs:
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: .vcpkg-cache
-          key: vcpkg-gui-${{ matrix.cache }}-${{ hashFiles('vcpkg.json', 'vcpkg-configuration.json', 'ikizama/cmake/dependencies/vcpkg.cmake') }}
+          key: vcpkg-gui-${{ matrix.cache }}-${{ hashFiles('vcpkg.json', 'vcpkg-configuration.json', 'cmake/triplets/*.cmake', 'ikizama/cmake/dependencies/vcpkg.cmake') }}
           restore-keys: |
             vcpkg-gui-${{ matrix.cache }}-
             vcpkg-${{ matrix.cache }}-
@@ -261,7 +261,10 @@ jobs:
           "$bin/ikizama-dev" run "$doc/ikizama/examples/basics.iki"
           # The compiler finds the declarations of ui and the controls of the archive; the runner opens the window.
           "$bin/ikizama-dev" check "$doc/gui/examples/gallery.ikui"
-          "$bin/ikizama-gui" --headless --frames 10 "$doc/gui/examples/gallery.ikui"
+          # Without an error: an image that cannot be read does not end the program (T96).
+          "$bin/ikizama-gui" --headless --frames 10 "$doc/gui/examples/gallery.ikui" 2> errors.txt
+          cat errors.txt
+          test ! -s errors.txt
           "$bin/ikizama-build" init hello
           cd hello
           "$bin/ikizama-build" test
@@ -281,11 +284,37 @@ jobs:
           cmake -E tar xf ../hello/build/package/hello-*
           hello-*/hello
 
+      # How the libraries were compiled, when they were not taken from the cache.
+      - name: Upload the logs of vcpkg
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: vcpkg-logs-${{ matrix.platform }}
+          path: out/build/*/_deps/vcpkg-src/buildtrees/*/*.log
+          if-no-files-found: ignore
+
       - name: Upload the archive of the tools
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: tools-${{ matrix.platform }}
           path: out/packages/ikizama-*
+
+      # T96: the programs for the job `bytecode`. First they are tried here, where nothing may differ; then with an output
+      # changed by hand, which must be found.
+      - name: Compile the programs for the other platforms
+        if: matrix.platform == 'linux-x64'
+        run: |
+          bin="$(ls -d out/try/ikizama-*/bin)"
+          python3 tools/crossplatform.py make --tools "$bin" out/bytecode
+          python3 tools/crossplatform.py run --tools "$bin" out/bytecode
+          python3 tools/crossplatform.py self-test --tools "$bin" out/bytecode
+
+      - name: Upload the programs for the other platforms
+        if: matrix.platform == 'linux-x64'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: bytecode-linux-x64
+          path: out/bytecode
 
       - name: Pack the extension of VS Code
         shell: bash
@@ -313,6 +342,44 @@ jobs:
           name: vscode-${{ matrix.platform }}
           path: out/ikizama-${{ matrix.platform }}.vsix
 
+  # T96: what linux-x64 compiles, run with the packages of the other platforms (tools/crossplatform.py): nothing is built here.
+  bytecode:
+    name: Bytecode of linux-x64 on ${{ matrix.platform }}
+    needs: packages
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { platform: win32-x64,    os: windows-2022 }
+          - { platform: linux-arm64,  os: ubuntu-24.04-arm }
+          - { platform: darwin-arm64, os: macos-15 }
+          - { platform: darwin-x64,   os: macos-15-intel }
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Download the archive of the tools
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: tools-${{ matrix.platform }}
+          path: out/packages
+
+      - name: Download the programs compiled on linux-x64
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: bytecode-linux-x64
+          path: out/bytecode
+
+      - name: Run them, and compile them again
+        shell: bash
+        run: |
+          mkdir -p out/try
+          cd out/try
+          cmake -E tar xf ../packages/ikizama-*
+          cd ../..
+          python3 tools/crossplatform.py run --tools out/try/ikizama-*/bin out/bytecode
+
   # The fuzzers of tests/fuzz (libFuzzer with ASan/UBSan, preset linux-clang-fuzz): the seeds, then a few minutes each.
   fuzz:
     name: Ubuntu Clang Fuzzers
@@ -333,7 +400,7 @@ jobs:
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: .vcpkg-cache
-          key: vcpkg-linux-${{ hashFiles('vcpkg.json', 'vcpkg-configuration.json', 'ikizama/cmake/dependencies/vcpkg.cmake') }}
+          key: vcpkg-linux-${{ hashFiles('vcpkg.json', 'vcpkg-configuration.json', 'cmake/triplets/*.cmake', 'ikizama/cmake/dependencies/vcpkg.cmake') }}
           restore-keys: vcpkg-linux-
 
       - name: Configure
@@ -434,7 +501,7 @@ jobs:
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: .vcpkg-cache
-          key: vcpkg-gui-${{ matrix.shaders && 'shaders-' || '' }}${{ matrix.cache }}-${{ hashFiles('vcpkg.json', 'vcpkg-configuration.json', 'ikizama/cmake/dependencies/vcpkg.cmake') }}
+          key: vcpkg-gui-${{ matrix.shaders && 'shaders-' || '' }}${{ matrix.cache }}-${{ hashFiles('vcpkg.json', 'vcpkg-configuration.json', 'cmake/triplets/*.cmake', 'ikizama/cmake/dependencies/vcpkg.cmake') }}
           restore-keys: |
             vcpkg-gui-${{ matrix.shaders && 'shaders-' || '' }}${{ matrix.cache }}-
             vcpkg-gui-${{ matrix.cache }}-

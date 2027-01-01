@@ -76,7 +76,7 @@ void writeConstant(Sink& out, const Constant& constant, bool debugInfo)
             out.value<std::int64_t>(data.as.ikiInt64);
             return;
         case ConstantType::IkiReal64:
-            // Bit by bit (IEEE 754 binary64): every value, NaN and infinities included, round-trips.
+            // Bit by bit (IEEE 754 binary64): every value, infinities included, round-trips (one NaN: Chunk).
             out.u8(static_cast<std::uint8_t>(ConstantTag::Real));
             out.value<std::uint64_t>(std::bit_cast<std::uint64_t>(data.as.ikiReal64));
             return;

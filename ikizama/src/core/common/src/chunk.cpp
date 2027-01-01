@@ -4,6 +4,8 @@
 
 #include <algorithm>
 #include <cassert>
+#include <cmath>
+#include <limits>
 
 using namespace ikizama::core::common;
 
@@ -80,7 +82,15 @@ void Chunk::writeCodeAt(ikisize_t value, ikisize_t pos)
 
 ikisize_t Chunk::writeConstant(const Constant& value)
 {
-    m_constants.push_back(value);
+    // One NaN for all: the sign of the one that the compiler computes (`inf - inf`) depends on the processor, and the
+    // compiled file must not (T96).
+    if (value.p.data.type == ConstantType::IkiReal64 && std::isnan(value.p.data.as.ikiReal64)) {
+        m_constants.push_back(createConstant(std::numeric_limits<ikireal64_t>::quiet_NaN(), m_constantObjects));
+    }
+    else {
+        m_constants.push_back(value);
+    }
+
     return static_cast<ikisize_t>(m_constants.size() - 1);
 }
 
