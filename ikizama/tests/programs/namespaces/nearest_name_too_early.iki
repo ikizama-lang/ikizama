@@ -1,0 +1,27 @@
+// expect-error: compile 16:1 E0203 function `near::f` cannot be used before the declaration of variable `v`
+// `g` in `near` is the one of `near`, which captures `v`, not the one of the `use`.
+namespace far {
+    fun g() : int {
+        return 0;
+    }
+}
+
+namespace near {
+    fun f() : int {
+        return g();
+    }
+}
+
+use far::g;
+near::f();
+
+namespace near {
+    var v = 7;
+
+    fun g() : int {
+        return v;
+    }
+}
+
+g();
+near::v = 8;

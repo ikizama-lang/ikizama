@@ -4,9 +4,18 @@ The versions of Ikizama: the language, its standard library, the tools, the embe
 formats and the GUI library. The version is written once, in `project(VERSION)` of [CMakeLists.txt](CMakeLists.txt); the tools show it
 with `--version`, the CMake package `ikizama` and the VS Code extension carry the same number.
 
-## 0.9.1 — 2027-01-01
+## 0.9.1 — 2027-01-02
 
 Corrections. The files of the 0.9.0 (`.ikb`, `.ikl`) still run.
+
+### Language
+
+- Programs that are correct are no longer refused with "internal compiler error: ... captures a variable declared after its closure
+  is created". It happened when a function used a variable and something else had the same name in another scope: a method called
+  like a variable (`var count = 1; class C { fun count() : int { return count; } }`), a function called like a variable of a
+  namespace, a `use` of a class called like a nearer one, a `use` of another `use`.
+- In the same cases the use of a function before the variables it captures is reported by the compiler (E0203), as it is
+  everywhere else; it was an error while the program ran (E0503).
 
 ### GUI
 

@@ -8,6 +8,7 @@
 #include <optional>
 #include <unordered_map>
 #include <unordered_set>
+#include <utility>
 
 using namespace ikizama::core::common;
 using namespace ikizama::core::compiler;
@@ -401,6 +402,25 @@ private:
     std::vector<std::shared_ptr<Token>> m_superMembers;
 };
 
+// The name that a statement declares for its whole scope (hoisting), or nullptr.
+std::shared_ptr<Token> hoistedName(const Stmt& stmt)
+{
+    switch (stmt.type()) {
+        case Stmt::Type::FunDeclaration:
+            return static_cast<const FunDeclarationStmt&>(stmt).name();
+        case Stmt::Type::Class:
+            return static_cast<const ClassStmt&>(stmt).name();
+        case Stmt::Type::Enum:
+            return static_cast<const EnumStmt&>(stmt).name();
+        case Stmt::Type::TypeAlias:
+            return static_cast<const TypeAliasStmt&>(stmt).name();
+        case Stmt::Type::Use:
+            return static_cast<const UseStmt&>(stmt).name();
+        default:
+            return nullptr;
+    }
+}
+
 } // namespace
 
 BlockFunctions::BlockFunctions(const std::vector<std::shared_ptr<Stmt>>& statements,
@@ -413,21 +433,6 @@ BlockFunctions::BlockFunctions(const std::vector<std::shared_ptr<Stmt>>& stateme
 
     const auto prefixOf = [prefixes](std::size_t i) {
         return prefixes ? (*prefixes)[i] : RawString();
-    };
-    // A name used in the namespace with the given prefix: the innermost namespace that declares it (T25).
-    const auto lookup = [](const auto& map, const RawString& name, RawString prefix) {
-        while (true) {
-            if (auto it = map.find(prefix + name); it != map.end()) {
-                return it;
-            }
-
-            if (prefix.empty()) {
-                return map.end();
-            }
-
-            const auto outer = prefix.rfind("::", prefix.size() - 3);
-            prefix = outer == RawString::npos ? RawString() : prefix.substr(0, outer + 2);
-        }
     };
 
     // T26: the statements of a module start where its prefix (`$<index>::`) first appears. A function is never
@@ -444,32 +449,82 @@ BlockFunctions::BlockFunctions(const std::vector<std::shared_ptr<Stmt>>& stateme
 
     // T27: `use a::b as c;` makes c another name of a::b, looked up from the namespace of the `use`.
     std::unordered_map<RawString, std::pair<RawString, RawString>> aliases;
+    // The names of the scopes, with their prefix, whatever they name: the nearest one hides the others, as in
+    // Environment::findName(). The variables are added when their declaration is met: before it they hide nothing.
+    std::unordered_set<RawString> declared;
+    // The prefixes of the classes: their members are not seen by their name alone (T61).
+    std::unordered_set<RawString> classPrefixes;
 
     for (std::size_t i = 0; i < statements.size(); ++i) {
-        if (const auto& stmt = statements[i]; stmt && stmt->type() == Stmt::Type::Use) {
-            const auto& use = static_cast<const UseStmt&>(*stmt);
-            aliases.try_emplace(prefixOf(i) + nameOf(use.name()), nameOf(use.path()), prefixOf(i));
+        const auto prefix = prefixOf(i);
+
+        for (auto end = prefix.find("::"); end != RawString::npos; end = prefix.find("::", end + 2)) {
+            declared.insert(prefix.substr(0, end));
+        }
+
+        if (!statements[i]) {
+            continue;
+        }
+
+        if (const auto name = hoistedName(*statements[i])) {
+            declared.insert(prefix + nameOf(name));
+        }
+
+        if (statements[i]->type() == Stmt::Type::Use) {
+            const auto& use = static_cast<const UseStmt&>(*statements[i]);
+            aliases.try_emplace(prefix + nameOf(use.name()), nameOf(use.path()), prefix);
+        }
+        else if (statements[i]->type() == Stmt::Type::Class) {
+            classPrefixes.insert(prefix + nameOf(static_cast<const ClassStmt&>(*statements[i]).name()) + "::");
         }
     }
 
-    // The name and prefix to look up for a name used with the given prefix: through an alias when the name, or its
-    // first part (`m::g` with `use n::m;`), is one (one level: the compiler reports the other cases).
-    const auto unalias = [&](const RawString& name, const RawString& prefix) -> std::pair<RawString, RawString> {
-        const auto separator = name.find("::");
-        const auto first = name.substr(0, separator);
+    // The whole name of what a name used with the given prefix is (`area` in `geo` is `geo::area`), or nothing.
+    const auto resolve = [&](RawString name, RawString prefix) -> std::optional<RawString> {
+        // Every step follows an alias: more steps than aliases are aliases that refer to each other (an error).
+        for (std::size_t step = 0; step <= aliases.size(); ++step) {
+            const auto first = name.substr(0, name.find("::"));
+            const bool qualified = first.size() != name.size();
 
-        if (auto alias = lookup(aliases, first, prefix); alias != aliases.end()) {
-            const auto rest = separator == RawString::npos ? RawString() : name.substr(separator);
-            return {alias->second.first + rest, alias->second.second};
+            while (!declared.contains(prefix + first) || (!qualified && classPrefixes.contains(prefix))) {
+                if (prefix.empty()) {
+                    return std::nullopt;
+                }
+
+                const auto outer = prefix.size() > 2 ? prefix.rfind("::", prefix.size() - 3) : RawString::npos;
+                prefix = outer == RawString::npos ? RawString() : prefix.substr(0, outer + 2);
+            }
+
+            const auto whole = prefix + name;
+            auto alias = aliases.end();
+            auto end = prefix.size() + first.size();
+
+            // The alias can also be a member of a namespace on the path (`n::g` with `use` in `n`).
+            while ((alias = aliases.find(whole.substr(0, end))) == aliases.end() && end < whole.size()) {
+                end = std::min(whole.find("::", end + 2), whole.size());
+            }
+
+            if (alias == aliases.end()) {
+                return whole;
+            }
+
+            name = alias->second.first + whole.substr(end);
+            prefix = alias->second.second;
         }
 
-        return {name, prefix};
+        return std::nullopt;
     };
-    const auto findFunction = [&](const RawString& name, const RawString& prefix) {
-        const auto [target, targetPrefix] = unalias(name, prefix);
-        const auto it = lookup(functionByName, target, targetPrefix);
+    const auto findFunction = [&, &byName = std::as_const(functionByName)](const RawString& name,
+                                                                           const RawString& prefix) {
+        const auto whole = resolve(name, prefix);
+
+        if (!whole) {
+            return byName.end();
+        }
+
+        const auto it = byName.find(*whole);
         // T34a: the name of a class runs its constructor.
-        return it != functionByName.cend() ? it : lookup(functionByName, target + "::init", targetPrefix);
+        return it != byName.end() ? it : byName.find(*whole + "::init");
     };
     // T34a: the methods with a given name, of any class of the block.
     const auto methodsNamed = [&](const RawString& name) {
@@ -484,8 +539,8 @@ BlockFunctions::BlockFunctions(const std::vector<std::shared_ptr<Stmt>>& stateme
         return result;
     };
     const auto findVariable = [&](const RawString& name, const RawString& prefix) {
-        const auto [target, targetPrefix] = unalias(name, prefix);
-        return lookup(variables, target, targetPrefix);
+        const auto whole = resolve(name, prefix);
+        return whole ? variables.find(*whole) : variables.end();
     };
 
     for (std::size_t i = 0; i < statements.size(); ++i) {
@@ -582,6 +637,7 @@ BlockFunctions::BlockFunctions(const std::vector<std::shared_ptr<Stmt>>& stateme
             if (stmt->type() == Stmt::Type::VarDeclaration) {
                 for (const auto& name : static_cast<const VarDeclarationStmt&>(*stmt).names()) {
                     variables.try_emplace(prefixOf(i) + nameOf(name), i, name);
+                    declared.insert(prefixOf(i) + nameOf(name));
                 }
             }
         }

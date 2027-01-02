@@ -15,6 +15,12 @@ const os = require('os');
 const path = require('path');
 const {runTests} = require('@vscode/test-electron');
 
+// On Windows the processes of VS Code can hold their files for a moment after its end (EBUSY): it is tried again for some
+// seconds.
+function remove(folder) {
+    fs.rmSync(folder, {recursive: true, force: true, maxRetries: 10, retryDelay: 200});
+}
+
 async function main() {
     // Started from a terminal of VS Code, the environment would make the VS Code of the tests run as plain Node.js.
     delete process.env.ELECTRON_RUN_AS_NODE;
@@ -91,9 +97,14 @@ async function main() {
             console.error(`the tests ${suite} failed: ${error}`);
             process.exitCode = 1;
         } finally {
-            fs.rmSync(userData, {recursive: true, force: true});
+            try {
+                remove(userData);
+            } catch (error) {
+                // A temporary folder left behind says nothing about the extension.
+                console.warn(`${userData} is not removed: ${error}`);
+            }
             if (suite === 'bundled') {
-                fs.rmSync(path.dirname(bundled), {recursive: true, force: true});
+                remove(path.dirname(bundled));
             }
         }
     }
